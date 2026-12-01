@@ -2,7 +2,7 @@
   "id": 89,
   "name": "Cloud Native (CNCF) Valencia",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -21,23 +21,30 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "speakers"
+  ],
   "contactInfo": "organizers@cloudnativevalencia.com",
-  "communityUrl": "https://community.cncf.io/cloud-native-valencia/",
+  "communityUrl": "https://cloudnativevalencia.com/",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/y8z7qfd"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
+      "url": "https://www.meetup.com/cloud-native-valencia/"
     },
     {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
+      "url": "https://www.linkedin.com/company/cloud-native-valencia"
     },
     {
-      "url": "https://github.com/cncf"
+      "url": "https://github.com/cloudnativevalencia"
     },
     {
-      "url": "https://community.cncf.io/cloud-native-valencia/"
+      "url": "https://www.youtube.com/@CloudNativeValencia"
+    },
+    {
+      "url": "https://www.flickr.com/photos/cloudnativevalencia/"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-valencia.webp",

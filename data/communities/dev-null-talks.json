@@ -2,7 +2,7 @@
   "id": 1,
   "name": "/dev/null talks",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -24,7 +24,8 @@
   "communityUrl": "https://devnulltalks.github.io/",
   "urls": [
     {
-      "url": "https://github.com/orderedlist"
+      "kind": "github",
+      "url": "https://github.com/devnulltalks"
     },
     {
       "url": "https://www.meetup.com/dev-null/"

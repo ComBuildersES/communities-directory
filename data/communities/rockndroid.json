@@ -2,7 +2,7 @@
   "id": 415,
   "name": "rockndroid",
   "status": "unknown",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -19,12 +19,6 @@
   "urls": [
     {
       "url": "https://www.youtube.com/channel/UC2OA1JzZ_aD-u2SuE3GKxQA"
-    },
-    {
-      "url": "https://twitter.com/rockndroidBcn"
-    },
-    {
-      "url": "https://www.meetup.com/barcelona-android-dev-group/"
     }
   ],
   "thumbnailUrl": "images/rockndroid.webp",

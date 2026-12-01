@@ -2,7 +2,7 @@
   "id": 574,
   "name": "Salesforce Developer Group, Sevilla",
   "status": "active",
-  "lastReviewed": "26/05/2025",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -23,12 +23,6 @@
   "contactInfo": "",
   "communityUrl": "https://trailblazercommunitygroups.com/salesforce-developer-group-sevilla-spain/",
   "urls": [
-    {
-      "url": "https://twitter.com/search?q=%23trailblazercommunity&src=typd"
-    },
-    {
-      "url": "https://www.youtube.com/channel/UCUpquzY878NEaZm5bc7m2sQ"
-    },
     {
       "kind": "eventsUrl",
       "url": "https://trailblazercommunitygroups.com/salesforce-developer-group-sevilla-spain/"

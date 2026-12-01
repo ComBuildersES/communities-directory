@@ -2,7 +2,7 @@
   "id": 83,
   "name": "Cloud Native (CNCF) Granada",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -24,25 +24,11 @@
   ],
   "targetAudience": [],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-granada/",
+  "communityUrl": "https://ocgroups.dev/cncf/group/qx5u54e",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
-    },
-    {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
-    },
-    {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
-    },
-    {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
-    },
-    {
-      "url": "https://github.com/cncf"
-    },
-    {
-      "url": "https://community.cncf.io/cloud-native-granada/"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/qx5u54e"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-granada.webp",

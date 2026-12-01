@@ -2,7 +2,7 @@
   "id": 516,
   "name": "WordPress Santander",
   "status": "inactive",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -25,9 +25,6 @@
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/santander-wordpress-meetup/",
   "urls": [
-    {
-      "url": "https://twitter.com/search?q=%23WordPress&src=hashtag_click"
-    },
     {
       "url": "https://www.meetup.com/santander-wordpress-meetup/"
     }

@@ -2,7 +2,7 @@
   "id": 82,
   "name": "Cloud Native (CNCF) Galicia",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -21,9 +21,16 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "speakers"
+  ],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-galicia/",
+  "communityUrl": "https://cloudnativegalicia.es/",
   "urls": [
+    {
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/39aenb6"
+    },
     {
       "url": "https://www.linkedin.com/company/cloud-native-galicia"
     },
@@ -31,16 +38,8 @@
       "url": "https://twitter.com/cloudnativegal"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
-    },
-    {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
-    },
-    {
-      "url": "https://github.com/cncf"
-    },
-    {
-      "url": "https://community.cncf.io/cloud-native-galicia/"
+      "kind": "cfp",
+      "url": "https://forms.gle/1i5YPEHVnB2df5yb9"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-galicia.webp",

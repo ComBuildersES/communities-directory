@@ -2,7 +2,7 @@
   "id": 86,
   "name": "Cloud Native (CNCF) Mallorca",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -21,26 +21,30 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "speakers",
+    "venues"
+  ],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-mallorca/",
+  "communityUrl": "https://ocgroups.dev/cncf/group/d5drg7j",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/d5drg7j"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
+      "url": "https://www.meetup.com/cloud-native-mallorca/"
     },
     {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
+      "url": "https://www.linkedin.com/groups/8167156/"
     },
     {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
+      "kind": "cfp",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLScedaF7hcHme6kF4bpldekAtgaiAWrEgTA7S9xDjERNex9BPA/viewform"
     },
     {
-      "url": "https://github.com/cncf"
-    },
-    {
-      "url": "https://community.cncf.io/cloud-native-mallorca/"
+      "kind": "collaborate",
+      "url": "https://forms.gle/PAgyYiu3QGy9Vp4Y9"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-mallorca.webp",

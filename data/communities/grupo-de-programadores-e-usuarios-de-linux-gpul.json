@@ -2,7 +2,7 @@
   "id": 228,
   "name": "Grupo de Programadores e Usuarios de Linux (GPUL)",
   "status": "active",
-  "lastReviewed": "25/03/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -72,6 +72,9 @@
     },
     {
       "url": "https://www.youtube.com/@gpul_coruna"
+    },
+    {
+      "url": "https://www.meetup.com/gpul-labs/"
     }
   ],
   "thumbnailUrl": "images/grupo-de-programadores-e-usuarios-de-linux-gpul.webp",

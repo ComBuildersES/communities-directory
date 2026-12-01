@@ -2,7 +2,7 @@
   "id": 626,
   "name": "Barcelona Free Software",
   "status": "active",
-  "lastReviewed": "31/07/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -43,9 +43,6 @@
     {
       "kind": "mailingList",
       "url": "https://lists.bcnfs.org/mailman3/lists/comunicacio.bcnfs.org/"
-    },
-    {
-      "url": "https://www.youtube.com/playlist?list=PLnYTvqeUgaCH__pAycl1c31O2J-kYYpRz"
     },
     {
       "kind": "mastodon",

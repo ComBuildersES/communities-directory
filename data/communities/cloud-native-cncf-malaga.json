@@ -2,7 +2,7 @@
   "id": 85,
   "name": "Cloud Native (CNCF) Malaga",
   "status": "unknown",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -22,25 +22,14 @@
   "tags": [],
   "targetAudience": [],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/malaga/",
+  "communityUrl": "https://ocgroups.dev/cncf/group/gt3tr94",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/gt3tr94"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
-    },
-    {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
-    },
-    {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
-    },
-    {
-      "url": "https://github.com/cncf"
-    },
-    {
-      "url": "https://community.cncf.io/malaga/"
+      "url": "https://www.linkedin.com/groups/9820230/"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-malaga.webp",

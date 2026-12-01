@@ -2,7 +2,7 @@
   "id": 84,
   "name": "Cloud Native (CNCF) Madrid",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -21,26 +21,33 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "speakers",
+    "venues"
+  ],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-madrid-1/",
+  "communityUrl": "https://ocgroups.dev/cncf/group/c9gs7ws",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/c9gs7ws"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
+      "url": "https://www.meetup.com/cloud-native-madrid/"
     },
     {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
+      "url": "https://www.linkedin.com/company/cloud-native-madrid"
     },
     {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
+      "url": "https://www.youtube.com/@CloudNativeMadrid"
     },
     {
-      "url": "https://github.com/cncf"
+      "kind": "cfp",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLSfoenf0kUFqRv1Ir3xPvKV5_5B46pc1jnKVQfc-lpwa9GHqkQ/viewform"
     },
     {
-      "url": "https://community.cncf.io/cloud-native-madrid-1/"
+      "kind": "collaborate",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLScJ_n6mLoIdZBtJk1Gtn9UPUK2qmN3mX4Y06C1mKrgGr3RLQg/viewform"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-madrid.webp",

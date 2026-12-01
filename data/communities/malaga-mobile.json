@@ -1,0 +1,54 @@
+{
+  "id": null,
+  "name": "Málaga Mobile",
+  "status": "inactive",
+  "lastReviewed": "01/12/2026",
+  "communityType": "tech-meetup",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Málaga",
+      "latLon": {
+        "lat": 36.7196292,
+        "lon": -4.4200007
+      }
+    }
+  ],
+  "shortDescription": "MalagaMobile was a mobile development meetup by the community for the community, covering Android and iOS development as well as design and business topics around app creation, from phones to wearables and IoT.",
+  "shortDescriptionI18n": {
+    "es": "MalagaMobile fue un meetup de desarrollo móvil hecho por la comunidad y para la comunidad: desarrollo Android e iOS, y también diseño y negocio alrededor de las apps, del móvil a los wearables y el IoT."
+  },
+  "topics": "",
+  "langs": [
+    "en",
+    "es"
+  ],
+  "tags": [
+    "android",
+    "ios",
+    "kotlin",
+    "swift",
+    "iot",
+    "ux-ui"
+  ],
+  "targetAudience": [
+    "mobile-developer",
+    "ui-designer",
+    "ux-designer"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://www.meetup.com/malagamobile/",
+  "urls": [
+    {
+      "kind": "meetup",
+      "url": "https://www.meetup.com/malagamobile/"
+    },
+    {
+      "kind": "github",
+      "url": "https://github.com/MalagaMobile"
+    }
+  ],
+  "thumbnailUrl": "",
+  "displayOnMap": true,
+  "humanValidated": true
+}

@@ -1,0 +1,48 @@
+{
+  "id": null,
+  "name": "KubeFest",
+  "status": "active",
+  "lastReviewed": "01/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Logroño, La Rioja",
+      "latLon": {
+        "lat": 42.46569,
+        "lon": -2.44998
+      }
+    }
+  ],
+  "organizedBy": [
+    87
+  ],
+  "shortDescription": "Conferencia anual sobre infraestructura, Kubernetes e IA en Logroño. Organizada por Cloud Native Rioja, lleva tres ediciones desde 2024 y publica las grabaciones de todas las charlas.",
+  "shortDescriptionI18n": {
+    "en": "An annual conference on infrastructure, Kubernetes and AI held in Logroño. Organised by Cloud Native Rioja, it has run three editions since 2024 and publishes the recordings of every talk."
+  },
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "kubernetes",
+    "generative-ai"
+  ],
+  "targetAudience": [
+    "devops-engineer",
+    "cloud-engineer",
+    "sre",
+    "software-architect",
+    "backend-developer"
+  ],
+  "openTo": [
+    "sponsors"
+  ],
+  "contactInfo": "info@kubefest.com",
+  "communityUrl": "https://kubefest.com/",
+  "urls": [],
+  "thumbnailUrl": "images/kubefest.webp",
+  "displayOnMap": true,
+  "humanValidated": true
+}
