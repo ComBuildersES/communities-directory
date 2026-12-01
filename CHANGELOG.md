@@ -65,6 +65,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-11-27 `10de055` [Actualizada Asturias Software Crafters](https://directory.communitybuilders.dev/?community=41) ([PR #545](https://github.com/ComBuildersES/communities-directory/pull/545))
+- 2026-11-27 `48eb966` [Actualizada Drupal Asturias](https://directory.communitybuilders.dev/?community=152) ([PR #542](https://github.com/ComBuildersES/communities-directory/pull/542))
 - 2026-11-27 `c600d06` [Actualizada Drupal Madrid](https://directory.communitybuilders.dev/?community=164) ([PR #540](https://github.com/ComBuildersES/communities-directory/pull/540))
 - 2026-11-24 `26bbacc` [Actualizada Coruña WTF](https://directory.communitybuilders.dev/?community=112) ([PR #535](https://github.com/ComBuildersES/communities-directory/pull/535))
 - 2026-11-24 `b5aa13a` [Actualizada HackUDC](https://directory.communitybuilders.dev/?community=671) ([PR #533](https://github.com/ComBuildersES/communities-directory/pull/533))
@@ -129,6 +131,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Other
 
+- 2026-11-27 `6475c95` Añade apellido de aguadotzn en contributors
 - 2026-11-25 `57ad8fc` Añadiendo a andrea y jorge a HackUDC
 - 2026-11-24 `ca7941f` canales mal atribuidos, duplicados fusionados y conferencias sin edición en 2026
 - 2026-11-24 `3615ab6` feed OTE en 33 conferencias desde confs.rauljimenez.info
