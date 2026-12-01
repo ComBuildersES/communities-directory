@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-01 `fdcf16b` [Actualizada BilboStack Conference](https://directory.communitybuilders.dev/?community=60) ([PR #555](https://github.com/ComBuildersES/communities-directory/pull/555))
 - 2026-12-01 `d2984e7` [Actualizada NetCoreConf](https://directory.communitybuilders.dev/?community=363) ([PR #553](https://github.com/ComBuildersES/communities-directory/pull/553))
 - 2026-12-01 `c337d1c` [Actualizada MorterueloCon](https://directory.communitybuilders.dev/?community=350) ([PR #551](https://github.com/ComBuildersES/communities-directory/pull/551))
 - 2026-12-01 `4fa7a44` [Actualizada CESINF X](https://directory.communitybuilders.dev/?community=76) ([PR #549](https://github.com/ComBuildersES/communities-directory/pull/549))
