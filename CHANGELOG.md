@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-01 `4fa7a44` [Actualizada CESINF X](https://directory.communitybuilders.dev/?community=76) ([PR #549](https://github.com/ComBuildersES/communities-directory/pull/549))
 - 2026-12-01 `ad54274` [Añadida Talent Arena](https://directory.communitybuilders.dev/?community=674) ([PR #547](https://github.com/ComBuildersES/communities-directory/pull/547))
 
 ## 2026-11
