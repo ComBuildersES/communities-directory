@@ -1,5 +1,5 @@
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-46-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-47-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 # Communities directory
@@ -191,7 +191,7 @@ Echa un vistazo a algunas de las tareas por las que podrías empezar a ayudar:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/AbrahamOtero"><img src="https://avatars.githubusercontent.com/u/5107030?v=4&size=100" width="100px" height="100px" alt="AbrahamOtero"/><br /><sub><b>AbrahamOtero</b></sub></a><br /><a href="#data-AbrahamOtero" title="Data">🔣</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/alvarosaugar"><img src="https://avatars.githubusercontent.com/u/37780691?v=4&size=100" width="100px" height="100px" alt="Álvaro Saugar"/><br /><sub><b>Álvaro Saugar</b></sub></a><br /><a href="#data-alvarosaugar" title="Data">🔣</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/yupipi93"><img src="https://avatars.githubusercontent.com/u/26326882?v=4&size=100" width="100px" height="100px" alt="Sergio Conejero Vicente"/><br /><sub><b>Sergio Conejero Vicente</b></sub></a><br /><a href="#data-yupipi93" title="Data">🔣</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/aguadotzn"><img src="https://avatars.githubusercontent.com/u/22575055?v=4&size=100" width="100px" height="100px" alt="Adrián"/><br /><sub><b>Adrián</b></sub></a><br /><a href="#data-aguadotzn" title="Data">🔣</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/aguadotzn"><img src="https://avatars.githubusercontent.com/u/22575055?v=4&size=100" width="100px" height="100px" alt="Adrián Aguado"/><br /><sub><b>Adrián Aguado</b></sub></a><br /><a href="#data-aguadotzn" title="Data">🔣</a></td>
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/eun-plata"><img src="https://avatars.githubusercontent.com/u/25737523?v=4&size=100" width="100px" height="100px" alt="Eun Young Cho (Plata)"/><br /><sub><b>Eun Young Cho (Plata)</b></sub></a><br /><a href="#data-eun-plata" title="Data">🔣</a></td>
@@ -225,6 +225,7 @@ Echa un vistazo a algunas de las tareas por las que podrías empezar a ayudar:
       <td align="center" valign="top" width="14.28%"><a href="http://josepsitjar.wordpress.com"><img src="https://avatars.githubusercontent.com/u/6552008?v=4&size=100" width="100px" height="100px" alt="josep sitjar"/><br /><sub><b>josep sitjar</b></sub></a><br /><a href="#data-josepsitjar" title="Data">🔣</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://www.danielcastanera.com"><img src="https://avatars.githubusercontent.com/u/6005590?v=4&size=100" width="100px" height="100px" alt="Daniel Castañera Garrido"/><br /><sub><b>Daniel Castañera Garrido</b></sub></a><br /><a href="#data-guldoe" title="Data">🔣</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/cldelgadop"><img src="https://avatars.githubusercontent.com/u/62181574?v=4&size=100" width="100px" height="100px" alt="Carmen Delgado"/><br /><sub><b>Carmen Delgado</b></sub></a><br /><a href="#data-cldelgadop" title="Data">🔣</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/LeandroDS04"><img src="https://avatars.githubusercontent.com/u/114834794?v=4&size=100" width="100px" height="100px" alt="Leandro Delli Santi"/><br /><sub><b>Leandro Delli Santi</b></sub></a><br /><a href="#data-LeandroDS04" title="Data">🔣</a></td>
     </tr>
   </tbody>
 </table>
