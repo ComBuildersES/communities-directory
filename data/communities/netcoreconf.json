@@ -1,8 +1,8 @@
 {
   "id": 363,
-  "name": "Netcoreconf",
+  "name": "NetCoreConf",
   "status": "active",
-  "lastReviewed": "17/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -12,32 +12,71 @@
         "lat": 40.4167047,
         "lon": -3.7035825
       }
+    },
+    {
+      "name": "Barcelona",
+      "latLon": {
+        "lat": 41.3825802,
+        "lon": 2.177073
+      }
+    },
+    {
+      "name": "Bilbao",
+      "latLon": {
+        "lat": 43.2630018,
+        "lon": -2.9350039
+      }
     }
   ],
+  "geographicScope": "national",
+  "parentId": null,
+  "shortDescription": "Comunidad centrada en .NET y el ecosistema tecnológico de Microsoft que organiza conferencias y talleres en distintas ciudades de España. Promueve el aprendizaje, el intercambio de conocimientos y el networking en ámbitos como el desarrollo de software, cloud, inteligencia artificial, datos, desarrollo móvil y Power Platform.",
+  "shortDescriptionI18n": {
+    "en": "A community focused on .NET and the Microsoft technology ecosystem that organizes conferences and workshops across Spanish cities. It promotes learning, knowledge sharing, and networking in areas such as software development, cloud computing, artificial intelligence, data, mobile development, and Power Platform."
+  },
   "topics": "",
   "langs": [
     "es"
   ],
-  "tags": [],
-  "targetAudience": [],
-  "contactInfo": "",
-  "communityUrl": "https://netcoreconf.com/",
+  "tags": [
+    "csharp",
+    "azure",
+    "kubernetes",
+    "big-data",
+    "data-engineering",
+    "generative-ai",
+    "low-code-no-code"
+  ],
+  "targetAudience": [
+    "junior-developer",
+    "senior-staff",
+    "backend-developer",
+    "fullstack-developer",
+    "frontend-developer",
+    "mobile-developer",
+    "devops-engineer",
+    "data-engineer",
+    "data-scientist"
+  ],
+  "openTo": [
+    "speakers",
+    "sponsors"
+  ],
+  "contactInfo": "info@netcoreconf.com",
+  "communityUrl": "https://www.netcoreconf.com/",
   "urls": [
     {
-      "url": "https://x.com/AdrianDiaz81"
-    },
-    {
-      "url": "https://github.com/AdrianDiaz81"
+      "url": "https://x.com/netcoreconf"
     },
     {
       "url": "https://eventos.wiki/organizations/netcoreconf"
     },
     {
-      "kind": "ote",
-      "url": "https://eventos.wiki/organizations/netcoreconf/events.json"
+      "url": "https://eventos.wiki/organizations/netcoreconf/events.json",
+      "kind": "ote"
     }
   ],
   "thumbnailUrl": "images/netcoreconf.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
