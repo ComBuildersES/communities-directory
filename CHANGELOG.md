@@ -3,6 +3,12 @@
 Historial generado automáticamente a partir de los commits del repositorio.
 Se organiza por mes y por tipo de cambio.
 
+## 2026-12
+
+### Data
+
+- 2026-12-01 `ad54274` [Añadida Talent Arena](https://directory.communitybuilders.dev/?community=674) ([PR #547](https://github.com/ComBuildersES/communities-directory/pull/547))
+
 ## 2026-11
 
 ### Features
