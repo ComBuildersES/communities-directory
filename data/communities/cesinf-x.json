@@ -2,7 +2,7 @@
   "id": 76,
   "name": "CESINF X",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,13 +14,16 @@
       }
     }
   ],
+  "geographicScope": "unknown",
+  "parentId": null,
+  "shortDescription": "El CESINF (Congreso de Estudiantes de Ingeniería Informática) es un evento anual organizado por alumnos de la Universidad de La Laguna en Tenerife. Su objetivo es acercar la realidad profesional del sector tecnológico a los estudiantes mediante charlas, talleres prácticos y netwo",
   "topics": "",
   "langs": [
     "es"
   ],
   "tags": [],
   "targetAudience": [],
-  "contactInfo": "",
+  "contactInfo": "ema",
   "communityUrl": "https://www.cesinfull.com/",
   "urls": [
     {
@@ -33,11 +36,14 @@
       "url": "https://github.com/CESINFULL2425"
     },
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/conf/cesinf.json"
+      "url": "https://confs.rauljimenez.info/conf/cesinf.json",
+      "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/in/cesinfull/"
     }
   ],
   "thumbnailUrl": "images/cesinf-x.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
