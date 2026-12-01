@@ -2,7 +2,7 @@
   "id": 350,
   "name": "MorterueloCon",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -14,6 +14,9 @@
       }
     }
   ],
+  "geographicScope": "unknown",
+  "parentId": null,
+  "shortDescription": "Jornadas de seguridad informática con ponencias y talleres para concienciar a estudiantes, empresas y usuarios sobre la importancia de la seguridad en Internet, ofreciendo también contenidos técnicos especializados para profesionales del sector.",
   "topics": "",
   "langs": [
     "es"
@@ -39,11 +42,14 @@
       "url": "https://eventos.wiki/organizations/morteruelocon"
     },
     {
-      "kind": "ote",
-      "url": "https://eventos.wiki/organizations/morteruelocon/events.json"
+      "url": "https://eventos.wiki/organizations/morteruelocon/events.json",
+      "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/morteruelocon/"
     }
   ],
   "thumbnailUrl": "images/morteruelocon.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
