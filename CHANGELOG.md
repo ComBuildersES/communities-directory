@@ -11,7 +11,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
-- 2026-12-01 `85a601b` corregir canales cruzados y capítulos CNCF
+- 2026-12-01 `9dcd4da` corregir canales cruzados y capítulos CNCF
 
 ### Data
 
