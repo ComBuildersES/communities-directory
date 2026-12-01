@@ -557,7 +557,11 @@ lógica en `src/lib/organizedCommunities.js`.
 - **Solo enumera comunidades del directorio**, y la ficha lo dice en voz alta
   (`communityModal.organizedByNote`). Un encuentro tiene empresas, patrocinadores y apoyo
   institucional que aquí no se listan; sin esa nota, una lista con una sola comunidad se lee
-  como "lo organiza solo esta gente". Lo mismo vale para `llms.txt` y los prompts.
+  como "lo organiza solo esta gente". Va en un **tooltip sobre el icono del título**, no como
+  párrafo: eran tres líneas de letra pequeña bajo una lista que casi siempre tiene uno o dos
+  elementos. El ancla es enfocable y el tooltip responde a `:focus-within`, porque si sólo
+  abre con el ratón no existe para quien navega con teclado. Lo mismo vale para `llms.txt` y
+  los prompts.
 - **La relación se guarda solo en la ficha organizada.** La inversa ("GDG Málaga organiza el
   Biznaga Fest") la deriva `buildOrganizedByMap` en el store, igual que con las fusiones.
 - Se admiten **cadenas** (paraguas → comunidad → encuentro): son relaciones distintas y cada
@@ -625,6 +629,148 @@ una comunidad puede celebrar sus eventos en Madrid y dar apoyo a nivel nacional 
 - El store rellena `geographicScope: "unknown"` al cargar los datos; sin ese default el
   filtro del sidebar no podría ofrecer "Desconocido".
 - Filtro en URL: clave corta `gs` (`?gs=national,regional`).
+
+### Un desplegable que asoma por abajo saca una barra de scroll
+
+Los desplegables del modal van en `position: absolute` dentro del cuerpo, que tiene
+`overflow-y: auto`. Uno que asoma por debajo **alarga el contenido del contenedor**, así que
+pulsar el botón hace aparecer una barra de scroll que no estaba. Lo que asoma por arriba no la
+crea. Toda la decisión en `src/lib/dropdownPlacement.js` (`shouldDropUp`, pura y con test; el
+hook `useDropUp` sólo mide).
+
+- **No basta con "¿se sale?"**: se vuelca sólo si **arriba hay más sitio**. Si no, se cambia un
+  panel recortado por otro, y encima se tapa el botón.
+- Lo usan el desplegable del calendario y los de canales; `shouldDropUp` se escribió como
+  función pura precisamente porque el fallo que importa no da error, da una barra de scroll que
+  aparece al pulsar.
+- El de **compartir** no lo necesita: vive al pie de la ficha y ya abre hacia arriba por CSS.
+- `findScrollParent` busca el contenedor real en vez de fijar `.community-modal-body`: el mismo
+  desplegable puede acabar en otro sitio, y un selector fijo fallaría en silencio (devolvería
+  `null` y nunca volcaría).
+- **Esto no lo detecta ningún test de unidad ni se ve en una captura del elemento**: hay que
+  medir `scrollHeight` del contenedor antes y después de abrir.
+
+### El orden de la ficha responde a preguntas, no al modelo de datos
+
+Esto es un directorio **de comunidades**: quien abre una ficha viene a entender qué es esa
+comunidad, de qué trata y si puede acercarse. La agenda de eventos es un extra que tienen 108
+de 670 fichas, así que **no va arriba**. El orden es: qué es → de qué va → dónde encontrarlos
+→ eventos → relaciones → colaborar.
+
+**Lo que decidió la forma fue la ficha vacía, no la llena.** La puntuación mediana de una
+ficha activa (tags + público + canales + apertura) es **4**; el p90 es 14; y **165 de las 413
+activas no tienen ni descripción ni temáticas**. La ficha que parece cargada está en el
+percentil 99. Un rediseño que sólo mejore esa arregla el caso raro.
+
+- De ahí las **filas etiqueta/valor** (`.community-modal-about`) en vez de una sección por
+  campo: una fila que falta no deja encabezado huérfano. Con secciones, el 40% del directorio
+  enseñaba títulos sin contenido. Temáticas, público y `openTo` van juntos porque responden la
+  misma pregunta.
+- De ahí también que **el hueco se nombre** (`resolveFichaGaps`, `shouldAnnounceFichaGaps`):
+  antes, una ficha sin descripción era una cabecera y dos botones. Va **en el sitio del texto
+  que falta**, sustituyendo al "sin descripción breve todavía" en vez de sumarse a él —
+  apilados decían lo mismo dos veces, y bajo el aviso de ficha pendiente de revisar eran tres
+  párrafos seguidos pidiendo ayuda antes de enseñar nada. Y sin recuadro ámbar: un segundo
+  bloque de alerta ahí convierte el arranque en una pila de avisos.
+- El aviso **no salta por `openTo` a secas** (lo tienen 13 fichas de 670): sólo si falta la
+  descripción o toda la clasificación. Un aviso que sale casi siempre deja de leerse.
+- **La identidad va en prosa** (`resolveIdentityParts`): "Conferencia · presencial · ámbito
+  nacional (España) · en Tenerife · en español". Los badges siguen ahí —son el control de
+  filtrado y quitarlos cambiaría lo que se puede hacer desde la ficha—, lo que se añade es la
+  lectura. La minúscula se aplica **sólo a la inicial** (`lowerFirst`): bajar la cadena entera
+  deja "nacional (españa)".
+- Como la frase ya dice el ámbito, la línea de presencia se queda **sólo con la invitación**
+  ("si estás en otra zona, puedes escribir a la organización"), que es lo único que no está en
+  ningún badge.
+- **La cabecera no repite sus propios badges** (`resolveHeaderPresenceLine`, función pura con
+  test). Con una sola sede, "Encuentros presenciales en Oviedo/Gijón" decía lo que ya dicen los
+  badges; con **varias** la frase sí trabaja, porque los badges las pintan sueltas y la frase
+  las enumera de corrido.
+- **Quién representa a la comunidad en Community Builders no es autoría de la ficha.** La
+  sección se queda (ver de un vistazo si hay representante es justo para lo que está el dato, y
+  su CTA recluta en las que no lo tienen), pero no se escribe "mantenida por": el dato dice que
+  hay alguien del programa, activo o pasado, no quién escribió la ficha.
+- **No se usaron pestañas.** La ficha mediana cabe en 0,6 pantallas: no sobra información,
+  sobraban encabezados del mismo peso (eran 8, uno cada 76 px; ahora 4-6 según la ficha).
+  Repartir cuatro chips en tres pestañas obliga a adivinar dónde está lo que buscas, y rompe
+  Ctrl+F, el traductor del navegador y el enlace compartido. Las pestañas de `OpenDataModal`
+  funcionan porque separan **por persona**; aquí hay una persona mirando una comunidad.
+
+#### Todo lo de eventos, en la sección de eventos
+
+El grupo "Eventos" de la lista de canales quedaba como un eco de la sección que tiene justo
+encima. Con feed, ese grupo se pinta **dentro** de la sección ("Publican su agenda en"); sin
+feed se queda en "Enlaces", que es donde tiene que estar para las 186 fichas activas que
+publican eventos sin feed.
+
+- **El canal `ote` no se pinta ahí**: la sección ya nombra y enlaza el feed en su cabecera. En
+  **56 de las 95** fichas con feed ese grupo era *sólo* el propio feed, o sea un botón que
+  repetía la línea de encima. Si al quitarlo el grupo queda vacío, no se pinta nada.
+- `renderUrlGroup` es una función con nombre, no el cuerpo de un `.map()`, porque el mismo
+  grupo se pinta en dos sitios según la ficha. Duplicar ese bloque era garantizar que los dos
+  acabaran distintos.
+
+#### La sección de eventos: procedencia en el título, acciones sólo si hay evento
+
+- La atribución y el formato van **en la línea del título** ("Próximos eventos vía
+  eventos.wiki, con OTE"), no en un pie. Qué es OTE lo cuenta un **tooltip sobre un enlace**
+  —no un `abbr`, que no recibe foco— con subrayado punteado, así que el acrónimo explica y
+  lleva a la especificación sin gastar una línea.
+- **El enlace al feed desaparece**: ya está en el desplegable de canales de la propia ficha.
+  Repetirlo era un enlace más de vocabulario interno en la zona de más tráfico.
+- **Añadir al calendario** (`src/lib/eventCalendar.js`) es lo que quiere quien acaba de leer
+  una fecha, y es lo que OTE promete al mapear sobre iCalendar: la conversión traduce, no
+  inventa. Se genera **en el navegador**; un conversor externo haría lo mismo a cambio de
+  saber qué evento le interesa a quien está mirando la ficha.
+- **El panel vuelca hacia arriba cuando no cabe debajo** (`src/lib/dropdownPlacement.js`,
+  compartido con los desplegables de canales). Ver abajo.
+- Es **un botón con las dos preguntas dentro**: "este evento" y "toda la agenda de X".
+  Sueltas serían cuatro enlaces en una línea, y mezcladas se confunden: suscribirse a la
+  agenda entera por querer apuntar una fecha es un efecto que nadie espera. Se abre **al
+  clic**, no al pasar el ratón —es el mismo control que los grupos de canales, y en una
+  pantalla táctil no hay ratón que pasar.
+- Dos destinos por ámbito, porque ninguno vale para todos: el `.ics` es un callejón en el
+  móvil (hay navegadores que lo abren como texto y ahí se acaba) y el enlace de Google no
+  sirve a quien no usa Google.
+- **Toda la agenda no se ofrece en crudo.** Un feed OTE es JSON y ningún calendario lo lee,
+  así que lo que se da son enlaces que importan y **mantienen sincronizada** la agenda. El
+  feed tampoco declara una alternativa en `.ics` —la spec 0.x no tiene dónde—, de modo que
+  **no se puede deducir** de la URL del JSON: inventar `feed.json` → `feed.ics` da un 404 en
+  cuanto la comunidad no sigue esa convención. Lo convierte `convert.opentechevents.org`,
+  que es de quien define el formato. El esquema `webcal:` es lo que dispara el alta de
+  suscripción en Apple y Outlook; con `https` se descargaría un fichero suelto y la agenda
+  quedaría congelada en el día que se bajó.
+- **El `cid` de Google también lleva la URL `webcal:`**, no la `https:`. La conversión viaja
+  en un parámetro (`?feed=…`), y con `https` el router de Google corta el `cid` en ese
+  segundo `?` aunque vaya escapado: la suscripción falla. Con `webcal:` lo reconoce como
+  suscripción y lo respeta entero.
+- Esa conversión es un tercero, pero **sólo cuando alguien pulsa**: es navegación, no una
+  carga pasiva en cada ficha con feed.
+- En Google, el fin de un evento **de todo el día es exclusivo**: del 16 al 17 se escribe
+  `20261016/20261018`, o la segunda jornada desaparece del calendario de quien lo añada. Y
+  exige las dos fechas, así que sin fin se repite el inicio (duración cero, lo mismo que dice
+  el ICS al omitir `DTEND`). Nunca se manda `ctz`: sobre una hora flotante la reinterpretaría
+  en una zona que el feed nunca declaró.
+- **El widget `<ote-subscribe>` se descartó**: hace lo que hace el grupo "toda la agenda"
+  del desplegable, pero como Web Component cargado con un `<script>` de otro dominio en cada
+  ficha con feed. Eso es lo mismo que ya se quitó con el hotlink a `bulma.io`: depender de un
+  tercero para pintar, y de paso contarle quién está mirando. Sus destinos se construyen aquí
+  y se visitan al pulsar.
+- **El evento va en una sola línea que envuelve** por sus juntas: nombre, cuándo, dónde y la
+  convocatoria si sigue abierta. Apilado en tres bloques ocupaba el triple para decir lo
+  mismo, y dejaba el nombre —lo que identifica el evento— debajo de la fecha.
+- Las horas OTE son **hora local del evento**, así que se resuelven a UTC con la zona del
+  feed vía `Intl`, en **dos pasadas** (en el cambio de hora la primera estimación cae al otro
+  lado del salto). Emitir `TZID` sin `VTIMEZONE` lo toleran Google y Apple, pero cuando no, la
+  cita aparece a otra hora, y una hora mal en el calendario de alguien es peor que no ofrecer
+  el botón. Sin zona declarada la hora se queda **flotante**, que es lo que el feed dice al
+  no declararla; un día suelto es `VALUE=DATE`.
+- **Sin `DTEND` cuando el feed no lo trae.** Inventar dos horas de duración es inventar un
+  dato: el calendario diría que la quedada acaba a una hora que nadie ha anunciado.
+- La `DESCRIPTION` viaja **entera y tal cual**, aunque los feeds la escriban en Markdown y el
+  calendario lo enseñe en crudo: es el texto de la comunidad, y recortarlo pierde en silencio
+  lo que escribió. Convertir Markdown a texto plano sería una dependencia para un caso que no
+  la justifica.
 
 ### Eventos vía OTE y eventos.wiki
 
@@ -918,6 +1064,66 @@ que van de eso lo dicen en voz alta y piden el canal para preguntarlo (hay test)
 `lastReviewed` **no mide actividad**: es la fecha de la última revisión de la ficha, y la
 mayoría no se ha vuelto a mirar desde que se añadió.
 
+### «Lo acepto» y «por dónde se solicita» son dos campos
+
+`openTo` dice **qué** acepta una comunidad; los canales `cfp` y `collaborate` de `urls` dicen
+**por dónde se solicita**. Marcar "aceptamos voluntariado" sin lo segundo es una promesa sin
+puerta, y le pasa a la mitad del directorio: **219 de las 414 activas** no publican ni correo
+ni grupo de chat, así que lo único que queda es un DM de Instagram. Toda la lógica pura en
+`src/lib/communityOpenTo.js` (`OPEN_TO_CHANNEL_KIND`, `resolveOpenToChannelGaps`,
+`hasOpenToContactGap`), con test.
+
+- **Son dos canales, no siete.** Lo que separa `speakers` del resto no es tener plataformas
+  (Sessionize, saraos): es que es un **trámite** —propuesta asíncrona, con plazo y
+  selección—, mientras que sumarse como voluntaria o a coorganizar es una conversación, y una
+  conversación no tiene URL de solicitud: tiene un canal. Los otros cinco comparten
+  `collaborate` porque comparten destino: quien publica cómo participar no hace cinco
+  páginas, hace una. Siete kinds serían siete campos opcionales que no rellena nadie.
+- **`cfp` es la puerta permanente, no la convocatoria de una edición.** El CFP de una edición
+  concreta ya lo publica el feed OTE con su plazo, y `resolveCfpState` **oculta el cerrado**
+  justamente para no mandar a nadie a un plazo vencido. Una URL de edición en `urls` se
+  queda caducada sin que nadie se entere. Es la misma línea que separa "Biznaga Fest"
+  (ficha) de "Biznaga Fest 2026" (evento), y está escrita en el `hintKey`, en el prompt del
+  alta asistida y en `schema.json`, porque es justo lo que alguien va a rellenar mal.
+- **Ninguno de los dos se infiere por dominio ni por path.** Un `forms.gle` puede ser
+  cualquier cosa y un `/participa` en el dominio propio no es un contrato. Lo que los
+  identifica es que alguien lo haya dicho. `collaborate` es además el kind que más fácilmente
+  se come al canal `web`: su hint dice "no vuestra web".
+- **En el formulario es sugerencia, nunca validación.** Hay comunidades que aceptan ponentes
+  sin formulario: se habla por Telegram. Bloquear el envío las empuja a **desmarcar la
+  casilla**, y eso es peor que el enlace que falta, porque `openTo` vacío significa "sin
+  información", no rechazo. El aviso va dentro del `fieldset` de `openTo` —la prosa vive donde
+  se toma la decisión, la lección de `OteSection`— y es **uno**, agrupado por canal: un aviso
+  por casilla, en un fieldset de siete, se lee como un formulario que regaña.
+- **El aviso no lleva input propio**, al contrario que la tarjeta del feed: su botón crea la
+  fila en la lista de canales y le lleva el foco. `cfp` y `collaborate` **se quedan** en el
+  desplegable de plataformas (a diferencia de `ote`, que salió) porque alguien los rellenará
+  desde la lista sin haber tocado `openTo`; dos inputs sobre la misma fila acaban con dos
+  valores. La fila recién creada con la URL vacía **ya calla el aviso**: seguir dando la lata
+  mientras se teclea es dar la lata por haber hecho caso.
+- **Con feed OTE, el aviso de ponentes cambia de texto.** No se puede decidir leyéndolo —el
+  formulario no debe depender de la red, y un feed puede no traer ningún `cfp`—, así que se
+  nombran las dos posibilidades en vez de adivinar.
+- **Los badges de «Abierta a» siguen filtrando**, como los otros siete del modal; el canal
+  sale **aparte**, debajo (`resolveOpenToChannelLinks`). No se cambió la acción del badge por
+  tres motivos: el canal falta en casi todas las fichas y un badge que a veces navega y a
+  veces filtra **sin diferencia visual** es impredecible; los cinco "quiero sumarme"
+  comparten `collaborate`, así que un enlace por badge llevaría tres veces a la misma URL; y
+  los siete badges del modal filtran. El desplegable que pregunta "¿filtrar o informarte?"
+  también se descartó: es el mismo "dos clics para llegar al mismo sitio" que ya quitó
+  `resolveUrlGroupDisplay`, y encima obliga a desambiguar algo que nadie sabía que era
+  ambiguo. Lo que sí era un fallo: el badge de `openTo` era **el único** cuyo `title` no
+  decía que el clic filtra (y cierra la ficha) — ahora dice las dos cosas, porque "Sedes" a
+  secas tampoco se entiende sin su descripción.
+- **Pintar el enlace en dos sitios no choca con "un campo, un sitio"**: esa regla es sobre
+  **editar** (dos inputs acaban con dos valores). Para pintar ya hay precedente: la URL
+  principal es el enlace principal **y** entra en el grupo "Comunidad".
+- **La ficha lo dice en voz alta** cuando hay `openTo` y ni canal, ni correo, ni chat
+  (`hasOpenToContactGap`): mismo criterio que `resolveMissingLocationReason` con
+  `locations: []`. Las redes sociales **no** cuentan como contacto: un DM es por donde se
+  acaba preguntando, no una puerta que alguien haya abierto; contarlo haría que el aviso no
+  saltara nunca y el hueco seguiría invisible.
+
 ### `urls` son pares, no una lista fija de plataformas
 
 Forma y valores en `schema.json`; la lógica, en `src/lib/communityUrls.js`. Aquí solo lo que
@@ -935,6 +1141,13 @@ DevFest sin sitio al cerrar #475.
 - Meetup, Eventbrite y Luma tienen clave propia porque antes competían por `eventsUrl` y
   compartían icono. Para saber dónde publica eventos una comunidad hay que mirar **toda la
   familia**, no una clave.
+- **`eventsUrl` es el cajón genérico, así que su etiqueta no dice a dónde lleva el clic**: sin
+  `label` propio se pinta el **dominio** (`saraos.tech`, `gdg.community.dev`). Eran ~35
+  entradas enseñando "Eventos" a secas. Un `.ics` queda fuera: su dominio dice quién lo aloja,
+  no dónde se consulta la agenda.
+- **Cuál de varias plataformas es la oficial no se guarda** (issue #561). Lo tienen 17 de las
+  413 activas, y hoy se resuelve con `label`; un campo propio sólo se justifica si los datos
+  abiertos tienen que responder "dónde se inscribe uno" sin interpretar texto libre.
 - `URL_KINDS` es la **única** lista de plataformas. Añadir una son dos sitios: esa constante y
   su clave en los dos locales. `ALLOWED_URL_KEYS`, `URL_PLATFORM_OPTIONS` y
   `URL_KIND_PICKER_OPTIONS` (el desplegable, que es `URL_KINDS` menos `ote`) se derivan de

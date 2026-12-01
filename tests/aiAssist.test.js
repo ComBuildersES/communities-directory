@@ -168,8 +168,11 @@ describe('buildAssistPrompt', () => {
     expect(prompt).toContain('https://a.dev');
     // El prompt viaja en una query string (`claude.ai/new?q=`), así que el tope es un
     // guardarraíl contra el truncado, no un límite del navegador. Subió de 3000 al añadir
-    // la traducción de la descripción (`shortDescriptionI18n`).
-    expect(prompt.length).toBeLessThan(3200);
+    // la traducción de la descripción (`shortDescriptionI18n`), y de 3200 al añadir los
+    // canales `collaborate` y `cfp`. Cada regla nueva compite con las que ya están: la
+    // tercera que se escribió sobre estos dos canales (qué los distingue de `openTo`) se
+    // cayó por eso, no por ser falsa.
+    expect(prompt.length).toBeLessThan(3500);
   });
 
   it('avisa de las dos trampas del modelo de datos', () => {

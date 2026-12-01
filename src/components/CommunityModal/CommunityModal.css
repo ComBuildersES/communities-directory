@@ -466,6 +466,14 @@ button.modal-badge:focus-visible {
   flex-direction: column;
 }
 
+/* Volcado hacia arriba: estos paneles van en absoluto dentro del cuerpo del modal, que tiene
+   overflow-y auto. Uno que asoma por debajo alarga el contenido, y pulsar el botón saca una
+   barra de scroll que no estaba. Lo que asoma por arriba no la crea. */
+.community-modal-url-dropdown.is-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+
 .community-modal-url-dropdown-item {
   display: flex;
   align-items: center;
@@ -651,20 +659,23 @@ button.modal-badge:focus-visible {
   text-decoration: underline;
 }
 
-.community-modal-cb-tooltip-anchor {
+.community-modal-cb-tooltip-anchor,
+.community-modal-title-info-anchor {
   position: relative;
   display: inline-flex;
   align-items: center;
   margin-left: 0.3rem;
 }
 
-.community-modal-cb-info-icon {
+.community-modal-cb-info-icon,
+.community-modal-title-info-icon {
   color: #aaa;
   font-size: 0.8rem;
   cursor: default;
 }
 
-.community-modal-cb-tooltip {
+.community-modal-cb-tooltip,
+.community-modal-title-info {
   display: none;
   position: absolute;
   bottom: calc(100% + 6px);
@@ -688,7 +699,8 @@ button.modal-badge:focus-visible {
   z-index: 100;
 }
 
-.community-modal-cb-tooltip::after {
+.community-modal-cb-tooltip::after,
+.community-modal-title-info::after {
   content: "";
   position: absolute;
   top: 100%;
@@ -698,7 +710,12 @@ button.modal-badge:focus-visible {
   border-top-color: #333;
 }
 
-.community-modal-cb-tooltip-anchor:hover .community-modal-cb-tooltip {
+/* `:focus-within` además de `:hover`: el ancla es enfocable, así que quien navega con
+   teclado también llega al texto. Sin eso el tooltip no existe sin ratón. */
+.community-modal-cb-tooltip-anchor:hover .community-modal-cb-tooltip,
+.community-modal-cb-tooltip-anchor:focus-within .community-modal-cb-tooltip,
+.community-modal-title-info-anchor:hover .community-modal-title-info,
+.community-modal-title-info-anchor:focus-within .community-modal-title-info {
   display: block;
 }
 
@@ -891,17 +908,50 @@ button.modal-badge:focus-visible {
   margin: 0.3rem 0 0;
 }
 
-.community-modal-ote-footer {
+/* Procedencia en la propia línea del título: de dónde salen los datos y con qué formato.
+   Sustituye al pie de cuatro enlaces, que debajo de "no hay eventos publicados" era mucha
+   letra técnica para una no-respuesta. */
+.community-modal-ote-source {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #888;
+  /* El título de sección va en versalitas; la procedencia es prosa y vive dentro de él, así
+     que hay que devolverle la caja baja: "VÍA EVENTOS.WIKI, CON OTE" se lee a gritos. */
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.community-modal-ote-source a {
+  color: inherit;
+}
+
+/* Subrayado punteado: el acrónimo no se entiende solo y lleva su explicación en el tooltip,
+   así que tiene que verse que hay algo debajo. */
+.community-modal-ote-spec {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+  cursor: help;
+}
+
+/* Acciones del evento que se está viendo. Sólo existen cuando hay evento: en el estado
+   vacío no hay nada que llevarse al calendario. */
+.community-modal-ote-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.25rem 0.45rem;
-  margin: 0;
-  font-size: 0.78rem;
+  gap: 0.25rem 0.9rem;
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
 }
 
-.community-modal-ote-attribution {
-  color: #888;
+/* `position: relative` es lo que ancla el desplegable al botón: `.community-modal-url-dropdown`
+   se coloca en absoluto contra el ancestro posicionado más cercano, y sin esto se iba al del
+   modal entero, apareciendo fuera de la zona visible. Es la misma regla que lleva
+   `.community-modal-url-group`, de donde viene el patrón. */
+.community-modal-ote-add {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Aviso de ficha pendiente de revisión. Gris azulado, no ámbar ni rojo: describe el estado
@@ -1100,4 +1150,178 @@ button.modal-badge:focus-visible {
   align-items: center;
   gap: 0.5rem;
   font-size: 0.8rem;
+}
+
+/*
+  Los canales de «Abierta a». Van debajo de los badges y **no** parecen badges: el badge
+  filtra el directorio y cierra la ficha, esto abre un enlace externo. Dos acciones que no
+  se parecen no pueden tener la misma pinta.
+*/
+.community-modal-open-to-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.community-modal-open-to-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #2f6fb3;
+  text-decoration: none;
+}
+
+.community-modal-open-to-link:hover {
+  text-decoration: underline;
+}
+
+.community-modal-open-to-link .fa-arrow-up-right-from-square {
+  font-size: 0.7em;
+  opacity: 0.7;
+}
+
+/* El evento en una sola línea que envuelve por sus juntas: nombre, cuándo, dónde y la
+   convocatoria. Apilado ocupaba el triple y dejaba el nombre —lo que identifica el
+   evento— en segundo lugar, debajo de la fecha. */
+.community-modal-ote-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.55rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.community-modal-ote-name {
+  font-weight: 700;
+}
+
+.community-modal-ote-line .community-modal-ote-cfp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+  margin: 0;
+}
+
+/* Las dos preguntas del desplegable de calendario: "esta quedada" y "todo lo que hagan".
+   Sin el encabezado, cuatro enlaces seguidos no dicen cuál de las dos cosas hace cada uno,
+   y suscribirse a la agenda entera por querer apuntar una fecha sorprende a cualquiera. */
+.community-modal-ote-add-scope {
+  margin: 0.35rem 0 0.1rem;
+  padding: 0 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #999;
+}
+
+.community-modal-ote-add-scope:first-child {
+  margin-top: 0;
+}
+
+.community-modal-ote-add-dropdown {
+  min-width: 15rem;
+}
+
+
+
+/* Identidad en prosa: lo mismo que los badges de arriba, pero legible de una pasada. Gris
+   medio porque acompaña al título, no compite con él. */
+.community-modal-identity {
+  margin: 0.4rem 0 0;
+  font-size: 0.86rem;
+  color: #5d6f80;
+  line-height: 1.5;
+}
+
+.community-modal-identity strong {
+  color: #363636;
+  font-weight: 600;
+}
+
+.community-modal-identity-sep {
+  color: #a8b6c2;
+}
+
+/* "De qué va" en filas etiqueta/valor. La rejilla da la columna de etiquetas; una fila que
+   falta no deja encabezado huérfano, que es lo que pasaba con una sección por campo en el
+   40% de las fichas activas. */
+.community-modal-about {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.community-modal-about-row {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.2rem 0.75rem;
+  align-items: start;
+}
+
+.community-modal-about-row > dt {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8798a7;
+  padding-top: 0.25rem;
+}
+
+.community-modal-about-row > dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Por debajo de 420px la columna de etiquetas se come el ancho de los chips. */
+@media (max-width: 420px) {
+  .community-modal-about-row {
+    grid-template-columns: 1fr;
+  }
+  .community-modal-about-row > dt {
+    padding-top: 0;
+  }
+}
+
+/* El hueco, dicho donde falta el texto. Sin recuadro ni color de alerta: va dentro de la
+   descripción y justo debajo del aviso de ficha pendiente, así que un segundo bloque ámbar
+   convertía el arranque de la ficha en una pila de avisos. */
+.community-modal-ficha-gaps {
+  margin: 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #7a8794;
+  line-height: 1.55;
+}
+
+.community-modal-ficha-gaps a {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Eventos: la agenda del feed y dónde publican, en un bloque. El grupo "Eventos" de la lista
+   de canales era un eco de esta sección, y en la mayoría de fichas con feed ese grupo no era
+   más que el propio feed. */
+.community-modal-events {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.community-modal-events-channels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.community-modal-events-channels > span {
+  font-size: 0.78rem;
+  color: #8798a7;
 }

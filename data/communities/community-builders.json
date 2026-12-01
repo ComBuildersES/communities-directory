@@ -2,7 +2,7 @@
   "id": 101,
   "name": "Community Builders",
   "status": "active",
-  "lastReviewed": "24/03/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "meta-community",
   "eventFormat": "online",
   "locations": [],
@@ -40,10 +40,6 @@
       "url": "https://combuilderses.github.io/"
     },
     {
-      "kind": "eventsUrl",
-      "url": "https://calendar.google.com/calendar/u/0/r"
-    },
-    {
       "url": "https://groups.google.com/g/community-builders-es"
     },
     {
@@ -64,6 +60,10 @@
     {
       "kind": "ote",
       "url": "https://communitybuilders.dev/events/feed.json"
+    },
+    {
+      "kind": "collaborate",
+      "url": "https://github.com/ComBuildersES/gestion-interna/blob/main/CONTRIBUTING.md"
     }
   ],
   "thumbnailUrl": "images/community-builders.webp",

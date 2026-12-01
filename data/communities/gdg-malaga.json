@@ -2,7 +2,7 @@
   "id": 203,
   "name": "GDG Málaga",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -37,6 +37,7 @@
       "url": "https://discord.gg/PbUpg2b6pW"
     },
     {
+      "label": "Málaga Mobile",
       "url": "https://www.meetup.com/malagamobile/"
     },
     {
@@ -45,6 +46,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/gdg-malaga/events.json"
+    },
+    {
+      "label": "GDG Málaga",
+      "url": "https://www.meetup.com/google-developer-group-malaga/"
     }
   ],
   "thumbnailUrl": "images/gdg-malaga.webp",

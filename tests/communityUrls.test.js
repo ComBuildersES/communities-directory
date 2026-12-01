@@ -572,3 +572,31 @@ describe("URL_KIND_PICKER_OPTIONS", () => {
     expect(URL_KIND_BY_KEY.ote).toBeTruthy();
   });
 });
+
+describe('resolveUrlEntry: el cajón genérico de eventos', () => {
+  // "Eventos" no dice a dónde lleva el clic, y `eventsUrl` es justo el cajón de "cualquier
+  // otra plataforma": ocho fichas lo enseñaban para gdg.community.dev y ocho para CNCF.
+  it('enseña el dominio en vez de la etiqueta genérica', () => {
+    expect(resolveUrlEntry({ kind: 'eventsUrl', url: 'https://saraos.tech/@asc' }).label)
+      .toBe('saraos.tech');
+    expect(resolveUrlEntry({ url: 'https://gdg.community.dev/gdg-malaga/' }).label)
+      .toBe('gdg.community.dev');
+  });
+
+  it('la etiqueta propia sigue mandando', () => {
+    expect(resolveUrlEntry({ kind: 'eventsUrl', label: 'DevFest Zaragoza', url: 'https://x.dev' }).label)
+      .toBe('DevFest Zaragoza');
+  });
+
+  // Un .ics no es una plataforma: su dominio ("calendar.google.com") describe quién lo aloja,
+  // no dónde se consulta la agenda.
+  it('un calendario sigue siendo "Eventos"', () => {
+    expect(resolveUrlEntry({ url: 'https://calendar.google.com/calendar/ical/x/public/basic.ics' }).label)
+      .toBe('communityModal.url.events');
+  });
+
+  it('las plataformas con clave propia no cambian', () => {
+    expect(resolveUrlEntry({ url: 'https://www.meetup.com/malagamobile/' }).label)
+      .toBe('communityModal.url.meetup');
+  });
+});

@@ -310,7 +310,7 @@
     "filterByAudience": "Filtrar por {{audience}}",
     "locations": {
       "presence": "Encuentros presenciales en {{places}}",
-      "broadScope": "Alcance: {{scope}}. Si estás en otra zona, puedes escribir a la organización",
+      "broadScope": "Si estás en otra zona, puedes escribir a la organización",
       "missing": {
         "online": "Comunidad online: no tiene sede física.",
         "umbrella": "Organización paraguas: la actividad presencial la organizan sus comunidades.",
@@ -383,7 +383,9 @@
       "forum": "Foro",
       "meetup": "Meetup",
       "eventbrite": "Eventbrite",
-      "luma": "Luma"
+      "luma": "Luma",
+      "cfp": "Propuestas de charla",
+      "collaborate": "Cómo participar"
     },
     "urlGroup": {
       "community": "Comunidad",
@@ -400,10 +402,7 @@
       "error": "No se pudieron cargar los eventos.",
       "upcoming": "Próximos eventos",
       "past": "Últimos eventos",
-      "attribution": "Datos de {{source}}",
-      "openReader": "Abrir lector OTE",
-      "aboutOte": "¿Qué es OTE?",
-      "feed": "Feed OTE",
+      "openReader": "Explorar en OTE reader",
       "previous": "Evento anterior",
       "next": "Evento siguiente",
       "carousel": "carrusel",
@@ -428,11 +427,45 @@
             "no": "no cubre alojamiento"
           }
         }
-      }
+      },
+      "viaSource": "vía {{source}}",
+      "poweredByOte": "con OTE",
+      "oteTooltip": "Open Tech Events: un formato abierto para publicar eventos una sola vez y que cualquier calendario, directorio o bot pueda leerlos. Esta agenda la mantiene la propia comunidad, no el directorio.",
+      "addToCalendar": "Añadir al calendario",
+      "addToGoogle": "Google Calendar",
+      "addToIcs": "Descargar .ics",
+      "scopeEvent": "Este evento",
+      "scopeFeed": "Toda su agenda",
+      "scopeFeedNamed": "Toda la agenda de {{community}}",
+      "subscribeGoogle": "Suscribirse en Google Calendar",
+      "subscribeWebcal": "Suscribirse (Apple, Outlook…)"
     },
     "pendingReviewTitle": "Comunidad pendiente de revisión",
     "pendingReviewBody": "El etiquetado de esta comunidad —temáticas, enlaces, estado— lo puso un proceso semiautomático y todavía no lo ha repasado ninguna persona. Puede estar incompleto o desactualizado.",
-    "pendingReviewCta": "Revisar esta comunidad"
+    "pendingReviewCta": "Revisar esta comunidad",
+    "identity": {
+      "scope": "ámbito {{scope}}",
+      "places": "en {{places}}",
+      "langs": "en {{langs}}"
+    },
+    "fichaGaps": {
+      "body": "Falta {{missing}}.",
+      "action": "Completarla lleva cinco minutos",
+      "item": {
+        "description": "la descripción",
+        "tags": "las temáticas",
+        "audience": "el público al que se dirige",
+        "openTo": "si aceptan ayuda"
+      }
+    },
+    "aboutTitle": "De qué va",
+    "aboutRow": {
+      "tags": "Temáticas",
+      "audience": "Para",
+      "openTo": "Abierta a"
+    },
+    "linksTitle": "Dónde encontrarlos",
+    "eventsChannels": "Agenda disponible en"
   },
   "map": {
     "showMap": "Mostrar mapa",
@@ -554,7 +587,9 @@
         "eventsUrl": "Otra plataforma: Sessionize, community.cncf.io, gdg.community.dev…",
         "eventosWiki": "Vuestra página en eventos.wiki",
         "ote": "Feed abierto de eventos (Open Tech Events)",
-        "mailingList": "Lista de correo o grupo de Google"
+        "mailingList": "Lista de correo o grupo de Google",
+        "cfp": "Dónde se envía una propuesta de charla. Solo si vale entre ediciones: el CFP de una edición concreta va en el feed de eventos, con su plazo.",
+        "collaborate": "La página que explica cómo sumarse (voluntariado, coorganizar, mentorías, sedes, patrocinio). No vuestra web."
       }
     },
     "urlHelp": {
@@ -1362,6 +1397,19 @@
     },
     "add": "Añadir opción…",
     "allAdded": "Todas las opciones añadidas",
-    "remove": "Quitar {{option}}"
+    "remove": "Quitar {{option}}",
+    "channelPrompt": {
+      "cfp": "Has marcado «{{options}}». ¿Tenéis un sitio donde se proponen charlas? Publicarlo ahorra el «¿y por dónde?».",
+      "cfpWithFeed": "Has marcado «{{options}}». Si abrís convocatoria por edición, eso ya lo publica vuestro feed de eventos con su plazo. Este enlace es solo para una puerta permanente: un formulario o un Sessionize que sigue ahí entre eventos.",
+      "collaborate": "Has marcado «{{options}}». Si tenéis una página que explique cómo sumarse, añádela: así quien quiera ayudar no tiene que escribir para preguntar por dónde.",
+      "action": "Añadir ese enlace",
+      "optional": "Opcional: si se habla por el grupo de chat o por correo, déjalo sin rellenar."
+    },
+    "contactGap": "Lo declaran, pero no publican por dónde se les contacta para esto. Pregunta en sus canales.",
+    "channelLink": {
+      "cfp": "Propón una charla",
+      "collaborate": "Cómo participar"
+    },
+    "filterBadge": "{{description}} Pulsa para filtrar las comunidades abiertas a esto."
   }
 }
