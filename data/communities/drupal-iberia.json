@@ -1,0 +1,35 @@
+{
+  "id": null,
+  "name": "Drupal Iberia",
+  "status": "active",
+  "lastReviewed": "01/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Itinerante",
+      "latLon": {
+        "lat": null,
+        "lon": null
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Drupal Iberia is a two-day conference organized by the Spanish and Portuguese Drupal associations. It brings together developers, designers, and professionals across the Iberian Peninsula to share knowledge, collaborate, explore the latest Drupal trends, and network.",
+  "topics": "",
+  "langs": [
+    "en"
+  ],
+  "tags": [
+    "php",
+    "drupal"
+  ],
+  "targetAudience": [],
+  "contactInfo": "",
+  "communityUrl": "https://drupaliberia.eu/",
+  "urls": [],
+  "thumbnailUrl": "images/drupal-iberia.webp",
+  "displayOnMap": false,
+  "humanValidated": true
+}
