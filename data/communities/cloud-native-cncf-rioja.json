@@ -2,7 +2,7 @@
   "id": 87,
   "name": "Cloud Native (CNCF) Rioja",
   "status": "active",
-  "lastReviewed": "25/03/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -43,26 +43,39 @@
     "test-automation-engineer",
     "community-manager"
   ],
+  "openTo": [
+    "speakers"
+  ],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-rioja/",
+  "communityUrl": "https://cloudnativerioja.com/",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/tmhzq9u"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
+      "url": "https://www.linkedin.com/company/cloud-native-rioja"
     },
     {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
+      "url": "https://x.com/CloudRioja"
     },
     {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
+      "url": "https://t.me/cloudnativerioja"
     },
     {
-      "url": "https://github.com/cncf"
+      "url": "https://github.com/cloudnativerioja"
     },
     {
-      "url": "https://community.cncf.io/cloud-native-rioja/"
+      "url": "https://www.youtube.com/channel/UCPJSWBgMthDZ_VYAopkbA7w"
+    },
+    {
+      "kind": "web",
+      "label": "Documentación",
+      "url": "https://docs.cloudnativerioja.com/"
+    },
+    {
+      "kind": "cfp",
+      "url": "https://cfp.cloudnativerioja.com/"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-rioja.webp",

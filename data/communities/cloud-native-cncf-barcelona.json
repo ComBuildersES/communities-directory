@@ -2,7 +2,7 @@
   "id": 80,
   "name": "Cloud Native (CNCF) Barcelona",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -21,26 +21,34 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "speakers"
+  ],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-barcelona/",
+  "communityUrl": "https://cloudnative.barcelona/",
   "urls": [
     {
-      "url": "https://twitter.com/cloudnativefdn"
+      "kind": "eventsUrl",
+      "url": "https://ocgroups.dev/cncf/group/w4sd65g"
     },
     {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
+      "url": "https://www.meetup.com/cloud-native-bcn/"
     },
     {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
+      "url": "https://www.linkedin.com/company/cloud-native-barcelona"
     },
     {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
+      "url": "https://x.com/BarcelonaCloud"
     },
     {
-      "url": "https://github.com/cncf"
+      "url": "https://t.me/CloudNativeBarcelona"
     },
     {
-      "url": "https://community.cncf.io/cloud-native-barcelona/"
+      "url": "https://github.com/cnbcn"
+    },
+    {
+      "kind": "cfp",
+      "url": "https://forms.gle/BFtuMPYiAahcLjdr7"
     }
   ],
   "thumbnailUrl": "images/cloud-native-cncf-barcelona.webp",

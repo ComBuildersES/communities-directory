@@ -2,10 +2,11 @@
   "id": 90,
   "name": "Cloud Native Asturias",
   "status": "inactive",
-  "lastReviewed": "18/12/2024",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "unknown",
   "locations": [],
+  "parentId": 79,
   "topics": "",
   "langs": [
     "es"
@@ -13,7 +14,7 @@
   "tags": [],
   "targetAudience": [],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/xxx-dormant-cloud-native-asturias/",
+  "communityUrl": "https://x.com/cloudnativeast",
   "urls": [
     {
       "url": "https://x.com/cloudnativeast"
@@ -24,10 +25,10 @@
     },
     {
       "url": "https://www.youtube.com/@cloudnativeasturias5752"
-    },
-    {
-      "url": "https://community.cncf.io/xxx-dormant-cloud-native-asturias/"
     }
+  ],
+  "archivedUrls": [
+    "https://community.cncf.io/xxx-dormant-cloud-native-asturias/"
   ],
   "thumbnailUrl": "images/cloud-native-asturias.webp",
   "displayOnMap": false,

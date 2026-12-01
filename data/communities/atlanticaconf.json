@@ -2,7 +2,7 @@
   "id": 45,
   "name": "AtlánticaConf",
   "status": "active",
-  "lastReviewed": "25/03/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -13,6 +13,9 @@
         "lon": -8.3958532
       }
     }
+  ],
+  "organizedBy": [
+    228
   ],
   "shortDescription": "AtlanticaConf es un evento que nació para ser el punto de encuentro de la comunidad tecnológica gallega, un lugar en donde empresas, profesionales, estudiantes y comunidades puedan juntarse y crear ecosistema.",
   "shortDescriptionI18n": {
@@ -57,9 +60,6 @@
     },
     {
       "url": "https://bsky.app/profile/atlanticaconf.com"
-    },
-    {
-      "url": "https://www.meetup.com/es-ES/gpul-labs"
     },
     {
       "url": "https://www.youtube.com/@Atlantica-conf"

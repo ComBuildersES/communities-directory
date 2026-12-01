@@ -1,8 +1,8 @@
 {
   "id": 81,
   "name": "Cloud Native (CNCF) Bilbao",
-  "status": "unknown",
-  "lastReviewed": "18/10/2024",
+  "status": "inactive",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -22,26 +22,10 @@
   "tags": [],
   "targetAudience": [],
   "contactInfo": "",
-  "communityUrl": "https://community.cncf.io/cloud-native-bilbao/",
-  "urls": [
-    {
-      "url": "https://twitter.com/cloudnativefdn"
-    },
-    {
-      "url": "https://www.instagram.com/humans.of.cloudnative/"
-    },
-    {
-      "url": "https://www.linkedin.com/company/cloud-native-computing-foundation/"
-    },
-    {
-      "url": "https://www.youtube.com/c/cloudnativefdn"
-    },
-    {
-      "url": "https://github.com/cncf"
-    },
-    {
-      "url": "https://community.cncf.io/cloud-native-bilbao/"
-    }
+  "communityUrl": "",
+  "urls": [],
+  "archivedUrls": [
+    "https://community.cncf.io/cloud-native-bilbao/"
   ],
   "thumbnailUrl": "images/cloud-native-cncf-bilbao.webp",
   "displayOnMap": true,
