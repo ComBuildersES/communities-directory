@@ -33,12 +33,14 @@ import {
   inferKindFromUrl,
   isCalendarUrl,
   isOteRow,
+  resolveOteFieldState,
   makeUrlRow,
   resolveKindOrLabelInput,
   toUrlEntries,
   toUrlRows,
 } from "../../lib/communityUrls.js";
 import { OpenToOptions } from "../OpenToOptions.jsx";
+import { resolveOpenToChannelGaps } from "../../lib/communityOpenTo.js";
 import { OteSection } from "./OteSection.jsx";
 import { UrlKindCombobox } from "./UrlKindCombobox.jsx";
 import { MERGED_STATUS } from "../../lib/mergedCommunities.js";
@@ -689,8 +691,16 @@ function TaxonomyPicker({
  * Es un `<input list>` con `<datalist>` a propósito: texto libre y sugerencias sin dependencia
  * ninguna, y el navegador ya lo hace accesible.
  */
-function UrlRow({ row, index, onChange, onRemove, onArchive, helpContent, isHelpOpen, onToggleHelp, onCloseHelp }) {
+function UrlRow({ row, index, onChange, onRemove, onArchive, helpContent, isHelpOpen, onToggleHelp, onCloseHelp, autoFocus = false }) {
   const { t } = useTranslation();
+  const urlInput = useRef(null);
+  // La fila la ha creado el aviso de `openTo`, que vive en otra tarjeta y mucho más arriba:
+  // sin traer aquí el foco, el botón añadiría una fila fuera de pantalla y no pasaría nada.
+  useEffect(() => {
+    if (!autoFocus || !urlInput.current) return;
+    urlInput.current.focus();
+    urlInput.current.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [autoFocus]);
   const url = row.url ?? "";
   const inferredKind = inferKindFromUrl(url);
   const kind = row.kind || inferredKind;
@@ -729,6 +739,7 @@ function UrlRow({ row, index, onChange, onRemove, onArchive, helpContent, isHelp
 
       <div className="contribution-url-row-url">
         <input
+          ref={urlInput}
           className="input"
           type="url"
           value={url}
@@ -782,6 +793,7 @@ function UrlFields({
   archivedUrls = [],
   onRestoreArchivedUrl,
   onRemoveArchivedUrl,
+  focusRowId = null,
 }) {
   const { t } = useTranslation();
   const [isPrimaryHelpOpen, setIsPrimaryHelpOpen] = useState(false);
@@ -874,6 +886,7 @@ function UrlFields({
               isHelpOpen={openRowHelp === row._rowId}
               onToggleHelp={() => setOpenRowHelp((current) => (current === row._rowId ? null : row._rowId))}
               onCloseHelp={() => setOpenRowHelp(null)}
+              autoFocus={focusRowId != null && row._rowId === focusRowId}
             />
           );
         })}
@@ -1212,6 +1225,8 @@ export function CommunityContribution({
   );
   const [openHelpField, setOpenHelpField] = useState(null);
   const [isCommunityTypeModalOpen, setIsCommunityTypeModalOpen] = useState(false);
+  // Fila de canal recién creada por el aviso de `openTo`, para llevarle el foco.
+  const [focusUrlRowId, setFocusUrlRowId] = useState(null);
   const [isJsonExpanded, setIsJsonExpanded] = useState(false);
   const [hasOpenedIssue, setHasOpenedIssue] = useState(false);
   const [hasPreparedContribution, setHasPreparedContribution] = useState(false);
@@ -1441,6 +1456,18 @@ export function CommunityContribution({
     }),
     [communities, existingCommunity, payload.communityUrl, payload.urls]
   );
+
+  // Lo que la ficha declara en `openTo` y todavía no dice por dónde. Agrupado por canal: un
+  // aviso por casilla, en un fieldset de siete, se lee como un formulario que regaña.
+  const openToChannelGaps = useMemo(
+    () => resolveOpenToChannelGaps({ openTo: draft.openTo, urls: draft.urls }),
+    [draft.openTo, draft.urls]
+  );
+
+  // Con feed, el aviso de ponentes cambia de texto: la convocatoria por edición ya la publica
+  // el feed con su plazo, así que lo que aquí se pide es la puerta permanente. Quien no lo lee
+  // mete el CFP de la edición en curso y en tres meses manda gente a un plazo vencido.
+  const hasOteFeed = resolveOteFieldState(draft.urls ?? []).hasFeed;
 
   const baseDraftSignature = useMemo(
     () => buildEditableDraftSignature(latestBaseDraft),
@@ -1680,6 +1707,20 @@ export function CommunityContribution({
 
   const handleAddUrlRow = () => {
     updateUrlRows((rows) => [...rows, makeUrlRow({ url: "" })]);
+  };
+
+  /**
+   * El aviso de `openTo` crea la fila del canal que falta, en la lista de canales.
+   *
+   * **No lleva su propio input**, al contrario que la tarjeta del feed de eventos: `cfp` y
+   * `collaborate` siguen en el desplegable de plataformas, porque alguien los rellenará desde
+   * la lista sin haber tocado `openTo`. Dos inputs sobre la misma fila acaban con dos valores;
+   * un botón que lleva al único sitio donde se edita, no.
+   */
+  const handleAddOpenToChannel = (kind) => {
+    const row = makeUrlRow({ url: "", kind });
+    updateUrlRows((rows) => [...rows, row]);
+    setFocusUrlRowId(row._rowId);
   };
 
   /**
@@ -2321,6 +2362,31 @@ export function CommunityContribution({
             <p className="open-to-note">{t("openTo.note")}</p>
             <OpenToOptions selected={draft.openTo ?? []}
               onToggle={(option) => handleFieldChange("openTo", toggleSelection(draft.openTo ?? [], option))} />
+            {/*
+              El aviso vive aquí, pegado a la casilla, no en la tarjeta de canales: la prosa
+              tiene que estar donde se toma la decisión (la lección de `OteSection`). Es
+              **sugerencia, nunca validación**: hay comunidades que aceptan ponentes sin
+              formulario, y bloquear el envío las empuja a desmarcar la casilla, que es peor
+              que el enlace que falta — `openTo` vacío significa «sin información», no rechazo.
+            */}
+            {openToChannelGaps.map(({ kind, options }) => (
+              <p className="open-to-channel-prompt" key={kind}>
+                <i className="fas fa-circle-question" aria-hidden="true"></i>
+                <span>
+                  {t(`openTo.channelPrompt.${kind === "cfp" && hasOteFeed ? "cfpWithFeed" : kind}`, {
+                    options: options.map((option) => t(`openTo.labels.${option}`)).join(", "),
+                  })}
+                  {" "}
+                  <button type="button" className="open-to-channel-prompt-action"
+                    onClick={() => handleAddOpenToChannel(kind)}>
+                    {t("openTo.channelPrompt.action")}
+                  </button>
+                  <span className="open-to-channel-prompt-optional">
+                    {t("openTo.channelPrompt.optional")}
+                  </span>
+                </span>
+              </p>
+            ))}
           </fieldset>
 
           {shouldShowLocationField && (
@@ -2611,6 +2677,7 @@ export function CommunityContribution({
         archivedUrls={draft.archivedUrls ?? []}
         onRestoreArchivedUrl={handleRestoreArchivedUrl}
         onRemoveArchivedUrl={handleRemoveArchivedUrl}
+        focusRowId={focusUrlRowId}
       />
 
       <OteSection urls={draft.urls ?? []} onChange={handleOteFeedChange} />

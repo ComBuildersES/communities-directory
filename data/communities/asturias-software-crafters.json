@@ -2,7 +2,7 @@
   "id": 41,
   "name": "Asturias Software Crafters",
   "status": "active",
-  "lastReviewed": "27/11/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -92,6 +92,10 @@
     {
       "url": "https://asturiascrafters.com/",
       "kind": "web"
+    },
+    {
+      "kind": "cfp",
+      "url": "https://saraos.tech/@asturias-software-crafters/cfp"
     }
   ],
   "thumbnailUrl": "images/asturias-software-crafters.webp",

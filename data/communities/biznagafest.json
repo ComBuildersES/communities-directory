@@ -2,7 +2,7 @@
   "id": 62,
   "name": "BiznagaFest",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -34,9 +34,6 @@
     },
     {
       "url": "https://www.youtube.com/@biznagafest"
-    },
-    {
-      "url": "https://www.meetup.com/es-ES/google-developer-group-malaga/#top"
     },
     {
       "kind": "ote",

@@ -32,6 +32,10 @@ export const URL_KINDS = [
   { kind: "web", labelKey: "communityModal.url.web", icon: "fas fa-globe", group: "community", hintKey: "contribution.urls.kindHint.web" },
   { kind: "linkAggregator", labelKey: "communityModal.url.linkAggregator", icon: "fas fa-link", group: "community", hintKey: "contribution.urls.kindHint.linkAggregator" },
   { kind: "github", labelKey: "communityModal.url.github", icon: "fab fa-github", group: "community" },
+  // Un solo canal para los cinco "quiero sumarme" de `openTo` (voluntariado, coorganizar,
+  // mentorías, sedes, patrocinio): quien publica cómo participar no hace cinco páginas, hace
+  // una. Cinco kinds serían cinco campos opcionales que nadie rellena.
+  { kind: "collaborate", labelKey: "communityModal.url.collaborate", icon: "fas fa-handshake-angle", group: "community", hintKey: "contribution.urls.kindHint.collaborate" },
   // Las plataformas concretas van **antes** que el genérico: con "Eventos" encabezando el
   // grupo, quien tiene un Meetup elegía el genérico por orden de aparición.
   { kind: "meetup", labelKey: "communityModal.url.meetup", icon: "fab fa-meetup", group: "events" },
@@ -40,6 +44,10 @@ export const URL_KINDS = [
   { kind: "eventsUrl", labelKey: "communityModal.url.events", icon: "fas fa-calendar-days", group: "events", hintKey: "contribution.urls.kindHint.eventsUrl" },
   { kind: "eventosWiki", labelKey: "communityModal.url.eventosWiki", icon: "fas fa-calendar-check", group: "events", hintKey: "contribution.urls.kindHint.eventosWiki" },
   { kind: "ote", labelKey: "communityModal.url.ote", icon: "fas fa-calendar-plus", group: "events", hintKey: "contribution.urls.kindHint.ote" },
+  // La convocatoria de ponentes va en Eventos porque es ahí donde la busca quien quiere
+  // hablar, aunque no sea un sitio donde la comunidad publique su agenda. Es la puerta
+  // **permanente**: el CFP de una edición concreta viaja en el feed OTE, con su plazo.
+  { kind: "cfp", labelKey: "communityModal.url.cfp", icon: "fas fa-bullhorn", group: "events", hintKey: "contribution.urls.kindHint.cfp" },
   { kind: "blog", labelKey: "communityModal.url.blog", icon: "fas fa-pen-nib", group: "content" },
   { kind: "rss", labelKey: "communityModal.url.rss", icon: "fas fa-rss", group: "content" },
   { kind: "forum", labelKey: "communityModal.url.forum", icon: "fas fa-comments", group: "content" },
@@ -117,6 +125,9 @@ const DOMAIN_KINDS = [
   [/(^|\.)(gdg\.community\.dev|community\.cncf\.io|sessionize\.com)$/, "eventsUrl"],
   [/(^|\.)eventos\.wiki$/, "eventosWiki"],
   [/(^|\.)groups\.google\.com$/, "mailingList"],
+  // `cfp` y `collaborate` no se infieren nunca, ni por dominio ni por path: un `forms.gle`
+  // puede ser cualquier cosa y un `/participa` en el dominio propio no es un contrato. Lo
+  // que los identifica es que alguien lo haya dicho.
 ];
 
 function hostnameOf(url) {
@@ -247,12 +258,20 @@ export function resolveUrlEntry(entry, translate) {
   const known = kind ? URL_KIND_BY_KEY[kind] : null;
   const t = typeof translate === "function" ? translate : (key) => key;
 
+  // `eventsUrl` es el cajón de "cualquier otra plataforma de eventos", así que su etiqueta
+  // genérica no dice **dónde** lleva el clic: ocho fichas enseñaban "Eventos" para
+  // gdg.community.dev, otras ocho para community.cncf.io y una para saraos.tech. El dominio
+  // sí lo dice, y es el mismo criterio que ya se aplica a un canal sin `kind` conocido.
+  const usesHostname = kind === "eventsUrl" && !explicitLabel && !isCalendarUrl(url);
+
   return {
     url,
     kind: known ? kind : null,
     // La etiqueta propia manda sobre la de la plataforma: quien escribe "DevFest Zaragoza"
     // quiere leer eso, no "Eventos".
-    label: explicitLabel || (known ? t(known.labelKey) : hostnameOf(url) || url),
+    label: explicitLabel
+      || (usesHostname ? hostnameOf(url) || t(known.labelKey) : null)
+      || (known ? t(known.labelKey) : hostnameOf(url) || url),
     icon: known ? known.icon : FALLBACK_ICON,
     group: known ? known.group : FALLBACK_GROUP,
     hasCustomLabel: Boolean(explicitLabel),

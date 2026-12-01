@@ -2,7 +2,7 @@
   "id": 226,
   "name": "Granada Tech",
   "status": "active",
-  "lastReviewed": "24/11/2026",
+  "lastReviewed": "01/12/2026",
   "communityType": "meta-community",
   "eventFormat": "hybrid",
   "locations": [
@@ -29,6 +29,10 @@
     "open-source"
   ],
   "targetAudience": [],
+  "openTo": [
+    "speakers",
+    "co-organisers"
+  ],
   "contactInfo": "info@granadatech.org",
   "communityUrl": "https://www.granadatech.org/",
   "urls": [
@@ -43,6 +47,10 @@
     },
     {
       "url": "https://calendar.google.com/calendar/ical/c1e9aa03275fcf80c962f69f120e0238e097b5baabbd9ebb75471fd072f176bf%40group.calendar.google.com/public/basic.ics"
+    },
+    {
+      "kind": "cfp",
+      "url": "https://forms.gle/6QobUa4YTXCnxiyq8"
     }
   ],
   "thumbnailUrl": "images/granada-tech.webp",

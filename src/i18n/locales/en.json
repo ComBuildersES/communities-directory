@@ -310,7 +310,7 @@
     "filterByAudience": "Filter by {{audience}}",
     "locations": {
       "presence": "In-person meetups in {{places}}",
-      "broadScope": "Reach: {{scope}}. If you are elsewhere, you can write to the organisers",
+      "broadScope": "If you are somewhere else, you can write to the organisers",
       "missing": {
         "online": "Online community: no physical venue.",
         "umbrella": "Umbrella organisation: in-person activity is run by its member communities.",
@@ -383,7 +383,9 @@
       "forum": "Forum",
       "meetup": "Meetup",
       "eventbrite": "Eventbrite",
-      "luma": "Luma"
+      "luma": "Luma",
+      "cfp": "Talk proposals",
+      "collaborate": "How to take part"
     },
     "urlGroup": {
       "community": "Community",
@@ -400,10 +402,7 @@
       "error": "Events could not be loaded.",
       "upcoming": "Upcoming events",
       "past": "Latest events",
-      "attribution": "Data from {{source}}",
-      "openReader": "Open OTE reader",
-      "aboutOte": "What is OTE?",
-      "feed": "Feed OTE",
+      "openReader": "Explore in OTE reader",
       "previous": "Previous event",
       "next": "Next event",
       "carousel": "carousel",
@@ -428,11 +427,45 @@
             "no": "accommodation not covered"
           }
         }
-      }
+      },
+      "viaSource": "via {{source}}",
+      "poweredByOte": "with OTE",
+      "oteTooltip": "Open Tech Events: an open format for publishing events once so any calendar, directory or bot can read them. This agenda is kept by the community itself, not by the directory.",
+      "addToCalendar": "Add to calendar",
+      "addToGoogle": "Google Calendar",
+      "addToIcs": "Download .ics",
+      "scopeEvent": "This event",
+      "scopeFeed": "Their whole agenda",
+      "scopeFeedNamed": "{{community}}'s whole agenda",
+      "subscribeGoogle": "Subscribe in Google Calendar",
+      "subscribeWebcal": "Subscribe (Apple, Outlook…)"
     },
     "pendingReviewTitle": "Community pending review",
     "pendingReviewBody": "This community's tagging — topics, links, status — was filled in by a semi-automated pass and no person has checked it yet. It may be incomplete or out of date.",
-    "pendingReviewCta": "Review this community"
+    "pendingReviewCta": "Review this community",
+    "identity": {
+      "scope": "{{scope}} scope",
+      "places": "in {{places}}",
+      "langs": "in {{langs}}"
+    },
+    "fichaGaps": {
+      "body": "Missing: {{missing}}.",
+      "action": "Filling it in takes five minutes",
+      "item": {
+        "description": "the description",
+        "tags": "the topics",
+        "audience": "who it is for",
+        "openTo": "whether they accept help"
+      }
+    },
+    "aboutTitle": "What it is about",
+    "aboutRow": {
+      "tags": "Topics",
+      "audience": "For",
+      "openTo": "Open to"
+    },
+    "linksTitle": "Where to find them",
+    "eventsChannels": "Agenda available on"
   },
   "map": {
     "showMap": "Show map",
@@ -554,7 +587,9 @@
         "eventsUrl": "Another platform: Sessionize, community.cncf.io, gdg.community.dev…",
         "eventosWiki": "Your page on eventos.wiki",
         "ote": "Open events feed (Open Tech Events)",
-        "mailingList": "Mailing list or Google group"
+        "mailingList": "Mailing list or Google group",
+        "cfp": "Where talk proposals are submitted. Only if it holds between editions: a single edition call for papers belongs in the events feed, with its deadline.",
+        "collaborate": "The page explaining how to join in (volunteering, co-organising, mentoring, venues, sponsorship). Not your website."
       }
     },
     "urlHelp": {
@@ -1362,6 +1397,19 @@
     },
     "add": "Add an option…",
     "allAdded": "All options added",
-    "remove": "Remove {{option}}"
+    "remove": "Remove {{option}}",
+    "channelPrompt": {
+      "cfp": "You ticked \"{{options}}\". Is there a place where talks are proposed? Publishing it saves people the \"so where?\".",
+      "cfpWithFeed": "You ticked \"{{options}}\". If you open a call per edition, your events feed already publishes that with its deadline. This link is only for a permanent door: a form or a Sessionize that stays up between events.",
+      "collaborate": "You ticked \"{{options}}\". If you have a page explaining how to join in, add it: whoever wants to help then does not have to write just to ask where.",
+      "action": "Add that link",
+      "optional": "Optional: if it is handled over the chat group or by email, leave it blank."
+    },
+    "contactGap": "They declare this, but do not publish how to reach them about it. Ask through their channels.",
+    "channelLink": {
+      "cfp": "Propose a talk",
+      "collaborate": "How to take part"
+    },
+    "filterBadge": "{{description}} Click to filter communities open to this."
   }
 }

@@ -281,3 +281,23 @@ export function provinceIdsFromLocationRows(rows) {
   }
   return ids;
 }
+
+/**
+ * Qué parte de la frase de presencia de la cabecera merece pintarse.
+ *
+ * La frase repetía literalmente los badges que tiene justo encima: con **una sola sede**,
+ * "Encuentros presenciales en Oviedo/Gijón (Asturias) · Alcance: Autonómico" dice lo mismo
+ * que los badges `Presencial`, `Oviedo/Gijón (Asturias)` y `Autonómico`. Lo único que añade
+ * es la coletilla del ámbito ("si estás en otra zona, puedes escribir a la organización"),
+ * que no está en ningún badge.
+ *
+ * Con **varias sedes** la frase sí trabaja: los badges las pintan sueltas y la frase las
+ * enumera de corrido, que es como se lee "dónde puedo ir".
+ */
+export function resolveHeaderPresenceLine({ locationCount = 0, geographicScope = null, broadScopes } = {}) {
+  const isBroad = Boolean(broadScopes?.has?.(geographicScope));
+  const showsPlaces = locationCount > 1;
+  const showsScope = locationCount > 0 && isBroad;
+  if (!showsPlaces && !showsScope) return null;
+  return { showsPlaces, showsScope };
+}

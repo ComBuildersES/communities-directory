@@ -310,6 +310,7 @@ Rules that matter:
 - "locations" is an array of the cities where the community meets in person on a regular basis, main one first, one city per entry (e.g. ["Barcelona", "Madrid"]). Names only, no coordinates. Use [] for an online-only community. "geographicScope" is the territory served. They are different.
 - "shortDescription": one or two sentences in the community own language. "shortDescriptionI18n" holds that SAME text translated, keyed by language code: always "en", plus "es" when the canonical text is not Spanish.
 - "urls" only takes the platform keys listed in the schema. Meetup, Eventbrite and Luma have their own keys ("meetup", "eventbrite", "luma"); "eventsUrl" is for any other events platform.
+- "collaborate" is a page on how to take part (get involved, volunteer, sponsor, host) -- not the plain homepage, which is "web". "cfp" is where talk proposals are sent, and only if it holds between editions: a single-edition call ("CFP 2026") belongs to the event, not here.
 - Set "matchesAllTags" (or "matchesAllAudience") to true only for a genuinely generalist community, and leave its array empty in that case.
 - Fill "urls" with the channels you found, each under its own key.
 - Leave out any field you cannot establish. Do not guess, and do not invent contact emails or URLs.
@@ -337,6 +338,7 @@ Reglas que importan:
 - "locations" es un array con las ciudades donde la comunidad se reúne en persona de forma habitual, la principal primero y una ciudad por elemento (p. ej. ["Barcelona", "Madrid"]). Solo nombres, sin coordenadas. Usa [] si es solo online. "geographicScope" es el territorio al que da servicio. No son lo mismo.
 - "shortDescription": una o dos frases en el idioma de la comunidad. En "shortDescriptionI18n" va ese MISMO texto traducido, por código de idioma: siempre "en", y "es" si el canónico no está en castellano.
 - "urls" solo admite las claves de plataforma del esquema. Meetup, Eventbrite y Luma tienen clave propia ("meetup", "eventbrite", "luma"); "eventsUrl" es para cualquier otra plataforma de eventos.
+- "collaborate" es la página de cómo participar (colabora, voluntariado, patrocinio, cesión de espacio), no la web a secas, que es "web". "cfp" es dónde se envían propuestas de charla, y solo si vale entre ediciones: el CFP de una edición ("CFP 2026") es del evento, no va aquí.
 - Pon "matchesAllTags" (o "matchesAllAudience") a true solo si la comunidad es realmente generalista, y en ese caso deja su array vacío.
 - Rellena "urls" con los canales que hayas encontrado, cada uno en su clave.
 - Omite cualquier campo que no puedas establecer. No adivines, y no te inventes correos ni URLs.

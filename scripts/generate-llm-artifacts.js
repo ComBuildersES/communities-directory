@@ -308,7 +308,10 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
           '(joint activities between communities), co-organisers (ongoing organising roles), ' +
           'speakers (talks or workshops), sponsors (financial or in-kind support), venues ' +
           '(event spaces), or mentors (mentoring programmes). Not urgent recruitment. ' +
-          'Empty or absent means unknown, never refusal. Populate only with explicit evidence.',
+          'Empty or absent means unknown, never refusal. Populate only with explicit evidence. ' +
+          'It says what they accept, not where to apply: for that read the `cfp` and ' +
+          '`collaborate` entries in `urls`, and when neither is there nor an email nor a chat ' +
+          'channel, the record declares the openness without publishing any way in.',
       },
       targetAudience: {
         type: 'array',
@@ -342,8 +345,16 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
           'locate a channel by its URL, not by `kind` alone; it is present when the domain ' +
           'cannot say it (`blog`, `rss`, `forum`, `mailingList`, `ote`, `mastodon`) or when it ' +
           'contradicts it. Several entries may share a `kind`: a group with its Meetup plus its ' +
-          'own annual event are both `eventsUrl`, told apart by `label`. There is no ' +
-          'per-platform key for event sites (Meetup/Eventbrite/Luma are all `eventsUrl`).',
+          'own annual event are both `eventsUrl`, told apart by `label`. Meetup, Eventbrite ' +
+          'and Luma have keys of their own, so to find where a community publishes events you ' +
+          'must read the whole family, not one key. Two kinds answer "how do I take part?" ' +
+          'rather than "what do they publish?": `collaborate` is the page explaining how to ' +
+          'join in (volunteering, co-organising, mentoring, venues, sponsorship) and `cfp` is ' +
+          'where talk proposals are sent. Both are permanent doors and neither is ever ' +
+          'inferred from a domain: a single-edition call for papers is not here, it travels in ' +
+          'the event\'s own OTE feed with its deadline. They are the counterpart to `openTo`, ' +
+          'which says what a community accepts but not where to apply; each can exist without ' +
+          'the other.',
         items: {
           type: 'object',
           required: ['url'],

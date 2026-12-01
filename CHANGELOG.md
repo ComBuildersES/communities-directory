@@ -5,6 +5,10 @@ Se organiza por mes y por tipo de cambio.
 
 ## 2026-12
 
+### Features
+
+- 2026-12-01 `904bb4a` apertura con su canal, orden por intención y eventos accionables
+
 ### Data
 
 - 2026-12-01 `16f8b00` [Añadida Drupal Iberia](https://directory.communitybuilders.dev/?community=675) ([PR #560](https://github.com/ComBuildersES/communities-directory/pull/560))

@@ -1,3 +1,5 @@
+import { inferKindFromUrl, toUrlEntries } from './communityUrls.js';
+
 /** Disponibilidad declarada, nunca inferida. Vacío o ausente significa «sin información». */
 export const OPEN_TO_OPTIONS = [
   'speakers', 'co-organisers', 'mentors', 'volunteers', 'venues', 'collaborations', 'sponsors',
@@ -34,4 +36,132 @@ export function countOpenToOptions(communities) {
     for (const option of normalizeOpenTo(community.openTo)) counts[option] += 1;
   }
   return counts;
+}
+
+/**
+ * El canal que responde "¿y cómo me apunto?" para cada cosa que `openTo` declara.
+ *
+ * Marcar "aceptamos voluntariado" sin decir por dónde es una promesa sin puerta, y hoy le
+ * pasa a la mitad del directorio: 219 de las 414 activas no publican ni correo ni grupo de
+ * chat, así que lo único que queda es un DM de Instagram.
+ *
+ * Son **dos** canales, no siete. Lo que separa a `speakers` del resto no es que tenga
+ * plataformas (Sessionize, saraos): es que es un **trámite** —propuesta asíncrona, con plazo
+ * y selección—, mientras que sumarse como voluntaria o a coorganizar es una conversación, y
+ * una conversación no tiene URL de solicitud: tiene un canal. Los otros cinco comparten
+ * `collaborate` porque comparten destino.
+ */
+export const OPEN_TO_CHANNEL_KIND = {
+  speakers: 'cfp',
+  volunteers: 'collaborate',
+  'co-organisers': 'collaborate',
+  mentors: 'collaborate',
+  venues: 'collaborate',
+  sponsors: 'collaborate',
+  collaborations: 'collaborate',
+};
+
+/** Orden en el que se sugieren los canales; `cfp` primero por ser el más accionable. */
+const CHANNEL_KIND_ORDER = ['cfp', 'collaborate'];
+
+/**
+ * Canales de contacto directo: donde alguien puede preguntar y esperar respuesta.
+ *
+ * Las redes sociales **no** están. Un DM de Instagram es por donde se acaba preguntando
+ * cuando no hay nada mejor, no una puerta que la comunidad haya abierto a propósito; contarlo
+ * como contacto haría que el aviso no saltara nunca y el hueco seguiría invisible.
+ */
+const DIRECT_CONTACT_KINDS = ['telegram', 'discord', 'whatsapp', 'slack', 'forum', 'mailingList'];
+
+/**
+ * Los `kind` presentes en `urls`, venga como venga.
+ *
+ * Cuenta una fila cuyo `kind` esté declarado **aunque la URL esté vacía**: en el formulario,
+ * la fila recién creada por el aviso es la respuesta al aviso, y seguir dando la lata
+ * mientras se teclea la URL es dar la lata por haber hecho caso.
+ */
+function declaredKinds(urls) {
+  const rows = Array.isArray(urls) ? urls : toUrlEntries(urls);
+  const kinds = new Set();
+  for (const row of rows) {
+    const isEntry = row && typeof row === 'object';
+    const explicit = isEntry && typeof row.kind === 'string' ? row.kind.trim() : '';
+    const url = isEntry ? row.url : row;
+    const kind = explicit || inferKindFromUrl(url);
+    if (kind) kinds.add(kind);
+  }
+  return kinds;
+}
+
+/**
+ * Qué canal falta para lo que la ficha declara, agrupado por canal.
+ *
+ * Devuelve `[{ kind, options }]` y `[]` cuando no falta nada. Agrupado porque el formulario
+ * enseña **un** aviso: siete casillas con un aviso cada una son un formulario que regaña.
+ */
+export function resolveOpenToChannelGaps({ openTo = [], urls = [] } = {}) {
+  const declared = normalizeOpenTo(openTo);
+  if (declared.length === 0) return [];
+
+  const present = declaredKinds(urls);
+  const byKind = new Map();
+  for (const option of declared) {
+    const kind = OPEN_TO_CHANNEL_KIND[option];
+    if (!kind || present.has(kind)) continue;
+    if (!byKind.has(kind)) byKind.set(kind, []);
+    byKind.get(kind).push(option);
+  }
+
+  return CHANNEL_KIND_ORDER
+    .filter((kind) => byKind.has(kind))
+    .map((kind) => ({ kind, options: byKind.get(kind) }));
+}
+
+/**
+ * Los canales accionables de la ficha para lo que declara en `openTo`.
+ *
+ * Son **como mucho dos**, nunca uno por opción: los cinco "quiero sumarme" comparten
+ * `collaborate`, así que un enlace por badge llevaría tres veces a la misma URL y el clic
+ * mentiría sobre su especificidad.
+ *
+ * Existe porque el enlace está enterrado en el desplegable de un grupo de canales, bajo el
+ * nombre del cajón ("Comunidad", "Eventos") y no del destino. Es lo accionable para quien
+ * está leyendo **esta** ficha, así que se saca aparte; los badges siguen filtrando el
+ * directorio, como los otros siete del modal.
+ *
+ * Con un `kind` repetido gana el primero, igual que `toLegacyUrlMap`: el enlace es uno.
+ */
+export function resolveOpenToChannelLinks({ openTo = [], urls = [] } = {}) {
+  const declared = normalizeOpenTo(openTo);
+  if (declared.length === 0) return [];
+
+  const wanted = new Set(declared.map((option) => OPEN_TO_CHANNEL_KIND[option]).filter(Boolean));
+  const byKind = new Map();
+  for (const entry of toUrlEntries(urls)) {
+    const kind = entry.kind || inferKindFromUrl(entry.url);
+    if (!kind || !wanted.has(kind) || byKind.has(kind)) continue;
+    byKind.set(kind, entry.url);
+  }
+
+  return CHANNEL_KIND_ORDER
+    .filter((kind) => byKind.has(kind))
+    .map((kind) => ({ kind, url: byKind.get(kind) }));
+}
+
+/**
+ * ¿La ficha declara disponibilidad sin publicar **ninguna** forma de contactar?
+ *
+ * Es lo que la ficha dice en voz alta, igual que `resolveMissingLocationReason` con
+ * `locations: []`: un hueco invisible no lo arregla nadie, y afirmar que aceptan voluntariado
+ * sin decir por dónde hace perder el tiempo a quien se lo cree. No basta con que falte el
+ * canal específico —un correo o un Telegram sirven para preguntar—, así que esto solo salta
+ * cuando no hay absolutamente nada.
+ */
+export function hasOpenToContactGap({ openTo = [], urls = [], contactInfo = '' } = {}) {
+  if (normalizeOpenTo(openTo).length === 0) return false;
+  if (typeof contactInfo === 'string' && contactInfo.trim()) return false;
+
+  const present = declaredKinds(urls);
+  if (present.has('cfp') || present.has('collaborate')) return false;
+  return !DIRECT_CONTACT_KINDS.some((kind) => present.has(kind));
 }
