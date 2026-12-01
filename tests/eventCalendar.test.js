@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildEventDetailsText,
   buildEventIcs,
   buildFeedCalendarUrls,
   buildGoogleCalendarDates,
@@ -211,11 +212,11 @@ describe('buildGoogleCalendarUrl', () => {
     expect(url.searchParams.has('ctz')).toBe(false);
   });
 
-  it('cae a la URL del evento como detalle cuando no hay descripción', () => {
+  it('lleva la URL del evento en los detalles cuando no hay descripción', () => {
     const url = new URL(buildGoogleCalendarUrl({
       name: 'Quedada', startDate: '2026-10-16', url: 'https://x.org/quedada',
     }));
-    expect(url.searchParams.get('details')).toBe('https://x.org/quedada');
+    expect(url.searchParams.get('details')).toBe('Event: https://x.org/quedada');
   });
 
   it('es null cuando el evento no da para una cita', () => {
@@ -256,5 +257,188 @@ describe('buildFeedCalendarUrls', () => {
     expect(buildFeedCalendarUrls('no soy una url')).toBeNull();
     expect(buildFeedCalendarUrls('javascript:alert(1)')).toBeNull();
     expect(buildFeedCalendarUrls(null)).toBeNull();
+  });
+});
+
+/*
+  El idioma de la ficha tiene que llegar al calendario: si estoy leyendo el directorio en
+  inglés y la comunidad publica la traducción, la cita no puede caer en castellano. Lo que
+  no esté traducido se queda en su idioma, marcado con `LANGUAGE`, que es lo mismo que hace
+  el conversor oficial de OTE.
+*/
+describe('idioma del evento en el calendario', () => {
+  const event = {
+    id: 'https://devfest.example/2026',
+    name: 'DevFest Levante',
+    description: 'Dos días, tres tracks: cloud, IA y web.',
+    textLanguage: 'es',
+    translations: { en: { description: 'Two days, three tracks: cloud, AI and web.' } },
+    startDate: '2026-10-16',
+    location: { venue: 'Alicante' },
+  };
+
+  it('el ICS usa la traducción del locale y marca el idioma de cada texto', () => {
+    const ics = buildEventIcs(event, { now: NOW, locale: 'en' });
+    expect(ics).toContain('DESCRIPTION;LANGUAGE=en:Two days\\, three tracks: cloud\\, AI and web.');
+    // El nombre no está traducido: se queda en castellano, pero dicho en voz alta.
+    expect(ics).toContain('SUMMARY;LANGUAGE=es:DevFest Levante');
+  });
+
+  it('en el idioma del canónico no inventa traducción', () => {
+    const ics = buildEventIcs(event, { now: NOW, locale: 'es' });
+    expect(ics).toContain('DESCRIPTION;LANGUAGE=es:Dos días');
+  });
+
+  it('un locale con región aprovecha la traducción del idioma', () => {
+    const ics = buildEventIcs(event, { now: NOW, locale: 'en-GB' });
+    expect(ics).toContain('DESCRIPTION;LANGUAGE=en:Two days');
+  });
+
+  // Sin `textLanguage` no hay nada que declarar: emitir `LANGUAGE` sería adivinarlo.
+  it('omite LANGUAGE cuando el feed no dice en qué idioma escribe', () => {
+    const ics = buildEventIcs({ name: 'Quedada', startDate: '2026-10-16' }, { now: NOW, locale: 'en' });
+    expect(ics).toContain('SUMMARY:Quedada');
+    expect(ics).not.toContain('LANGUAGE');
+  });
+
+  // El mismo evento añadido desde /es/ y desde /en/ es **una** cita, no dos.
+  it('el UID no cambia con el idioma', () => {
+    const anonymous = { ...event, id: undefined, url: undefined, translations: { en: { name: 'Levante DevFest' } } };
+    expect(buildEventIcs(anonymous, { now: NOW, locale: 'en' })).toContain('UID:20261016-DevFest Levante');
+  });
+
+  it('Google recibe el texto traducido', () => {
+    const url = new URL(buildGoogleCalendarUrl(event, { locale: 'en' }));
+    expect(url.searchParams.get('details')).toBe('Two days, three tracks: cloud, AI and web.');
+    expect(url.searchParams.get('text')).toBe('DevFest Levante');
+  });
+
+  it('el nombre del fichero sale del nombre traducido', () => {
+    expect(buildEventIcsFilename(
+      { name: 'Quedada', textLanguage: 'es', translations: { en: { name: 'Meetup' } } },
+      'en',
+    )).toBe('meetup.ics');
+  });
+
+  // El conversor usa las traducciones del feed cuando las haya y deja el resto en su idioma:
+  // es la misma promesa que `resolveOteText` cumple aquí con cada evento suelto.
+  it('la agenda entera se convierte en el idioma activo', () => {
+    const urls = buildFeedCalendarUrls('https://communitybuilders.dev/events/feed.json', { locale: 'en' });
+    expect(urls.ics).toBe(
+      'https://convert.opentechevents.org/ics?feed=https%3A%2F%2Fcommunitybuilders.dev%2Fevents%2Ffeed.json&lang=en'
+    );
+    expect(urls.webcal).toBe(urls.ics.replace('https:', 'webcal:'));
+    expect(new URL(urls.google).searchParams.get('cid')).toBe(urls.webcal);
+  });
+
+  it('sin locale el conversor no recibe lang', () => {
+    expect(buildFeedCalendarUrls('https://x.org/feed.json').ics).not.toContain('lang=');
+  });
+});
+
+/*
+  Lo que se añade desde "este evento" tenía que llevar lo mismo que la agenda entera que
+  convierte OTE. Le faltaba casi todo: la URL del evento no viajaba a Google en cuanto había
+  descripción (y en esa plantilla no hay campo donde ponerla, así que se perdía), y el .ics
+  no decía ni dónde cae en el mapa ni si la fecha está en el aire.
+*/
+describe('un evento tan completo como la agenda entera', () => {
+  const event = {
+    id: 'https://lechazoconf.com/2027',
+    name: 'LechazoConf 2027',
+    description: 'Un fracaso y un éxito.',
+    url: 'https://lechazoconf.com/',
+    startDate: '2027-05-29',
+    timezone: 'Europe/Madrid',
+    status: 'tentative',
+    updatedAt: '2026-11-23T12:23:18+00:00',
+    location: {
+      venue: 'Palacio de Congresos Conde Ansúrez',
+      address: { locality: 'Valladolid', country: 'ES' },
+      geo: { lat: 41.652251, lon: -4.728562 },
+    },
+    tags: ['Web', 'PHP'],
+    organizers: [{ name: 'LechazoConf' }, { name: 'VLCTechHub' }],
+    cfp: { url: 'https://cfp.lechazoconf.com/', closesAt: '2027-02-01T23:59:59+01:00' },
+  };
+
+  const labels = { eventUrl: 'Evento', cfp: 'Convocatoria de ponencias', cfpDeadline: 'cierra el {{date}}' };
+
+  it('el ICS emite sitio, mapa, estado, etiquetas, organización y CFP', () => {
+    const ics = buildEventIcs(event, { now: NOW });
+
+    expect(ics).toContain('LOCATION:Palacio de Congresos Conde Ansúrez');
+    expect(ics).toContain('GEO:41.652251;-4.728562');
+    expect(ics).toContain('STATUS:TENTATIVE');
+    expect(ics).toContain('URL:https://lechazoconf.com/');
+    expect(ics).toContain('CATEGORIES:Web,PHP');
+    expect(ics).toContain('X-OTE-ORGANIZER:LechazoConf');
+    expect(ics).toContain('X-OTE-ORGANIZER:VLCTechHub');
+    expect(ics).toContain('X-OTE-CFP-URL:https://cfp.lechazoconf.com/');
+    expect(ics).toContain('LAST-MODIFIED:20261123T122318Z');
+  });
+
+  // En el .ics `URL` y `X-OTE-CFP-URL` son propiedades de verdad: repetirlas en el texto es
+  // enseñar dos veces el mismo enlace a quien ya lo tiene pinchable.
+  it('el ICS no repite los enlaces dentro de la descripción', () => {
+    expect(buildEventIcs(event, { now: NOW })).toContain('DESCRIPTION:Un fracaso y un éxito.');
+  });
+
+  // Un `CONFIRMED` de oficio afirmaría en el calendario de alguien algo que nadie ha dicho.
+  it('sin status declarado no emite STATUS', () => {
+    expect(buildEventIcs({ ...event, status: undefined }, { now: NOW })).not.toContain('STATUS:');
+  });
+
+  it('rescheduled reafirma la fecha; postponed la pone en duda', () => {
+    expect(buildEventIcs({ ...event, status: 'rescheduled' }, { now: NOW })).toContain('STATUS:CONFIRMED');
+    expect(buildEventIcs({ ...event, status: 'postponed' }, { now: NOW })).toContain('STATUS:TENTATIVE');
+  });
+
+  // Sin sede, un evento presencial con ciudad llegaba al calendario sin sitio ninguno.
+  it('cae a la dirección cuando el feed no da sede', () => {
+    const ics = buildEventIcs({ ...event, location: { ...event.location, venue: undefined } }, { now: NOW });
+    expect(ics).toContain('LOCATION:Valladolid\\, ES');
+  });
+
+  it('no se inventa un GEO a medias', () => {
+    const half = { ...event, location: { ...event.location, geo: { lat: 41.65 } } };
+    expect(buildEventIcs(half, { now: NOW })).not.toContain('GEO:');
+  });
+
+  // El bug: con descripción, el enlace al evento no llegaba a Google por ninguna vía.
+  it('Google recibe descripción, URL del evento y convocatoria en los detalles', () => {
+    const details = new URL(buildGoogleCalendarUrl(event, { locale: 'es', labels })).searchParams.get('details');
+
+    expect(details).toContain('Un fracaso y un éxito.');
+    expect(details).toContain('Evento: https://lechazoconf.com/');
+    expect(details).toContain('Convocatoria de ponencias: https://cfp.lechazoconf.com/ (cierra el 2027-02-01)');
+  });
+});
+
+describe('buildEventDetailsText', () => {
+  it('separa la prosa de la comunidad de los enlaces', () => {
+    expect(buildEventDetailsText(
+      { description: 'Hola', url: 'https://x.org/' },
+      { labels: { eventUrl: 'Evento' } },
+    )).toBe('Hola\n\nEvento: https://x.org/');
+  });
+
+  // El plazo es un instante con offset en OTE, pero se enseña como día: es la precisión que
+  // declaran los feeds, y una hora exacta en un paréntesis no la lee nadie.
+  it('el plazo del CFP se queda en el día', () => {
+    expect(buildEventDetailsText(
+      { cfp: { url: 'https://cfp.x.org/', closesAt: '2027-02-01T23:59:59+01:00' } },
+      { labels: { cfp: 'CFP', cfpDeadline: 'cierra el {{date}}' } },
+    )).toBe('CFP: https://cfp.x.org/ (cierra el 2027-02-01)');
+  });
+
+  it('sin plazo no abre un paréntesis vacío', () => {
+    expect(buildEventDetailsText({ cfp: { url: 'https://cfp.x.org/' } }, { labels: { cfp: 'CFP' } }))
+      .toBe('CFP: https://cfp.x.org/');
+  });
+
+  it('es null cuando no hay nada que contar', () => {
+    expect(buildEventDetailsText({ name: 'Quedada' })).toBeNull();
+    expect(buildEventDetailsText(null)).toBeNull();
   });
 });

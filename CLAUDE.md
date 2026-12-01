@@ -718,6 +718,43 @@ publican eventos sin feed.
   lleva a la especificación sin gastar una línea.
 - **El enlace al feed desaparece**: ya está en el desplegable de canales de la propia ficha.
   Repetirlo era un enlace más de vocabulario interno en la zona de más tráfico.
+- **Cada destino recibe el dato en el campo que tiene.** El `.ics` emite propiedades de
+  verdad (`LOCATION`, `GEO`, `STATUS`, `URL`, `CATEGORIES`, `LAST-MODIFIED`, y
+  `X-OTE-ORGANIZER` / `X-OTE-CFP-URL` fuera del vocabulario de RFC 5545, como el conversor:
+  `ORGANIZER` exige un correo que el feed no da). La plantilla de Google tiene **cuatro
+  parámetros** —`text`, `dates`, `location`, `details`— y nada más, así que la URL del evento
+  y el CFP van **dentro de los detalles** (`buildEventDetailsText`, pura y con test): era un
+  bug, porque con descripción el enlace al evento no llegaba a Google por ninguna vía. En el
+  `.ics` esos enlaces **no** se repiten en el texto: ya son propiedades pinchables.
+  - `STATUS` sólo si el feed lo declara: iCalendar tiene tres estados y OTE seis, y un
+    `CONFIRMED` de oficio afirmaría en el calendario de alguien algo que nadie ha dicho.
+    `tentative`/`postponed` → `TENTATIVE`; `rescheduled` → `CONFIRMED`, porque su fecha ya es
+    la nueva.
+  - `LOCATION` cae a la dirección (`locality, region, country`) cuando no hay sede, y sólo
+    después a la URL en línea: antes, un evento presencial con ciudad pero sin sede llegaba
+    al calendario sin sitio ninguno.
+  - Las etiquetas del feed van a `CATEGORIES` **tal cual**: mapearlas a `tags.json` es lo que
+    el directorio hace con sus comunidades, no con los eventos de nadie.
+  - Las etiquetas de los detalles (`oteEvents.details.*`) las pasa la ficha: `eventCalendar.js`
+    es lógica pura y no conoce i18next.
+- **Lo que se añade al calendario va en el idioma en que se está leyendo el directorio.**
+  OTE separa los dos ejes igual que `shortDescriptionI18n`: el documento declara su
+  `textLanguage` y publica traducciones en `translations[tag]`. `src/lib/oteText.js`
+  (`resolveOteText`, pura y con test) resuelve **campo a campo**, no por evento: la spec
+  permite traducir la descripción y dejar el nombre tal cual —una marca propia no se
+  traduce—, así que un idioma por evento mentiría en la mitad de los casos. El tag se
+  empareja exacto y luego por idioma (`en-GB` sirve a quien lee en `en`): rechazarlo por la
+  región dejaría sin usar una traducción publicada.
+  - El idioma **viaja con el valor**, y el ICS lo emite como `LANGUAGE` de RFC 5545. Es el
+    caso que justifica todo: un campo sin traducir entra en una cita que el resto del
+    calendario lee en otro idioma, y sin marca el lector de pantalla lo pronuncia mal. Sin
+    `textLanguage` no se emite nada: adivinarlo es peor.
+  - El **UID lleva el nombre canónico**. Con el traducido, el mismo evento añadido desde
+    `/es/` y desde `/en/` serían dos citas distintas en el calendario de la misma persona.
+  - La agenda entera la traduce el conversor con `&lang=<locale>`
+    (`convert.opentechevents.org`), que hace lo mismo: usa lo que el feed traduzca y deja el
+    resto en su idioma. Ese `lang` viaja **dentro** de la URL `webcal:`, así que también
+    llega al `cid` de Google.
 - **Añadir al calendario** (`src/lib/eventCalendar.js`) es lo que quiere quien acaba de leer
   una fecha, y es lo que OTE promete al mapear sobre iCalendar: la conversión traduce, no
   inventa. Se genera **en el navegador**; un conversor externo haría lo mismo a cambio de

@@ -438,7 +438,12 @@
       "scopeFeed": "Toda su agenda",
       "scopeFeedNamed": "Toda la agenda de {{community}}",
       "subscribeGoogle": "Suscribirse en Google Calendar",
-      "subscribeWebcal": "Suscribirse (Apple, Outlook…)"
+      "subscribeWebcal": "Suscribirse (Apple, Outlook…)",
+      "details": {
+        "eventUrl": "Evento",
+        "cfp": "Convocatoria de ponencias",
+        "cfpDeadline": "cierra el {{date}}"
+      }
     },
     "pendingReviewTitle": "Comunidad pendiente de revisión",
     "pendingReviewBody": "El etiquetado de esta comunidad —temáticas, enlaces, estado— lo puso un proceso semiautomático y todavía no lo ha repasado ninguna persona. Puede estar incompleto o desactualizado.",

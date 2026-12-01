@@ -7,6 +7,7 @@ import {
   buildFeedCalendarUrls,
   buildGoogleCalendarUrl,
 } from "../../lib/eventCalendar.js";
+import { resolveOteText } from "../../lib/oteText.js";
 import {
   buildOteReaderUrl,
   fetchOteFeed,
@@ -19,6 +20,15 @@ import {
 } from "./oteEvents.js";
 
 const OTE_ABOUT_URL = "https://opentechevents.org/";
+
+/** El `lang` del elemento, sólo si el texto no está en el idioma de la página. */
+function textLang(resolved, locale) {
+  const lang = resolved?.lang;
+  if (!lang) return undefined;
+  return lang.toLowerCase().split("-")[0] === String(locale ?? "").toLowerCase().split("-")[0]
+    ? undefined
+    : lang;
+}
 
 /** Feed de la comunidad; si no admite CORS, quedan disponibles sus enlaces. */
 export function OteEvents({ feedUrl, communityName }) {
@@ -71,9 +81,28 @@ export function OteEvents({ feedUrl, communityName }) {
   const place = event ? getEventLocationLabel(event) : null;
   const dateNoteKey = event ? resolveEventDateNoteKey(event) : null;
   const cfp = event ? resolveCfpState(event) : null;
-  const icsHref = event ? buildEventIcsHref(event) : null;
-  const googleUrl = event ? buildGoogleCalendarUrl(event) : null;
-  const feedCalendar = buildFeedCalendarUrls(feedUrl);
+  /*
+    El locale activo viaja a todo lo que lleva texto del feed: lo que la comunidad haya
+    traducido se enseña y se añade al calendario en el idioma en que se está leyendo el
+    directorio, y lo que no, se queda en el suyo marcado con su idioma.
+  */
+  const locale = i18n.resolvedLanguage;
+  const eventName = event ? resolveOteText(event, "name", locale) : null;
+  const icsHref = event ? buildEventIcsHref(event, { locale }) : null;
+  /*
+    La plantilla de Google sólo tiene `text`, `dates`, `location` y `details`: la URL del
+    evento y el CFP no tienen campo propio y viajan dentro de los detalles. Las etiquetas
+    las pone la ficha porque `eventCalendar.js` es lógica pura y no conoce i18next.
+  */
+  const googleUrl = event ? buildGoogleCalendarUrl(event, {
+    locale,
+    labels: {
+      eventUrl: t("communityModal.oteEvents.details.eventUrl"),
+      cfp: t("communityModal.oteEvents.details.cfp"),
+      cfpDeadline: t("communityModal.oteEvents.details.cfpDeadline"),
+    },
+  }) : null;
+  const feedCalendar = buildFeedCalendarUrls(feedUrl, { locale });
   const title = t(`communityModal.oteEvents.${events.length ? (upcoming ? 'upcoming' : 'past') : 'title'}`);
   const move = (direction) => setActiveIndex(Math.max(0, Math.min(events.length - 1, index + direction)));
 
@@ -139,9 +168,12 @@ export function OteEvents({ feedUrl, communityName }) {
             donde toca en vez de recortarse.
           */}
           <p className="community-modal-ote-line">
+            {/* `lang` sólo cuando el texto no está en el idioma de la página: un nombre en
+                castellano dentro de /en/ sin marcar lo destroza un lector de pantalla. */}
             {event.url
-              ? <a className="community-modal-ote-name" href={event.url} target="_blank" rel="noopener noreferrer">{event.name}</a>
-              : <span className="community-modal-ote-name">{event.name}</span>}
+              ? <a className="community-modal-ote-name" href={event.url} target="_blank" rel="noopener noreferrer"
+                  lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</a>
+              : <span className="community-modal-ote-name" lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</span>}
             <time className="community-modal-ote-date" dateTime={event.startDate}>
               {formatEventDate(event.startsAt, i18n.resolvedLanguage)}
             </time>
@@ -215,7 +247,7 @@ export function OteEvents({ feedUrl, communityName }) {
                     </a>
                   )}
                   {icsHref && (
-                    <a href={icsHref} download={buildEventIcsFilename(event)}
+                    <a href={icsHref} download={buildEventIcsFilename(event, locale)}
                       className="community-modal-url-dropdown-item" onClick={() => setIsAddOpen(false)}>
                       <i className="fas fa-file-arrow-down" aria-hidden="true"></i>
                       <span>{t("communityModal.oteEvents.addToIcs")}</span>

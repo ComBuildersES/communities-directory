@@ -11,6 +11,8 @@
  * tercero qué evento le interesa a quien mira la ficha.
  */
 
+import { resolveOteText } from "./oteText.js";
+
 /** Las fechas OTE son hora local del evento, con o sin hora (`2026-06-11T18:30`, `2026-10-16`). */
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const HAS_OFFSET = /(Z|[+-]\d{2}:?\d{2})$/;
@@ -127,11 +129,106 @@ export function foldIcsLine(line) {
   return parts.join("\r\n ");
 }
 
+/**
+ * El `LANGUAGE` de RFC 5545, cuando el feed dice en qué idioma está ese texto.
+ *
+ * Importa justo en el caso que motiva todo esto: un campo sin traducir viaja en su idioma
+ * original dentro de una cita que el resto del calendario lee en otro. Sin la marca, el
+ * lector de pantalla lo pronuncia con la fonética equivocada y el traductor del cliente no
+ * sabe de dónde parte.
+ */
+function languageParam(lang) {
+  return lang ? `;LANGUAGE=${lang}` : "";
+}
+
+/** `locality, region, country` tal y como lo escribe el feed, sin inventar nada. */
+function addressLine(event) {
+  const address = event?.location?.address ?? {};
+  const parts = [address.locality, address.region, address.country]
+    .map((part) => (typeof part === "string" ? part.trim() : ""))
+    .filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+
+/**
+ * El `LOCATION` del evento.
+ *
+ * La sede es lo que la comunidad escribe para que alguien llegue, así que manda. Cuando no
+ * la hay, la dirección: antes se caía directamente a la URL en línea y un evento presencial
+ * con ciudad pero sin sede llegaba al calendario sin sitio ninguno.
+ */
 function locationLine(event) {
   const venue = event?.location?.venue;
   if (typeof venue === "string" && venue.trim()) return venue.trim();
+  const address = addressLine(event);
+  if (address) return address;
   const online = event?.location?.onlineUrl;
   return typeof online === "string" && online.trim() ? online.trim() : null;
+}
+
+/** `GEO` de RFC 5545: punto y coma, y en ese orden. */
+function geoLine(event) {
+  const { lat, lon } = event?.location?.geo ?? {};
+  return Number.isFinite(lat) && Number.isFinite(lon) ? `${lat};${lon}` : null;
+}
+
+/**
+ * El `STATUS` de RFC 5545, y sólo si el feed lo declara.
+ *
+ * iCalendar tiene tres estados y OTE seis, así que esto es una proyección: lo que pone en
+ * duda la fecha (`tentative`, `postponed`) es `TENTATIVE`, y lo que la reafirma —incluido
+ * `rescheduled`, cuya fecha ya es la nueva— es `CONFIRMED`. Sin `status` no se emite nada:
+ * un `CONFIRMED` de oficio afirmaría en el calendario de alguien algo que nadie ha dicho.
+ */
+const ICS_STATUS = {
+  tentative: "TENTATIVE",
+  postponed: "TENTATIVE",
+  cancelled: "CANCELLED",
+  scheduled: "CONFIRMED",
+  rescheduled: "CONFIRMED",
+  "moved-online": "CONFIRMED",
+};
+
+function statusLine(event) {
+  const status = typeof event?.status === "string" ? event.status.trim().toLowerCase() : "";
+  return ICS_STATUS[status] ?? null;
+}
+
+/** Día de un instante OTE (`2026-09-27T23:59:59+02:00` → `2026-09-27`). */
+function isoDay(value) {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, 10) : null;
+}
+
+/**
+ * Lo que no cabe en ningún campo del destino, en prosa debajo de la descripción.
+ *
+ * Es lo que hace el conversor oficial de OTE, y existe por Google Calendar: su plantilla
+ * tiene `text`, `dates`, `location` y `details`, y **nada más**. La URL del evento y la
+ * convocatoria de ponencias no tienen dónde ir, así que o van aquí o se pierden — que es
+ * justo lo que pasaba: con descripción, el enlace al evento no viajaba a ninguna parte.
+ *
+ * En el `.ics` no se repiten: ahí `URL` y `X-OTE-CFP-URL` son propiedades de verdad, y un
+ * calendario que las pinta como enlace no necesita verlas otra vez en el texto.
+ *
+ * Las etiquetas llegan de fuera traducidas: esto es lógica pura y no conoce i18next. Las de
+ * defecto están en inglés, como el resto de la superficie para máquinas.
+ */
+export function buildEventDetailsText(event, { locale, labels = {} } = {}) {
+  const { value: description } = resolveOteText(event, "description", locale);
+  const url = typeof event?.url === "string" && event.url.trim() ? event.url.trim() : null;
+  const cfpUrl = typeof event?.cfp?.url === "string" && event.cfp.url.trim() ? event.cfp.url.trim() : null;
+  const closesAt = isoDay(event?.cfp?.closesAt);
+
+  const deadline = closesAt && labels.cfpDeadline
+    ? ` (${labels.cfpDeadline.replace("{{date}}", closesAt)})`
+    : "";
+
+  const extras = [
+    url && `${labels.eventUrl ?? "Event"}: ${url}`,
+    cfpUrl && `${labels.cfp ?? "Call for papers"}: ${cfpUrl}${deadline}`,
+  ].filter(Boolean);
+
+  return [description, extras.join("\n")].filter(Boolean).join("\n\n") || null;
 }
 
 /**
@@ -142,14 +239,25 @@ function locationLine(event) {
  * nadie ha anunciado. Un evento sin fin es válido en RFC 5545 y el cliente lo pinta como un
  * punto en el día, que es justo lo que se sabe.
  */
-export function buildEventIcs(event, { now = new Date(), productId = "-//Community Builders//Directory//ES" } = {}) {
-  const name = typeof event?.name === "string" ? event.name.trim() : "";
+export function buildEventIcs(event, { now = new Date(), productId = "-//Community Builders//Directory//ES", locale } = {}) {
+  const canonicalName = typeof event?.name === "string" ? event.name.trim() : "";
+  const summary = resolveOteText(event, "name", locale);
+  const description = resolveOteText(event, "description", locale);
   const start = formatIcsDate(event?.startDate, event?.timezone);
-  if (!name || !start) return null;
+  if (!canonicalName || !start) return null;
 
   const end = formatIcsDate(event?.endDate, event?.timezone);
+  // El UID lleva el nombre **canónico**: con el traducido, el mismo evento añadido desde
+  // /es/ y desde /en/ serían dos citas distintas en el calendario de la misma persona.
   const uid = [event?.id, event?.url].find((value) => typeof value === "string" && value.trim())
-    ?? `${start.value}-${name}`;
+    ?? `${start.value}-${canonicalName}`;
+
+  const place = locationLine(event);
+  const tags = Array.isArray(event?.tags) ? event.tags.filter((tag) => typeof tag === "string" && tag.trim()) : [];
+  const organizers = (Array.isArray(event?.organizers) ? event.organizers : [])
+    .map((organizer) => (typeof organizer?.name === "string" ? organizer.name.trim() : ""))
+    .filter(Boolean);
+  const updatedAt = formatIcsDate(event?.updatedAt, event?.timezone);
 
   const lines = [
     "BEGIN:VCALENDAR",
@@ -161,10 +269,20 @@ export function buildEventIcs(event, { now = new Date(), productId = "-//Communi
     `DTSTAMP:${formatUtc(now)}`,
     `DTSTART${start.params}:${start.value}`,
     ...(end ? [`DTEND${end.params}:${end.value}`] : []),
-    `SUMMARY:${escapeIcsText(name)}`,
-    ...(event?.description ? [`DESCRIPTION:${escapeIcsText(event.description)}`] : []),
-    ...(locationLine(event) ? [`LOCATION:${escapeIcsText(locationLine(event))}`] : []),
+    `SUMMARY${languageParam(summary.lang)}:${escapeIcsText(summary.value ?? canonicalName)}`,
+    ...(description.value ? [`DESCRIPTION${languageParam(description.lang)}:${escapeIcsText(description.value)}`] : []),
+    ...(place ? [`LOCATION:${escapeIcsText(place)}`] : []),
+    ...(geoLine(event) ? [`GEO:${geoLine(event)}`] : []),
+    ...(statusLine(event) ? [`STATUS:${statusLine(event)}`] : []),
     ...(event?.url ? [`URL:${escapeIcsText(event.url)}`] : []),
+    // Las etiquetas del feed son texto libre, así que van tal cual: mapearlas al catálogo de
+    // `tags.json` es lo que hace el directorio con sus comunidades, no con eventos de nadie.
+    ...(tags.length ? [`CATEGORIES:${tags.map(escapeIcsText).join(",")}`] : []),
+    // Fuera del vocabulario de RFC 5545, igual que el conversor de OTE: `ORGANIZER` exige un
+    // `CAL-ADDRESS` (un correo) que el feed no da, y `X-OTE-CFP-URL` no tiene equivalente.
+    ...organizers.map((name) => `X-OTE-ORGANIZER:${escapeIcsText(name)}`),
+    ...(event?.cfp?.url ? [`X-OTE-CFP-URL:${escapeIcsText(event.cfp.url)}`] : []),
+    ...(updatedAt ? [`LAST-MODIFIED:${updatedAt.value}`] : []),
     "END:VEVENT",
     "END:VCALENDAR",
   ];
@@ -181,8 +299,8 @@ export function buildEventIcsHref(event, options) {
   return ics ? `data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}` : null;
 }
 
-export function buildEventIcsFilename(event) {
-  const slug = String(event?.name ?? "evento")
+export function buildEventIcsFilename(event, locale) {
+  const slug = String(resolveOteText(event, "name", locale).value ?? "evento")
     .normalize("NFD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
     .slice(0, 60);
@@ -236,8 +354,8 @@ export function buildGoogleCalendarDates(event) {
  * declara se quedan flotantes a propósito. Un `ctz` sobre una hora flotante la reinterpreta
  * en una zona que el feed nunca dijo.
  */
-export function buildGoogleCalendarUrl(event) {
-  const name = typeof event?.name === "string" ? event.name.trim() : "";
+export function buildGoogleCalendarUrl(event, { locale, labels } = {}) {
+  const name = resolveOteText(event, "name", locale).value;
   const dates = buildGoogleCalendarDates(event);
   if (!name || !dates) return null;
 
@@ -245,9 +363,10 @@ export function buildGoogleCalendarUrl(event) {
   const place = locationLine(event);
   if (place) params.set("location", place);
   // Google corta por su cuenta; se manda la descripción entera por el mismo motivo que en el
-  // ICS: es el texto de la comunidad y recortarlo pierde en silencio lo que escribió.
-  if (event?.description) params.set("details", event.description);
-  if (event?.url && !event?.description) params.set("details", event.url);
+  // ICS: es el texto de la comunidad y recortarlo pierde en silencio lo que escribió. Y con
+  // ella la URL del evento y el CFP, que en esta plantilla no tienen campo propio.
+  const details = buildEventDetailsText(event, { locale, labels });
+  if (details) params.set("details", details);
 
   return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
@@ -275,7 +394,7 @@ const OTE_ICS_CONVERTER = "https://convert.opentechevents.org/ics";
  * Es una llamada a un tercero, sí, pero **sólo cuando alguien pulsa**: es navegación, no una
  * carga pasiva en cada ficha con feed, que es lo que descartó el widget embebido.
  */
-export function buildFeedCalendarUrls(feedUrl) {
+export function buildFeedCalendarUrls(feedUrl, { locale } = {}) {
   if (typeof feedUrl !== "string" || !feedUrl.trim()) return null;
 
   try {
@@ -285,7 +404,13 @@ export function buildFeedCalendarUrls(feedUrl) {
     return null;
   }
 
-  const ics = `${OTE_ICS_CONVERTER}?feed=${encodeURIComponent(feedUrl.trim())}`;
+  // `lang` es lo que hace que la agenda entera llegue en el idioma en que se está leyendo el
+  // directorio: el conversor usa las traducciones que publique el feed y deja en su idioma
+  // original lo que no las tenga, que es exactamente lo que hace `resolveOteText` aquí.
+  const lang = typeof locale === "string" && locale.trim()
+    ? `&lang=${encodeURIComponent(locale.trim())}`
+    : "";
+  const ics = `${OTE_ICS_CONVERTER}?feed=${encodeURIComponent(feedUrl.trim())}${lang}`;
   const webcal = ics.replace(/^https?:/, "webcal:");
   return {
     ics,

@@ -438,7 +438,12 @@
       "scopeFeed": "Their whole agenda",
       "scopeFeedNamed": "{{community}}'s whole agenda",
       "subscribeGoogle": "Subscribe in Google Calendar",
-      "subscribeWebcal": "Subscribe (Apple, Outlook…)"
+      "subscribeWebcal": "Subscribe (Apple, Outlook…)",
+      "details": {
+        "eventUrl": "Event",
+        "cfp": "Call for papers",
+        "cfpDeadline": "closes {{date}}"
+      }
     },
     "pendingReviewTitle": "Community pending review",
     "pendingReviewBody": "This community's tagging — topics, links, status — was filled in by a semi-automated pass and no person has checked it yet. It may be incomplete or out of date.",
