@@ -1,0 +1,47 @@
+{
+  "id": null,
+  "name": "Talent Arena",
+  "status": "active",
+  "lastReviewed": "01/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Barcelona",
+      "latLon": {
+        "lat": 41.3825802,
+        "lon": 2.177073
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Talent Arena is back — The most relevant event dedicated to digital talent in Europe.\n\nA thrilling three-day event where digital professionals come together with top tech companies and educational institutions. The entire ecosystem unites to boost your passion and push your caree",
+  "topics": "",
+  "langs": [
+    "es",
+    "en"
+  ],
+  "tags": [],
+  "targetAudience": [],
+  "openTo": [
+    "speakers",
+    "co-organisers",
+    "mentors",
+    "volunteers",
+    "venues",
+    "collaborations",
+    "sponsors"
+  ],
+  "contactInfo": "opou@mobileworlcapital.com",
+  "communityUrl": "https://dr.talentarena.tech/es/",
+  "urls": [
+    {
+      "url": "https://confs.rauljimenez.info/e/talent-arena-2027.json",
+      "kind": "ote"
+    }
+  ],
+  "thumbnailUrl": "images/talent-arena.webp",
+  "displayOnMap": true,
+  "humanValidated": true
+}
