@@ -16,6 +16,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-02 `a9cd943` [Actualizada MálagaJam](https://directory.communitybuilders.dev/?community=343) ([PR #564](https://github.com/ComBuildersES/communities-directory/pull/564))
 - 2026-12-01 `16f8b00` [Añadida Drupal Iberia](https://directory.communitybuilders.dev/?community=675) ([PR #560](https://github.com/ComBuildersES/communities-directory/pull/560))
 - 2026-12-01 `0d629cd` [Actualizada CESINF XII](https://directory.communitybuilders.dev/?community=76) ([PR #557](https://github.com/ComBuildersES/communities-directory/pull/557))
 - 2026-12-01 `fdcf16b` [Actualizada BilboStack Conference](https://directory.communitybuilders.dev/?community=60) ([PR #555](https://github.com/ComBuildersES/communities-directory/pull/555))
