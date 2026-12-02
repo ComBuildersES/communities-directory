@@ -2,7 +2,7 @@
   "id": 343,
   "name": "MálagaJam",
   "status": "active",
-  "lastReviewed": "24/11/2026",
+  "lastReviewed": "02/12/2026",
   "communityType": "hackathon",
   "eventFormat": "in-person",
   "locations": [
@@ -14,12 +14,32 @@
       }
     }
   ],
+  "geographicScope": "national",
+  "parentId": null,
+  "shortDescription": "Asociación sin ánimo de lucro que promueve la cultura y la profesionalización de la industria del videojuego desde 2015. Organiza game jams, talleres, charlas y encuentros que reúnen a profesionales, estudiantes y aficionados de las distintas disciplinas del desarrollo de videojuegos.",
+  "shortDescriptionI18n": {
+    "en": "Nonprofit association promoting video game culture and the professionalization of the video game industry since 2015. It organizes game jams, workshops, talks, and meetups that bring together professionals, students, and enthusiasts from different game development disciplines."
+  },
   "topics": "",
   "langs": [
     "es"
   ],
-  "tags": [],
-  "targetAudience": [],
+  "tags": [
+    "game-development",
+    "game-design",
+    "indie-games"
+  ],
+  "targetAudience": [
+    "game-developer",
+    "student",
+    "junior-developer",
+    "senior-staff"
+  ],
+  "openTo": [
+    "volunteers",
+    "collaborations",
+    "sponsors"
+  ],
   "contactInfo": "info@malagajam.com",
   "communityUrl": "https://malagajam.com/",
   "urls": [
@@ -34,9 +54,26 @@
     },
     {
       "url": "https://www.instagram.com/malagajam/"
+    },
+    {
+      "url": "https://www.youtube.com/c/MalagaJam"
+    },
+    {
+      "url": "https://www.facebook.com/malagajam/"
+    },
+    {
+      "url": "https://www.twitch.tv/malagajam"
+    },
+    {
+      "url": "https://malagajam.itch.io/",
+      "label": "itch.io"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/m-lagajam.json",
+      "kind": "ote"
     }
   ],
   "thumbnailUrl": "images/malagajam.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
