@@ -1,5 +1,5 @@
 {
-  "id": null,
+  "id": 680,
   "name": "h-c0n",
   "status": "active",
   "lastReviewed": "03/12/2026",
@@ -16,6 +16,7 @@
   ],
   "geographicScope": "unknown",
   "shortDescription": "Conferencia de ciberseguridad que organiza Hackplayers en Madrid desde 2018. Combina ponencias y talleres técnicos con espacios de encuentro para la comunidad.",
+  "topics": "",
   "langs": [
     "es"
   ],
@@ -30,8 +31,7 @@
   "contactInfo": "",
   "communityUrl": "https://www.h-c0n.com/p/home.html",
   "urls": [],
-  "displayOnMap": true,
-  "humanValidated": false,
   "thumbnailUrl": "images/h-c0n.webp",
-  "topics": ""
+  "displayOnMap": true,
+  "humanValidated": false
 }

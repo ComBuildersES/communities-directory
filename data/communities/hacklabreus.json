@@ -1,5 +1,5 @@
 {
-  "id": null,
+  "id": 682,
   "name": "HacklabReus",
   "status": "active",
   "lastReviewed": "03/12/2026",
@@ -16,6 +16,7 @@
   ],
   "geographicScope": "unknown",
   "shortDescription": "Jornada de ciberseguridad organizada en Reus por un grupo de amigos. Su programa de charlas técnicas es gratuito y está abierto al público con inscripción previa.",
+  "topics": "",
   "langs": [
     "ca"
   ],
@@ -26,8 +27,7 @@
   "contactInfo": "",
   "communityUrl": "https://hacklabreus.org/",
   "urls": [],
-  "displayOnMap": true,
-  "humanValidated": false,
   "thumbnailUrl": "images/hacklabreus.webp",
-  "topics": ""
+  "displayOnMap": true,
+  "humanValidated": false
 }

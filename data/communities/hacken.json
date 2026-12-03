@@ -1,5 +1,5 @@
 {
-  "id": null,
+  "id": 681,
   "name": "Hackén",
   "status": "active",
   "lastReviewed": "03/12/2026",
@@ -16,6 +16,7 @@
   ],
   "geographicScope": "national",
   "shortDescription": "Congreso de ciberseguridad organizado en Jaén por una asociación sin ánimo de lucro. Reúne a estudiantes, profesionales y aficionados en torno a ponencias, talleres y espacios para compartir experiencias.",
+  "topics": "",
   "langs": [
     "es"
   ],
@@ -29,8 +30,7 @@
   "contactInfo": "info@hacken.es",
   "communityUrl": "https://hacken.es/",
   "urls": [],
-  "displayOnMap": true,
-  "humanValidated": false,
   "thumbnailUrl": "images/hacken.webp",
-  "topics": ""
+  "displayOnMap": true,
+  "humanValidated": false
 }

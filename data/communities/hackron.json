@@ -1,5 +1,5 @@
 {
-  "id": null,
+  "id": 683,
   "name": "Hackron",
   "status": "active",
   "lastReviewed": "03/12/2026",
@@ -16,6 +16,7 @@
   ],
   "geographicScope": "regional",
   "shortDescription": "Congreso de ciberseguridad con ediciones en varias islas de Canarias. Su programa reúne charlas técnicas de seguridad, talleres y actividades de competición.",
+  "topics": "",
   "langs": [
     "es"
   ],
@@ -39,8 +40,7 @@
       "url": "https://www.youtube.com/@hackron6620"
     }
   ],
-  "displayOnMap": false,
-  "humanValidated": false,
   "thumbnailUrl": "images/hackron.webp",
-  "topics": ""
+  "displayOnMap": false,
+  "humanValidated": false
 }

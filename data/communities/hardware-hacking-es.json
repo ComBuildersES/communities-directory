@@ -1,5 +1,5 @@
 {
-  "id": null,
+  "id": 684,
   "name": "Hardware Hacking ES",
   "status": "active",
   "lastReviewed": "03/12/2026",
@@ -16,6 +16,7 @@
   ],
   "geographicScope": "national",
   "shortDescription": "Grupo en español sobre seguridad de hardware, firmware y dispositivos conectados. Cuenta con Discord y Telegram para compartir proyectos y consultar dudas, y también organiza encuentros técnicos.",
+  "topics": "",
   "langs": [
     "es"
   ],
@@ -38,8 +39,7 @@
       "url": "https://t.me/hardwarehackinges"
     }
   ],
-  "displayOnMap": false,
-  "humanValidated": false,
   "thumbnailUrl": "images/hardware-hacking-es.webp",
-  "topics": ""
+  "displayOnMap": false,
+  "humanValidated": false
 }
