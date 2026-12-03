@@ -1,0 +1,45 @@
+{
+  "id": null,
+  "name": "Hardware Hacking ES",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "mutual-aid",
+  "eventFormat": "hybrid",
+  "locations": [
+    {
+      "name": "Itinerante",
+      "latLon": {
+        "lat": null,
+        "lon": null
+      }
+    }
+  ],
+  "geographicScope": "national",
+  "shortDescription": "Grupo en español sobre seguridad de hardware, firmware y dispositivos conectados. Cuenta con Discord y Telegram para compartir proyectos y consultar dudas, y también organiza encuentros técnicos.",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity",
+    "iot"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "embedded-iot-engineer",
+    "maker"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://github.com/therealdreg/hardware_hacking_es",
+  "urls": [
+    {
+      "url": "https://discord.gg/wkWr6Dj46D"
+    },
+    {
+      "url": "https://t.me/hardwarehackinges"
+    }
+  ],
+  "displayOnMap": false,
+  "humanValidated": false,
+  "thumbnailUrl": "images/hardware-hacking-es.webp",
+  "topics": ""
+}
