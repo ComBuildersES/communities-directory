@@ -1,0 +1,37 @@
+{
+  "id": null,
+  "name": "h-c0n",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Madrid",
+      "latLon": {
+        "lat": 40.4167047,
+        "lon": -3.7035825
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "shortDescription": "Conferencia de ciberseguridad que organiza Hackplayers en Madrid desde 2018. Combina ponencias y talleres técnicos con espacios de encuentro para la comunidad.",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity",
+    "pentesting"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "pentester"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://www.h-c0n.com/p/home.html",
+  "urls": [],
+  "displayOnMap": true,
+  "humanValidated": false,
+  "thumbnailUrl": "images/h-c0n.webp",
+  "topics": ""
+}
