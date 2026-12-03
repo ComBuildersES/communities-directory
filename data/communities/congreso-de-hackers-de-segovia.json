@@ -1,0 +1,35 @@
+{
+  "id": 678,
+  "name": "Congreso de Hackers de Segovia",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Segovia",
+      "latLon": {
+        "lat": 40.95,
+        "lon": -4.125
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "shortDescription": "Congreso de ciberseguridad con inscripción pública que se celebra en Segovia. El programa reúne a profesionales del sector en torno a la protección de sistemas, la gestión de riesgos y la seguridad digital.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://congresodehackers.es/",
+  "urls": [],
+  "thumbnailUrl": "images/congreso-de-hackers-de-segovia.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

@@ -1,0 +1,38 @@
+{
+  "id": 686,
+  "name": "SecAdmin",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Sevilla",
+      "latLon": {
+        "lat": 37.38264,
+        "lon": -5.9962951
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "shortDescription": "Conferencia de ciberseguridad en Sevilla que reúne a profesionales, estudiantes y personas interesadas en la seguridad informática. Organiza ponencias, talleres y un CTF.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity",
+    "pentesting"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "sysadmin",
+    "student"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://secadmin.es/",
+  "urls": [],
+  "thumbnailUrl": "images/secadmin.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

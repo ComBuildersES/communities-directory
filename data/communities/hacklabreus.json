@@ -1,0 +1,33 @@
+{
+  "id": 682,
+  "name": "HacklabReus",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Reus",
+      "latLon": {
+        "lat": 41.155366,
+        "lon": 1.106267
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "shortDescription": "Jornada de ciberseguridad organizada en Reus por un grupo de amigos. Su programa de charlas técnicas es gratuito y está abierto al público con inscripción previa.",
+  "topics": "",
+  "langs": [
+    "ca"
+  ],
+  "tags": [
+    "cybersecurity"
+  ],
+  "targetAudience": [],
+  "contactInfo": "",
+  "communityUrl": "https://hacklabreus.org/",
+  "urls": [],
+  "thumbnailUrl": "images/hacklabreus.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

@@ -1,0 +1,36 @@
+{
+  "id": 679,
+  "name": "Criptored Cybersecurity Talks",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "hybrid",
+  "locations": [
+    {
+      "name": "Fuenlabrada",
+      "latLon": {
+        "lat": 40.282476,
+        "lon": -3.7923422
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "shortDescription": "Conferencia anual gratuita sobre ciberseguridad impulsada por Criptored. Celebra jornadas de media tarde con participación presencial y virtual, y ha contado con la colaboración del Hacklab de la URJC en Fuenlabrada.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "student"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://www.criptored.es/criptoredtalks/",
+  "urls": [],
+  "thumbnailUrl": "images/criptored-cybersecurity-talks.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

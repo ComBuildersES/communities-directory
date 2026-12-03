@@ -1,0 +1,46 @@
+{
+  "id": 683,
+  "name": "Hackron",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Itinerante",
+      "latLon": {
+        "lat": null,
+        "lon": null
+      }
+    }
+  ],
+  "geographicScope": "regional",
+  "shortDescription": "Congreso de ciberseguridad con ediciones en varias islas de Canarias. Su programa reúne charlas técnicas de seguridad, talleres y actividades de competición.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity",
+    "digital-forensics",
+    "iot"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "pentester",
+    "student"
+  ],
+  "contactInfo": "info@hackron.com",
+  "communityUrl": "https://www.hackron.com/",
+  "urls": [
+    {
+      "url": "https://www.linkedin.com/company/hackr0n/"
+    },
+    {
+      "url": "https://www.youtube.com/@hackron6620"
+    }
+  ],
+  "thumbnailUrl": "images/hackron.webp",
+  "displayOnMap": false,
+  "humanValidated": false
+}

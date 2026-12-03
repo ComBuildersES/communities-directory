@@ -1,0 +1,35 @@
+{
+  "id": 685,
+  "name": "Osintomático",
+  "status": "active",
+  "lastReviewed": "03/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Alcalá de Henares",
+      "latLon": {
+        "lat": 40.48151188,
+        "lon": -3.367952032
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "shortDescription": "Conferencia internacional sobre inteligencia de fuentes abiertas y ciberinteligencia. Su edición española reúne en Alcalá de Henares ponencias y talleres para profesionales y personas interesadas en el análisis de fuentes públicas.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "cybersecurity"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer"
+  ],
+  "contactInfo": "soy@osintomatico.com",
+  "communityUrl": "https://espana.osintomatico.com/",
+  "urls": [],
+  "thumbnailUrl": "images/osintomatico.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}
