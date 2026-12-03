@@ -2,7 +2,7 @@
   "id": 430,
   "name": "Spring I/O",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "02/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -29,6 +29,9 @@
     {
       "url": "https://confs.rauljimenez.info/conf/spring-i-o.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/spring-io/"
     }
   ],
   "thumbnailUrl": "images/spring-io.webp",

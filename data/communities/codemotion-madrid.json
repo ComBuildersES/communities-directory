@@ -2,7 +2,7 @@
   "id": 94,
   "name": "Codemotion Madrid",
   "status": "active",
-  "lastReviewed": "09/11/2026",
+  "lastReviewed": "02/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -35,7 +35,7 @@
       "url": "https://www.instagram.com/codemotion_esp/"
     },
     {
-      "url": "https://www.linkedin.com/company/codemotion/?originalSubdomain=it"
+      "url": "https://www.linkedin.com/company/codemotion/"
     },
     {
       "url": "https://twitter.com/CodemoMadrid"

@@ -2,7 +2,7 @@
   "id": 363,
   "name": "NetCoreConf",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "02/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -74,6 +74,9 @@
     {
       "url": "https://eventos.wiki/organizations/netcoreconf/events.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/netcoreconf/"
     }
   ],
   "thumbnailUrl": "images/netcoreconf.webp",

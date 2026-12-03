@@ -2,7 +2,7 @@
   "id": 60,
   "name": "BilboStack Conference",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "02/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -44,6 +44,9 @@
     {
       "url": "https://eventos.wiki/organizations/bilbostack/events.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/bilbostack/"
     }
   ],
   "thumbnailUrl": "images/bilbostack-conference.webp",
