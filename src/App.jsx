@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CommunitiesList } from "./components/CommunitiesList.jsx";
+import { COMMUNITY_SORT, isCommunitySort } from "./lib/communityCardQuality.js";
 import { Footer } from "./components/Footer.jsx";
 import { Heading } from "./components/Heading.jsx";
 import { InstallPromptBar } from "./components/InstallPromptBar.jsx";
@@ -13,6 +14,7 @@ import { ParentFilterBanner } from "./components/ParentFilterBanner.jsx";
 import {
   buildContributionPath,
   parseContributionRoute,
+  parseDirectorySort,
   parseSelectedCommunityIdentifier,
   parseMapState,
   resolveCommunityFromIdentifier,
@@ -41,6 +43,20 @@ const CommunityContribution = lazy(() =>
 const CommunityModal = lazy(() =>
   import("./components/CommunityModal/CommunityModal.jsx").then((m) => ({ default: m.CommunityModal }))
 );
+const DIRECTORY_SORT_STORAGE_KEY = "community-directory-sort";
+
+function getPreferredDirectorySort() {
+  const linkedSort = parseDirectorySort();
+  if (linkedSort) return linkedSort;
+
+  try {
+    const storedSort = window.localStorage.getItem(DIRECTORY_SORT_STORAGE_KEY);
+    if (isCommunitySort(storedSort)) return storedSort;
+  } catch {
+    // El directorio sigue funcionando si el navegador bloquea el almacenamiento.
+  }
+  return COMMUNITY_SORT.UP_TO_DATE;
+}
 
 function dismissActiveInput() {
   if (typeof document === "undefined") return;
@@ -64,6 +80,7 @@ function App () {
     const params = new URLSearchParams(window.location.search);
     return params.get("view") === "map" ? "map" : "list";
   });
+  const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [route, setRoute] = useState(() => parseContributionRoute());
   const [selectedCommunityIdentifier, setSelectedCommunityIdentifier] = useState(() => parseSelectedCommunityIdentifier());
@@ -175,20 +192,17 @@ function App () {
         !contributionStateRef.current.issueOpened;
 
       if (shouldBlockNavigation) {
+        const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
         window.history.pushState({}, "", buildContributionPath({
           mode: currentRoute.mode,
           identifier: currentRoute.identifier,
         }));
-        setPendingNavigation({
-          path: buildContributionPath({
-            mode: nextRoute.mode,
-            identifier: nextRoute.identifier,
-          }),
-        });
+        setPendingNavigation({ path });
         return;
       }
 
       setRoute(nextRoute);
+      if (nextRoute.mode === "directory") setCommunitySort(getPreferredDirectorySort());
       setSelectedCommunityIdentifier(parseSelectedCommunityIdentifier());
       setView(new URLSearchParams(window.location.search).get("view") === "map" ? "map" : "list");
       setMapState(parseMapState());
@@ -213,6 +227,18 @@ function App () {
     window.history.pushState({}, "", path);
     setRoute(parseContributionRoute());
     setSelectedCommunityIdentifier(parseSelectedCommunityIdentifier());
+    const linkedSort = parseDirectorySort();
+    if (linkedSort) setCommunitySort(linkedSort);
+  };
+
+  const handleSortChange = (sortOrder) => {
+    if (!isCommunitySort(sortOrder)) return;
+    setCommunitySort(sortOrder);
+    try {
+      window.localStorage.setItem(DIRECTORY_SORT_STORAGE_KEY, sortOrder);
+    } catch {
+      // La selección de esta visita sigue reflejada en la URL.
+    }
   };
 
   const navigateWithGuard = (path, options = {}) => {
@@ -296,7 +322,7 @@ function App () {
   const openCommunityModal = (communityId) => {
     dismissActiveInput();
     setModalScrollLockY(window.scrollY);
-    const path = buildDirectoryStatePath({ filters, communityIdentifier: communityId });
+    const path = buildDirectoryStatePath({ filters, communityIdentifier: communityId, sortOrder: communitySort });
     window.history.pushState({}, "", path);
     setSelectedCommunityIdentifier(String(communityId));
   };
@@ -305,14 +331,14 @@ function App () {
   // No vuelve a fijar `modalScrollLockY`: con el modal abierto el scroll del documento está
   // bloqueado, así que window.scrollY es 0 y al cerrar devolvería a la persona al principio.
   const openRelatedCommunity = (communityId) => {
-    const path = buildDirectoryStatePath({ filters, communityIdentifier: communityId });
+    const path = buildDirectoryStatePath({ filters, communityIdentifier: communityId, sortOrder: communitySort });
     window.history.pushState({}, "", path);
     setSelectedCommunityIdentifier(String(communityId));
   };
 
   const closeCommunityModal = () => {
     pendingScrollRestoreRef.current = modalScrollLockY ?? window.scrollY;
-    const path = buildDirectoryStatePath({ filters });
+    const path = buildDirectoryStatePath({ filters, sortOrder: communitySort });
     window.history.pushState({}, "", path);
     setSelectedCommunityIdentifier(null);
     setModalScrollLockY(null);
@@ -419,6 +445,7 @@ function App () {
     const path = buildDirectoryStatePath({
       filters,
       communityIdentifier: selectedCommunityIdentifier,
+      sortOrder: communitySort,
     });
     const extraParams = [];
     if (view === "map") {
@@ -433,7 +460,7 @@ function App () {
     const sep = path.includes("?") ? "&" : "?";
     const fullPath = extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path;
     window.history.replaceState({}, "", fullPath);
-  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState]);
+  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort]);
 
   return (
     <>
@@ -457,7 +484,9 @@ function App () {
           }}
         />
         {!showContributionView && <TagSearch onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
-        {!showContributionView && <ResultsBar view={view} toggleView={toggleView} />}
+        {!showContributionView && (
+          <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange} />
+        )}
         {!showContributionView && <FilterPanel />}
         {!showContributionView && <ParentFilterBanner />}
         <div className="main">
@@ -511,7 +540,9 @@ function App () {
               </article>
             </section>
           )}
-          {!showContributionView && view === "list" && <CommunitiesList onOpenCommunity={openCommunityModal} />}
+          {!showContributionView && view === "list" && (
+            <CommunitiesList onOpenCommunity={openCommunityModal} sortOrder={communitySort} />
+          )}
           {!showContributionView && view === "map" && (
             <Suspense fallback={<div className="map-loading-skeleton" aria-label="Cargando mapa…" />}>
               <Map showListView={() => setView("list")} onOpenCommunity={openCommunityModal} initialFocus={mapFocusTarget} initialMapState={mapState} onMapStateChange={setMapState} />

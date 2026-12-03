@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCommunityActions, useAllCommunities, useChildrenByParentId, useMergedFromById, useOrganizedById } from "../../stores/community.store.js";
 import { buildContributionPath } from "../../lib/communitySubmission";
+import {
+  getCommunityCardProgress,
+  getCommunityReviewExpiryDate,
+  getCommunityReviewStatus,
+  isCommunityCardUpToDate,
+} from "../../lib/communityCardQuality.js";
 import { normalizeCommunityLangs } from "../../lib/communityLanguages.js";
 import { findMergeTarget, isMergedCommunity } from "../../lib/mergedCommunities.js";
 import { findOrganizers } from "../../lib/organizedCommunities.js";
@@ -167,6 +173,9 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const openUrlGroupRef = useRef(null);
   const urlGroupDropsUp = useDropUp(openUrlGroup, openUrlGroupRef, ".community-modal-url-dropdown");
   const [isShareOpen, setIsShareOpen] = useState(false);
+  const [expandedQualityCommunityId, setExpandedQualityCommunityId] = useState(null);
+  const qualityPanelId = useId();
+  const isQualityOpen = expandedQualityCommunityId === community.id;
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [thumbBg, setThumbBg] = useState(null);
   const shareRef = useRef(null);
@@ -382,6 +391,15 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const hasCommunityUrlInUrls = urlEntries.some((entry) => entry.url === communityUrl);
   const showFallbackUrl = communityUrl && !hasCommunityUrlInUrls;
   const communityUrlIsArchived = isArchivedUrl(communityUrl);
+  const cardProgress = getCommunityCardProgress(community);
+  const reviewBadge = isCommunityCardUpToDate(community, undefined, cardProgress)
+    ? "upToDate"
+    : getCommunityReviewStatus(community);
+  const hasMissingCardDetails = cardProgress.missing.length > 0;
+  const nextReviewDate = reviewBadge === "upToDate"
+    ? getCommunityReviewExpiryDate(lastReviewed)
+    : null;
+  const cardQualityAction = hasMissingCardDetails ? "missing" : nextReviewDate ? "nextReview" : "review";
 
   return (
     <div className="community-modal-overlay" onClick={onClose}>
@@ -580,18 +598,6 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                 ) : (
                   <p>{t("communityModal.mergedBodyUnknown")}</p>
                 )}
-              </div>
-            </div>
-          )}
-          {!humanValidated && (
-            <div className="community-modal-pending-review">
-              <i className="fa-solid fa-robot" aria-hidden="true"></i>
-              <div>
-                <strong>{t("communityModal.pendingReviewTitle")}</strong>
-                <p>{t("communityModal.pendingReviewBody")}</p>
-                <a href={buildContributionPath({ mode: "edit", identifier: community.id })}>
-                  {t("communityModal.pendingReviewCta")} <i className="fas fa-arrow-right"></i>
-                </a>
               </div>
             </div>
           )}
@@ -1000,16 +1006,43 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
           {/* Colaborar + Community Builders */}
           <div className="community-modal-two-col">
             <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fas fa-pen-to-square"></i> {t("communityModal.collaborate")}
+              <h3 className="community-modal-section-title community-modal-collaboration-title" aria-labelledby={`${qualityPanelId}-heading`}>
+                <span id={`${qualityPanelId}-heading`}>
+                  <i className="fas fa-pen-to-square" aria-hidden="true"></i> {t("communityModal.collaborate")}
+                </span>
+                <button
+                  type="button"
+                  className="community-modal-card-quality-action"
+                  aria-expanded={isQualityOpen}
+                  aria-controls={qualityPanelId}
+                  onClick={() => setExpandedQualityCommunityId(isQualityOpen ? null : community.id)}
+                >
+                  {t(`communityModal.cardQuality.${cardQualityAction}`)}
+                  <i className="fas fa-chevron-down" aria-hidden="true"></i>
+                </button>
               </h3>
-              <div className="community-modal-urls">
+              <div className="community-modal-card-quality" id={qualityPanelId} hidden={!isQualityOpen}>
+                <strong>{t(reviewBadge === "pending"
+                  ? "communityModal.pendingReviewTitle"
+                  : `communityCard.quality.${reviewBadge}`)}</strong>
+                {!humanValidated && <p>{t("communityModal.pendingReviewBody")}</p>}
+                {hasMissingCardDetails ? (
+                  <ul>
+                    {cardProgress.missing.map((key) => (
+                      <li key={key}>{t(`contribution.cardReview.missing.${key}`)}</li>
+                    ))}
+                  </ul>
+                ) : nextReviewDate && <p>{t("communityModal.cardQuality.renewOn", { date: nextReviewDate })}</p>}
+                {reviewBadge === "expired" && <p>{t("communityCard.quality.expiredHelp", { date: lastReviewed })}</p>}
+                {reviewBadge === "validated" && <p>{t("communityCard.quality.noReviewDate")}</p>}
+              </div>
+              <div className="community-modal-urls community-modal-collaboration-actions">
                 <a
                   href={buildContributionPath({ mode: "edit", identifier: community.id })}
                   className="community-modal-url-item community-modal-share-btn"
                 >
                     <i className="fas fa-pen-to-square"></i>
-                    <span>{t("communityModal.edit")}</span>
+                    <span>{t(humanValidated ? "communityModal.edit" : "communityModal.pendingReviewCta")}</span>
                 </a>
                 <div className="community-modal-url-group" ref={shareRef}>
                   <button

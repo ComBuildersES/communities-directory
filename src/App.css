@@ -798,7 +798,7 @@ body {
 }
 
 .mycard--simple:hover,
-.mycard--simple:focus-visible {
+.mycard--simple:focus-within {
   transform: translateY(-1px);
   border-color: #cfd8e3;
   box-shadow: 0 10px 24px rgba(10, 10, 10, 0.1);
@@ -816,12 +816,17 @@ body {
 }
 
 .mycard--muted:hover,
-.mycard--muted:focus-visible {
+.mycard--muted:focus-within {
   opacity: 0.68;
 }
 
 .mycard--simple .card-image {
   flex-shrink: 0;
+}
+
+.mycard--simple .card-image:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: -3px;
 }
 
 .community-card-media {
@@ -879,22 +884,76 @@ body {
   gap: 0.3rem;
 }
 
-.cb-badge {
+.community-card-quality-badge {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  top: 0.25rem;
+  right: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.16rem;
+  border: 0;
   border-radius: 50%;
-  background: #2e6be6;
-  color: #fff;
-  font-size: 0.72rem;
-  box-shadow: 0 1px 4px rgba(46, 107, 230, 0.35);
-  pointer-events: auto;
+  background: #fff;
+  color: #885412;
+  cursor: help;
+  box-shadow: 0 1px 5px #17263c42;
+}
+
+.community-card-quality-badge--current {
+  color: #236449;
+}
+
+.community-card-quality-badge--validated {
+  color: #2f578c;
+}
+
+.community-card-quality-badge:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 1px;
+}
+
+.community-card-quality-ring {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--community-card-progress), #e0e6ef 0);
+}
+
+.community-card-quality-ring i {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 0.35rem);
+  height: calc(100% - 0.35rem);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 0.75rem;
+}
+
+.community-card-quality-tip-item {
+  display: block;
+  margin-top: 0.25rem;
+  padding-left: 0.75rem;
+}
+
+.community-card-quality-tip-item::before {
+  content: "•";
+  margin-left: -0.75rem;
+  margin-right: 0.35rem;
+}
+
+.community-card-quality-tip-title {
+  color: inherit;
+}
+
+.community-card-quality-tip-note {
+  display: block;
+  margin-top: 0.4rem;
+  color: #d6e0ef;
 }
 
 .option-item {
@@ -1063,6 +1122,17 @@ body {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
+@container (max-width: 148px) {
+  .community-card-overlay {
+    padding-top: 1.65rem;
+  }
+
+  .community-card-description {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+}
+
 .community-card-description--missing {
   color: rgba(255, 255, 255, 0.72);
   font-style: italic;
@@ -1147,9 +1217,8 @@ body {
   color: #fff;
 }
 
-.mycard--simple:hover .community-card-overlay,
-.mycard--simple:focus-visible .community-card-overlay,
-.mycard--simple:focus-within .community-card-overlay {
+.mycard--simple .card-image:hover .community-card-overlay,
+.mycard--simple .card-image:focus-visible .community-card-overlay {
   opacity: 1;
 }
 

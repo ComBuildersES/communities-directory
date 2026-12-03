@@ -1,4 +1,5 @@
 import { normalizeOpenTo } from "./communityOpenTo.js";
+import { getCommunityReviewDate, isCommunitySort } from "./communityCardQuality.js";
 import { normalizeCommunityLangs } from "./communityLanguages.js";
 import { DESCRIPTION_I18N_KEY, normalizeDescriptionTranslations } from "./localizedText.js";
 import { MERGED_STATUS } from "./mergedCommunities.js";
@@ -324,14 +325,20 @@ export function parseDirectoryFilters(search = window.location.search) {
   return filters;
 }
 
-export function buildDirectoryFilterPath({ filters = {}, pathname = window.location.pathname } = {}) {
-  return buildDirectoryStatePath({ filters, pathname });
+export function parseDirectorySort(search = globalThis.location?.search) {
+  const sortOrder = new URLSearchParams(search).get("sort");
+  return isCommunitySort(sortOrder) ? sortOrder : null;
+}
+
+export function buildDirectoryFilterPath(options) {
+  return buildDirectoryStatePath(options);
 }
 
 export function buildDirectoryStatePath({
   filters = {},
   pathname = window.location.pathname,
   communityIdentifier = null,
+  sortOrder = parseDirectorySort(),
 } = {}) {
   const params = new URLSearchParams();
 
@@ -355,6 +362,8 @@ export function buildDirectoryStatePath({
   if (hasQueryParamValue(communityIdentifier)) {
     params.set(COMMUNITY_PARAM, String(communityIdentifier));
   }
+
+  if (isCommunitySort(sortOrder)) params.set("sort", sortOrder);
 
   const query = params.toString().replace(/%2C/gi, ",");
   return query ? `${pathname}?${query}` : pathname;
@@ -643,7 +652,7 @@ export function buildCommunityPayload(draft, existingCommunity = null, options =
   const normalizedArchivedUrls = normalizeArchivedUrls(draft.archivedUrls)
     .filter((url) => !activeComparableUrls.has(normalizeUrlForComparison(url)));
   const resolvedId = existingCommunity?.id ?? draft.id ?? null;
-  const currentReviewDate = getTodayDate();
+  const currentReviewDate = getCommunityReviewDate();
   const normalizedEventFormat = cleanString(draft.eventFormat) || "unknown";
   const supportsLocation = EVENT_FORMATS_WITH_LOCATION.includes(normalizedEventFormat);
   const isUmbrellaOrganization = cleanString(draft.communityType) === "umbrella-org";

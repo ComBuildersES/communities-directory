@@ -3,32 +3,24 @@ import { CommunityCard } from "./CommunityCard.jsx";
 import { AddCommunityCTAPanel } from "./AddCommunityCTA/AddCommunityCTA.jsx";
 import { resolveCtaPanelPlacement } from "../lib/addCommunityCTA.js";
 import { EmptyResults } from "./EmptyResults.jsx";
+import { COMMUNITY_SORT, sortCommunityCards } from "../lib/communityCardQuality.js";
 
 import {
   useIsLoading,
   useIsError,
   useCommunitiesFiltered,
-  useCBMemberIds,
 } from "../stores/community.store.js";
 
-export function CommunitiesList({ onOpenCommunity }) {
+export function CommunitiesList({ onOpenCommunity, sortOrder }) {
   const isLoading = useIsLoading();
   const isError = useIsError();
   const communitiesFiltered = useCommunitiesFiltered();
-  const cbMemberIds = useCBMemberIds();
   const gridRef = useRef(null);
   const [gridColumns, setGridColumns] = useState(1);
 
   const sortedCommunities = useMemo(
-    () => [...communitiesFiltered].sort((a, b) => {
-      const aHasCB = cbMemberIds.has(a.id) ? 0 : 1;
-      const bHasCB = cbMemberIds.has(b.id) ? 0 : 1;
-      if (aHasCB !== bHasCB) return aHasCB - bHasCB;
-      const aValidated = a.humanValidated ? 0 : 1;
-      const bValidated = b.humanValidated ? 0 : 1;
-      return aValidated - bValidated;
-    }),
-    [communitiesFiltered, cbMemberIds]
+    () => sortCommunityCards(communitiesFiltered, sortOrder),
+    [communitiesFiltered, sortOrder]
   );
 
   useLayoutEffect(() => {
@@ -78,7 +70,7 @@ export function CommunitiesList({ onOpenCommunity }) {
           <Fragment key={community.id}>
             <CommunityCard
               community={community}
-              hasCBMember={cbMemberIds.has(community.id)}
+              showReviewDate={sortOrder === COMMUNITY_SORT.RECENT}
               onOpen={onOpenCommunity}
             />
             {placement.afterIndex === index + 1 && <AddCommunityCTAPanel />}

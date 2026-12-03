@@ -2,7 +2,30 @@ import { describe, expect, it } from "vitest";
 import {
   buildDirectoryStatePath,
   parseDirectoryFilters,
+  parseDirectorySort,
 } from "../src/lib/communitySubmission.js";
+
+describe("orden de tarjetas compartido", () => {
+  it("mantiene el orden explícito junto a los filtros y el enlace de ficha", () => {
+    const path = buildDirectoryStatePath({
+      pathname: "/es/",
+      filters: { tags: ["python"] },
+      communityIdentifier: "mi-comunidad",
+      sortOrder: "up-to-date",
+    });
+    const search = path.slice(path.indexOf("?"));
+    expect(parseDirectorySort(search)).toBe("up-to-date");
+    expect(parseDirectoryFilters(search)).toEqual({ tags: ["python"] });
+    expect(new URLSearchParams(search).get("community")).toBe("mi-comunidad");
+  });
+
+  it("ignora órdenes desconocidos sin convertirlos en filtros", () => {
+    expect(parseDirectorySort("?sort=recent")).toBe("recent");
+    expect(parseDirectorySort("?sort=unknown")).toBeNull();
+    expect(parseDirectoryFilters("?sort=recent")).toEqual({});
+    expect(buildDirectoryStatePath({ pathname: "/es/", sortOrder: "unknown" })).toBe("/es/");
+  });
+});
 
 describe("consulta por nombre compartida", () => {
   it("conserva consulta, comas, acentos y otros filtros al compartir el enlace", () => {

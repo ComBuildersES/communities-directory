@@ -434,3 +434,14 @@ Petición explícita del usuario: añadir al mismo explorador el recorrido equiv
 - Lint específico y build de producción correctos (1 min 57 s), con los avisos existentes. Capturas españolas reales revisadas en escritorio y móvil; se conservan las etiquetas originales del catálogo. No se han modificado las traducciones inglesas, el dataset ni los cambios locales ajenos. No se ha hecho commit, push ni despliegue.
 
 Pausa para revisión conjunta del explorador ampliado. Conservar el plan temporal.
+
+## Orden e insignia de las fichas
+
+Implementado el 3 de diciembre de 2026 para revisión del usuario.
+
+- «Al día y validadas» es el orden inicial. Primero aparecen las fichas validadas por una persona, con los datos esenciales completos y una fecha de revisión de hace menos de 365 días. Después aparecen las demás fichas validadas y el resto. Dentro de cada grupo se considera la proporción de datos esenciales y los empates rotan semanalmente.
+- «Últimas actualizadas» ordena por la fecha de revisión o edición registrada. La preferencia se guarda en el navegador y el parámetro `sort` permite compartirla junto a los filtros. Un enlace con un orden válido tiene prioridad durante esa visita y conserva la preferencia guardada para las visitas sin orden explícito.
+- Las temáticas y los públicos cuentan como datos esenciales independientes, incluidas las declaraciones de alcance general. Se pide sede para las fichas presenciales o híbridas cuando corresponde. Un correo o un único enlace público basta. El formulario muestra una lista si faltan datos.
+- Un anillo en la esquina de la tarjeta cuadrada indica la proporción de datos esenciales. El icono central representa el estado de revisión. La ayuda muestra el estado, los datos pendientes y la fecha cuando corresponda. Se puede abrir con ratón, teclado o toque.
+- En la ficha, «Qué falta», «Sobre la revisión» o «Próxima revisión» aparece junto a «Colaborar». El estado y los detalles se muestran al desplegar la ayuda. «Revisar ficha» o «Editar» comparte la fila con «Compartir». La fecha de revisión se muestra en la cabecera.
+- Se aplaza la traducción inglesa de los controles nuevos hasta el cierre.

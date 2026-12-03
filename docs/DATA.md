@@ -97,7 +97,7 @@ datos ya estructurados, y de ahí sale una PR automática. Ver
   id: number | null,            // null mientras la propuesta no se ha publicado
   name: string,
   status: "active" | "inactive" | "unknown" | "merged",
-  lastReviewed: "DD/MM/YYYY",   // última revisión humana de la ficha
+  lastReviewed: "DD/MM/YYYY",   // fecha de la última edición o revisión de la ficha
   communityType: "tech-meetup" | "conference" | "hackathon" | "umbrella-org" | "hacklab"
                | "collaborative-group" | "meta-community" | "mutual-aid",
   eventFormat: "in-person" | "online" | "hybrid" | "unknown",
@@ -130,8 +130,9 @@ datos ya estructurados, y de ahí sale una PR automática. Ver
 }
 ```
 
-Dos avisos sobre la calidad del dato, por si construyes algo encima:
+Al interpretar los datos:
 
+- «Ficha al día» requiere `humanValidated: true`, un `lastReviewed` de hace menos de 365 días y los datos esenciales completos. Las temáticas y los públicos se cuentan por separado, y las declaraciones de alcance general (`matchesAllTags` y `matchesAllAudience`) cumplen su criterio correspondiente.
 - `humanValidated: false` significa que el etiquetado de esa comunidad lo puso un proceso
   semiautomático y nadie lo ha repasado. Cuántas hay en cada estado, en
   [`coverage.json`](https://directory.communitybuilders.dev/data/coverage.json).

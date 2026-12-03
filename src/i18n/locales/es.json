@@ -127,6 +127,11 @@
     "changelogTail": " recoge cada mejora del directorio y cada comunidad añadida, actualizada o dada de baja."
   },
   "resultsBar": {
+    "sort": {
+      "label": "Ordenar por",
+      "upToDate": "Al día y validadas",
+      "recent": "Últimas actualizadas"
+    },
     "suffixList": "comunidades",
     "suffixMap": "comunidades presenciales e híbridas",
     "ofTotal": "de {{total}}",
@@ -252,6 +257,24 @@
   },
   "communityCard": {
     "viewDetails": "Ver detalles de {{name}}",
+    "quality": {
+      "progressLabel": "{{name}}, {{status}}, {{progress}}",
+      "complete": "Datos esenciales completos",
+      "missing": "Faltan datos esenciales",
+      "upToDate": "Al día",
+      "upToDateHelp": "Última revisión el {{date}}.",
+      "current": "Revisada",
+      "currentHelp": "Última revisión el {{date}}.",
+      "pending": "Por revisar",
+      "pendingHelp": "El etiquetado está pendiente de revisión humana.",
+      "validated": "Validada",
+      "validatedTitle": "Etiquetado revisado por una persona",
+      "expired": "Por renovar",
+      "expiredTitle": "Revisión por renovar",
+      "expiredHelp": "La última revisión registrada fue el {{date}}.",
+      "reviewDate": "Última actualización el {{date}}",
+      "noReviewDate": "Sin fecha de revisión"
+    },
     "cbBadgeTitle": "Personas que dinamizan esta comunidad también forman parte de la comunidad Community Builders que impulsa este directorio",
     "languagesBadgeLabel": "Idiomas de la comunidad",
     "languageBadgeTitle": "La comunidad opera en {{language}}",
@@ -301,6 +324,12 @@
     "reload": "Recargar"
   },
   "communityModal": {
+    "cardQuality": {
+      "missing": "Qué falta",
+      "nextReview": "Próxima revisión",
+      "review": "Sobre la revisión",
+      "renewOn": "Conviene volver a revisar la ficha el {{date}}."
+    },
     "close": "Cerrar",
     "filterByStatus": "Filtrar por estado {{status}}",
     "filterByType": "Filtrar por tipo de comunidad {{communityType}}",
@@ -445,9 +474,9 @@
         "cfpDeadline": "cierra el {{date}}"
       }
     },
-    "pendingReviewTitle": "Comunidad pendiente de revisión",
-    "pendingReviewBody": "El etiquetado de esta comunidad —temáticas, enlaces, estado— lo puso un proceso semiautomático y todavía no lo ha repasado ninguna persona. Puede estar incompleto o desactualizado.",
-    "pendingReviewCta": "Revisar esta comunidad",
+    "pendingReviewTitle": "Pendiente de validación",
+    "pendingReviewBody": "El etiquetado se hizo de forma semiautomática y queda pendiente de revisión.",
+    "pendingReviewCta": "Revisar ficha",
     "identity": {
       "scope": "ámbito {{scope}}",
       "places": "en {{places}}",
@@ -510,6 +539,17 @@
     "searchPlaceholder": "Buscar dirección o lugar"
   },
   "contribution": {
+    "cardReview": {
+      "title": "Completar la ficha",
+      "missing": {
+        "description": "Añade una descripción de la comunidad.",
+        "topics": "Indica qué temáticas abarca la comunidad.",
+        "audience": "Indica a qué públicos se dirige la comunidad.",
+        "format": "Indica cómo se reúne la comunidad.",
+        "contact": "Añade un enlace o un correo público para seguir o contactar con la comunidad.",
+        "location": "Indica dónde se reúne la comunidad."
+      }
+    },
     "closeHelp": "Cerrar ayuda",
     "examples": "Ejemplos:",
     "taxonomy": {

@@ -699,7 +699,6 @@ function Map({
             <CommunityCard
               key={community.id}
               community={community}
-              hasCBMember={cbMemberIds.has(community.id)}
               isHighlighted={isHighlighted}
               isMuted={hasHighlightedCards && !isHighlighted}
               onOpen={onOpenCommunity}

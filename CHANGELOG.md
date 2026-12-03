@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-03 `aee1f82` mejorar el orden y la revisión de las fichas
 - 2026-12-03 `cfead4b` añadir nueve comunidades de ciberseguridad
 - 2026-12-01 `2e0fdbf` respetar el idioma y completar lo que se añade al calendario
 - 2026-12-01 `904bb4a` apertura con su canal, orden por intención y eventos accionables
@@ -28,7 +29,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Maintenance
 
-- 2026-12-03 `2748ecd` actualizar perfiles de LinkedIn de siete comunidades
+- 2026-12-03 `cb833f1` actualizar perfiles de LinkedIn de siete comunidades
 
 ## 2026-11
 

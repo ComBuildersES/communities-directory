@@ -1,5 +1,6 @@
 import { TAG_CATEGORY_ORDER, AUDIENCE_CATEGORY_ORDER } from '../../lib/topicExplorer.js';
 import { BuildersInvitation } from "../CommunityBuildersModal/BuildersInvitation.jsx";
+import { getCommunityCardProgress } from "../../lib/communityCardQuality.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -1319,6 +1320,7 @@ export function CommunityContribution({
     () => buildCommunityPayload(draft, existingCommunity, { allTags, allAudience }),
     [allAudience, allTags, draft, existingCommunity]
   );
+  const cardProgress = getCommunityCardProgress(payload);
   const shouldShowLocationField = (
     EVENT_FORMATS_WITH_LOCATION.includes(draft.eventFormat) &&
     draft.communityType !== "umbrella-org"
@@ -2753,6 +2755,19 @@ export function CommunityContribution({
           warning: t("contribution.audience.matchesAllWarning"),
         }}
       />
+
+      {cardProgress.missing.length > 0 && (
+        <section className="contribution-card">
+          <div className="contribution-card-header">
+            <h3>{t("contribution.cardReview.title")}</h3>
+          </div>
+          <ul className="contribution-inline-list">
+            {cardProgress.missing.map((key) => (
+              <li key={key}>{t(`contribution.cardReview.missing.${key}`)}</li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="contribution-card">
         <div className="contribution-card-header">

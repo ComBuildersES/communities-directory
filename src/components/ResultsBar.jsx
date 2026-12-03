@@ -14,6 +14,7 @@ import { useSidebarActions, useSideBarVisible } from "../stores/sidebar.store.js
 import { ViewToggleButton } from "./ViewToggleButton.jsx";
 import { bajaString } from "../constants";
 import { COMMUNITY_LANGUAGE_OPTIONS } from "../lib/communityLanguages.js";
+import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
 
 const FILTER_LABEL_KEYS = {
   openTo: "openTo.title",
@@ -33,7 +34,7 @@ const FILTER_LABEL_KEYS = {
   cbMembers: "resultsBar.filterLabel.cbMembers",
 };
 
-export function ResultsBar({ view, toggleView }) {
+export function ResultsBar({ view, toggleView, communitySort, onSortChange }) {
   const { t } = useTranslation();
   const filters = useFilters();
   const allCommunities = useAllCommunities();
@@ -135,6 +136,17 @@ export function ResultsBar({ view, toggleView }) {
         )}
       </div>
       <div className="results-bar__controls">
+        {view === "list" && (
+          <label className="results-sort">
+            <span>{t("resultsBar.sort.label")}</span>
+            <span className="select is-small">
+              <select value={communitySort} onChange={(event) => onSortChange(event.target.value)}>
+                <option value={COMMUNITY_SORT.UP_TO_DATE}>{t("resultsBar.sort.upToDate")}</option>
+                <option value={COMMUNITY_SORT.RECENT}>{t("resultsBar.sort.recent")}</option>
+              </select>
+            </span>
+          </label>
+        )}
         <button
           type="button"
           className={`button is-small ${isVisible ? "is-primary" : "is-light"}`}

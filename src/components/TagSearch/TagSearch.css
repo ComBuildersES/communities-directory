@@ -379,9 +379,23 @@
 
 .results-bar__controls {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem;
-  flex-shrink: 0;
+  min-width: 0;
+}
+
+.results-sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+}
+
+@media (max-width: 430px) {
+  .results-sort {
+    flex-basis: 100%;
+  }
 }
 
 .results-count strong {

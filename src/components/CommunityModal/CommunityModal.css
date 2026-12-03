@@ -301,6 +301,57 @@ button.modal-badge:focus-visible {
   margin: 0;
 }
 
+.community-modal-collaboration-title {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.community-modal-card-quality-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #254c83;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.community-modal-card-quality-action:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.community-modal-card-quality-action[aria-expanded="true"] i {
+  transform: rotate(180deg);
+}
+
+.community-modal-card-quality:not([hidden]) {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #f5f8fc;
+  color: #3a4b64;
+  font-size: 0.82rem;
+}
+
+.community-modal-card-quality p,
+.community-modal-card-quality ul {
+  margin: 0;
+}
+
+.community-modal-card-quality ul {
+  list-style: disc;
+  padding-left: 1.15rem;
+}
+
 .community-modal-summary {
   margin: 0;
   font-size: 0.875rem;
@@ -795,10 +846,19 @@ button.modal-badge:focus-visible {
   transform: rotate(180deg);
 }
 
+.community-modal-collaboration-actions {
+  gap: 0.4rem;
+}
+
+.community-modal-collaboration-actions .community-modal-share-btn {
+  padding-inline: 0.55rem;
+}
+
 .community-modal-share-dropdown {
   bottom: calc(100% + 4px);
   top: auto;
-  left: 0;
+  right: 0;
+  left: auto;
 }
 
 /* Responsive */
@@ -1036,43 +1096,6 @@ button.modal-badge:focus-visible {
 .community-modal-merged-from-item:disabled {
   cursor: default;
   opacity: 0.7;
-}
-
-.community-modal-pending-review {
-  display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
-  background: #f4f6fb;
-  border: 1px solid #dfe3ef;
-  border-radius: 10px;
-  padding: 0.7rem 0.85rem;
-  margin-bottom: 1rem;
-}
-
-.community-modal-pending-review > i {
-  color: #5b6480;
-  font-size: 1rem;
-  margin-top: 0.15rem;
-}
-
-.community-modal-pending-review strong {
-  font-size: 0.88rem;
-  color: #27304a;
-}
-
-.community-modal-pending-review p {
-  font-size: 0.82rem;
-  line-height: 1.45;
-  color: #4b5168;
-  margin: 0.15rem 0 0.35rem;
-}
-
-.community-modal-pending-review a {
-  font-size: 0.82rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
 }
 
 /* Autoría de encuentros recurrentes (issue #475): "organizada por" y su cara inversa. */
