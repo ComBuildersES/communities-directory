@@ -2,7 +2,7 @@
   "id": 647,
   "name": "GeeksCAT",
   "status": "active",
-  "lastReviewed": "06/11/2026",
+  "lastReviewed": "03/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "geographicScope": "regional",
+  "parentId": null,
   "shortDescription": "Associació sense ànim de lucre nascuda a Girona per dinamitzar la comunitat tecnològica catalana: GeeksCAT Conf, hackdays i projectes de programari lliure.",
   "shortDescriptionI18n": {
     "en": "A non-profit association born in Girona to energise the Catalan tech community: the GeeksCAT Conf, hackdays and free software projects.",
@@ -23,22 +24,44 @@
   "topics": "",
   "langs": [
     "ca",
-    "es"
+    "es",
+    "en"
   ],
   "tags": [
     "open-source",
-    "free-software"
+    "free-software",
+    "software-architecture",
+    "software-craftsmanship",
+    "git",
+    "python",
+    "accessibility",
+    "web-performance",
+    "web-standards",
+    "ai-coding-agents",
+    "ddd",
+    "clean-code",
+    "kubernetes",
+    "servers"
   ],
   "targetAudience": [],
+  "openTo": [
+    "speakers",
+    "co-organisers",
+    "mentors",
+    "volunteers",
+    "venues",
+    "collaborations",
+    "sponsors"
+  ],
   "contactInfo": "info@geekscat.org",
   "communityUrl": "https://geeks.cat/",
   "urls": [
     {
-      "kind": "web",
-      "url": "https://geeks.cat/"
+      "url": "https://geeks.cat/",
+      "kind": "web"
     }
   ],
   "thumbnailUrl": "images/geekscat.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
