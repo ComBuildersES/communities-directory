@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-04 `b2c25ba` rediseñar la ficha de comunidad y pedir una vía para saber cuándo se reúnen
+- 2026-12-04 `2724c2d` rediseñar la ficha de comunidad y pedir una vía para saber cuándo se reúnen
 - 2026-12-03 `6f14f4e` mejorar el orden y la revisión de las fichas
 - 2026-12-03 `cfead4b` añadir nueve comunidades de ciberseguridad
 - 2026-12-01 `2e0fdbf` respetar el idioma y completar lo que se añade al calendario
