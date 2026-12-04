@@ -129,6 +129,7 @@
   "resultsBar": {
     "sort": {
       "label": "Ordenar por",
+      "short": "Ordenar",
       "upToDate": "Al día y validadas",
       "recent": "Últimas actualizadas"
     },
@@ -139,6 +140,16 @@
     "filters": "Filtros",
     "showFilters": "Mostrar filtros",
     "hideFilters": "Ocultar filtros",
+    "closeFilters": "Cerrar",
+    "clearFilters": "Limpiar filtros",
+    "clearGroup": "Limpiar grupo",
+    "anyStatus": "Todos los estados",
+    "moreFilters_one": "Ver {{count}} filtro más",
+    "moreFilters_other": "Ver {{count}} filtros más",
+    "groupLabel": {
+      "tags": "Temáticas",
+      "targetAudience": "Públicos"
+    },
     "filterLabel": {
       "status": "Estado",
       "eventFormat": "Formato",
@@ -153,6 +164,19 @@
       "humanValidated": "Revisión",
       "cbMembers": "Persona"
     }
+  },
+  "mobileFilters": {
+    "back": "Volver a filtros",
+    "communityType": "Tipo de comunidad",
+    "eventFormat": "Formato de eventos",
+    "parentCommunity": "Comunidad matriz",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados",
+    "unselected": "Sin selección",
+    "clear": "Limpiar",
+    "clearFacet": "Limpiar {{facet}}",
+    "resetStatus": "Restaurar estado inicial",
+    "showMap": "Ver mapa · {{count}}"
   },
   "topicExplorer": {
     "catalogues": "Catálogos para explorar",
@@ -202,7 +226,7 @@
       "back": "Volver a explorar",
       "continue": "Continuar en GitHub"
     },
-    "title": "Explorar temáticas y públicos",
+    "title": "Explorar temas y públicos",
     "close": "Cerrar explorador de temáticas y públicos",
     "searchLabel": "Buscar temáticas",
     "searchPlaceholder": "Buscar en todas las temáticas…",
@@ -242,6 +266,7 @@
     "related": "Coincidencias aproximadas o parciales",
     "placeholder": "Filtrar por temática, público, comunidad o @persona…",
     "placeholderMore": "Añadir otro filtro…",
+    "compactPlaceholder": "Buscar o explorar…",
     "clearFilters": "Limpiar filtros",
     "removeChip": "Quitar {{label}}",
     "groupTopics": "Temáticas",
@@ -331,6 +356,15 @@
       "renewOn": "Conviene volver a revisar la ficha el {{date}}."
     },
     "close": "Cerrar",
+    "aboutRecord": "Sobre esta ficha",
+    "communityData": "Más sobre la comunidad",
+    "jumpToEvents": "Ir a eventos",
+    "linksAndContact": "Enlaces y contacto",
+    "sendEmail": "Enviar correo",
+    "unreportedFormat": "Sin informar",
+    "venues": "Sedes",
+    "viewVenuesOnMap": "Ver sedes en el mapa",
+    "viewVenueOnMap": "Ver {{name}} en el mapa",
     "filterByStatus": "Filtrar por estado {{status}}",
     "filterByType": "Filtrar por tipo de comunidad {{communityType}}",
     "filterByFormat": "Filtrar por tipo de evento {{eventFormat}}",
@@ -344,6 +378,10 @@
         "online": "Comunidad online: no tiene sede física.",
         "umbrella": "Organización paraguas: la actividad presencial la organizan sus comunidades.",
         "pending": "Aún no consta dónde se reúne. Si lo sabes, puedes completar la ficha."
+      },
+      "missingShort": {
+        "online": "Sin sede física",
+        "umbrella": "Las de sus comunidades"
       }
     },
     "viewOnMap": "Ver en el mapa",
@@ -373,16 +411,13 @@
     "audience": "Público objetivo",
     "allAudience": "Abierta a cualquier perfil tecnológico",
     "showMore": "+{{count}} más",
+    "moreChannels": "+{{count}} canales",
     "showLess": "Mostrar menos",
     "collaborate": "Colaborar",
     "edit": "Editar",
     "share": "Compartir",
     "copyLink": "Copiar enlace",
     "copyLinkDone": "¡Enlace copiado!",
-    "cbTooltip": "Alguna de las personas que lidera o lideró esta comunidad forma parte de Community Builders, la meta-comunidad de organizadores de comunidades tech en España.",
-    "githubHandle": "@{{handle}} en GitHub",
-    "cbCta": "¿Dinamizas esta comunidad?",
-    "cbCtaLink": "Únete a Community Builders",
     "shareMsg": "Esta ficha de {{subject}} resume lo que encontrarás allí de un vistazo: {{link}}{{cc}}",
     "url": {
       "web": "Web",
@@ -413,7 +448,7 @@
       "meetup": "Meetup",
       "eventbrite": "Eventbrite",
       "luma": "Luma",
-      "cfp": "Propuestas de charla",
+      "cfp": "Proponer charla",
       "collaborate": "Cómo participar"
     },
     "urlGroup": {
@@ -427,7 +462,8 @@
     "oteEvents": {
       "title": "Eventos",
       "loading": "Cargando eventos…",
-      "empty": "No hay eventos publicados ahora mismo.",
+      "empty": "No se han encontrado próximos eventos en el feed OTE.",
+      "emptyFromSource": "No se han encontrado próximos eventos en el <feed>feed OTE</feed> de <provider>{{source}}</provider>.",
       "error": "No se pudieron cargar los eventos.",
       "upcoming": "Próximos eventos",
       "past": "Últimos eventos",
@@ -460,10 +496,8 @@
       "viaSource": "vía {{source}}",
       "poweredByOte": "con OTE",
       "oteTooltip": "Open Tech Events: un formato abierto para publicar eventos una sola vez y que cualquier calendario, directorio o bot pueda leerlos. Esta agenda la mantiene la propia comunidad, no el directorio.",
-      "addToCalendar": "Añadir al calendario",
       "addToGoogle": "Google Calendar",
       "addToIcs": "Descargar .ics",
-      "scopeEvent": "Este evento",
       "scopeFeed": "Toda su agenda",
       "scopeFeedNamed": "Toda la agenda de {{community}}",
       "subscribeGoogle": "Suscribirse en Google Calendar",
@@ -472,7 +506,10 @@
         "eventUrl": "Evento",
         "cfp": "Convocatoria de ponencias",
         "cfpDeadline": "cierra el {{date}}"
-      }
+      },
+      "addEvent": "Añadir este evento",
+      "followAgenda": "Suscribirse",
+      "subscribeRss": "RSS"
     },
     "pendingReviewTitle": "Pendiente de validación",
     "pendingReviewBody": "El etiquetado se hizo de forma semiautomática y queda pendiente de revisión.",
@@ -489,7 +526,8 @@
         "description": "la descripción",
         "tags": "las temáticas",
         "audience": "el público al que se dirige",
-        "openTo": "si aceptan ayuda"
+        "openTo": "si aceptan ayuda",
+        "events": "dónde se anuncian los eventos"
       }
     },
     "aboutTitle": "De qué va",
@@ -499,7 +537,24 @@
       "openTo": "Abierta a"
     },
     "linksTitle": "Dónde encontrarlos",
-    "eventsChannels": "Agenda disponible en"
+    "eventsChannels": "Agenda disponible en",
+    "eventsChannelsWithCfp": "Agenda y convocatorias",
+    "participateTitle": "Cómo participar",
+    "participateAccepts": "Aceptan",
+    "participateChannel": "Más info",
+    "relatedTitle": "Comunidades relacionadas",
+    "relatedRow": {
+      "network": "Parte de la red",
+      "children": "Comunidades locales"
+    },
+    "cb": {
+      "inviteTitle": "¿Dinamizas esta comunidad?",
+      "inviteBody": "Detrás de este directorio está Community Builders, una red de personas que dinamizan comunidades tech en español. Nos encantaría conocerte.",
+      "inviteCta": "Conocer la iniciativa",
+      "representatives_one": "{{names}} representa a esta comunidad en Community Builders.",
+      "representatives_other": "{{names}} representan a esta comunidad en Community Builders.",
+      "meetCta": "Conocer la iniciativa"
+    }
   },
   "map": {
     "showMap": "Mostrar mapa",
@@ -547,7 +602,8 @@
         "audience": "Indica a qué públicos se dirige la comunidad.",
         "format": "Indica cómo se reúne la comunidad.",
         "contact": "Añade un enlace o un correo público para seguir o contactar con la comunidad.",
-        "location": "Indica dónde se reúne la comunidad."
+        "location": "Indica dónde se reúne la comunidad.",
+        "events": "Indica dónde anunciáis vuestros eventos (Meetup, eventos.wiki, feed OTE…)."
       }
     },
     "closeHelp": "Cerrar ayuda",

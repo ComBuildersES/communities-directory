@@ -12,6 +12,7 @@ import { buildMergedFromMap } from "../lib/mergedCommunities.js";
 import { buildOrganizedByMap } from "../lib/organizedCommunities.js";
 import { buildCbMemberIndex, memberHandlesForCommunity } from "../lib/cbMembers.js";
 import { getNameSearchRecovery } from "../lib/nameSearchRecovery.js";
+import { DEFAULT_DIRECTORY_FILTERS } from "../lib/directoryActiveFilters.js";
 
 const TAGS_URL = `${import.meta.env.BASE_URL}data/tags.json`;
 const AUDIENCE_URL = `${import.meta.env.BASE_URL}data/audience.json`;
@@ -142,14 +143,13 @@ const useCommunityStore = create(
           // encuentro, así que la ficha de la comunidad organizadora la deriva aquí.
           const organizedById = buildOrganizedByMap(data);
           const inverseIndex = buildInverseIndex(data);
-          const defaultFilters = { status: ["active"] };
           const urlFilters = parseDirectoryFilters();
           const initialFilters = Object.keys(urlFilters).length > 0
             ? {
-              ...(urlFilters.status ? {} : defaultFilters),
+              ...(urlFilters.status ? {} : DEFAULT_DIRECTORY_FILTERS),
               ...urlFilters,
             }
-            : defaultFilters;
+            : DEFAULT_DIRECTORY_FILTERS;
           const communitiesFiltered = searchFaceted(data, inverseIndex, initialFilters);
           set({
             allCommunities: data,

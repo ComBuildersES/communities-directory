@@ -26,6 +26,7 @@ async function usingBrowser(options, run) {
 test('Intro filtra nombres completos, conserva facetas y sobrevive a recarga; los parciales se separan', { timeout: 60000 }, async () => {
   await usingBrowser({}, async page => {
     const input = await ready(page, '?t=python');
+    assert.equal(await page.getByRole('button', { name: 'Explorar temas y públicos' }).isVisible(), true);
     await input.fill('gdg almer');
     assert.equal(await page.locator('.tag-search-group--communities').count(), 0);
     assert.ok(await page.locator('.tag-search-group--related .tag-search-option').count() > 3);
@@ -233,5 +234,132 @@ test('el aviso de inactivas respeta la temática y coincide con el resultado al 
     await page.waitForFunction(() => document.querySelector('.results-count strong').textContent === '1');
     assert.equal(new URL(page.url()).searchParams.get('t'), 'python');
     assert.equal(new URL(page.url()).searchParams.get('q'), 'webma');
+  });
+});
+
+test('muchas temáticas mantienen la altura, permiten quitar valores y conservan el orden al limpiar', { timeout: 60000 }, async () => {
+  await usingBrowser({ viewport: { width: 1152, height: 850 } }, async page => {
+    await ready(page, '?t=c,python&sort=recent');
+    const before = await page.locator('.results-bar').boundingBox();
+    const tags = await (await page.request.get(`${base}/data/tags.json`)).json();
+    await ready(page, `?t=${tags.slice(0, 29).map(tag => tag.id).join(',')}&sort=recent`);
+    const bar = page.locator('.results-bar');
+    assert.equal((await bar.boundingBox()).height, before.height);
+    await page.screenshot({ path: `${captures}compact-results-desktop.png` });
+
+    await bar.getByText('Temáticas · 29', { exact: true }).click();
+    await bar.getByRole('button', { name: 'Quitar filtro C', exact: true }).click();
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('t').split(',').length === 28);
+    await bar.getByRole('button', { name: 'Limpiar grupo' }).click();
+    await page.waitForFunction(() => !new URL(location.href).searchParams.has('t'));
+
+    await ready(page, '?t=c,python&langs=es&sort=recent');
+    await bar.getByRole('button', { name: 'Limpiar filtros' }).click();
+    await page.waitForFunction(() => location.search === '?sort=recent');
+    assert.equal(await bar.getByRole('combobox').inputValue(), 'recent');
+    assert.equal(await bar.locator('.results-chips').count(), 0);
+  });
+});
+
+for (const width of [320, 390]) {
+  test(`búsqueda y filtros a mano al bajar (${width}px)`, { timeout: 60000 }, async () => {
+    await usingBrowser({ viewport: { width, height: 750 }, hasTouch: true, isMobile: true }, async page => {
+      await ready(page, '?t=c,python&sort=recent');
+      const before = await page.locator('.results-bar').boundingBox();
+      assert.equal(await page.getByRole('button', { name: 'Explorar temas y públicos' }).count(), 0);
+      assert.equal(await page.locator('.tag-search-input').getAttribute('placeholder'), 'Buscar o explorar…');
+      await page.screenshot({ path: `${captures}explore-entry-${width}.png` });
+      const tags = await (await page.request.get(`${base}/data/tags.json`)).json();
+      const input = await ready(page, `?t=${tags.slice(0, 29).map(tag => tag.id).join(',')}&sort=recent`);
+      assert.equal((await page.locator('.results-bar').boundingBox()).height, before.height);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+      await page.evaluate(() => scrollTo(0, 1400));
+      await page.waitForFunction(() => scrollY > 1000 && document.querySelector('.tag-search-slot').getBoundingClientRect().top === 0);
+      const initialScroll = await page.evaluate(() => scrollY);
+      await page.screenshot({ path: `${captures}compact-results-scrolled-${width}.png` });
+      const inputBox = await input.boundingBox();
+      await page.touchscreen.tap(inputBox.x + inputBox.width / 2, inputBox.y + inputBox.height / 2);
+      const search = page.locator('.tag-search-bar--dedicated');
+      await search.waitFor();
+      const explore = search.getByRole('button', { name: 'Explorar temas y públicos' });
+      const field = await search.locator('.tag-search-inner').boundingBox();
+      const explorer = await explore.boundingBox();
+      assert.ok(explorer.y >= field.y + field.height);
+      assert.equal(explorer.x, field.x);
+      assert.equal(explorer.width, field.width);
+      assert.equal(await explore.evaluate(el => getComputedStyle(el).borderTopStyle), 'solid');
+      await page.screenshot({ path: `${captures}explore-search-${width}.png` });
+      await explore.tap();
+      await page.getByRole('button', { name: 'Cerrar explorador de temáticas y públicos' }).tap();
+      await page.waitForFunction(() => document.documentElement.style.overflowY === '');
+      await input.tap();
+      await search.getByRole('button', { name: 'Cerrar búsqueda' }).tap();
+      assert.equal(await page.evaluate(() => scrollY), initialScroll);
+
+      const filters = page.getByRole('button', { name: 'Filtros · 29', exact: true });
+      await filters.tap();
+      const panel = page.getByRole('dialog', { name: 'Filtros', exact: true });
+      await panel.waitFor();
+      assert.equal(await panel.getByRole('checkbox').count(), 0);
+      assert.equal(await panel.getByRole('button', { name: /Ordenar por.*Últimas actualizadas/ }).count(), 1);
+      await page.screenshot({ path: `${captures}compact-results-menu-${width}.png` });
+      await panel.getByRole('button', { name: /Temáticas.*29 seleccionadas/ }).tap();
+      assert.equal(await panel.getByRole('checkbox').first().evaluate(el => el.checked), true);
+      assert.equal(await panel.getByRole('checkbox', { name: 'C', exact: true }).isChecked(), true);
+      await page.screenshot({ path: `${captures}compact-results-panel-${width}.png` });
+      await panel.getByRole('checkbox', { name: 'C', exact: true }).uncheck();
+      await page.waitForFunction(() => new URL(location.href).searchParams.get('t').split(',').length === 28);
+      await panel.getByRole('searchbox', { name: 'Buscar temáticas' }).fill('python');
+      assert.equal(await panel.getByRole('checkbox', { name: 'Python', exact: true }).isChecked(), true);
+      assert.equal(await panel.getByRole('checkbox', { name: 'C', exact: true }).count(), 0);
+      await panel.getByRole('button', { name: 'Volver a filtros' }).tap();
+      assert.equal(await panel.getByRole('button', { name: /Temáticas.*28 seleccionadas/ }).count(), 1);
+      await panel.getByRole('button', { name: 'Limpiar filtros' }).tap();
+      await page.waitForFunction(() => location.search === '?sort=recent');
+      await panel.getByRole('button', { name: /Ver \d+ comunidades/ }).tap();
+      await panel.waitFor({ state: 'hidden' });
+      assert.equal(await page.evaluate(() => scrollY), initialScroll);
+      assert.equal(await input.inputValue(), '');
+      assert.equal(await page.getByRole('button', { name: 'Filtros', exact: true }).count(), 1);
+    });
+  });
+}
+
+test('el menú móvil ordena, combina y limpia una categoría sin quitar las demás', { timeout: 60000 }, async () => {
+  await usingBrowser({ viewport: { width: 390, height: 750 } }, async page => {
+    await ready(page, '?t=c,python&langs=es&sort=recent');
+    await page.getByRole('button', { name: 'Filtros · 3', exact: true }).click();
+    const panel = page.getByRole('dialog', { name: 'Filtros', exact: true });
+    const ordering = panel.getByRole('button', { name: /Ordenar por/ });
+    await ordering.click();
+    await panel.getByRole('radio', { name: 'Al día y validadas' }).check();
+    await panel.getByRole('button', { name: 'Volver a filtros' }).click();
+    assert.match(await ordering.innerText(), /Al día y validadas/);
+
+    await panel.getByRole('button', { name: /Temáticas.*2 seleccionadas/ }).click();
+    await panel.getByRole('combobox', { name: 'Combinar temáticas' }).selectOption('all');
+    await page.waitForFunction(() => new URL(location.href).searchParams.get('tm') === 'all');
+    await panel.getByRole('button', { name: 'Limpiar temáticas' }).click();
+    await page.waitForFunction(() => {
+      const params = new URL(location.href).searchParams;
+      return params.get('langs') === 'es' && !params.has('t') && !params.has('tm');
+    });
+    await panel.getByRole('button', { name: 'Volver a filtros' }).click();
+    assert.equal(await panel.getByRole('button', { name: /Temáticas.*Sin selección/ }).count(), 1);
+    assert.equal(await panel.getByRole('button', { name: /Idiomas.*Español/ }).count(), 1);
+
+    await panel.getByRole('button', { name: /Tipo de comunidad.*Sin selección/ }).click();
+    await panel.getByRole('checkbox', { name: 'Tech Meetup', exact: true }).check();
+    const help = panel.getByRole('button', { name: '¿Qué tipo de comunidad me puede encajar?' });
+    await help.focus();
+    await panel.getByRole('tooltip').waitFor();
+    await page.keyboard.press('Escape');
+    await panel.getByRole('tooltip').waitFor({ state: 'hidden' });
+    assert.equal(await panel.getByRole('checkbox', { name: 'Tech Meetup', exact: true }).isChecked(), true);
+    await page.keyboard.press('Escape');
+    const type = panel.getByRole('button', { name: /Tipo de comunidad.*Tech Meetup/ });
+    await type.waitFor();
+    assert.equal(await type.evaluate(el => el === document.activeElement), true);
   });
 });

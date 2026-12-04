@@ -61,9 +61,9 @@ export function TopicExplorer({ onClose, onApplied }) {
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    const previousOverflow = document.body.style.overflow;
+    const previousOverflow = document.documentElement.style.overflowY;
     dialog.showModal();
-    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflowY = 'hidden';
     inputRef.current.focus({ preventScroll: true });
     const viewport = window.visualViewport;
     const updateViewport = () => {
@@ -79,7 +79,7 @@ export function TopicExplorer({ onClose, onApplied }) {
       viewport?.removeEventListener('scroll', updateViewport);
       window.removeEventListener('resize', updateViewport);
       dialog.close();
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflowY = previousOverflow;
     };
   }, []);
 

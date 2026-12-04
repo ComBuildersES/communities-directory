@@ -19,20 +19,38 @@ const community = {
   tags: ["open-source"],
   targetAudience: ["developers"],
   communityUrl: "https://example.org",
+  urls: [{ kind: "meetup", url: "https://www.meetup.com/prueba/" }],
   locations: [],
   lastReviewed: "09/11/2026",
 };
 
 describe("Fichas al día", () => {
   it("adapta los datos esenciales al formato y acepta una sola vía pública", () => {
-    expect(getCommunityCardProgress(community)).toEqual({ missing: [], total: 5, completed: 5 });
+    expect(getCommunityCardProgress(community)).toEqual({ missing: [], total: 6, completed: 6 });
     expect(getCommunityCardProgress({
       ...community, tags: [], matchesAllTags: true, eventFormat: "hybrid",
       locations: [{ name: "Sin completar" }],
-    })).toEqual({ missing: ["location"], total: 6, completed: 5 });
+    })).toEqual({ missing: ["location"], total: 7, completed: 6 });
+    // Sin canales ni web viva no hay vía pública: el Meetup del resto del fixture la daría.
     expect(getCommunityCardProgress({
-      ...community, communityUrl: "", archivedUrls: ["https://example.org"],
-    }).missing).toEqual(["contact"]);
+      ...community, communityUrl: "", urls: [], archivedUrls: ["https://example.org"],
+    }).missing).toEqual(["contact", "events"]);
+  });
+
+  /*
+    Sin ninguna vía para saber cuándo se reúnen, la ficha no responde la pregunta por la que
+    mucha gente llega. Cualquier canal de eventos vale: exigir un feed OTE saltaría en 328 de
+    las 424 activas. Y no se le pide a quien no organiza nada ni al paraguas, cuya actividad
+    la organizan sus comunidades.
+  */
+  it("pide una vía para saber cuándo se reúnen, y acepta cualquiera", () => {
+    const sinAgenda = { ...community, urls: [] };
+    expect(getCommunityCardProgress(sinAgenda).missing).toEqual(["events"]);
+    expect(getCommunityCardProgress({ ...sinAgenda, urls: [{ kind: "ote", url: "https://x/feed.json" }] }).missing).toEqual([]);
+    expect(getCommunityCardProgress({ ...sinAgenda, urls: [{ kind: "telegram", url: "https://t.me/x" }] }).missing).toEqual(["events"]);
+    for (const exenta of [{ status: "inactive" }, { status: "merged" }, { communityType: "umbrella-org" }]) {
+      expect(getCommunityCardProgress({ ...sinAgenda, ...exenta }).missing).toEqual([]);
+    }
   });
 
   it("cuenta temáticas y públicos por separado y reconoce las declaraciones generalistas", () => {

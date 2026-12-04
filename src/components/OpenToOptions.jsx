@@ -53,13 +53,13 @@ export function InfoTooltip({ label, text, children, className = 'open-to-info',
   </>;
 }
 
-export function OpenToOptions({ selected = [], onToggle, switches = false, options = OPEN_TO_OPTIONS }) {
+export function OpenToOptions({ selected = [], onToggle, switches = false, options = OPEN_TO_OPTIONS, portalTarget }) {
   const { t } = useTranslation();
   const selectId = useId();
   if (switches) return <div className="open-to-options">
     {options.map((option) => <div key={option} className="option-item open-to-option is-size-7">
       <span className="open-to-label">{t(`openTo.labels.${option}`)}</span>
-      <InfoTooltip label={t('openTo.info', { option: t(`openTo.labels.${option}`) })} text={t(`openTo.descriptions.${option}`)} />
+      <InfoTooltip portalTarget={portalTarget} label={t('openTo.info', { option: t(`openTo.labels.${option}`) })} text={t(`openTo.descriptions.${option}`)} />
       <button type="button" role="switch" aria-checked={selected.includes(option)}
         aria-label={t(`openTo.labels.${option}`)} onClick={() => onToggle(option)}
         className={`custom-switch ${selected.includes(option) ? 'on' : 'off'}`}><span className="switch-slider" /></button>
@@ -87,10 +87,10 @@ export function OpenToOptions({ selected = [], onToggle, switches = false, optio
   </div>;
 }
 
-export function OpenToFilters() {
+export function OpenToFilters({ portalTarget }) {
   const filters = useFilters();
   const communities = useAllCommunities();
   const { filterComunities } = useCommunityActions();
-  return <OpenToOptions switches options={availableOpenToOptions(communities)} selected={filters.openTo ?? []}
+  return <OpenToOptions switches portalTarget={portalTarget} options={availableOpenToOptions(communities)} selected={filters.openTo ?? []}
     onToggle={(option) => filterComunities('openTo', filters.openTo?.includes(option) ? bajaString + option : option)} />;
 }

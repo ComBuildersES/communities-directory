@@ -64,9 +64,11 @@ describe('cabecera y resultados', () => {
     const summary = html.slice(html.indexOf('class="results-summary"'), html.indexOf('class="results-bar__controls"'));
     expect(summary).toContain(`<strong>${view === 'map' ? 1 : 2}</strong>`);
     expect(summary).toContain('de 3');
-    expect(summary).toContain('JavaScript');
-    expect(summary).toContain('Activa');
-    expect(summary).toContain('aria-label="Quitar filtro JavaScript"');
+    expect(summary).not.toContain('JavaScript');
+    const chips = html.slice(html.indexOf('class="results-chips"'), html.indexOf('<dialog'));
+    expect(chips).toContain('aria-label="Quitar filtro JavaScript"');
+    expect(chips).not.toContain('Activa');
+    expect(chips).toContain('Limpiar filtros');
     expect(html).toContain(es.resultsBar.filters);
     expect(html).toContain('fa-sliders');
   });

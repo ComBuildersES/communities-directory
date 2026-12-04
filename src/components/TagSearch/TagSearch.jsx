@@ -8,7 +8,7 @@ import {
   useCommunityActions,
   useFilters,
 } from "../../stores/community.store.js";
-import { bajaString } from "../../constants";
+import { FilterToggle } from "../FilterPanel.jsx";
 import {
   buildDirectoryFilterPath,
   buildDirectoryStatePath,
@@ -110,16 +110,14 @@ function MemberAvatar({ handle, size = "1.25rem" }) {
   );
 }
 
-export function TagSearch({ onShowResults }) {
+export function TagSearch({ onShowResults, searchReset }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
-  const [activeFilters, setActiveFilters] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [compact, setCompact] = useState(false);
   const [viewport, setViewport] = useState({});
   const listId = useId();
-  const [copiedMember, setCopiedMember] = useState(null);
   const [explorerOpen, setExplorerOpen] = useState(false);
   const allTags = useTags();
   const allAudience = useAudience();
@@ -127,15 +125,12 @@ export function TagSearch({ onShowResults }) {
   const cbMemberHandles = useCBMemberHandles();
   const filters = useFilters();
   const { filterComunities, setFilters } = useCommunityActions();
-  // Otro control (por ejemplo un avatar) puede reemplazar todos los filtros.
-  // No conservar chips de selecciones que ya no existen en el store.
-  useEffect(() => {
-    setActiveFilters((current) => current.filter((filter) => filters[filter.key]?.includes(filter.value)));
-  }, [filters]);
+  useEffect(() => { setQuery(""); }, [searchReset]);
   const inputRef = useRef(null);
   const containerRef = useRef(null);
   const dropdownRef = useRef(null);
   const suppressFocus = useRef(false);
+  const explorerFromSearch = useRef(false);
   const dedicated = showDropdown && compact;
 
   const closeSearch = () => {
@@ -173,10 +168,10 @@ export function TagSearch({ onShowResults }) {
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!dedicated) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const previousOverflow = document.documentElement.style.overflowY;
+    document.documentElement.style.overflowY = 'hidden';
     const siblings = [];
     // Mantener el mismo input evita perder el teclado virtual al ampliar la búsqueda.
     let node = containerRef.current;
@@ -191,7 +186,7 @@ export function TagSearch({ onShowResults }) {
       if (node === document.body) break;
     }
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.documentElement.style.overflowY = previousOverflow;
       siblings.forEach(([sibling, inert]) => { sibling.inert = inert; });
     };
   }, [dedicated]);
@@ -307,7 +302,6 @@ export function TagSearch({ onShowResults }) {
   const suggestions = indexedSections.flatMap((section) => section.suggestions);
 
   const addFilter = (filter) => {
-    setActiveFilters((prev) => [...prev, filter]);
     filterComunities(filter.key, filter.value);
     setQuery("");
     setShowDropdown(false);
@@ -361,51 +355,6 @@ export function TagSearch({ onShowResults }) {
     suppressFocus.current = true;
     inputRef.current?.focus({ preventScroll: true });
     suppressFocus.current = false;
-  };
-
-  const removeMemberFilter = (handle) => {
-    filterComunities("cbMembers", bajaString + handle);
-  };
-
-  /**
-   * Copia el enlace a *esta* persona, con los filtros que haya puestos.
-   *
-   * No vale con decirle a alguien que copie la barra de direcciones: en móvil está escondida,
-   * y el objetivo del botón es justo mandarle a esa persona lo suyo.
-   */
-  const copyMemberLink = async (handle) => {
-    const path = buildDirectoryFilterPath({
-      filters: { ...filters, cbMembers: [handle] },
-    });
-    const url = `${window.location.origin}${path}`;
-
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedMember(handle);
-      window.setTimeout(() => setCopiedMember((current) => (current === handle ? null : current)), 2000);
-    } catch {
-      // Sin permiso de portapapeles (http, Safari sin gesto): abrir el enlace deja a la
-      // persona en una pestaña cuya URL sí puede copiar a mano.
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-  };
-
-  const removeFilter = (filterToRemove) => {
-    setActiveFilters((prev) =>
-      prev.filter(
-        (filter) =>
-          !(filter.key === filterToRemove.key && filter.value === filterToRemove.value)
-      )
-    );
-    filterComunities(filterToRemove.key, bajaString + filterToRemove.value);
-  };
-
-  const clearAll = () => {
-    activeFilters.forEach((filter) =>
-      filterComunities(filter.key, bajaString + filter.value)
-    );
-    activeMemberHandles.forEach((handle) => removeMemberFilter(handle));
-    setActiveFilters([]);
   };
 
   const activateSuggestion = (suggestion, event = {}) => {
@@ -472,129 +421,118 @@ export function TagSearch({ onShowResults }) {
     }
   };
 
+  const openExplorer = () => {
+    explorerFromSearch.current = dedicated;
+    dismissActiveInput();
+    setShowDropdown(false);
+    setExplorerOpen(true);
+  };
+
+  const closeExplorer = () => {
+    setExplorerOpen(false);
+    if (explorerFromSearch.current) requestAnimationFrame(closeSearch);
+  };
+
+  const searchLabel = t('tagSearch.searchLabel');
+  const compactLabel = t('tagSearch.compactPlaceholder', { defaultValue: searchLabel });
+  const inputLabel = compact && !dedicated ? compactLabel : searchLabel;
+  const placeholder = compact ? inputLabel : t('tagSearch.placeholder');
+
   return (
-    <div className="tag-search-slot">
-      <div className={`tag-search-bar${dedicated ? ' tag-search-bar--dedicated' : ''}`}
-        ref={containerRef} style={viewport} onKeyDown={handleKeyDown}
-        role={dedicated ? 'dialog' : undefined} aria-modal={dedicated ? true : undefined}
-        aria-label={dedicated ? t('tagSearch.searchLabel') : undefined}
-        onBlur={(event) => {
-          if (!dedicated && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setShowDropdown(false);
-        }}
-      >
-        <div className="tag-search-row">
-        <div className="tag-search-inner">
-          <i className="fas fa-search tag-search-icon" aria-hidden="true"></i>
-          <div className="tag-search-chips">
-            {activeMemberHandles.map((handle) => {
-              const member = cbMemberHandles.find((item) => item.handle === normalizeHandle(handle));
-              const label = member?.label ?? handle;
-              return (
-                <span key={`cbMembers:${handle}`} className="tag-chip tag-chip--cbMembers">
-                  <MemberAvatar handle={handle} size="1rem" />
-                  {`${MEMBER_QUERY_PREFIX}${label}`}
-                  <button type="button" className="tag-chip-action" onClick={() => copyMemberLink(handle)}
-                    title={t('tagSearch.copyMemberLink')} aria-label={t('tagSearch.copyMemberLink')}>
-                    <i className={copiedMember === handle ? 'fas fa-check' : 'fas fa-link'} aria-hidden="true"></i>
-                  </button>
-                  <button type="button" className="tag-chip-remove" onClick={() => removeMemberFilter(handle)}
-                    aria-label={t('tagSearch.removeChip', { label })}>×</button>
-                </span>
-              );
-            })}
-            {activeFilters.map((filter) => (
-              <span key={`${filter.key}:${filter.value}`} className={`tag-chip tag-chip--${filter.key}`}>
-                {filter.label}
-                <button type="button" className="tag-chip-remove" onClick={() => removeFilter(filter)}
-                  aria-label={t('tagSearch.removeChip', { label: filter.label })}>×</button>
-              </span>
-            ))}
-            <input ref={inputRef} className="tag-search-input" type="text" role="combobox"
-              aria-label={t('tagSearch.searchLabel')}
-              aria-autocomplete="list" aria-expanded={showDropdown}
-              aria-controls={showDropdown ? listId : undefined}
-              aria-activedescendant={showDropdown && activeIndex >= 0 && suggestions[activeIndex] ? `${listId}-${activeIndex}` : undefined}
-              autoComplete="off" enterKeyHint="search"
-              placeholder={activeFilters.length === 0 && activeMemberHandles.length === 0
-                ? t('tagSearch.placeholder') : t('tagSearch.placeholderMore')}
-              value={query}
-              onChange={(event) => { setQuery(event.target.value); setActiveIndex(-1); setShowDropdown(true); }}
-              onFocus={() => { if (!suppressFocus.current) setShowDropdown(true); }}
-            />
-          </div>
-          {(activeFilters.length > 0 || activeMemberHandles.length > 0) && (
-            <button type="button" className="tag-search-clear" onClick={clearAll}
-              title={t('tagSearch.clearFilters')} aria-label={t('tagSearch.clearFilters')}>
-              <i className="fas fa-times-circle" aria-hidden="true"></i>
-            </button>
-          )}
-          {dedicated && <button type="button" className="tag-search-close" onClick={closeSearch}
-            aria-label={t('tagSearch.close')}>×</button>}
-        </div>
-        <button type="button" className="button is-light tag-search-explore" aria-haspopup="dialog" disabled={allTags.length === 0}
-          onClick={() => { setShowDropdown(false); setExplorerOpen(true); }}>
-          <i className="fas fa-tags" aria-hidden="true"></i><span>{t('topicExplorer.title')}</span>
-        </button>
-        </div>
-        {showDropdown && (
-          <div className="tag-search-dropdown" ref={dropdownRef}>
-            {q && !isMemberQuery && (
-              <div className="tag-search-submit-row">
-                <button type="button" className="tag-search-submit" onClick={submitSearch}>
-                  <i className="fas fa-search" aria-hidden="true"></i>
-                  <span>{t('tagSearch.submitName', { query: q })}</span>
-                  <span className="tag-search-enter" aria-hidden="true">↵</span>
-                </button>
-                {communitySuggestions.length === 0 && sections.length > 0 && <p className="tag-search-empty" role="status">
-                  {t('tagSearch.noNames')}
-                </p>}
-              </div>
-            )}
-            {!q && <p className="tag-search-empty">{t('tagSearch.startHint')}</p>}
-            {q && sections.length === 0 && <p className="tag-search-empty" role="status">
-              {isMemberQuery ? t('tagSearch.noMembers')
-                : t('tagSearch.noSuggestions')}
-            </p>}
-            <div id={listId} role="listbox" aria-label={t('tagSearch.suggestions')}>
-              {indexedSections.map(({ key, label, suggestions: items }) => (
-                <div key={key} className={`tag-search-group tag-search-group--${key}`} role="group" aria-label={label}>
-                  <div className="tag-search-group-label" aria-hidden="true">{label}</div>
-                  {items.map((suggestion) => (
-                    <button type="button" key={`${suggestion.key}:${suggestion.value}`} id={`${listId}-${suggestion.index}`}
-                      role="option" aria-selected={activeIndex === suggestion.index}
-                      className={`tag-search-option${activeIndex === suggestion.index ? ' tag-search-option--selected' : ''}`}
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={(event) => activateSuggestion(suggestion, event)}>
-                      <span className="tag-option-heading">
-                        <span className="tag-option-label">
-                          {suggestion.avatarHandle && <MemberAvatar handle={suggestion.avatarHandle} />}
-                          <MatchHighlight text={suggestion.label} query={isMemberQuery ? memberTerm : q} />
-                        </span>
-                        <span className="tag-option-action">{suggestion.communityIdentifier != null
-                          ? t('tagSearch.openDetails')
-                          : t('tagSearch.applyFilter')}</span>
-                      </span>
-                      {suggestion.meta?.length ? <span className="tag-option-meta" aria-hidden="true">
-                        {suggestion.meta.map((item) => <span key={item.value} className={item.className}>{item.value}</span>)}
-                      </span> : <span className="tag-option-desc">
-                        <MatchHighlight text={suggestion.description} query={q.length > 1 ? (isMemberQuery ? memberTerm : q) : ''} />
-                      </span>}
-                    </button>
-                  ))}
-                </div>
-              ))}
+    <>
+      <div className="tag-search-slot">
+        <div className={`tag-search-bar${dedicated ? ' tag-search-bar--dedicated' : ''}`}
+          ref={containerRef} style={viewport} onKeyDown={handleKeyDown}
+          role={dedicated ? 'dialog' : undefined} aria-modal={dedicated ? true : undefined}
+          aria-label={dedicated ? searchLabel : undefined}
+          onBlur={(event) => {
+            if (!dedicated && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setShowDropdown(false);
+          }}
+        >
+          <div className="tag-search-row">
+            <div className="tag-search-inner">
+              <i className="fas fa-search tag-search-icon" aria-hidden="true"></i>
+              <input ref={inputRef} className="tag-search-input" type="text" role="combobox"
+                aria-label={inputLabel}
+                aria-autocomplete="list" aria-expanded={showDropdown}
+                aria-controls={showDropdown ? listId : undefined}
+                aria-activedescendant={showDropdown && activeIndex >= 0 && suggestions[activeIndex] ? `${listId}-${activeIndex}` : undefined}
+                autoComplete="off" enterKeyHint="search"
+                placeholder={placeholder}
+                value={query}
+                onChange={(event) => { setQuery(event.target.value); setActiveIndex(-1); setShowDropdown(true); }}
+                onFocus={() => { if (!suppressFocus.current) setShowDropdown(true); }}
+                onClick={() => { if (compact) setShowDropdown(true); }}
+              />
+              {dedicated && <button type="button" className="tag-search-close" onClick={closeSearch}
+                aria-label={t('tagSearch.close')}>×</button>}
             </div>
+            <button type="button" className="button is-light tag-search-explore" aria-haspopup="dialog"
+              disabled={allTags.length === 0} onClick={openExplorer}>
+              <i className="fas fa-tags" aria-hidden="true"></i><span>{t('topicExplorer.title')}</span>
+            </button>
+            {!dedicated && <FilterToggle className="tag-search-filter-toggle" mobile />}
           </div>
-        )}
+          {showDropdown && (
+            <div className="tag-search-dropdown" ref={dropdownRef}>
+              {q && !isMemberQuery && (
+                <div className="tag-search-submit-row">
+                  <button type="button" className="tag-search-submit" onClick={submitSearch}>
+                    <i className="fas fa-search" aria-hidden="true"></i>
+                    <span>{t('tagSearch.submitName', { query: q })}</span>
+                    <span className="tag-search-enter" aria-hidden="true">↵</span>
+                  </button>
+                  {communitySuggestions.length === 0 && sections.length > 0 && <p className="tag-search-empty" role="status">
+                    {t('tagSearch.noNames')}
+                  </p>}
+                </div>
+              )}
+              {!q && <p className="tag-search-empty">{t('tagSearch.startHint')}</p>}
+              {q && sections.length === 0 && <p className="tag-search-empty" role="status">
+                {isMemberQuery ? t('tagSearch.noMembers')
+                  : t('tagSearch.noSuggestions')}
+              </p>}
+              <div id={listId} role="listbox" aria-label={t('tagSearch.suggestions')}>
+                {indexedSections.map(({ key, label, suggestions: items }) => (
+                  <div key={key} className={`tag-search-group tag-search-group--${key}`} role="group" aria-label={label}>
+                    <div className="tag-search-group-label" aria-hidden="true">{label}</div>
+                    {items.map((suggestion) => (
+                      <button type="button" key={`${suggestion.key}:${suggestion.value}`} id={`${listId}-${suggestion.index}`}
+                        role="option" aria-selected={activeIndex === suggestion.index}
+                        className={`tag-search-option${activeIndex === suggestion.index ? ' tag-search-option--selected' : ''}`}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={(event) => activateSuggestion(suggestion, event)}>
+                        <span className="tag-option-heading">
+                          <span className="tag-option-label">
+                            {suggestion.avatarHandle && <MemberAvatar handle={suggestion.avatarHandle} />}
+                            <MatchHighlight text={suggestion.label} query={isMemberQuery ? memberTerm : q} />
+                          </span>
+                          <span className="tag-option-action">{suggestion.communityIdentifier != null
+                            ? t('tagSearch.openDetails')
+                            : t('tagSearch.applyFilter')}</span>
+                        </span>
+                        {suggestion.meta?.length ? <span className="tag-option-meta" aria-hidden="true">
+                          {suggestion.meta.map((item) => <span key={item.value} className={item.className}>{item.value}</span>)}
+                        </span> : <span className="tag-option-desc">
+                          <MatchHighlight text={suggestion.description} query={q.length > 1 ? (isMemberQuery ? memberTerm : q) : ''} />
+                        </span>}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      {explorerOpen && <TopicExplorer onClose={() => setExplorerOpen(false)} onApplied={() => {
-        onShowResults?.();
-        requestAnimationFrame(() => {
-          const summary = document.querySelector('.results-summary');
-          summary?.focus({ preventScroll: true });
-          summary?.scrollIntoView({ block: 'nearest' });
-        });
-      }} />}
-    </div>
+      {explorerOpen && <TopicExplorer onClose={closeExplorer} onApplied={() => {
+          onShowResults?.();
+          requestAnimationFrame(() => {
+            const summary = document.querySelector('.results-summary');
+            summary?.focus({ preventScroll: true });
+            summary?.scrollIntoView({ block: 'nearest' });
+          });
+        }} />}
+    </>
   );
 }

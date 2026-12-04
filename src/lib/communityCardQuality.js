@@ -1,5 +1,5 @@
 import { getDisplayLocations } from "./communityLocations.js";
-import { toUrlEntries } from "./communityUrls.js";
+import { hasEventsChannel, requiresEventsChannel, toUrlEntries } from "./communityUrls.js";
 
 const DAY_MS = 86_400_000;
 const madridDate = new Intl.DateTimeFormat("es-ES", {
@@ -44,6 +44,7 @@ function isPublicUrl(value) {
 export function getCommunityCardProgress(community) {
   const physical = ["in-person", "hybrid"].includes(community.eventFormat);
   const needsLocation = physical && community.communityType !== "umbrella-org";
+  const needsAgenda = requiresEventsChannel(community);
   const checks = {
     description: Boolean(community.shortDescription?.trim()),
     topics: community.matchesAllTags === true || (Array.isArray(community.tags) && community.tags.length > 0),
@@ -54,6 +55,12 @@ export function getCommunityCardProgress(community) {
       || isPublicUrl(community.communityUrl)
       || toUrlEntries(community.urls).some(({ url }) => isPublicUrl(url)),
     ...(needsLocation ? { location: getDisplayLocations(community).length > 0 } : {}),
+    /*
+      Sin ninguna vía para saber cuándo se reúnen, la ficha no responde la pregunta por la que
+      mucha gente llega. No se exige un feed OTE: eso saltaría en 328 de las 424 activas, y un
+      aviso que sale casi siempre esconde los que sí se van a atender.
+    */
+    ...(needsAgenda ? { events: hasEventsChannel(community.urls) } : {}),
   };
   const missing = Object.keys(checks).filter((key) => !checks[key]);
   const total = Object.keys(checks).length;

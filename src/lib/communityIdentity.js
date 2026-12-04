@@ -9,6 +9,8 @@
  * puede hacer desde la ficha. Lo que se añade es la lectura.
  */
 
+import { hasEventsChannel, requiresEventsChannel } from "./communityUrls.js";
+
 /** Valores que no afirman nada: enseñarlos sería ruido con forma de dato. */
 const EMPTY_VALUES = new Set(["unknown", "n/a", ""]);
 
@@ -57,14 +59,16 @@ export function resolveIdentityParts({
  * `matchesAllTags` y `matchesAllAudience` **cuentan como rellenos** aunque su array esté
  * vacío: significan "encaja con todo", que es una respuesta, no un hueco.
  */
-export function resolveFichaGaps({
-  shortDescription = "",
-  tags = [],
-  targetAudience = [],
-  openTo = [],
-  matchesAllTags = false,
-  matchesAllAudience = false,
-} = {}) {
+export function resolveFichaGaps(community = {}) {
+  const {
+    shortDescription = "",
+    tags = [],
+    targetAudience = [],
+    openTo = [],
+    matchesAllTags = false,
+    matchesAllAudience = false,
+    urls,
+  } = community;
   const gaps = [];
   if (!(typeof shortDescription === "string" && shortDescription.trim())) gaps.push("description");
   if (!matchesAllTags && !(Array.isArray(tags) && tags.length > 0)) gaps.push("tags");
@@ -72,6 +76,12 @@ export function resolveFichaGaps({
     gaps.push("audience");
   }
   if (!(Array.isArray(openTo) && openTo.length > 0)) gaps.push("openTo");
+  /*
+    Sin ninguna vía para saber cuándo se reúnen, la ficha no responde la pregunta por la que
+    mucha gente llega. Cualquier canal de eventos vale; no se exige un feed OTE, que saltaría
+    en 3 de cada 4 activas. A las paradas, fusionadas y paraguas no se les pide.
+  */
+  if (requiresEventsChannel(community) && !hasEventsChannel(urls)) gaps.push("events");
   return gaps;
 }
 
@@ -85,5 +95,9 @@ export function resolveFichaGaps({
 export function shouldAnnounceFichaGaps(gaps = []) {
   const missing = new Set(gaps);
   if (missing.has("description")) return true;
+  // Sin agenda, quien llega a mirar cuándo se reúnen se va con las manos vacías: cuenta como
+  // la descripción, no como `openTo` (que lo tienen 13 de 670 y haría que el aviso saliera
+  // casi siempre).
+  if (missing.has("events")) return true;
   return missing.has("tags") && missing.has("audience");
 }

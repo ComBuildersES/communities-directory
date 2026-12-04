@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   useFilters,
@@ -8,156 +8,222 @@ import {
   useTags,
   useAudience,
   useCommunityActions,
-  useChildrenByParentId,
 } from "../stores/community.store.js";
-import { useSidebarActions, useSideBarVisible } from "../stores/sidebar.store.js";
+import { useSidebarActions } from "../stores/sidebar.store.js";
+import { FilterPanel, FilterToggle } from "./FilterPanel.jsx";
 import { ViewToggleButton } from "./ViewToggleButton.jsx";
 import { bajaString } from "../constants";
-import { COMMUNITY_LANGUAGE_OPTIONS } from "../lib/communityLanguages.js";
+import { CopyMemberFilterLink } from "./CopyMemberFilterLink.jsx";
+import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
+import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
 
-const FILTER_LABEL_KEYS = {
-  openTo: "openTo.title",
-  status: "resultsBar.filterLabel.status",
-  eventFormat: "resultsBar.filterLabel.eventFormat",
-  geographicScope: "resultsBar.filterLabel.geographicScope",
-  communityType: "resultsBar.filterLabel.communityType",
-  langs: "resultsBar.filterLabel.langs",
-  tags: "resultsBar.filterLabel.tags",
-  tagMatch: "topicExplorer.modeLabel",
-  targetAudience: "resultsBar.filterLabel.targetAudience",
-  audienceMatch: "topicExplorer.audience.modeLabel",
-  name: "resultsBar.filterLabel.name",
-  nameQuery: "resultsBar.filterLabel.nameQuery",
-  parentId: "resultsBar.filterLabel.parentId",
-  humanValidated: "resultsBar.filterLabel.humanValidated",
-  cbMembers: "resultsBar.filterLabel.cbMembers",
-};
+const ENUM_FILTERS = ["status", "eventFormat", "communityType", "geographicScope"];
 
-export function ResultsBar({ view, toggleView, communitySort, onSortChange }) {
+function SortControl({ communitySort, onSortChange }) {
+  const { t } = useTranslation();
+  return (
+    <label className="results-sort results-sort--compact">
+      <span>{t("resultsBar.sort.short", { defaultValue: t("resultsBar.sort.label") })}</span>
+      <span className="select is-small">
+        <select value={communitySort} onChange={(event) => onSortChange(event.target.value)}>
+          <option value={COMMUNITY_SORT.UP_TO_DATE}>{t("resultsBar.sort.upToDate")}</option>
+          <option value={COMMUNITY_SORT.RECENT}>{t("resultsBar.sort.recent")}</option>
+        </select>
+      </span>
+    </label>
+  );
+}
+
+function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPanel }) {
+  const { t } = useTranslation();
+  const { key, values, category } = group;
+  const matchKey = FILTER_MATCH_KEYS[key];
+  const matchesAll = matchKey && filters[matchKey]?.includes("all");
+  const grouped = values.length > 1 || matchesAll;
+  const groupLabel = key === "tags" || key === "targetAudience"
+    ? t(`resultsBar.groupLabel.${key}`, { defaultValue: category })
+    : category;
+
+  const renderChip = (valueKey, value, showCategory = false) => {
+    const label = labelFor(valueKey, value);
+    return (
+      <span key={`${valueKey}-${value}`} className="results-chip">
+        <span className="results-chip-text" title={label}>
+          {showCategory && category && <span className="results-chip-category">{category}: </span>}
+          {label}
+        </span>
+        {valueKey === "cbMembers" && (
+          <CopyMemberFilterLink {...{ value, filters }} className="results-chip-action" />
+        )}
+        <button type="button" className="results-chip-action"
+          onClick={(event) => removeValue(valueKey, value, event.currentTarget)}
+          aria-label={t("resultsBar.removeFilter", { label })}>
+          <i className="fas fa-times" aria-hidden="true" />
+        </button>
+      </span>
+    );
+  };
+
+  if (!grouped) return renderChip(key, values[0], true);
+
+  return (
+    <details className="results-filter-group"
+      onBlur={(event) => {
+        if (!inPanel && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !event.currentTarget.open) return;
+        event.preventDefault();
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector("summary")?.focus({ preventScroll: true });
+      }}
+    >
+      <summary className="results-chip">
+        <span className="results-chip-text">{groupLabel} · {values.length}</span>
+        <i className="fas fa-chevron-down" aria-hidden="true" />
+      </summary>
+      <div className="results-filter-group-content">
+        <div className="results-filter-values">
+          {values.map((value) => renderChip(key, value))}
+          {matchesAll && renderChip(matchKey, "all")}
+        </div>
+        <button type="button" className="button is-small is-light"
+          onClick={(event) => clearFacet(key, event.currentTarget)}>
+          {t("resultsBar.clearGroup", { defaultValue: t("tagSearch.clearFilters") })}
+        </button>
+      </div>
+    </details>
+  );
+}
+
+export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch }) {
   const { t } = useTranslation();
   const filters = useFilters();
   const allCommunities = useAllCommunities();
-  const total = allCommunities.length;
   const count = useNumberOfCommunities();
   const countOnSite = useNumberOFOnSiteCommunities();
   const allTags = useTags();
   const allAudience = useAudience();
-  const { filterComunities } = useCommunityActions();
-  const childrenByParentId = useChildrenByParentId();
-  const { toggleSidebar } = useSidebarActions();
-  const isVisible = useSideBarVisible();
+  const { filterComunities, setFilters } = useCommunityActions();
+  const { setSidebarVisibility } = useSidebarActions();
+  const summaryRef = useRef(null);
+  const total = allCommunities.length;
+  const groups = getActiveFilterEntries(filters, total > 0).map(([key, values]) => ({
+    key, values, category: key === "openTo" ? t("openTo.title") : t(`resultsBar.filterLabel.${key}`, { defaultValue: key }),
+  }));
 
-  const tagsMap = useMemo(
-    () => Object.fromEntries(allTags.map((t) => [t.id, t.label])),
-    [allTags]
-  );
+  const labelFor = (key, value) => {
+    if (value === null) return t("resultsBar.anyStatus", { defaultValue: t("resultsBar.filterLabel.status") });
+    if (ENUM_FILTERS.includes(key)) return t(`${key}.${value}`, { defaultValue: value });
+    switch (key) {
+      case "tags": return allTags.find((tag) => tag.id === value)?.label ?? value;
+      case "targetAudience": return allAudience.find((audience) => audience.id === value)?.label ?? value;
+      case "openTo": return t(`openTo.labels.${value}`, { defaultValue: value });
+      case "langs": return t(`language.${value}`, { defaultValue: value.toUpperCase() });
+      case "humanValidated": return t(value === "true" ? "review.chipReviewed" : "review.chipPending");
+      case "parentId": return allCommunities.find((community) => String(community.id) === value)?.name ?? value;
+      case "cbMembers": return `@${value}`;
+      case "tagMatch": return t("topicExplorer.all");
+      case "audienceMatch": return t("topicExplorer.audience.all");
+      default: return value;
+    }
+  };
 
-  const audienceMap = useMemo(
-    () => Object.fromEntries(allAudience.map((a) => [a.id, a.label])),
-    [allAudience]
-  );
-  const languagesMap = useMemo(
-    () => Object.fromEntries(
-      COMMUNITY_LANGUAGE_OPTIONS.map((code) => [code, t(`language.${code}`, { defaultValue: code.toUpperCase() })])
-    ),
-    [t]
-  );
+  const recoverFocus = (control) => {
+    const group = control.closest("details");
+    const panel = control.closest("dialog");
+    requestAnimationFrame(() => {
+      if (control === document.activeElement || panel?.contains(document.activeElement)) return;
+      const fallback = group?.isConnected ? group.querySelector("summary") : panel?.open ? panel : summaryRef.current;
+      fallback?.focus({ preventScroll: true });
+    });
+  };
 
-  const parentIdNameMap = useMemo(
-    () => Object.fromEntries(allCommunities.filter((c) => childrenByParentId.has(c.id)).map((c) => [String(c.id), c.name])),
-    [allCommunities, childrenByParentId]
-  );
+  const removeValue = (key, value, control) => {
+    if (value === null) setFilters({ ...filters, status: DEFAULT_DIRECTORY_FILTERS.status });
+    else filterComunities(key, bajaString + value);
+    recoverFocus(control);
+  };
 
-  const chips = Object.entries(filters).filter(([key]) =>
-    (key !== 'tagMatch' || filters.tags?.length > 0) && (key !== 'audienceMatch' || filters.targetAudience?.length > 0)
-  ).flatMap(([key, values]) =>
-    values.map((value) => ({
-      key,
-      value,
-      label:
-        key === 'tagMatch'
-          ? t('topicExplorer.all')
-          : key === 'audienceMatch'
-          ? t('topicExplorer.audience.all')
-          : key === "openTo"
-          ? t(`openTo.labels.${value}`, { defaultValue: value })
-          : key === "langs"
-          ? (languagesMap[value] || value.toUpperCase())
-          : key === "tags"
-            ? (tagsMap[value] || value)
-            : key === "targetAudience"
-              ? (audienceMap[value] || value)
-              : key === "status" || key === "eventFormat" || key === "communityType" || key === "geographicScope"
-                ? t(`${key}.${value}`, { defaultValue: value })
-                : key === "humanValidated"
-                  // El chip no lleva recuento: el del sidebar cuenta el dataset entero, y
-                  // aquí al lado ya está el número de resultados del filtro aplicado.
-                  ? t(value === "true" ? "review.chipReviewed" : "review.chipPending")
-                  : key === "parentId"
-                    ? (parentIdNameMap[value] || value)
-                    : key === "cbMembers"
-                      ? `@${value}`
-                      : value,
-      category: key === "parentId" ? null : (FILTER_LABEL_KEYS[key] ? t(FILTER_LABEL_KEYS[key]) : key),
-    }))
-  );
+  const clearFacet = (key, control) => {
+    const nextFilters = { ...filters };
+    if (key === "status") nextFilters.status = DEFAULT_DIRECTORY_FILTERS.status;
+    else delete nextFilters[key];
+    setFilters(nextFilters);
+    recoverFocus(control);
+  };
 
+  const clearFilters = (event) => {
+    recoverFocus(event.currentTarget);
+    setFilters(DEFAULT_DIRECTORY_FILTERS);
+    onClearSearch?.();
+  };
+
+  const clearButton = () => (
+    <button type="button" className="button is-small is-light results-clear" onClick={clearFilters}>
+      {t("resultsBar.clearFilters", { defaultValue: t("tagSearch.clearFilters") })}
+    </button>
+  );
+  const renderGroup = (group, inPanel = false) => (
+    <FilterGroup key={group.key} {...{ group, labelFor, removeValue, clearFacet, filters, inPanel }} />
+  );
   const displayCount = view === "map" ? countOnSite : count;
-  const suffix =
-    view === "map" ? t("resultsBar.suffixMap") : t("resultsBar.suffixList");
-  const showTotal = chips.length > 0 && total !== displayCount;
+  const suffix = view === "map" ? t("resultsBar.suffixMap") : t("resultsBar.suffixList");
+  const showTotal = total !== displayCount && (groups.length > 0 || filters.status?.length > 0);
+  const overflow = groups.slice(2).reduce((sum, group) => sum + group.values.length, 0);
 
   return (
-    <div className="results-bar">
-      <div className="results-summary" tabIndex={-1}>
-        <span className="results-count" role="status" aria-live="polite" aria-atomic="true">
-          <strong>{displayCount}</strong>
-          {showTotal && <span className="results-count-total"> {t("resultsBar.ofTotal", { total })}</span>}
-          {" "}{suffix}
-        </span>
-
-        {chips.length > 0 && (
-          <div className="results-chips">
-            {chips.map(({ key, value, label, category }) => (
-              <span key={`${key}-${value}`} className="results-chip">
-                {category && <span className="results-chip-category">{category}:</span>}
-                {label}
-                <button
-                  className="results-chip-remove"
-                  onClick={() => filterComunities(key, bajaString + value)}
-                  aria-label={t("resultsBar.removeFilter", { label })}
-                >
-                  <i className="fas fa-times"></i>
-                </button>
-              </span>
-            ))}
+    <>
+      <div className="results-bar">
+        <div className="results-toolbar">
+          <div className="results-summary" ref={summaryRef} tabIndex={-1}>
+            <span className="results-count" role="status" aria-live="polite" aria-atomic="true">
+              <strong>{displayCount}</strong>
+              {showTotal && <span className="results-count-total"> {t("resultsBar.ofTotal", { total })}</span>}
+              {" "}{suffix}
+            </span>
+          </div>
+          <div className="results-bar__controls">
+            {view === "list" && <SortControl {...{ communitySort, onSortChange }} />}
+            <FilterToggle className="results-filter-toggle" />
+            <ViewToggleButton view={view} toggleView={toggleView} />
+          </div>
+        </div>
+        {groups.length > 0 && (
+          <div className="results-active">
+            <div className="results-chips">
+              {groups.slice(0, 2).map((group) => renderGroup(group))}
+              {overflow > 0 && (
+                <button type="button" className="button is-small is-light results-more"
+                  aria-controls="directory-filters"
+                  aria-label={t("resultsBar.moreFilters", { count: overflow, defaultValue: t("resultsBar.showFilters") })}
+                  onClick={() => {
+                    setSidebarVisibility(true);
+                    requestAnimationFrame(() => document.getElementById("directory-filters")?.focus());
+                  }}>+{overflow}</button>
+              )}
+            </div>
+            {clearButton()}
           </div>
         )}
       </div>
-      <div className="results-bar__controls">
-        {view === "list" && (
-          <label className="results-sort">
-            <span>{t("resultsBar.sort.label")}</span>
-            <span className="select is-small">
-              <select value={communitySort} onChange={(event) => onSortChange(event.target.value)}>
-                <option value={COMMUNITY_SORT.UP_TO_DATE}>{t("resultsBar.sort.upToDate")}</option>
-                <option value={COMMUNITY_SORT.RECENT}>{t("resultsBar.sort.recent")}</option>
-              </select>
-            </span>
-          </label>
+      <FilterPanel actions={groups.length > 0 && clearButton()}
+        renderMobile={({ close, portalTarget }) => (
+          <MobileFilterPanel {...{
+            view, communitySort, onSortChange, displayCount, filters, groups, allTags, allAudience,
+            allCommunities, labelFor, clearFacet, close, portalTarget,
+          }} />
+        )}>
+        {groups.length > 0 && (
+          <div className="filter-panel-summary">
+            <div className="filter-panel-active">
+              <div className="results-filter-values">{groups.map((group) => renderGroup(group, true))}</div>
+              {clearButton()}
+            </div>
+          </div>
         )}
-        <button
-          type="button"
-          className={`button is-small ${isVisible ? "is-primary" : "is-light"}`}
-          onClick={toggleSidebar}
-          title={isVisible ? t("resultsBar.hideFilters") : t("resultsBar.showFilters")}
-        >
-          <span className="icon"><i className="fas fa-sliders"></i></span>
-          <span>{t("resultsBar.filters")}</span>
-        </button>
-        <ViewToggleButton view={view} toggleView={toggleView} />
-      </div>
-    </div>
+      </FilterPanel>
+    </>
   );
 }

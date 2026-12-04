@@ -373,6 +373,7 @@ export function buildGoogleCalendarUrl(event, { locale, labels } = {}) {
 
 /** Conversor oficial de OTE: un feed JSON → el mismo calendario en iCalendar. */
 const OTE_ICS_CONVERTER = "https://convert.opentechevents.org/ics";
+const OTE_RSS_CONVERTER = "https://convert.opentechevents.org/rss";
 
 /**
  * Enlaces para **importar o sincronizar la agenda entera**, no un evento suelto.
@@ -416,5 +417,9 @@ export function buildFeedCalendarUrls(feedUrl, { locale } = {}) {
     ics,
     webcal,
     google: `https://calendar.google.com/calendar/render?cid=${encodeURIComponent(webcal)}`,
+    // El mismo conversor publica la agenda como RSS: hay quien sigue comunidades desde un
+    // lector de feeds y no desde un calendario. Se construye aquí y sólo se visita al pulsar,
+    // igual que el .ics — no es una carga pasiva en cada ficha con feed.
+    rss: `${OTE_RSS_CONVERTER}?feed=${encodeURIComponent(feedUrl.trim())}${lang}`,
   };
 }

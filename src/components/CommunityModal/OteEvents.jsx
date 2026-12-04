@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useDropUp } from "../../lib/dropdownPlacement.js";
 import {
   buildEventIcsFilename,
@@ -8,6 +8,7 @@ import {
   buildGoogleCalendarUrl,
 } from "../../lib/eventCalendar.js";
 import { resolveOteText } from "../../lib/oteText.js";
+import { ModalSection } from "./ModalSection.jsx";
 import {
   buildOteReaderUrl,
   fetchOteFeed,
@@ -31,14 +32,17 @@ function textLang(resolved, locale) {
 }
 
 /** Feed de la comunidad; si no admite CORS, quedan disponibles sus enlaces. */
-export function OteEvents({ feedUrl, communityName }) {
+export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, agendaLabelKey }) {
   const { t, i18n } = useTranslation();
   const [state, setState] = useState({ status: "loading", feed: null });
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isFollowOpen, setIsFollowOpen] = useState(false);
   const addRef = useRef(null);
+  const followRef = useRef(null);
   // Vuelca hacia arriba si no cabe debajo: ver `dropdownPlacement.js`.
   const dropsUp = useDropUp(isAddOpen, addRef, ".community-modal-ote-add-dropdown");
+  const followDropsUp = useDropUp(isFollowOpen, followRef, ".community-modal-ote-add-dropdown");
 
   useEffect(() => {
     if (!feedUrl) return undefined;
@@ -57,7 +61,10 @@ export function OteEvents({ feedUrl, communityName }) {
   useEffect(() => {
     if (!isAddOpen) return undefined;
     const onPointer = (event) => {
-      if (!event.target.closest(".community-modal-ote-add")) setIsAddOpen(false);
+      if (!event.target.closest(".community-modal-ote-add")) {
+        setIsAddOpen(false);
+        setIsFollowOpen(false);
+      }
     };
     const onKey = (event) => {
       if (event.key === "Escape") setIsAddOpen(false);
@@ -106,139 +113,150 @@ export function OteEvents({ feedUrl, communityName }) {
   const title = t(`communityModal.oteEvents.${events.length ? (upcoming ? 'upcoming' : 'past') : 'title'}`);
   const move = (direction) => setActiveIndex(Math.max(0, Math.min(events.length - 1, index + direction)));
 
+  /*
+    La procedencia va **pegada al evento**, que es lo que atribuye.
+
+    Al pie de la sección se leía como vocabulario interno cerrando un bloque de contenido; en la
+    línea del título competía con él y, en pantalla estrecha, bajaba igualmente a su propia línea
+    empujando el chevron a una tercera. Debajo del evento no hace ninguna de las dos cosas.
+  */
+  const sourceMeta = event && attribution.label ? (
+    <>
+      <a href={attribution.url ?? feedUrl} target="_blank" rel="noopener noreferrer">
+        {t("communityModal.oteEvents.viaSource", { source: attribution.label })}
+      </a>
+      {", "}
+      <a href={OTE_ABOUT_URL} target="_blank" rel="noopener noreferrer"
+        className="community-modal-ote-spec" title={t("communityModal.oteEvents.oteTooltip")}>
+        {t("communityModal.oteEvents.poweredByOte")}
+      </a>
+    </>
+  ) : null;
+
+  /*
+    En la cabecera, **la fecha del próximo**, no cuántos hay: con la sección plegada lo que
+    decide si abrirla es "¿hay algo pronto?", y un "16" no responde a eso. Sólo cuando lo que
+    se lista está por venir — la fecha del último celebrado invitaría a abrir una agenda vacía.
+  */
+  const nextDate = upcoming && events[0]?.startsAt
+    ? formatEventDate(events[0].startsAt, i18n.resolvedLanguage)
+    : null;
+
   return (
-    <section className="community-modal-section community-modal-ote" aria-label={title}>
-      <div className="community-modal-ote-header">
-        {/*
-          La procedencia va **en la línea del título**, no en un pie: "Próximos eventos vía
-          eventos.wiki, con OTE" se lee de corrido y ocupa lo que ocupaba el encabezado solo.
-          Como pie eran cuatro enlaces de vocabulario interno —feed, OTE, lector— debajo de
-          una sección que a veces no dice nada.
-
-          Qué es OTE lo cuenta el tooltip sobre un enlace (no un `abbr`, que no recibe foco),
-          así que el acrónimo explica y lleva a la especificación sin gastar una línea. El
-          enlace al feed desaparece: ya está en el desplegable de canales de la ficha.
-        */}
-        <h3 className="community-modal-section-title">
-          <i className="fas fa-calendar-days" aria-hidden="true"></i> {title}
-          {attribution.label && (
-            <span className="community-modal-ote-source">
-              {" "}
-              <a href={attribution.url ?? feedUrl} target="_blank" rel="noopener noreferrer">
-                {t("communityModal.oteEvents.viaSource", { source: attribution.label })}
-              </a>
-              {", "}
-              <a href={OTE_ABOUT_URL} target="_blank" rel="noopener noreferrer"
-                className="community-modal-ote-spec" title={t("communityModal.oteEvents.oteTooltip")}>
-                {t("communityModal.oteEvents.poweredByOte")}
-              </a>
-            </span>
-          )}
-        </h3>
-        {events.length > 1 && <div className="community-modal-ote-controls">
-          <button type="button" onClick={() => move(-1)} disabled={index === 0}
-            aria-label={t("communityModal.oteEvents.previous")}>&lt;</button>
-          <span className="community-modal-ote-position">{index + 1} / {events.length}</span>
-          <button type="button" onClick={() => move(1)} disabled={index === events.length - 1}
-            aria-label={t("communityModal.oteEvents.next")}>&gt;</button>
-        </div>}
-      </div>
-
-      {status === "loading" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.loading")}</p>}
-      {status === "error" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.error")}</p>}
-      {status === "ready" && !event && <p className="community-modal-ote-note">{t("communityModal.oteEvents.empty")}</p>}
-
-      {event && <div className="community-modal-ote-carousel" role="region"
-        aria-roledescription={t("communityModal.oteEvents.carousel")} aria-label={title}
-        onKeyDown={(e) => {
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            move(e.key === 'ArrowLeft' ? -1 : 1);
-          }
-        }}>
-        <div className="community-modal-ote-item" role="group" aria-live="polite" aria-atomic="true"
-          aria-label={t("communityModal.oteEvents.position", { current: index + 1, total: events.length })}>
-          {/*
-            Todo el evento en **una línea que fluye**: nombre, cuándo, dónde y la
-            convocatoria si sigue abierta. Apilado en tres bloques ocupaba el triple para
-            decir lo mismo, y el nombre —que es lo que identifica el evento— quedaba en
-            medio, debajo de la fecha.
-
-            No es una línea rígida: envuelve por sus propias juntas, así que en móvil cae
-            donde toca en vez de recortarse.
-          */}
-          <p className="community-modal-ote-line">
-            {/* `lang` sólo cuando el texto no está en el idioma de la página: un nombre en
-                castellano dentro de /en/ sin marcar lo destroza un lector de pantalla. */}
-            {event.url
-              ? <a className="community-modal-ote-name" href={event.url} target="_blank" rel="noopener noreferrer"
-                  lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</a>
-              : <span className="community-modal-ote-name" lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</span>}
-            <time className="community-modal-ote-date" dateTime={event.startDate}>
-              {formatEventDate(event.startsAt, i18n.resolvedLanguage)}
-            </time>
-            {dateNoteKey && <span className="community-modal-ote-tentative"
-              title={t(`communityModal.oteEvents.dateNote.${dateNoteKey}Hint`)}>
-              {t(`communityModal.oteEvents.dateNote.${dateNoteKey}`)}
-            </span>}
-            {place && <span className="community-modal-ote-place">{place}</span>}
-            {cfp && <span className="community-modal-ote-cfp">
-              <a href={cfp.url} target="_blank" rel="noopener noreferrer">
-                <i className="fas fa-bullhorn" aria-hidden="true"></i> {t("communityModal.oteEvents.cfp.link")}
-              </a>
-              {cfp.at && <span className="community-modal-ote-cfp-deadline">
-                {t(`communityModal.oteEvents.cfp.${cfp.state}`, {
-                  date: formatEventDate(cfp.at, i18n.resolvedLanguage),
-                })}
-              </span>}
-              {cfp.covers.map(({ key, covered }) => (
-                <span key={key} className={`community-modal-ote-cfp-covers ${covered ? "is-covered" : "is-not-covered"}`}>
-                  {t(`communityModal.oteEvents.cfp.covers.${key}.${covered ? "yes" : "no"}`)}
-                </span>
-              ))}
-            </span>}
+    <ModalSection className="community-modal-ote" title={title} meta={nextDate}
+      icon="fas fa-calendar-days" headRef={summaryRef}>
+        {status === "loading" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.loading")}</p>}
+        {status === "error" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.error")}</p>}
+        {status === "ready" && !event && (
+          <p className="community-modal-ote-note">
+            {attribution.label ? (
+              <Trans i18nKey="communityModal.oteEvents.emptyFromSource"
+                values={{ source: attribution.label }}
+                components={{
+                  feed: <a href={feedUrl} target="_blank" rel="noopener noreferrer" />,
+                  provider: <a href={attribution.url ?? feedUrl} target="_blank" rel="noopener noreferrer" />,
+                }}
+              />
+            ) : t("communityModal.oteEvents.empty")}
           </p>
-        </div>
-      </div>}
+        )}
 
-      {/*
-        Acciones, y sólo cuando hay un evento: en el estado vacío el pie anterior ponía
-        cuatro enlaces debajo de "no hay eventos publicados", que es mucha letra para una
-        no-respuesta.
-
-        Añadir al calendario es lo que quiere quien acaba de leer una fecha, y es lo que OTE
-        promete al mapear sobre iCalendar. Se genera en el navegador (`buildEventIcsHref`):
-        un conversor externo haría lo mismo a cambio de saber qué evento le interesa a quien
-        está mirando la ficha.
-      */}
-      {event && (
-        <div className="community-modal-ote-actions">
+        {/*
+          Los controles van a la altura del evento, no sobre el título: el control tiene que
+          estar donde está lo que controla. En móvil no caben a los flancos, así que bajan
+          debajo con el contador en medio (lo reparte `grid-template-areas`).
+        */}
+        {event && <div className="community-modal-ote-nav" role="region"
+          aria-roledescription={t("communityModal.oteEvents.carousel")} aria-label={title}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              move(e.key === 'ArrowLeft' ? -1 : 1);
+            }
+          }}>
+          {events.length > 1 && (
+            <button type="button" className="community-modal-ote-prev" onClick={() => move(-1)} disabled={index === 0}
+              aria-label={t("communityModal.oteEvents.previous")}>&lt;</button>
+          )}
           {/*
-            Un botón, y dentro las dos preguntas que la gente trae: "esta quedada" y "todo
-            lo que hagan". Sueltas no caben —serían cuatro enlaces en una línea— y mezcladas
-            se confunden: suscribirse a la agenda entera por querer apuntar una fecha es un
-            efecto que nadie espera.
-
-            Se abre al clic, no al pasar el ratón: es el mismo control que los grupos de
-            canales de la ficha, y en una pantalla táctil no hay ratón que pasar.
+            La tarjeta y la región `aria-live` eran el mismo elemento, y por eso el botón del
+            evento no podía vivir dentro: un control dentro de una región que se reanuncia
+            entera en cada cambio de evento se repite al pasar de uno a otro, y el contenido se
+            actualizaría bajo un desplegable abierto. Separadas, el botón queda visualmente
+            dentro de la tarjeta y fuera de lo que se reanuncia.
           */}
-          {(googleUrl || icsHref || feedCalendar) && (
-            <div className="community-modal-ote-add" ref={addRef}>
+          <div className="community-modal-ote-card">
+          <div className="community-modal-ote-item" role="group" aria-live="polite" aria-atomic="true"
+            aria-label={t("communityModal.oteEvents.position", { current: index + 1, total: events.length })}>
+            {/*
+              Todo el evento en **una línea que fluye**: nombre, cuándo, dónde y la
+              convocatoria si sigue abierta. Apilado en tres bloques ocupaba el triple para
+              decir lo mismo, y el nombre —que es lo que identifica el evento— quedaba en
+              medio, debajo de la fecha.
+
+              No es una línea rígida: envuelve por sus propias juntas, así que en móvil cae
+              donde toca en vez de recortarse.
+            */}
+            <p className="community-modal-ote-line">
+              {/* `lang` sólo cuando el texto no está en el idioma de la página: un nombre en
+                  castellano dentro de /en/ sin marcar lo destroza un lector de pantalla. */}
+              {event.url
+                ? <a className="community-modal-ote-name" href={event.url} target="_blank" rel="noopener noreferrer"
+                    lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</a>
+                : <span className="community-modal-ote-name" lang={textLang(eventName, locale)}>{eventName.value ?? event.name}</span>}
+              <time className="community-modal-ote-date" dateTime={event.startDate}>
+                {formatEventDate(event.startsAt, i18n.resolvedLanguage)}
+              </time>
+              {dateNoteKey && <span className="community-modal-ote-tentative"
+                title={t(`communityModal.oteEvents.dateNote.${dateNoteKey}Hint`)}>
+                {t(`communityModal.oteEvents.dateNote.${dateNoteKey}`)}
+              </span>}
+              {place && <span className="community-modal-ote-place">{place}</span>}
+              {cfp && <span className="community-modal-ote-cfp">
+                <a href={cfp.url} target="_blank" rel="noopener noreferrer">
+                  <i className="fas fa-bullhorn" aria-hidden="true"></i> {t("communityModal.oteEvents.cfp.link")}
+                </a>
+                {cfp.at && <span className="community-modal-ote-cfp-deadline">
+                  {t(`communityModal.oteEvents.cfp.${cfp.state}`, {
+                    date: formatEventDate(cfp.at, i18n.resolvedLanguage),
+                  })}
+                </span>}
+                {cfp.covers.map(({ key, covered }) => (
+                  <span key={key} className={`community-modal-ote-cfp-covers ${covered ? "is-covered" : "is-not-covered"}`}>
+                    {t(`communityModal.oteEvents.cfp.covers.${key}.${covered ? "yes" : "no"}`)}
+                  </span>
+                ))}
+              </span>}
+              {/*
+                La procedencia cierra la propia línea del evento, por sus juntas como el resto:
+                es lo que atribuye y no gasta una línea propia. Queda dentro del `aria-live` del
+                carrusel, así que se vuelve a anunciar al cambiar de evento — se asume: el
+                lector repite una coletilla corta, que es menos malo que una atribución que el
+                teclado y el lector no encuentran cerca de lo que atribuye.
+              */}
+              {sourceMeta && <span className="community-modal-ote-source">{sourceMeta}</span>}
+            </p>
+          </div>
+          {(googleUrl || icsHref) && (
+            <div className="community-modal-ote-add community-modal-ote-add--card" ref={addRef}>
+              {/*
+                Sólo el icono: la tarjeta no gana altura y el texto del evento sigue mandando.
+                Calendario+ es de los pocos iconos que se leen sin etiqueta, y aun así lleva
+                `aria-label` y `title` — quien navega con teclado o lector no ve el dibujo.
+              */}
               <button
                 type="button"
-                className={`community-modal-url-group-btn${isAddOpen ? " is-open" : ""}`}
+                className={`community-modal-ote-add-icon${isAddOpen ? " is-open" : ""}`}
                 aria-expanded={isAddOpen}
-                onClick={() => setIsAddOpen((open) => !open)}
+                aria-label={t("communityModal.oteEvents.addEvent")}
+                title={t("communityModal.oteEvents.addEvent")}
+                onClick={() => { setIsFollowOpen(false); setIsAddOpen((open) => !open); }}
               >
                 <i className="fas fa-calendar-plus" aria-hidden="true"></i>
-                <span>{t("communityModal.oteEvents.addToCalendar")}</span>
-                <i className="fas fa-chevron-down community-modal-url-group-chevron" aria-hidden="true"></i>
               </button>
               {isAddOpen && (
                 <div className={`community-modal-url-dropdown community-modal-ote-add-dropdown${dropsUp ? " is-up" : ""}`}>
-                  {(googleUrl || icsHref) && (
-                    <p className="community-modal-ote-add-scope">{t("communityModal.oteEvents.scopeEvent")}</p>
-                  )}
+                  <p className="community-modal-ote-add-scope">{t("communityModal.oteEvents.addEvent")}</p>
                   {googleUrl && (
                     <a href={googleUrl} target="_blank" rel="noopener noreferrer"
                       className="community-modal-url-dropdown-item" onClick={() => setIsAddOpen(false)}>
@@ -253,43 +271,103 @@ export function OteEvents({ feedUrl, communityName }) {
                       <span>{t("communityModal.oteEvents.addToIcs")}</span>
                     </a>
                   )}
-                  {feedCalendar && (
-                    <>
-                      <p className="community-modal-ote-add-scope">
-                        {communityName
-                          ? t("communityModal.oteEvents.scopeFeedNamed", { community: communityName })
-                          : t("communityModal.oteEvents.scopeFeed")}
-                      </p>
-                      {/*
-                        Aquí no vale el feed en crudo: es JSON y ningún calendario lo lee.
-                        Van los enlaces que importan y mantienen sincronizada la agenda, así
-                        que lo que la comunidad publique después aparece solo.
-                      */}
-                      <a href={feedCalendar.google} target="_blank" rel="noopener noreferrer"
-                        className="community-modal-url-dropdown-item" onClick={() => setIsAddOpen(false)}>
-                        <i className="fas fa-calendar-days" aria-hidden="true"></i>
-                        <span>{t("communityModal.oteEvents.subscribeGoogle")}</span>
-                      </a>
-                      <a href={feedCalendar.webcal} className="community-modal-url-dropdown-item"
-                        onClick={() => setIsAddOpen(false)}>
-                        <i className="fas fa-calendar-check" aria-hidden="true"></i>
-                        <span>{t("communityModal.oteEvents.subscribeWebcal")}</span>
-                      </a>
-                    </>
-                  )}
                 </div>
               )}
             </div>
           )}
-          {readerUrl && (
-            <a href={readerUrl} target="_blank" rel="noopener noreferrer"
-              className="community-modal-ote-explore">
-              {t("communityModal.oteEvents.openReader")}
-            </a>
+          </div>
+          {events.length > 1 && (
+            <>
+              <button type="button" className="community-modal-ote-next" onClick={() => move(1)}
+                disabled={index === events.length - 1}
+                aria-label={t("communityModal.oteEvents.next")}>&gt;</button>
+              <span className="community-modal-ote-position">{index + 1} / {events.length}</span>
+            </>
           )}
-        </div>
-      )}
-    </section>
+        </div>}
+
+        {/*
+          Repartido por ámbito. Lo que es del evento vive **en su tarjeta**: la procedencia
+          cerrando su línea y el botón de apuntarlo en la esquina. Aquí abajo sólo queda lo de
+          la agenda entera: dónde la publica la comunidad y cómo seguirla.
+
+          El botón único mezclaba las dos cosas ("Este evento" / "Toda su agenda" dentro del
+          mismo desplegable), y suscribirse a dieciséis eventos por querer apuntar una fecha es
+          justo el efecto que nadie espera.
+        */}
+        {(agendaLinks || feedCalendar || readerUrl) && (
+          <div className="community-modal-ote-actions community-modal-ote-actions--feed">
+            {agendaLinks && (
+              <span className="community-modal-events-channels-label">
+                {t(agendaLabelKey ?? "communityModal.eventsChannels")}
+              </span>
+            )}
+            {/*
+              Los canales y el botón comparten rejilla, así que las columnas cuadran. Lo que
+              los separa es el relleno, no el chevron: los chips **navegan fuera** y el botón
+              **despliega**, y distinguir eso con un chevron de 8px es la afordancia mixta que
+              se quitó de "Enlaces y contacto".
+            */}
+            <div className="community-modal-url-groups">
+            {agendaLinks}
+            {(feedCalendar || readerUrl) && (
+              <div className="community-modal-ote-add" ref={followRef}>
+                <button
+                  type="button"
+                  className={`community-modal-url-group-btn community-modal-ote-subscribe${isFollowOpen ? " is-open" : ""}`}
+                  aria-expanded={isFollowOpen}
+                  onClick={() => { setIsAddOpen(false); setIsFollowOpen((open) => !open); }}
+                >
+                  <i className="fas fa-bell" aria-hidden="true"></i>
+                  <span>{t("communityModal.oteEvents.followAgenda")}</span>
+                  <i className="fas fa-chevron-down community-modal-url-group-chevron" aria-hidden="true"></i>
+                </button>
+                {isFollowOpen && (
+                  <div className={`community-modal-url-dropdown community-modal-ote-add-dropdown${followDropsUp ? " is-up" : ""}`}>
+                    <p className="community-modal-ote-add-scope">
+                      {communityName
+                        ? t("communityModal.oteEvents.scopeFeedNamed", { community: communityName })
+                        : t("communityModal.oteEvents.scopeFeed")}
+                    </p>
+                    {/*
+                      Aquí no vale el feed en crudo: es JSON y ningún calendario ni lector lo
+                      lee. Van los enlaces que importan y **mantienen sincronizada** la agenda,
+                      así que lo que la comunidad publique después aparece solo.
+                    */}
+                    {feedCalendar && (
+                      <>
+                        <a href={feedCalendar.google} target="_blank" rel="noopener noreferrer"
+                          className="community-modal-url-dropdown-item" onClick={() => setIsFollowOpen(false)}>
+                          <i className="fas fa-calendar-days" aria-hidden="true"></i>
+                          <span>{t("communityModal.oteEvents.subscribeGoogle")}</span>
+                        </a>
+                        <a href={feedCalendar.webcal} className="community-modal-url-dropdown-item"
+                          onClick={() => setIsFollowOpen(false)}>
+                          <i className="fas fa-calendar-check" aria-hidden="true"></i>
+                          <span>{t("communityModal.oteEvents.subscribeWebcal")}</span>
+                        </a>
+                        <a href={feedCalendar.rss} target="_blank" rel="noopener noreferrer"
+                          className="community-modal-url-dropdown-item" onClick={() => setIsFollowOpen(false)}>
+                          <i className="fas fa-rss" aria-hidden="true"></i>
+                          <span>{t("communityModal.oteEvents.subscribeRss")}</span>
+                        </a>
+                      </>
+                    )}
+                    {readerUrl && (
+                      <a href={readerUrl} target="_blank" rel="noopener noreferrer"
+                        className="community-modal-url-dropdown-item" onClick={() => setIsFollowOpen(false)}>
+                        <i className="fas fa-binoculars" aria-hidden="true"></i>
+                        <span>{t("communityModal.oteEvents.openReader")}</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+            </div>
+          </div>
+        )}
+    </ModalSection>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCommunityActions, useAllCommunities, useChildrenByParentId, useMergedFromById, useOrganizedById } from "../../stores/community.store.js";
 import { buildContributionPath } from "../../lib/communitySubmission";
@@ -13,8 +13,9 @@ import { findMergeTarget, isMergedCommunity } from "../../lib/mergedCommunities.
 import { findOrganizers } from "../../lib/organizedCommunities.js";
 import {
   FALLBACK_GROUP,
+  flattenUrlGroups,
   groupUrlEntries,
-  resolveUrlGroupDisplay,
+  resolveEventsChannelsLabelKey,
   toLegacyUrlMap,
   withEmptyUrlGroups,
 } from "../../lib/communityUrls.js";
@@ -23,11 +24,14 @@ import { resolveShortDescription } from "../../lib/localizedText.js";
 import { getDisplayLocations, hasCoordinates, resolveHeaderPresenceLine, resolveMissingLocationReason } from "../../lib/communityLocations.js";
 import { resolveFichaGaps, resolveIdentityParts, shouldAnnounceFichaGaps } from "../../lib/communityIdentity.js";
 import { buildCommunityShareUrl } from "../../lib/communityShare.js";
-import { useDropUp } from "../../lib/dropdownPlacement.js";
 import { OteEvents } from "./OteEvents.jsx";
+import { ModalSection } from "./ModalSection.jsx";
 import "./CommunityModal.css";
 
+const WIDE_MODAL_QUERY = "(min-width: 768px) and (min-height: 521px)";
 const APP_URL = "https://directory.communitybuilders.dev/";
+const CB_SITE_URL = "https://combuilderses.github.io/";
+const WIDE_FACT_CHARS = 24;
 
 function extractDominantColor(img) {
   try {
@@ -126,29 +130,12 @@ function buildShareLinks(community, t) {
   ];
 }
 
-const STATUS_CLASS = {
-  active:   "modal-badge modal-badge--active",
-  inactive: "modal-badge modal-badge--inactive",
-  unknown:  "modal-badge modal-badge--unknown",
-  merged:   "modal-badge modal-badge--merged",
-};
-
 function isArchivedUrl(url) {
   return typeof url === "string" && url.includes("web.archive.org/web/");
 }
 
 /** Ámbitos que van más allá de las ciudades de sus sedes: ahí cabe "escríbeles desde otra zona". */
 const BROAD_SCOPES = new Set(["regional", "national", "international"]);
-
-/**
- * Minúscula **sólo en la inicial**: la frase de identidad encadena etiquetas que están en
- * mayúscula de rótulo ("Presencial", "Nacional (España)") y dichas de corrido tienen que
- * sonar a prosa. Bajar la cadena entera se come los nombres propios de dentro.
- */
-function lowerFirst(value, locale) {
-  if (typeof value !== "string" || !value) return value;
-  return value.charAt(0).toLocaleLowerCase(locale) + value.slice(1);
-}
 
 function formatPlaceList(names, locale) {
   try {
@@ -158,6 +145,20 @@ function formatPlaceList(names, locale) {
   }
 }
 
+function useMediaQuery(query) {
+  const [matches, setMatches] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia(query).matches
+  );
+  useEffect(() => {
+    const media = window.matchMedia(query);
+    const sync = () => setMatches(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [query]);
+  return matches;
+}
+
 export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = [], childCount = 0, onClose, onGoToMap, onOpenCommunity }) {
   const { t, i18n } = useTranslation();
   const { filterComunities } = useCommunityActions();
@@ -165,17 +166,17 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const childrenByParentId = useChildrenByParentId();
   const mergedFromById = useMergedFromById();
   const organizedById = useOrganizedById();
+  const wideModal = useMediaQuery(WIDE_MODAL_QUERY);
+
   const [tagsExpanded, setTagsExpanded] = useState(false);
   const [audienceExpanded, setAudienceExpanded] = useState(false);
-  const [openUrlGroup, setOpenUrlGroup] = useState(null);
-  // El desplegable de canales abierto vive dentro del cuerpo con scroll: si asoma por abajo
-  // alarga el contenido y pulsar el botón saca una barra de scroll (ver dropdownPlacement.js).
-  const openUrlGroupRef = useRef(null);
-  const urlGroupDropsUp = useDropUp(openUrlGroup, openUrlGroupRef, ".community-modal-url-dropdown");
+  const [extraChannelsOpen, setExtraChannelsOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const [expandedQualityCommunityId, setExpandedQualityCommunityId] = useState(null);
-  const qualityPanelId = useId();
-  const isQualityOpen = expandedQualityCommunityId === community.id;
+  const titleId = useId();
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const bodyRef = useRef(null);
+  const eventsRef = useRef(null);
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [thumbBg, setThumbBg] = useState(null);
   const shareRef = useRef(null);
@@ -202,97 +203,80 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   };
 
   /**
-   * Un grupo de canales: enlace directo si es uno solo, desplegable si son varios.
+   * Un canal, un chip. Sin desplegables: ver `flattenUrlGroups`.
    *
-   * Es una función y no el cuerpo de un `.map()` porque el grupo de eventos se pinta en
-   * dos sitios según la ficha: dentro de la sección de eventos cuando hay feed, y en
-   * "Enlaces" cuando no. Duplicar este bloque era garantizar que los dos se separasen.
+   * Es una función con nombre y no el cuerpo de un `.map()` porque los canales de eventos se
+   * pintan en dos sitios según la ficha —dentro de la sección de eventos cuando hay feed, y en
+   * "Enlaces" cuando no—, y duplicar el bloque era garantizar que los dos se separasen.
    */
-  const renderUrlGroup = ({ group: groupKey, labelKey, icon, entries: groupEntries }) => {
-                const includeFallback = groupKey === FALLBACK_GROUP && showFallbackUrl;
-                if (groupEntries.length === 0 && !includeFallback) return null;
-                const { items, isDirect, label, icon: groupItemIcon } = resolveUrlGroupDisplay({
-                  entries: groupEntries,
-                  fallbackItem: includeFallback
-                    ? {
-                      url: communityUrl,
-                      label: t("communityModal.mainLink"),
-                      icon: "fas fa-arrow-up-right-from-square",
-                    }
-                    : null,
-                  groupLabel: t(labelKey),
-                  groupIcon: icon,
-                });
+  const renderUrlChip = ({ url, label, icon }) => (
+    <a key={url} href={url} target="_blank" rel="noopener noreferrer"
+      className="community-modal-url-chip" title={label}>
+      <i className={icon} aria-hidden="true" />
+      <span>{label}</span>
+      <i className="fas fa-arrow-up-right-from-square community-modal-url-chip-external" aria-hidden="true" />
+    </a>
+  );
 
-                // Un solo canal: enlace directo, sin desplegable que abrir.
-                if (isDirect) {
-                  return (
-                    <a
-                      key={groupKey}
-                      href={items[0].url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="community-modal-url-group-btn community-modal-url-group-btn--direct"
-                    >
-                      <i className={groupItemIcon}></i>
-                      <span>{label}</span>
-                      <i className="fas fa-arrow-up-right-from-square community-modal-url-group-external"></i>
-                    </a>
-                  );
-                }
-
-                const isOpen = openUrlGroup === groupKey;
-                return (
-                  <div
-                    key={groupKey}
-                    className="community-modal-url-group"
-                    ref={isOpen ? openUrlGroupRef : null}
-                  >
-                    <button
-                      type="button"
-                      className={`community-modal-url-group-btn${isOpen ? " is-open" : ""}`}
-                      onClick={() => setOpenUrlGroup(isOpen ? null : groupKey)}
-                    >
-                      <i className={groupItemIcon}></i>
-                      <span>{label}</span>
-                      <span className="community-modal-url-group-count">{items.length}</span>
-                      <i className="fas fa-chevron-down community-modal-url-group-chevron"></i>
-                    </button>
-                    {isOpen && (
-                      <div className={`community-modal-url-dropdown${urlGroupDropsUp ? " is-up" : ""}`}>
-                        {items.map(({ url, label: urlLabel, icon: urlIcon }) => (
-                          <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="community-modal-url-dropdown-item">
-                            <i className={urlIcon}></i>
-                            <span>{urlLabel}</span>
-                          </a>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
+  const renderUrlChips = (groups, { fallbackItem = null } = {}) => {
+    const { visible, hidden } = flattenUrlGroups({ groups, fallbackItem });
+    if (visible.length === 0) return null;
+    return (
+      <>
+        {visible.map(renderUrlChip)}
+        {hidden.length > 0 && (extraChannelsOpen
+          ? hidden.map(renderUrlChip)
+          : (
+            <button type="button" className="community-modal-url-chip community-modal-url-chip--more"
+              onClick={() => setExtraChannelsOpen(true)}>
+              {t("communityModal.moreChannels", { count: hidden.length })}
+            </button>
+          ))}
+      </>
+    );
   };
+
+  /*
+    Una fila de relación: el nombre lleva a la otra ficha y, si el otro lado no está activo, lo
+    dice. Los dos lados tienen ciclo de vida propio (una asociación dormida que sigue sacando su
+    conferencia), así que el vínculo se pinta siempre, con el estado de quien está al otro lado.
+  */
+  const renderRelation = (related) => (
+    <button
+      key={related.id ?? related.name}
+      type="button"
+      className={`community-modal-relation${related.status !== "active" ? " community-modal-relation--dimmed" : ""}`}
+      onClick={() => onOpenCommunity?.(related.id)}
+      disabled={!onOpenCommunity || related.id == null}
+    >
+      <span>{related.name}</span>
+      {related.status !== "active" && (
+        <span className="community-modal-relation__status">{t(`status.${related.status}`)}</span>
+      )}
+    </button>
+  );
 
   const applyFilter = (key, value) => {
     filterComunities(key, value);
     onClose();
   };
 
-  // Cerrar con Escape
-  useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  // Cerrar dropdown de enlaces al clicar fuera
-  useEffect(() => {
-    if (!openUrlGroup) return;
-    const handler = (e) => {
-      if (!e.target.closest(".community-modal-url-groups")) setOpenUrlGroup(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (previousFocus === document.body || !previousFocus?.isConnected) {
+        document.querySelector(".results-summary")?.focus({ preventScroll: true });
+      }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
-  }, [openUrlGroup]);
+  }, []);
+
+  useLayoutEffect(() => {
+    bodyRef.current.scrollTop = 0;
+    closeRef.current.focus({ preventScroll: true });
+  }, [community.id, community.name]);
 
   // El aviso de "copiado" no sobrevive a cerrar el desplegable: al volver a abrirlo diría
   // que se acaba de copiar algo que se copió hace diez minutos.
@@ -355,15 +339,13 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   // actividad presencial o, si no consta ninguna, por qué. La ficha no sabe qué zona del mapa
   // está mirando la persona, así que no resalta ninguna sede.
   const locations = getDisplayLocations(community);
-  // La frase que responde "¿qué es esto?" sin descifrar seis badges. Los badges siguen ahí:
-  // son el control de filtrado, y quitarlos cambiaría lo que se puede hacer desde la ficha.
-  const identityParts = resolveIdentityParts({
-    communityType,
-    eventFormat,
-    geographicScope,
-    places: locations.map((location) => location.name),
-    langs: languages,
-  });
+  const identity = resolveIdentityParts({ communityType, eventFormat });
+  const type = identity.find((part) => part.kind === "type")?.value;
+  const format = identity.find((part) => part.kind === "format")?.value;
+  const subtitle = [
+    type && t(`communityType.${type}`),
+    locations.length === 1 ? locations[0].name : format && t(`eventFormat.${format}`),
+  ].filter(Boolean).join(" · ");
 
   const fichaGaps = resolveFichaGaps(community);
   const announcesGaps = shouldAnnounceFichaGaps(fichaGaps);
@@ -399,183 +381,87 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const nextReviewDate = reviewBadge === "upToDate"
     ? getCommunityReviewExpiryDate(lastReviewed)
     : null;
-  const cardQualityAction = hasMissingCardDetails ? "missing" : nextReviewDate ? "nextReview" : "review";
+  const contactGroups = withEmptyUrlGroups(urlGroups)
+    .filter(({ group }) => !(urlsByKind.ote && group === "events"))
+    .map((group) => ({
+      ...group,
+      entries: group.entries.filter(({ url }) => !openToChannelLinks.some((channel) => channel.url === url)),
+    }))
+    .filter(({ group, entries }) => entries.length > 0 || (group === FALLBACK_GROUP && showFallbackUrl));
+  // Cuenta los canales, no las acciones (correo, mapa, salto a la agenda): lo que el número
+  // tiene que responder es "¿cuántos sitios suyos hay ahí dentro?".
+  const contactChannelCount = (() => {
+    const { visible, hidden } = flattenUrlGroups({
+      groups: contactGroups,
+      fallbackItem: showFallbackUrl ? { url: communityUrl } : null,
+    });
+    return visible.length + hidden.length;
+  })();
+  const mapLocations = onGoToMap ? locations.filter(({ latLon }) => hasCoordinates(latLon)) : [];
+  const firstMapLocation = mapLocations[0];
+  /*
+    A partir de aquí la celda de sedes deja de caber en una columna de la rejilla. El umbral es
+    de caracteres y no de número de sedes: "Madrid" y "San Sebastián de los Reyes" son una sede
+    cada una y no ocupan lo mismo.
+  */
+  /*
+    Sin sedes, la celda no repite lo que ya dice otra celda de la misma rejilla: "Comunidad
+    online: no tiene sede física" iba dos celdas a la derecha de "Formato de eventos: Online",
+    y la de paraguas, dos a la derecha de "Tipo de comunidad: Organización paraguas". Es la
+    misma regla que la cabecera ya aplica con sus badges, que aquí no se había aplicado.
+
+    Se queda un valor de dos palabras —la pregunta "¿dónde se reúnen?" sigue teniendo respuesta,
+    que es distinto de no tener fila— y la frase entera pasa al tooltip.
+
+    `pending` **no** se acorta: "aún no consta dónde se reúne" no lo dice ninguna otra celda, y
+    además es lo que pide ayuda para completar la ficha.
+  */
+  const venuesTooltip = missingLocationReason && missingLocationReason !== "pending"
+    ? t(`communityModal.locations.missing.${missingLocationReason}`)
+    : null;
+  const venuesText = locations.length > 0
+    ? formatPlaceList(locations.map(({ name }) => name), i18n.resolvedLanguage)
+    : (missingLocationReason
+      ? t(`communityModal.locations.missing${venuesTooltip ? "Short" : ""}.${missingLocationReason}`)
+      : "");
+  /*
+    Los indicativos de la cabecera van **sólo donde varían y donde cambian la decisión de
+    abrir**: cuántos canales hay y cuántas comunidades relacionadas. En "Datos" serían siempre
+    los mismos 4-6 campos y en "Cómo participar" siempre 2-3: un número constante es ruido, y
+    enseña a ignorar la esquina donde sí hay información.
+  */
+  const relatedCount = organizers.length + organizes.length + mergedFrom.length
+    + (parentCommunity ? 1 : 0)
+    + (communityType === "umbrella-org" ? childCount : 0);
+  const hasRelations = organizers.length > 0 || organizes.length > 0 || mergedFrom.length > 0
+    || Boolean(parentCommunity) || (communityType === "umbrella-org" && childCount > 0);
+  const showOrganizerChannels = contactGroups.length === 0 && !contactInfo && !urlsByKind.ote && organizers.length > 0;
 
   return (
-    <div className="community-modal-overlay" onClick={onClose}>
-      <div
-        className="community-modal-box"
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={name}
-      >
-        {/* Cabecera */}
+    <dialog ref={dialogRef} className="community-modal-overlay" aria-labelledby={titleId}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+    >
+      <div className="community-modal-box">
         <div className="community-modal-header">
           {thumbnailUrl && (
-            <div
-              className="community-modal-thumbnail-wrap"
-              style={thumbBg ? { background: thumbBg, borderColor: thumbBg } : undefined}
-            >
-              <img
-                src={thumbnailUrl}
-                alt={name}
-                className="community-modal-thumbnail"
-                onLoad={(e) => {
-                  const color = extractDominantColor(e.currentTarget);
+            <div className="community-modal-thumbnail-wrap"
+              style={thumbBg ? { background: thumbBg, borderColor: thumbBg } : undefined}>
+              <img src={thumbnailUrl} alt="" className="community-modal-thumbnail"
+                onLoad={(event) => {
+                  const color = extractDominantColor(event.currentTarget);
                   if (color) setThumbBg(color);
-                }}
-              />
+                }} />
             </div>
           )}
-          <div className="community-modal-header-info">
-            <h2 className="community-modal-name">{name}</h2>
-            <div className="community-modal-badges">
-              <button
-                type="button"
-                className={STATUS_CLASS[status] || STATUS_CLASS.unknown}
-                onClick={() => applyFilter("status", status)}
-                title={t("communityModal.filterByStatus", { status: t(`status.${status}`) })}
-              >
-                {t(`status.${status}`)}
-              </button>
-              {communityType && communityType.toLowerCase() !== "n/a" && (
-                <button
-                  type="button"
-                  className="modal-badge modal-badge--type"
-                  onClick={() => applyFilter("communityType", communityType)}
-                  title={t("communityModal.filterByType", { communityType: t(`communityType.${communityType}`) })}
-                >
-                  {t(`communityType.${communityType}`)}
-                </button>
-              )}
-              {eventFormat && (
-                <button
-                  type="button"
-                  className="modal-badge modal-badge--format"
-                  onClick={() => applyFilter("eventFormat", eventFormat)}
-                  title={t("communityModal.filterByFormat", { eventFormat: t(`eventFormat.${eventFormat}`) })}
-                >
-                  {t(`eventFormat.${eventFormat}`)}
-                </button>
-              )}
-              {geographicScope && geographicScope !== "unknown" && (
-                <button
-                  type="button"
-                  className="modal-badge modal-badge--scope"
-                  onClick={() => applyFilter("geographicScope", geographicScope)}
-                  title={t("communityModal.filterByScope", { scope: t(`geographicScope.${geographicScope}`) })}
-                >
-                  <i className="fas fa-compass"></i> {t(`geographicScope.${geographicScope}`)}
-                </button>
-              )}
-              {languages.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  className="modal-badge modal-badge--language"
-                  onClick={() => applyFilter("langs", code)}
-                  title={t("communityModal.filterByLanguage", { language: t(`language.${code}`) })}
-                >
-                  {t(`language.${code}`)}
-                </button>
-              ))}
-              {locations.map((location) => (
-                hasCoordinates(location.latLon) && onGoToMap ? (
-                  <button
-                    key={location.name}
-                    type="button"
-                    className="modal-badge modal-badge--location"
-                    onClick={() => onGoToMap(location.latLon)}
-                    title={t("communityModal.viewOnMap")}
-                  >
-                    <i className="fas fa-location-dot"></i> {location.name}
-                  </button>
-                ) : (
-                  <span key={location.name} className="modal-badge modal-badge--location modal-badge--location-static">
-                    <i className="fas fa-location-dot"></i> {location.name}
-                  </span>
-                )
-              ))}
-            </div>
-            {/*
-              La identidad en prosa: lo mismo que dicen los badges de arriba, pero legible de
-              una pasada. Seis píldoras obligan a leerlas y recomponerlas; "Conferencia ·
-              presencial · ámbito nacional · en Tenerife · en español" se entiende sin más.
-            */}
-            {identityParts.length > 0 && (
-              <p className="community-modal-identity">
-                {identityParts.map((part, index) => (
-                  <span key={part.kind}>
-                    {index > 0 && <span className="community-modal-identity-sep" aria-hidden="true"> · </span>}
-                    {part.kind === "type" && <strong>{t(`communityType.${part.value}`)}</strong>}
-                    {part.kind === "format" && lowerFirst(t(`eventFormat.${part.value}`), i18n.resolvedLanguage)}
-                    {part.kind === "scope" && t("communityModal.identity.scope", {
-                      scope: lowerFirst(t(`geographicScope.${part.value}`), i18n.resolvedLanguage),
-                    })}
-                    {part.kind === "places" && t("communityModal.identity.places", {
-                      places: formatPlaceList(part.value, i18n.resolvedLanguage),
-                    })}
-                    {part.kind === "langs" && t("communityModal.identity.langs", {
-                      langs: formatPlaceList(
-                        part.value.map((code) => lowerFirst(t(`language.${code}`, code), i18n.resolvedLanguage)),
-                        i18n.resolvedLanguage
-                      ),
-                    })}
-                  </span>
-                ))}
-              </p>
-            )}
-            {presenceLine && (
-              <p className="community-modal-locations-note">
-                {presenceLine.showsPlaces && (
-                  <strong>{t("communityModal.locations.presence", {
-                    places: formatPlaceList(locations.map((location) => location.name), i18n.resolvedLanguage),
-                  })}</strong>
-                )}
-                {presenceLine.showsPlaces && presenceLine.showsScope && " · "}
-                {presenceLine.showsScope && (
-                  t("communityModal.locations.broadScope")
-                )}
-              </p>
-            )}
-            {missingLocationReason && (
-              <p className="community-modal-locations-note community-modal-locations-note--missing">
-                <i className="fas fa-location-dot" aria-hidden="true"></i>{" "}
-                {t(`communityModal.locations.missing.${missingLocationReason}`)}
-              </p>
-            )}
-            <div className="community-modal-header-meta">
-              {lastReviewed && (
-                <span><i className="fas fa-clock-rotate-left"></i> {t("communityModal.reviewed", { date: lastReviewed })}</span>
-              )}
-              {contactInfo && (
-                <span>
-                  <i className="fas fa-envelope"></i>{" "}
-                  <a href={`mailto:${contactInfo}`}>{contactInfo}</a>
-                </span>
-              )}
-            </div>
-          </div>
-          <button className="community-modal-close" onClick={onClose} aria-label={t("communityModal.close")}>
-            <i className="fas fa-times"></i>
+          <h2 id={titleId} className="community-modal-name">{name}</h2>
+          <button ref={closeRef} type="button" className="community-modal-close" onClick={onClose}
+            aria-label={t("communityModal.close")}>
+            <i className="fas fa-times" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Cuerpo */}
-        <div className="community-modal-body">
-
-          {/*
-            El aviso va aquí, lo primero del cuerpo y no colgando del título "Colaborar":
-            es un dato sobre la ficha entera, y donde estaba antes se leía como si fuese una
-            advertencia sobre colaborar. No se marca en la tarjeta ni en el mapa a propósito:
-            lo llevarían 570 de 657 y la cuadrícula pasaría a ser un campo de alertas.
-          */}
-          {/*
-            Fusión: esta comunidad ya no existe por separado. El aviso va lo primero del
-            cuerpo, por delante del de revisión pendiente: si la comunidad continúa en otra,
-            es el único dato que importa antes de seguir leyendo la ficha.
-          */}
+        <div ref={bodyRef} className="community-modal-body">
           {isMergedCommunity(community) && (
             <div className="community-modal-merged">
               <i className="fa-solid fa-code-merge" aria-hidden="true"></i>
@@ -601,27 +487,15 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
               </div>
             </div>
           )}
-          {parentCommunity && (
-            <button
-              type="button"
-              className="community-modal-parent-network"
-              onClick={() => applyFilter("parentId", String(parentCommunity.id))}
-            >
-              <i className="fa-solid fa-sitemap" aria-hidden="true"></i>
-              <span>{t("communityModal.partOfNetwork", { name: parentCommunity.name })}</span>
-              {siblingCount > 1 && (
-                <span className="community-modal-parent-network__count">
-                  {t("communityModal.networkCount", { count: siblingCount })}
-                </span>
-              )}
-              <i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </button>
+          {!wideModal && (subtitle || status === "inactive") && (
+            <div className="community-modal-intro">
+              {subtitle && <p>{subtitle}</p>}
+              {status === "inactive" && <span className="modal-badge modal-badge--inactive">{t("status.inactive")}</span>}
+            </div>
           )}
 
-          <div className="community-modal-section">
-            <h3 className="community-modal-section-title">
-              <i className="fas fa-align-left"></i> {t("communityModal.shortDescription")}
-            </h3>
+          <ModalSection className="community-modal-sec--lead" defaultOpen
+            title={t("communityModal.shortDescription")} icon="fas fa-align-left">
             {description.text && (
               <p
                 className="community-modal-summary"
@@ -630,15 +504,6 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                 {description.text}
               </p>
             )}
-            {/*
-              El hueco se nombra, y **en el sitio del texto que falta**: una ficha sin
-              descripción ni etiquetas era una cabecera y dos botones, que es lo que ve quien
-              abre cuatro de cada diez fichas activas.
-
-              Sustituye al "sin descripción breve todavía" en vez de sumarse a él. Apilados
-              decían dos veces lo mismo, y justo debajo del aviso de ficha pendiente de revisar
-              eran tres párrafos seguidos pidiendo ayuda antes de enseñar nada.
-            */}
             {announcesGaps ? (
               <p className="community-modal-ficha-gaps">
                 {t("communityModal.fichaGaps.body", {
@@ -646,10 +511,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                     fichaGaps.slice(0, 3).map((gap) => t(`communityModal.fichaGaps.item.${gap}`)),
                     i18n.resolvedLanguage
                   ),
-                })}{" "}
-                <a href={buildContributionPath({ mode: "edit", identifier: community.id })}>
-                  {t("communityModal.fichaGaps.action")}
-                </a>
+                })}
               </p>
             ) : (
               !description.text && (
@@ -670,7 +532,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                 })}
               </p>
             )}
-          </div>
+          </ModalSection>
 
           {/*
             "De qué va" en filas etiqueta/valor, no en tres secciones.
@@ -684,12 +546,8 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
             acercarme—, que es a lo que viene quien abre una ficha. Esto es un directorio de
             comunidades: la agenda de eventos es un extra que tienen 108 de 670.
           */}
-          {(tags.length > 0 || matchesAllTags || targetAudience.length > 0 || matchesAllAudience
-            || normalizeOpenTo(community.openTo).length > 0) && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fas fa-tags"></i> {t("communityModal.aboutTitle")}
-              </h3>
+          {(tags.length > 0 || matchesAllTags || targetAudience.length > 0 || matchesAllAudience) && (
+            <ModalSection title={t("communityModal.aboutTitle")} icon="fas fa-tags" defaultOpen>
               <dl className="community-modal-about">
                 {(tags.length > 0 || matchesAllTags) && (
                   <div className="community-modal-about-row">
@@ -764,79 +622,224 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                     </dd>
                   </div>
                 )}
+              </dl>
+            </ModalSection>
+          )}
 
-                {normalizeOpenTo(community.openTo).length > 0 && (
+          {(status || type || eventFormat || (geographicScope && geographicScope !== "unknown")
+            || languages.length > 0 || locations.length > 0 || missingLocationReason) && (
+            <ModalSection key={`data-${community.id ?? name}`} className="community-modal-data"
+              title={t("communityModal.communityData")} icon="fas fa-list-ul">
+                <dl className="community-modal-facts">
+                  {status && (
+                    <div><dt>{t("resultsBar.filterLabel.status")}</dt><dd>{t(`status.${status}`)}</dd></div>
+                  )}
+                  {type && (
+                    <div><dt>{t("mobileFilters.communityType")}</dt><dd>{t(`communityType.${type}`)}</dd></div>
+                  )}
+                  {eventFormat && (
+                    <div><dt>{t("mobileFilters.eventFormat")}</dt>
+                      <dd>{format ? t(`eventFormat.${format}`) : t("communityModal.unreportedFormat")}</dd>
+                    </div>
+                  )}
+                  {geographicScope && geographicScope !== "unknown" && (
+                    <div><dt>{t("resultsBar.filterLabel.geographicScope")}</dt><dd>{t(`geographicScope.${geographicScope}`)}</dd></div>
+                  )}
+                  {languages.length > 0 && (
+                    <div><dt><i className="fas fa-language" aria-hidden="true" /> {t("sidebar.langs")}</dt>
+                      <dd>{formatPlaceList(languages.map((code) => t(`language.${code}`)), i18n.resolvedLanguage)}</dd>
+                    </div>
+                  )}
+                  {/*
+                    Las sedes son el único dato que a veces es una frase y no una palabra: tres
+                    ciudades, o la explicación de por qué no hay ninguna. Cuando pasa de corto,
+                    la celda ocupa la fila entera en vez de estirar de alto a sus dos vecinas y
+                    partir una ciudad en dos líneas.
+                  */}
+                  {(locations.length > 0 || missingLocationReason) && (
+                    <div className={venuesText.length > WIDE_FACT_CHARS ? "community-modal-fact--wide" : undefined}>
+                      <dt><i className="fas fa-location-dot" aria-hidden="true" /> {t("communityModal.venues")}</dt>
+                      <dd>
+                        {venuesText}
+                        {venuesTooltip && (
+                          <span className="community-modal-title-info-anchor" tabIndex={0} role="note">
+                            <i className="fa-solid fa-circle-info community-modal-title-info-icon"></i>
+                            <span className="community-modal-title-info">{venuesTooltip}</span>
+                          </span>
+                        )}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {presenceLine?.showsScope && <p className="community-modal-locations-note">{t("communityModal.locations.broadScope")}</p>}
+            </ModalSection>
+          )}
+
+          {(contactGroups.length > 0 || contactInfo || firstMapLocation || showOrganizerChannels) && (
+            <ModalSection key={`links-${community.id ?? name}`} className="community-modal-contact"
+              title={t("communityModal.linksAndContact")} icon="fas fa-link"
+              meta={contactChannelCount || null}>
+                <div className="community-modal-url-groups">
+                  {renderUrlChips(contactGroups, {
+                    fallbackItem: showFallbackUrl
+                      ? { url: communityUrl, label: t("communityModal.mainLink"), icon: "fas fa-arrow-up-right-from-square" }
+                      : null,
+                  })}
+                </div>
+                {/*
+                  Correo, mapa y el salto a la agenda no son canales de la comunidad: son
+                  acciones de la ficha. Van en su propia rejilla, no con un margen suelto
+                  dentro de la de canales — en una rejilla de columnas iguales, un margen en
+                  una celda rompe justo la alineación que la rejilla viene a dar.
+                */}
+                {(contactInfo || mapLocations.length > 0 || urlsByKind.ote) && (
+                <div className="community-modal-url-groups community-modal-url-groups--actions">
+                  {contactInfo && (
+                    <a href={`mailto:${contactInfo}`} className="community-modal-url-chip community-modal-url-chip--action" title={contactInfo}>
+                      <i className="fas fa-envelope" aria-hidden="true" />
+                      <span>{t("communityModal.sendEmail")}</span>
+                    </a>
+                  )}
+                  {mapLocations.length === 1 && (
+                    <button type="button" className="community-modal-url-chip community-modal-url-chip--action"
+                      aria-label={t("communityModal.viewVenueOnMap", { name: firstMapLocation.name })}
+                      onClick={() => onGoToMap(firstMapLocation.latLon)}>
+                      <i className="fas fa-location-dot" aria-hidden="true" />
+                      <span>{t("communityModal.viewOnMap")}</span>
+                    </button>
+                  )}
+                  {mapLocations.length > 1 && (
+                    <details key={`map-${community.id ?? name}`} className="community-modal-map-links">
+                      <summary className="community-modal-url-chip community-modal-url-chip--action">
+                        <i className="fas fa-location-dot" aria-hidden="true" />
+                        <span>{t("communityModal.viewVenuesOnMap")}</span>
+                        <i className="fas fa-chevron-down community-modal-url-group-chevron" aria-hidden="true" />
+                      </summary>
+                      <ul className="community-modal-map-venues">
+                        {mapLocations.map(({ name: venueName, latLon }) => (
+                          <li key={venueName}>
+                            <button type="button" className="community-modal-url-chip"
+                              aria-label={t("communityModal.viewVenueOnMap", { name: venueName })} onClick={() => onGoToMap(latLon)}>
+                              <span>{venueName}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
+                  {urlsByKind.ote && (
+                    <button type="button" className="community-modal-url-chip community-modal-url-chip--action" onClick={() => {
+                      const head = eventsRef.current;
+                      if (!head) return;
+                      // La sección de eventos ya no siempre es un <details>: sólo se abre si lo es.
+                      const parent = head.closest("details");
+                      if (parent) parent.open = true;
+                      head.focus({ preventScroll: true });
+                      head.scrollIntoView({ block: "start" });
+                    }}>
+                      <i className="fas fa-calendar-days" aria-hidden="true" />
+                      <span>{t("communityModal.jumpToEvents")}</span>
+                    </button>
+                  )}
+                </div>
+                )}
+                {showOrganizerChannels && (
+                  <>
+                    <p className="community-modal-no-channels">
+                      {t("communityModal.noOwnChannels")}
+                    </p>
+                    <div className="community-modal-no-channels-actions">
+                      {organizers.map((organizer) => (
+                        <button
+                          key={organizer.id ?? organizer.name}
+                          type="button"
+                          className={`community-modal-relation${organizer.status !== "active" ? " community-modal-relation--dimmed" : ""}`}
+                          onClick={() => onOpenCommunity?.(organizer.id)}
+                          disabled={!onOpenCommunity || organizer.id == null}
+                        >
+                          {t("communityModal.noOwnChannelsOrganizer", { name: organizer.name })}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {communityUrlIsArchived && (
+                  <p className="community-modal-url-note">
+                    {t("communityModal.archivedUrlNote")}
+                  </p>
+                )}
+            </ModalSection>
+          )}
+
+
+          {/*
+            "Cómo participar" sale de "De qué va" —que responde de qué trata la comunidad— y se
+            junta con su canal: qué aceptan y por dónde se pide son las dos mitades de la misma
+            pregunta, y estaban en el mismo `dd` sin que nada lo dijera.
+
+            Aquí los badges **no filtran**. Un chip de temáticas que filtra es descubrimiento y
+            encaja con quien explora; en esta sección quien lee quiere actuar (apuntarse), y el
+            clic le cerraba la ficha y le reordenaba el listado por debajo. Era la misma etiqueta
+            haciendo dos trabajos opuestos según dónde viviese. El filtrado por "abierta a" sigue
+            en el panel de filtros, que es donde se piden los recortes del directorio.
+          */}
+          {normalizeOpenTo(community.openTo).length > 0 && (
+            <ModalSection title={t("communityModal.participateTitle")} icon="fas fa-user-plus"
+              className="community-modal-participate">
+              <dl className="community-modal-about">
+                <div className="community-modal-about-row">
+                  <dt>{t("communityModal.participateAccepts")}</dt>
+                  <dd>
+                    <div className="community-modal-badges">
+                      {normalizeOpenTo(community.openTo).map((option) => (
+                        <span key={option} className="modal-badge modal-badge--open-to"
+                          title={t(`openTo.descriptions.${option}`)}
+                        >{t(`openTo.labels.${option}`)}</span>
+                      ))}
+                    </div>
+                  </dd>
+                </div>
+                {/*
+                  Lo accionable para quien está leyendo esta ficha: el canal por donde se
+                  solicita. Son como mucho dos, no uno por badge — los cinco "quiero sumarme"
+                  comparten `collaborate`.
+                */}
+                {openToChannelLinks.length > 0 && (
                   <div className="community-modal-about-row">
-                    <dt>{t("communityModal.aboutRow.openTo")}</dt>
+                    <dt>{t("communityModal.participateChannel")}</dt>
                     <dd>
                       {/*
-                        El badge filtra, como los otros siete del modal, y su `title` lo dice:
-                        era el único que explicaba la opción sin avisar de que el clic filtra y
-                        cierra la ficha.
+                        El canal se pinta como los chips de "Enlaces y contacto": es la misma
+                        clase de cosa —un enlace que saca de la ficha— y así alinea con los
+                        badges de arriba en vez de empezar medio centímetro a su izquierda.
+                        El icono del megáfono dice "convocatoria"; el de información, que
+                        detrás hay una página que lo explica. El anterior era un apretón de
+                        manos en ángulo, que no lo reconoce nadie.
                       */}
-                      <div className="community-modal-badges">
-                        {normalizeOpenTo(community.openTo).map((option) => <button key={option} type="button"
-                          className="modal-badge" onClick={() => applyFilter("openTo", option)}
-                          title={t("openTo.filterBadge", { description: t(`openTo.descriptions.${option}`) })}
-                        >{t(`openTo.labels.${option}`)}</button>)}
+                      <div className="community-modal-open-to-links">
+                        {openToChannelLinks.map(({ kind, url }) => (
+                          <a key={kind} href={url} target="_blank" rel="noopener noreferrer"
+                            className="community-modal-url-chip">
+                            <i className={kind === "cfp" ? "fas fa-bullhorn" : "fas fa-circle-info"}
+                              aria-hidden="true"></i>
+                            <span>{t(`openTo.channelLink.${kind}`)}</span>
+                            <i className="fas fa-arrow-up-right-from-square community-modal-url-chip-external"
+                              aria-hidden="true"></i>
+                          </a>
+                        ))}
                       </div>
-                      {/*
-                        Lo accionable para quien está leyendo esta ficha: el canal por donde se
-                        solicita. Son como mucho dos, no uno por badge — los cinco "quiero
-                        sumarme" comparten `collaborate`.
-                      */}
-                      {openToChannelLinks.length > 0 && (
-                        <div className="community-modal-open-to-links">
-                          {openToChannelLinks.map(({ kind, url }) => (
-                            <a key={kind} href={url} target="_blank" rel="noopener noreferrer"
-                              className="community-modal-open-to-link">
-                              <i className={kind === "cfp" ? "fas fa-bullhorn" : "fas fa-handshake-angle"}
-                                aria-hidden="true"></i>
-                              {t(`openTo.channelLink.${kind}`)}
-                              <i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                      {/*
-                        Declararlo sin publicar por dónde es una promesa sin puerta, y le pasa a
-                        la mitad de las activas.
-                      */}
-                      {hasOpenToContactGap(community) && (
-                        <p className="community-modal-summary-note">{t("openTo.contactGap")}</p>
-                      )}
                     </dd>
                   </div>
                 )}
               </dl>
-            </div>
-          )}
-
-          {/* URLs agrupadas */}
-          {(urlEntries.length > 0 || showFallbackUrl) && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fas fa-link"></i> {t("communityModal.links")}
-              </h3>
-              <div className="community-modal-url-groups">
-                {withEmptyUrlGroups(urlGroups)
-                  /*
-                    Con feed, el grupo "Eventos" se pinta dentro de la sección de eventos: ahí
-                    es donde se está hablando de eso, y aquí quedaba como un eco. En 56 de las
-                    95 fichas con feed ese grupo era **sólo** el propio feed, justo debajo de
-                    la línea que ya lo nombra y lo enlaza.
-                  */
-                  .filter(({ group: groupKey }) => !(urlsByKind.ote && groupKey === "events"))
-                  .map((group) => {
-                    return renderUrlGroup(group);
-                                  })}
-              </div>
-              {communityUrlIsArchived && (
-                <p className="community-modal-url-note">
-                  {t("communityModal.archivedUrlNote")}
-                </p>
+              {/*
+                Declararlo sin publicar por dónde es una promesa sin puerta, y le pasa a la
+                mitad de las activas. El aviso vive aquí, que es donde se nota el hueco.
+              */}
+              {hasOpenToContactGap(community) && (
+                <p className="community-modal-summary-note">{t("openTo.contactGap")}</p>
               )}
-            </div>
+            </ModalSection>
           )}
 
           {/*
@@ -845,35 +848,6 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
             archivar un canal hay que acordarse de los dos sitios. Lo que se ofrece es la vía
             para añadir el canal que falte y el enlace a los canales de quien lo organiza.
           */}
-          {urlEntries.length === 0 && !showFallbackUrl && organizers.length > 0 && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fas fa-link"></i> {t("communityModal.links")}
-              </h3>
-              <p className="community-modal-no-channels">
-                {t("communityModal.noOwnChannels")}
-              </p>
-              <div className="community-modal-no-channels-actions">
-                <a href={buildContributionPath({ mode: "edit", identifier: community.id })}>
-                  {t("communityModal.noOwnChannelsCta")} <i className="fas fa-arrow-right" aria-hidden="true"></i>
-                </a>
-                {organizers.map((organizer) => (
-                  <button
-                    key={organizer.id ?? organizer.name}
-                    type="button"
-                    className={`community-modal-relation${organizer.status !== "active" ? " community-modal-relation--dimmed" : ""}`}
-                    onClick={() => onOpenCommunity?.(organizer.id)}
-                    disabled={!onOpenCommunity || organizer.id == null}
-                  >
-                    {t("communityModal.noOwnChannelsOrganizer", { name: organizer.name })}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-
-
           {/*
             Eventos: la agenda del feed y, debajo, dónde publica la comunidad. Todo lo de
             eventos en un sitio — el grupo "Eventos" de la lista de canales quedaba como un
@@ -881,240 +855,226 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
             propio feed, justo bajo la línea que ya lo nombra.
           */}
           {urlsByKind.ote && (
-            <div className="community-modal-events">
-              <OteEvents feedUrl={urlsByKind.ote} communityName={name} />
-              {eventsUrlGroup && (
-                <div className="community-modal-events-channels">
-                  <span>{t("communityModal.eventsChannels")}</span>
-                  <div className="community-modal-url-groups">{renderUrlGroup(eventsUrlGroup)}</div>
-                </div>
-              )}
-            </div>
+            <OteEvents key={community.id ?? name} feedUrl={urlsByKind.ote} communityName={name} summaryRef={eventsRef}
+              agendaLinks={eventsUrlGroup ? renderUrlChips([eventsUrlGroup]) : null}
+              agendaLabelKey={eventsUrlGroup ? resolveEventsChannelsLabelKey(eventsUrlGroup.entries) : null} />
           )}
 
-          {/* Comunidades hijas */}
-          {communityType === "umbrella-org" && childCount > 0 && (
-            <div className="community-modal-children">
-              <i className="fa-solid fa-sitemap" aria-hidden="true"></i>
-              <span className="community-modal-children-count">
-                {t("communityCard.childrenCount", { count: childCount })}
-              </span>
-              <button
-                type="button"
-                className="community-modal-children-btn"
-                onClick={() => { applyFilter("parentId", String(community.id)); }}
-              >
-                {t("communityCard.viewChildren")}
-                {" "}<i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
-              </button>
-            </div>
-          )}
+          {/*
+            Todas las relaciones en una sección, con filas iguales: rol · nombre · estado.
+            Eran cinco bloques sueltos con cinco diseños, flotando entre las secciones, y cada
+            uno obligaba a entender de nuevo qué estaba mirando.
 
-          {/* Comunidades que se fusionaron en esta (cara inversa, derivada en el store) */}
-          {mergedFrom.length > 0 && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fa-solid fa-code-merge"></i> {t("communityModal.mergedFromTitle")}
-              </h3>
-              <p className="community-modal-merged-from-intro">{t("communityModal.mergedFromBody")}</p>
-              <div className="community-modal-merged-from">
-                {mergedFrom.map((merged) => (
-                  <button
-                    key={merged.id ?? merged.name}
-                    type="button"
-                    className="community-modal-merged-from-item"
-                    onClick={() => onOpenCommunity?.(merged.id)}
-                    disabled={!onOpenCommunity || merged.id == null}
-                  >
-                    {merged.name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Quién organiza esta comunidad (issue #475) */}
-          {organizers.length > 0 && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fa-solid fa-people-group"></i> {t("communityModal.organizedByTitle")}
-                {/*
-                  La advertencia de que aquí sólo salen las comunidades del directorio
-                  —no las empresas, patrocinadores ni el apoyo institucional— pasa a un
-                  tooltip: eran tres líneas de letra pequeña debajo de una lista que suele
-                  tener uno o dos elementos.
-                */}
-                <span className="community-modal-title-info-anchor" tabIndex={0} role="note">
-                  <i className="fa-solid fa-circle-info community-modal-title-info-icon"></i>
-                  <span className="community-modal-title-info">{t("communityModal.organizedByNote")}</span>
-                </span>
-              </h3>
-              <div className="community-modal-relations">
-                {organizers.map((organizer) => (
-                  <button
-                    key={organizer.id ?? organizer.name}
-                    type="button"
-                    className={`community-modal-relation${organizer.status !== "active" ? " community-modal-relation--dimmed" : ""}`}
-                    onClick={() => onOpenCommunity?.(organizer.id)}
-                    disabled={!onOpenCommunity || organizer.id == null}
-                  >
-                    <span>{organizer.name}</span>
-                    {organizer.status !== "active" && (
-                      <span className="community-modal-relation__status">
-                        {t(`status.${organizer.status}`)}
+            El aviso de fusión **de la propia ficha** no entra aquí: sigue arriba del todo,
+            porque no es una relación más sino una redirección — quien llega por un enlace
+            viejo tiene que poder seguir hasta la comunidad viva antes de leer nada.
+          */}
+          {hasRelations && (
+            <ModalSection className="community-modal-related"
+              title={t("communityModal.relatedTitle")} icon="fa-solid fa-sitemap"
+              meta={relatedCount || null}>
+              <dl className="community-modal-about">
+                {organizers.length > 0 && (
+                  <div className="community-modal-about-row">
+                    <dt>
+                      {t("communityModal.organizedByTitle")}
+                      {/*
+                        La advertencia de que aquí sólo salen las comunidades del directorio
+                        —no las empresas, patrocinadores ni el apoyo institucional— va en un
+                        tooltip: eran tres líneas de letra pequeña debajo de una lista que
+                        suele tener uno o dos elementos.
+                      */}
+                      <span className="community-modal-title-info-anchor" tabIndex={0} role="note">
+                        <i className="fa-solid fa-circle-info community-modal-title-info-icon"></i>
+                        <span className="community-modal-title-info">{t("communityModal.organizedByNote")}</span>
                       </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-              {/*
-                Un encuentro tiene muchos más organizadores reales (empresas, patrocinadores,
-                apoyo institucional) que el directorio no lista. Sin esta nota, una lista con
-                una sola comunidad se lee como "lo organiza solo esta gente".
-              */}
-            </div>
-          )}
-
-          {/* Encuentros que organiza esta comunidad (cara inversa, derivada en el store) */}
-          {organizes.length > 0 && (
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fa-solid fa-calendar-days"></i> {t("communityModal.organizesTitle")}
-              </h3>
-              <div className="community-modal-relations">
-                {organizes.map((organized) => (
-                  <button
-                    key={organized.id ?? organized.name}
-                    type="button"
-                    className={`community-modal-relation${organized.status !== "active" ? " community-modal-relation--dimmed" : ""}`}
-                    onClick={() => onOpenCommunity?.(organized.id)}
-                    disabled={!onOpenCommunity || organized.id == null}
-                  >
-                    <span>{organized.name}</span>
-                    {organized.status !== "active" && (
-                      <span className="community-modal-relation__status">
-                        {t(`status.${organized.status}`)}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-
-          {/* Colaborar + Community Builders */}
-          <div className="community-modal-two-col">
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title community-modal-collaboration-title" aria-labelledby={`${qualityPanelId}-heading`}>
-                <span id={`${qualityPanelId}-heading`}>
-                  <i className="fas fa-pen-to-square" aria-hidden="true"></i> {t("communityModal.collaborate")}
-                </span>
-                <button
-                  type="button"
-                  className="community-modal-card-quality-action"
-                  aria-expanded={isQualityOpen}
-                  aria-controls={qualityPanelId}
-                  onClick={() => setExpandedQualityCommunityId(isQualityOpen ? null : community.id)}
-                >
-                  {t(`communityModal.cardQuality.${cardQualityAction}`)}
-                  <i className="fas fa-chevron-down" aria-hidden="true"></i>
-                </button>
-              </h3>
-              <div className="community-modal-card-quality" id={qualityPanelId} hidden={!isQualityOpen}>
-                <strong>{t(reviewBadge === "pending"
-                  ? "communityModal.pendingReviewTitle"
-                  : `communityCard.quality.${reviewBadge}`)}</strong>
-                {!humanValidated && <p>{t("communityModal.pendingReviewBody")}</p>}
-                {hasMissingCardDetails ? (
-                  <ul>
-                    {cardProgress.missing.map((key) => (
-                      <li key={key}>{t(`contribution.cardReview.missing.${key}`)}</li>
-                    ))}
-                  </ul>
-                ) : nextReviewDate && <p>{t("communityModal.cardQuality.renewOn", { date: nextReviewDate })}</p>}
-                {reviewBadge === "expired" && <p>{t("communityCard.quality.expiredHelp", { date: lastReviewed })}</p>}
-                {reviewBadge === "validated" && <p>{t("communityCard.quality.noReviewDate")}</p>}
-              </div>
-              <div className="community-modal-urls community-modal-collaboration-actions">
-                <a
-                  href={buildContributionPath({ mode: "edit", identifier: community.id })}
-                  className="community-modal-url-item community-modal-share-btn"
-                >
-                    <i className="fas fa-pen-to-square"></i>
-                    <span>{t(humanValidated ? "communityModal.edit" : "communityModal.pendingReviewCta")}</span>
-                </a>
-                <div className="community-modal-url-group" ref={shareRef}>
-                  <button
-                    type="button"
-                    className={`community-modal-url-item community-modal-share-btn${isShareOpen ? " is-open" : ""}`}
-                    onClick={() => setIsShareOpen((v) => !v)}
-                  >
-                    <i className="fas fa-share-nodes"></i>
-                    <span>{t("communityModal.share")}</span>
-                    <i className="fas fa-chevron-down community-modal-url-group-chevron"></i>
-                  </button>
-                  {isShareOpen && (
-                    <div className="community-modal-url-dropdown community-modal-share-dropdown">
-                      <button
-                        type="button"
-                        className="community-modal-url-dropdown-item community-modal-url-dropdown-item--action"
-                        onClick={copyCommunityLink}
-                      >
-                        <i className={isLinkCopied ? "fas fa-check" : "fas fa-link"}></i>
-                        <span>{isLinkCopied ? t("communityModal.copyLinkDone") : t("communityModal.copyLink")}</span>
-                      </button>
-                      <span className="community-modal-url-dropdown-separator" aria-hidden="true"></span>
-                      {buildShareLinks(community, t).map(({ key, label, icon, href }) => (
-                        <a
-                          key={key}
-                          href={href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="community-modal-url-dropdown-item"
-                        >
-                          <i className={icon}></i>
-                          <span>{label}</span>
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-            <div className="community-modal-section">
-              <h3 className="community-modal-section-title">
-                <i className="fa-solid fa-people-group"></i> Community Builders
-                {cbHandles.length > 0 && (
-                  <span className="community-modal-cb-tooltip-anchor" tabIndex={0} role="note">
-                    <i className="fa-solid fa-circle-info community-modal-cb-info-icon"></i>
-                    <span className="community-modal-cb-tooltip">
-                      {t("communityModal.cbTooltip")}
-                    </span>
-                  </span>
+                    </dt>
+                    <dd><div className="community-modal-relations">{organizers.map(renderRelation)}</div></dd>
+                  </div>
                 )}
-              </h3>
-              {cbHandles.length > 0 ? (
-                <div className="community-modal-cb-members">
-                  {cbHandles.map((handle) => (
-                    <a key={handle} href={`https://github.com/${handle}`} target="_blank" rel="noopener noreferrer" className="community-modal-cb-member" title={t("communityModal.githubHandle", { handle })}>
-                      <img src={`https://github.com/${handle}.png?size=40`} alt={handle} className="community-modal-cb-avatar" />
-                      <span>@{handle}</span>
-                    </a>
-                  ))}
-                </div>
-              ) : (
+
+                {organizes.length > 0 && (
+                  <div className="community-modal-about-row">
+                    <dt>{t("communityModal.organizesTitle")}</dt>
+                    <dd><div className="community-modal-relations">{organizes.map(renderRelation)}</div></dd>
+                  </div>
+                )}
+
+                {parentCommunity && (
+                  <div className="community-modal-about-row">
+                    <dt>{t("communityModal.relatedRow.network")}</dt>
+                    <dd>
+                      <div className="community-modal-relations">
+                        {renderRelation(parentCommunity)}
+                        <button type="button" className="community-modal-relation-link"
+                          onClick={() => applyFilter("parentId", String(parentCommunity.id))}>
+                          {t("communityCard.viewChildren")}
+                          {siblingCount > 1 && ` ${t("communityModal.networkCount", { count: siblingCount })}`}
+                          {" "}<i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </dd>
+                  </div>
+                )}
+
+                {communityType === "umbrella-org" && childCount > 0 && (
+                  <div className="community-modal-about-row">
+                    <dt>{t("communityModal.relatedRow.children")}</dt>
+                    <dd>
+                      <div className="community-modal-relations">
+                        <span className="community-modal-children-count">
+                          {t("communityCard.childrenCount", { count: childCount })}
+                        </span>
+                        <button type="button" className="community-modal-relation-link"
+                          onClick={() => applyFilter("parentId", String(community.id))}>
+                          {t("communityCard.viewChildren")}
+                          {" "}<i className="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                      </div>
+                    </dd>
+                  </div>
+                )}
+
+                {mergedFrom.length > 0 && (
+                  <div className="community-modal-about-row">
+                    <dt>
+                      {t("communityModal.mergedFromTitle")}
+                      <span className="community-modal-title-info-anchor" tabIndex={0} role="note">
+                        <i className="fa-solid fa-circle-info community-modal-title-info-icon"></i>
+                        <span className="community-modal-title-info">{t("communityModal.mergedFromBody")}</span>
+                      </span>
+                    </dt>
+                    <dd><div className="community-modal-relations">{mergedFrom.map(renderRelation)}</div></dd>
+                  </div>
+                )}
+              </dl>
+            </ModalSection>
+          )}
+
+
+          {/*
+            Community Builders: lo que este bloque tiene que hacer es **reclutar**. Que quien
+            dinamiza la comunidad y aterriza en su ficha entienda que detrás del directorio hay
+            una red de gente que organiza comunidades tech en español. Eso no se decía en
+            ninguna parte: lo que había era una rejilla de avatares de GitHub bajo el título
+            "Community Builders", que a quien no conoce la iniciativa no le dice nada — y que
+            además pedía una imagen a avatars.githubusercontent.com por cada handle.
+
+            Sin recuento a propósito: una cifra pequeña resta, y mantenerla cuesta.
+
+            El dato sigue significando lo mismo que antes —hay alguien del programa, activo o
+            pasado—, y por eso nunca se escribe "mantenida por": no es autoría de la ficha.
+          */}
+          <ModalSection className="community-modal-cb" title="Community Builders"
+            icon="fa-solid fa-people-group">
+            {cbHandles.length > 0 ? (
+              <>
+                <p className="community-modal-cb-reps">
+                  {t("communityModal.cb.representatives", {
+                    count: cbHandles.length,
+                    names: formatPlaceList(cbHandles.map((handle) => `@${handle}`), i18n.resolvedLanguage),
+                  })}
+                </p>
                 <p className="community-modal-cb-inline-cta">
-                  {t("communityModal.cbCta")}{" "}
-                  <a href="https://combuilderses.github.io/" target="_blank" rel="noopener noreferrer">
-                    {t("communityModal.cbCtaLink")}
+                  <a href={CB_SITE_URL} target="_blank" rel="noopener noreferrer">
+                    {t("communityModal.cb.meetCta")}
+                    {" "}<i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
                   </a>
                 </p>
-              )}
+              </>
+            ) : (
+              <>
+                <p className="community-modal-cb-invite">
+                  <strong>{t("communityModal.cb.inviteTitle")}</strong>{" "}
+                  {t("communityModal.cb.inviteBody")}
+                </p>
+                <p className="community-modal-cb-inline-cta">
+                  <a href={CB_SITE_URL} target="_blank" rel="noopener noreferrer">
+                    {t("communityModal.cb.inviteCta")}
+                    {" "}<i className="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                  </a>
+                </p>
+              </>
+            )}
+          </ModalSection>
+
+          {/*
+            El metadato del registro, en una sola columna — dejó de tener tres contenidos sin relación
+            entre sí cuando las acciones se fueron a la barra fija y CB a su propia sección.
+          */}
+          <ModalSection key={`review-${community.id ?? name}`} className="community-modal-record"
+            title={t("communityModal.aboutRecord")} icon="fas fa-file-lines">
+            <div className="community-modal-card-quality">
+              <strong>{t(reviewBadge === "pending"
+                ? "communityModal.pendingReviewTitle"
+                : `communityCard.quality.${reviewBadge}`)}</strong>
+              {lastReviewed && reviewBadge !== "expired" && <p>{t("communityModal.reviewed", { date: lastReviewed })}</p>}
+              {!humanValidated && <p>{t("communityModal.pendingReviewBody")}</p>}
+              {hasMissingCardDetails ? (
+                <ul>
+                  {cardProgress.missing.map((key) => (
+                    <li key={key}>{t(`contribution.cardReview.missing.${key}`)}</li>
+                  ))}
+                </ul>
+              ) : nextReviewDate && <p>{t("communityModal.cardQuality.renewOn", { date: nextReviewDate })}</p>}
+              {reviewBadge === "expired" && <p>{t("communityCard.quality.expiredHelp", { date: lastReviewed })}</p>}
+              {reviewBadge === "validated" && <p>{t("communityCard.quality.noReviewDate")}</p>}
             </div>
+          </ModalSection>
+        </div>
+        {/*
+          Editar y Compartir son acciones de la ficha entera, no de una sección: vivían dentro
+          de un colapsable opcional al final, que es donde nadie las encontraba. En barra fija
+          quedan fuera del scroll y, en móvil, a tiro de pulgar — que es justo donde tiene que
+          estar "Revisar ficha", la acción que el proyecto quiere empujar.
+        */}
+        <div className="community-modal-actions">
+          <a
+            href={buildContributionPath({ mode: "edit", identifier: community.id })}
+            className="community-modal-url-item community-modal-edit-btn"
+          >
+            <i className="fas fa-pen-to-square" aria-hidden="true" />
+            <span>{t(humanValidated ? "communityModal.edit" : "communityModal.pendingReviewCta")}</span>
+          </a>
+          <div className="community-modal-url-group" ref={shareRef}>
+            <button
+              type="button"
+              className={`community-modal-url-item community-modal-share-btn${isShareOpen ? " is-open" : ""}`}
+              aria-expanded={isShareOpen}
+              onClick={() => setIsShareOpen((v) => !v)}
+            >
+              <i className="fas fa-share-nodes"></i>
+              <span>{t("communityModal.share")}</span>
+              <i className="fas fa-chevron-down community-modal-url-group-chevron"></i>
+            </button>
+            {isShareOpen && (
+              <div className="community-modal-url-dropdown community-modal-share-dropdown">
+                <button
+                  type="button"
+                  className="community-modal-url-dropdown-item community-modal-url-dropdown-item--action"
+                  onClick={copyCommunityLink}
+                >
+                  <i className={isLinkCopied ? "fas fa-check" : "fas fa-link"}></i>
+                  <span>{isLinkCopied ? t("communityModal.copyLinkDone") : t("communityModal.copyLink")}</span>
+                </button>
+                <span className="community-modal-url-dropdown-separator" aria-hidden="true"></span>
+                {buildShareLinks(community, t).map(({ key, label, icon, href }) => (
+                  <a
+                    key={key}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="community-modal-url-dropdown-item"
+                  >
+                    <i className={icon}></i>
+                    <span>{label}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

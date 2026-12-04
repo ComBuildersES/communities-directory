@@ -42,30 +42,57 @@ describe('resolveFichaGaps', () => {
     expect(resolveFichaGaps({
       shortDescription: 'Somos una comunidad.', tags: ['python'],
       targetAudience: ['student'], openTo: ['speakers'],
+      urls: [{ kind: 'meetup', url: 'https://meetup.com/x' }],
     })).toEqual([]);
   });
 
   it('enumera lo que falta', () => {
-    expect(resolveFichaGaps({})).toEqual(['description', 'tags', 'audience', 'openTo']);
+    expect(resolveFichaGaps({})).toEqual(['description', 'tags', 'audience', 'openTo', 'events']);
   });
 
   // "Encaja con todo" es una respuesta, no un hueco, aunque el array venga vacío.
   it('cuenta las generalistas como rellenas', () => {
     expect(resolveFichaGaps({
       shortDescription: 'x', tags: [], targetAudience: [], openTo: ['volunteers'],
-      matchesAllTags: true, matchesAllAudience: true,
+      matchesAllTags: true, matchesAllAudience: true, urls: [{ kind: 'meetup', url: 'https://meetup.com/x' }],
     })).toEqual([]);
   });
 
   it('una descripción en blanco no cuenta', () => {
-    expect(resolveFichaGaps({ shortDescription: '   ', tags: ['python'], targetAudience: ['student'], openTo: ['speakers'] }))
+    expect(resolveFichaGaps({ shortDescription: '   ', tags: ['python'], targetAudience: ['student'], openTo: ['speakers'], urls: [{ kind: 'meetup', url: 'https://meetup.com/x' }] }))
       .toEqual(['description']);
+  });
+
+  /*
+    Cualquier canal de eventos vale: un Meetup responde "¿cuándo se reúnen?" igual que un feed
+    OTE. Exigir el feed saltaría en 328 de las 424 activas, y un aviso que sale casi siempre
+    esconde los que sí se van a atender.
+  */
+  it('acepta cualquier canal de eventos, no sólo el feed OTE', () => {
+    const base = { shortDescription: 'x', tags: ['python'], targetAudience: ['student'], openTo: ['speakers'] };
+    expect(resolveFichaGaps({ ...base, urls: [{ kind: 'ote', url: 'https://x/feed.json' }] })).toEqual([]);
+    expect(resolveFichaGaps({ ...base, urls: [{ kind: 'eventosWiki', url: 'https://eventos.wiki/x' }] })).toEqual([]);
+    expect(resolveFichaGaps({ ...base, urls: [{ kind: 'telegram', url: 'https://t.me/x' }] })).toEqual(['events']);
+  });
+
+  // No hay a quién pedírselo, y su ficha existe para decir que ya no se reúnen.
+  it('no se la pide a las paradas, las fusionadas ni a los paraguas', () => {
+    const base = { shortDescription: 'x', tags: ['python'], targetAudience: ['student'], openTo: ['speakers'] };
+    expect(resolveFichaGaps({ ...base, status: 'inactive' })).toEqual([]);
+    expect(resolveFichaGaps({ ...base, status: 'merged' })).toEqual([]);
+    expect(resolveFichaGaps({ ...base, communityType: 'umbrella-org' })).toEqual([]);
+    expect(resolveFichaGaps({ ...base, status: 'active' })).toEqual(['events']);
   });
 });
 
 describe('shouldAnnounceFichaGaps', () => {
   it('avisa si falta la descripción', () => {
     expect(shouldAnnounceFichaGaps(['description'])).toBe(true);
+  });
+
+  // Quien llega a mirar cuándo se reúnen se va con las manos vacías: cuenta como la descripción.
+  it('avisa si no hay ninguna vía para saber cuándo se reúnen', () => {
+    expect(shouldAnnounceFichaGaps(['events'])).toBe(true);
   });
 
   it('avisa si no hay clasificación ninguna', () => {

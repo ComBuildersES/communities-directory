@@ -481,3 +481,80 @@ export function resolveOteFieldState(rows = []) {
   const url = (row?.url ?? "").trim();
   return { rowId: row?._rowId ?? null, value: row?.url ?? "", hasFeed: Boolean(url) };
 }
+
+/**
+ * Cuántos canales se pintan sueltos antes de agrupar el excedente.
+ *
+ * Las fichas reales traen entre 4 y 9 canales, así que el corte casi nunca llega a aplicarse:
+ * está para que una ficha con quince redes no convierta la sección en un muro de chips.
+ */
+export const URL_CHIP_LIMIT = 10;
+
+/**
+ * Los canales de la ficha como una lista plana, no como grupos desplegables.
+ *
+ * Los grupos existían para ahorrar sitio, y lo cobraban en afordancia: en la misma rejilla
+ * convivían botones que navegan fuera y botones que abren un panel, distinguidos sólo por un
+ * chevron de 8px, y llegar a Discord costaba dos clics. Aplanado hay un solo tipo de control,
+ * todo está a un clic y Ctrl+F encuentra "Discord".
+ *
+ * Lo que se conserva de los grupos es el **orden** (Comunidad, eventos, contenido, chat,
+ * redes) y la regla de que la URL principal entra como un canal más del grupo "Comunidad"
+ * cuando no aparece ya entre las entradas — sin eso, LechazoConf se quedaba sin su web.
+ * Aquí va **primero**: es el enlace que identifica a la comunidad.
+ */
+export function flattenUrlGroups({ groups = [], fallbackItem = null, limit = URL_CHIP_LIMIT } = {}) {
+  const items = [];
+  for (const { group, entries = [] } of groups) {
+    if (fallbackItem && group === FALLBACK_GROUP) items.push({ ...fallbackItem, group });
+    for (const entry of entries) items.push({ ...entry, group });
+  }
+  if (items.length <= limit) return { visible: items, hidden: [] };
+  // Se deja hueco para el propio "+N": si no, cortar en el límite enseña un control de más.
+  return { visible: items.slice(0, limit - 1), hidden: items.slice(limit - 1) };
+}
+
+/**
+ * Qué título lleva el grupo de canales de la sección de eventos.
+ *
+ * "Agenda disponible en" es exacto para un Meetup o un eventos.wiki, y falso para un CFP: una
+ * convocatoria de ponencias no es un sitio donde se publique la agenda. Cae en ese grupo porque
+ * en la taxonomía `cfp` tiene `group: "events"`, no porque sea lo mismo.
+ *
+ * Tampoco vale sacarlo de ahí: el canal `cfp` es la **puerta permanente** —siempre abierta, sin
+ * fecha— y es distinto de la convocatoria de una edición concreta, que la publica el feed con su
+ * plazo y la pinta la tarjeta del evento. Son dos cosas, y las dos tienen que estar.
+ *
+ * Así que el título se adapta, y sólo cuando hace falta: con CFP nombra las dos cosas, sin él
+ * sigue diciendo lo concreto de siempre en vez de un genérico que no dice nada.
+ */
+export function resolveEventsChannelsLabelKey(entries = []) {
+  const hasCfp = entries.some((entry) => entry?.kind === "cfp");
+  return hasCfp ? "communityModal.eventsChannelsWithCfp" : "communityModal.eventsChannels";
+}
+
+/**
+ * ¿La ficha dice en alguna parte dónde se anuncian sus eventos?
+ *
+ * Cualquier canal del grupo "events" vale: un feed OTE, un Meetup, eventos.wiki, Luma,
+ * Eventbrite o una página de eventos propia. Lo que se comprueba es **si hay una vía**, no
+ * cuál: exigir específicamente un feed OTE convertiría esto en un aviso que sale en 3 de cada
+ * 4 fichas activas, y un aviso que sale casi siempre esconde los que sí se van a atender.
+ */
+export function hasEventsChannel(urls, translate = (key) => key) {
+  return toUrlEntries(urls)
+    .map((entry) => resolveUrlEntry(entry, translate))
+    .some((entry) => entry.group === "events");
+}
+
+/**
+ * ¿Se le puede pedir a esta comunidad que diga dónde anuncia sus eventos?
+ *
+ * No a las paradas ni a las fusionadas —no organizan nada y no hay a quién pedírselo, igual
+ * que `requiresBranding` con el logo— ni a los paraguas, cuya actividad la organizan sus
+ * comunidades, igual que ya ocurre con las sedes.
+ */
+export function requiresEventsChannel(community = {}) {
+  if (community.status === "inactive" || community.status === "merged") return false;
+  return community.communityType !== "umbrella-org";
+}

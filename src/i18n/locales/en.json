@@ -315,6 +315,10 @@
         "online": "Online community: no physical venue.",
         "umbrella": "Umbrella organisation: in-person activity is run by its member communities.",
         "pending": "Where it meets is not recorded yet. If you know, you can complete this listing."
+      },
+      "missingShort": {
+        "online": "No physical venue",
+        "umbrella": "Its member communities'"
       }
     },
     "viewOnMap": "View on map",
@@ -344,16 +348,13 @@
     "audience": "Target audience",
     "allAudience": "Open to any tech profile",
     "showMore": "+{{count}} more",
+    "moreChannels": "+{{count}} channels",
     "showLess": "Show less",
     "collaborate": "Collaborate",
     "edit": "Edit",
     "share": "Share",
     "copyLink": "Copy link",
     "copyLinkDone": "Link copied!",
-    "cbTooltip": "One of the people who leads or led this community is part of Community Builders, the meta-community of tech community organizers in Spain.",
-    "githubHandle": "@{{handle}} on GitHub",
-    "cbCta": "Do you run this community?",
-    "cbCtaLink": "Join Community Builders",
     "shareMsg": "This profile of {{subject}} summarizes what you'll find there at a glance: {{link}}{{cc}}",
     "url": {
       "web": "Website",
@@ -384,7 +385,7 @@
       "meetup": "Meetup",
       "eventbrite": "Eventbrite",
       "luma": "Luma",
-      "cfp": "Talk proposals",
+      "cfp": "Propose a talk",
       "collaborate": "How to take part"
     },
     "urlGroup": {
@@ -431,10 +432,8 @@
       "viaSource": "via {{source}}",
       "poweredByOte": "with OTE",
       "oteTooltip": "Open Tech Events: an open format for publishing events once so any calendar, directory or bot can read them. This agenda is kept by the community itself, not by the directory.",
-      "addToCalendar": "Add to calendar",
       "addToGoogle": "Google Calendar",
       "addToIcs": "Download .ics",
-      "scopeEvent": "This event",
       "scopeFeed": "Their whole agenda",
       "scopeFeedNamed": "{{community}}'s whole agenda",
       "subscribeGoogle": "Subscribe in Google Calendar",
@@ -443,7 +442,10 @@
         "eventUrl": "Event",
         "cfp": "Call for papers",
         "cfpDeadline": "closes {{date}}"
-      }
+      },
+      "addEvent": "Add this event",
+      "followAgenda": "Subscribe",
+      "subscribeRss": "RSS"
     },
     "pendingReviewTitle": "Community pending review",
     "pendingReviewBody": "This community's tagging — topics, links, status — was filled in by a semi-automated pass and no person has checked it yet. It may be incomplete or out of date.",
@@ -460,7 +462,8 @@
         "description": "the description",
         "tags": "the topics",
         "audience": "who it is for",
-        "openTo": "whether they accept help"
+        "openTo": "whether they accept help",
+        "events": "where events are announced"
       }
     },
     "aboutTitle": "What it is about",
@@ -470,7 +473,24 @@
       "openTo": "Open to"
     },
     "linksTitle": "Where to find them",
-    "eventsChannels": "Agenda available on"
+    "eventsChannels": "Agenda available on",
+    "eventsChannelsWithCfp": "Agenda and calls for papers",
+    "participateTitle": "How to take part",
+    "participateAccepts": "They accept",
+    "participateChannel": "More info",
+    "relatedTitle": "Related communities",
+    "relatedRow": {
+      "network": "Part of the network",
+      "children": "Local communities"
+    },
+    "cb": {
+      "inviteTitle": "Do you run this community?",
+      "inviteBody": "This directory is run by Community Builders, a network of people who run Spanish-speaking tech communities. We would love to meet you.",
+      "inviteCta": "About the initiative",
+      "representatives_one": "{{names}} represents this community in Community Builders.",
+      "representatives_other": "{{names}} represent this community in Community Builders.",
+      "meetCta": "About the initiative"
+    }
   },
   "map": {
     "showMap": "Show map",

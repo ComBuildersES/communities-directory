@@ -54,6 +54,7 @@ const PENDING_CARD_TRANSLATIONS = new Set([
   "contribution.cardReview.missing.audience",
   "contribution.cardReview.missing.contact",
   "contribution.cardReview.missing.description",
+  "contribution.cardReview.missing.events",
   "contribution.cardReview.missing.format",
   "contribution.cardReview.missing.location",
   "contribution.cardReview.missing.topics",
@@ -63,9 +64,46 @@ const PENDING_CARD_TRANSLATIONS = new Set([
   "resultsBar.sort.upToDate",
 ]);
 
+const PENDING_MODAL_TRANSLATIONS = [
+  "communityModal.aboutRecord",
+  "communityModal.communityData",
+  "communityModal.jumpToEvents",
+  "communityModal.linksAndContact",
+  "communityModal.oteEvents.emptyFromSource",
+  "communityModal.sendEmail",
+  "communityModal.unreportedFormat",
+  "communityModal.venues",
+  "communityModal.viewVenueOnMap",
+  "communityModal.viewVenuesOnMap",
+];
+
+const PENDING_SEARCH_TRANSLATIONS = [
+  "mobileFilters.back",
+  "mobileFilters.clear",
+  "mobileFilters.clearFacet",
+  "mobileFilters.communityType",
+  "mobileFilters.eventFormat",
+  "mobileFilters.parentCommunity",
+  "mobileFilters.resetStatus",
+  "mobileFilters.selected",
+  "mobileFilters.showMap",
+  "mobileFilters.unselected",
+  "resultsBar.anyStatus",
+  "resultsBar.clearFilters",
+  "resultsBar.clearGroup",
+  "resultsBar.closeFilters",
+  "resultsBar.groupLabel.tags",
+  "resultsBar.groupLabel.targetAudience",
+  "resultsBar.moreFilters",
+  "resultsBar.sort.short",
+  "tagSearch.compactPlaceholder",
+];
+
 describe("paridad entre locales", () => {
   it("cada clave del castellano existe en inglés o tiene una traducción aplazada", () => {
-    expect(new Set([...esKeys].filter((key) => !enKeys.has(key)))).toEqual(PENDING_CARD_TRANSLATIONS);
+    expect(new Set([...esKeys].filter((key) => !enKeys.has(key)))).toEqual(
+      new Set([...PENDING_CARD_TRANSLATIONS, ...PENDING_MODAL_TRANSLATIONS, ...PENDING_SEARCH_TRANSLATIONS])
+    );
   });
 
   it("cada clave del inglés existe en castellano", () => {

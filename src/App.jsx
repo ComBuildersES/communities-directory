@@ -9,7 +9,6 @@ import { CookieConsentBanner } from "./components/CookieConsent/CookieConsentBan
 import { SupportFab } from "./components/SupportFab/SupportFab.jsx";
 import { TagSearch } from "./components/TagSearch/TagSearch.jsx";
 import { ResultsBar } from "./components/ResultsBar.jsx";
-import { FilterPanel } from "./components/FilterPanel.jsx";
 import { ParentFilterBanner } from "./components/ParentFilterBanner.jsx";
 import {
   buildContributionPath,
@@ -82,6 +81,7 @@ function App () {
   });
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
+  const [searchReset, setSearchReset] = useState(0);
   const [route, setRoute] = useState(() => parseContributionRoute());
   const [selectedCommunityIdentifier, setSelectedCommunityIdentifier] = useState(() => parseSelectedCommunityIdentifier());
   const [mapState, setMapState] = useState(() => parseMapState());
@@ -483,11 +483,11 @@ function App () {
             setFilters(builderFilters(handle));
           }}
         />
-        {!showContributionView && <TagSearch onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
+        {!showContributionView && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
         {!showContributionView && (
-          <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange} />
+          <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
+            onClearSearch={() => setSearchReset((current) => current + 1)} />
         )}
-        {!showContributionView && <FilterPanel />}
         {!showContributionView && <ParentFilterBanner />}
         <div className="main">
           {showContributionView && !isLoading && !shouldBlockCommunityEdit && (

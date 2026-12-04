@@ -236,6 +236,19 @@ describe('buildFeedCalendarUrls', () => {
     );
   });
 
+  // El mismo conversor publica la agenda como RSS: hay quien sigue comunidades desde un lector
+  // de feeds y no desde un calendario.
+  it('ofrece también el RSS del mismo conversor', () => {
+    expect(urls.rss).toBe(
+      'https://convert.opentechevents.org/rss?feed=https%3A%2F%2Fcommunitybuilders.dev%2Fevents%2Ffeed.json'
+    );
+  });
+
+  it('el RSS arrastra el idioma igual que el .ics', () => {
+    const localized = buildFeedCalendarUrls('https://communitybuilders.dev/events/feed.json', { locale: 'en' });
+    expect(localized.rss).toContain('&lang=en');
+  });
+
   // Con https el calendario baja un fichero suelto y la agenda se congela; webcal da de alta
   // una suscripción que se actualiza sola.
   it('webcal es el mismo .ics con el esquema que suscribe', () => {

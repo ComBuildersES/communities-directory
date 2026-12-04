@@ -445,3 +445,30 @@ Implementado el 3 de diciembre de 2026 para revisión del usuario.
 - Un anillo en la esquina de la tarjeta cuadrada indica la proporción de datos esenciales. El icono central representa el estado de revisión. La ayuda muestra el estado, los datos pendientes y la fecha cuando corresponda. Se puede abrir con ratón, teclado o toque.
 - En la ficha, «Qué falta», «Sobre la revisión» o «Próxima revisión» aparece junto a «Colaborar». El estado y los detalles se muestran al desplegar la ayuda. «Revisar ficha» o «Editar» comparte la fila con «Compartir». La fecha de revisión se muestra en la cabecera.
 - Se aplaza la traducción inglesa de los controles nuevos hasta el cierre.
+
+## Barra compacta de búsqueda y resultados — 3 de diciembre de 2026
+
+- [x] Agrupar valores por faceta, mantener los controles en la fila del recuento y dejar los filtros aplicados fuera del campo de búsqueda.
+- [x] Permitir quitar valores, limpiar una faceta y recuperar el estado inicial de comunidades activas sin cambiar la vista ni el orden.
+- [x] Mantener en móvil una fila fija de búsqueda y filtros. Mostrar el orden dentro del panel y conservar el explorador al inicio y en la búsqueda dedicada.
+- [x] Comprobar la altura con dos y 29 temáticas y el acceso al buscador y a la limpieza tras desplazarse en 320 y 390 px.
+- [ ] Revisar con el usuario. Las traducciones nuevas quedan aplazadas.
+
+## Menú móvil de filtros — 3 de diciembre de 2026
+
+- [x] Mostrar orden y categorías con un indicador de selección en un primer nivel.
+- [x] Editar cada categoría en su propio detalle y sustituir los chips móviles por filas con casillas. Añadir búsqueda de temáticas y públicos y mantener sus modos de coincidencia.
+- [x] Mantener accesibles la limpieza global y el botón de resultados. Aplicar los cambios al marcar y conservar los demás filtros al limpiar una categoría.
+- [ ] Revisar con el usuario. Las traducciones nuevas quedan aplazadas.
+
+## Acceso móvil al explorador — 3 de diciembre de 2026
+
+- [x] Integrar el explorador en la búsqueda dedicada de móvil, con un botón secundario bajo el campo y el texto «Buscar o explorar…» en el listado.
+- [ ] Revisar con el usuario.
+
+## Ficha de comunidad — 3 de diciembre de 2026
+
+- [x] Compactar la cabecera y mantener desplazable el cuerpo, con cierre accesible y foco dentro del diálogo.
+- [x] Priorizar la descripción y «De qué va» antes de enlaces y eventos. Mostrar los datos en un bloque delimitado, desplegable en móvil y abierto inicialmente en escritorio. Llevar las acciones de mapa a «Enlaces y contacto».
+- [x] Reunir revisión, edición y acciones de compartir en «Sobre esta ficha». Plegar enlaces, contacto y eventos al abrir la ficha, conservar el salto a la agenda y mostrar un icono en cada desplegable.
+- [ ] Revisar con el usuario las fichas escuetas, con varias sedes, con agenda y fusionadas. Se aplazan los textos nuevos en inglés.

@@ -1,6 +1,13 @@
 .community-modal-overlay {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
   background: rgba(0, 0, 0, 0.55);
   z-index: 10000;
   display: flex;
@@ -11,12 +18,20 @@
   animation: community-modal-overlay-enter 180ms ease-out both;
 }
 
+.community-modal-overlay:not([open]) {
+  display: none;
+}
+
+.community-modal-overlay::backdrop {
+  background: transparent;
+}
+
 .community-modal-box {
   background: #fff;
   border-radius: 10px;
   width: 100%;
   max-width: 640px;
-  max-height: 90vh;
+  max-height: min(90dvh, 100%);
   display: flex;
   flex-direction: column;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
@@ -51,16 +66,16 @@
 /* ── Cabecera ── */
 .community-modal-header {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1.25rem 1.25rem 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.25rem;
   border-bottom: 1px solid #eee;
   flex-shrink: 0;
 }
 
 .community-modal-thumbnail-wrap {
-  width: 88px;
-  height: 88px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
   border-radius: 8px;
   border: 1px solid #d8e1ef;
@@ -79,17 +94,15 @@
   border-radius: 4px;
 }
 
-.community-modal-header-info {
+.community-modal-name {
   flex: 1;
   min-width: 0;
-}
-
-.community-modal-name {
+  margin: 0;
+  color: #242d3b;
   font-size: 1.2rem;
   font-weight: 700;
-  color: #363636;
-  margin: 0 0 0.5rem;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .community-modal-badges {
@@ -134,9 +147,11 @@ button.modal-badge:focus-visible {
 .modal-badge--location { background: #f0faf4; color: #257953; border: 1px solid #a3d9b8; }
 .modal-badge--location-static { cursor: default; }
 .modal-badge--scope    { background: #fff6ec; color: #99581a; border: 1px solid #f0cfa6; }
+/* En "Cómo participar" el badge informa; no filtra, así que no se pinta como pulsable. */
+.modal-badge--open-to  { background: #f6f8fb; color: #3c4a5d; border: 1px solid #dde4ee; cursor: help; }
 .modal-badge--bot      { background: #f0f0f0; color: #666; border: 1px solid #d4d4d4; display: inline-flex; align-items: center; gap: 0.3em; cursor: default; }
 
-/* Dónde hay actividad presencial, o por qué no consta (issue #45). */
+/* Alcance de las comunidades con sede. */
 .community-modal-locations-note {
   margin: 0.45rem 0 0;
   font-size: 0.82rem;
@@ -149,57 +164,252 @@ button.modal-badge:focus-visible {
   color: #257953;
 }
 
-.community-modal-locations-note--missing {
-  color: #7a7a7a;
-}
-
-.community-modal-header-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem 1rem;
-  margin-top: 0.4rem;
-  font-size: 0.78rem;
-  color: #888;
-}
-
-.community-modal-header-meta span {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.community-modal-header-meta a {
-  color: #3273dc;
-  text-decoration: none;
-}
-
-.community-modal-header-meta a:hover {
-  text-decoration: underline;
-}
-
 .community-modal-close {
-  background: none;
-  border: none;
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #f3f5f8;
+  color: #3a4656;
   cursor: pointer;
-  color: #aaa;
   font-size: 1.1rem;
-  padding: 0.2rem;
-  flex-shrink: 0;
-  line-height: 1;
-  margin-top: 0.1rem;
 }
 
 .community-modal-close:hover {
-  color: #363636;
+  background: #e7edf5;
 }
 
-/* ── Cuerpo ── */
 .community-modal-body {
+  min-height: 0;
   overflow-y: auto;
-  padding: 1.25rem;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.25rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  /*
+    Con todas las secciones plegables, el aire entre ellas lo pone el borde superior de cada
+    una: un `gap` de 1rem convertía el índice de secciones cerradas en una lista desperdigada.
+  */
+  gap: 0.3rem;
+  /* La barra fija no debe tapar lo último de una sección a la que se acaba de saltar. */
+  scroll-padding-bottom: 1rem;
+}
+
+.community-modal-intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  color: #526074;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+/*
+  Sistema único de secciones.
+
+  Sin caja: título en versalita y una línea fina de separación. El borde de caja queda para los
+  avisos (fusión, ficha pendiente), que es lo que de verdad tiene que destacar; con todo
+  encajado, el encaje dejaba de significar nada y la ficha se leía como un panel de admin.
+*/
+.community-modal-sec {
+  display: block;
+  padding-top: 0.4rem;
+  border-top: 1px solid #e8edf4;
+}
+
+/* La primera sección va pegada a la descripción/cabecera: una línea ahí no separa nada. */
+.community-modal-sec--lead {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.community-modal-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.community-modal-sec-head:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
+}
+
+.community-modal-sec-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  /*
+    La etiqueta se queda el hueco sobrante para que el indicativo caiga **junto al chevron**.
+    Con `space-between` y tres elementos, el número se quedaba flotando en mitad de la línea,
+    lejos del borde y lejos del título: ni una cosa ni la otra.
+  */
+  flex: 1;
+}
+
+.community-modal-sec-label i {
+  color: #94a3b8;
+}
+
+/* La atribución del feed y los contadores viajan en la línea del título, no al pie. */
+.community-modal-sec-meta {
+  flex: none;
+  color: #8a97a8;
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/*
+  El indicativo cabe al lado del título: es un número o una fecha corta, no la atribución larga
+  que vivía aquí antes. Lo que cede es el título, que ya tiene `min-width: 0`.
+*/
+.community-modal-sec-meta {
+  flex: none;
+  white-space: nowrap;
+}
+
+.community-modal-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding-top: 0.2rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Todas las secciones se pliegan: un solo control, con chevron y diana táctil en todas. */
+.community-modal-sec > summary {
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.community-modal-sec > summary::-webkit-details-marker {
+  display: none;
+}
+
+.community-modal-sec > summary::after {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.3rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.community-modal-sec[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.community-modal-sec[open] > .community-modal-sec-body {
+  padding-bottom: 0.25rem;
+}
+
+/*
+  Ficha técnica: seis datos del mismo tipo, así que se barre en vertical. Misma rejilla que los
+  canales —celdas de ancho igual, 2 columnas en móvil y `auto-fill` en el modal ancho— con la
+  etiqueta encima del valor.
+
+  Antes esto era una rejilla sólo en móvil y en escritorio pasaba a `flex-wrap`: pares
+  etiqueta/valor de anchos distintos envueltos en una tira, sin ningún punto de alineación, y
+  con los saltos de línea cayendo donde tocara. De una ficha a otra, "Ámbito" aparecía debajo
+  de un dato distinto.
+*/
+.community-modal-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.6rem 0.75rem;
+}
+
+.community-modal-facts > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+/* Un valor que es una frase, no una palabra: fila entera, y la última. */
+.community-modal-fact--wide {
+  grid-column: 1 / -1;
+  order: 1;
+}
+
+.community-modal-facts dt {
+  color: #8a97a8;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.community-modal-facts dt i {
+  margin-right: 0.2rem;
+  color: #607998;
+}
+
+.community-modal-facts dd {
+  min-width: 0;
+  margin: 0;
+  color: #25354a;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) and (min-height: 521px) {
+  .community-modal-body {
+    gap: 0.3rem;
+  }
+
+}
+
+.community-modal-map-links summary {
+  list-style: none;
+}
+
+.community-modal-map-links summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Abierto, ocupa la fila entera de la rejilla: su lista de sedes no cabe en una celda. */
+.community-modal-map-links[open] {
+  grid-column: 1 / -1;
+}
+
+.community-modal-map-links[open] .community-modal-url-group-chevron {
+  transform: rotate(180deg);
+}
+
+/* El item de la rejilla es el <li>, así que el botón de dentro tiene que estirarse solo. */
+.community-modal-map-venues > li,
+.community-modal-map-venues .community-modal-url-chip {
+  width: 100%;
+}
+
+.community-modal-map-venues {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  padding: 0;
+  list-style: none;
 }
 
 /* Meta info */
@@ -301,37 +511,7 @@ button.modal-badge:focus-visible {
   margin: 0;
 }
 
-.community-modal-collaboration-title {
-  justify-content: space-between;
-  flex-wrap: wrap;
-}
-
-.community-modal-card-quality-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #254c83;
-  font: inherit;
-  font-weight: 600;
-  letter-spacing: normal;
-  text-transform: none;
-  cursor: pointer;
-}
-
-.community-modal-card-quality-action:focus-visible {
-  outline: 2px solid #3273dc;
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-.community-modal-card-quality-action[aria-expanded="true"] i {
-  transform: rotate(180deg);
-}
-
-.community-modal-card-quality:not([hidden]) {
+.community-modal-card-quality {
   display: grid;
   gap: 0.35rem;
   padding: 0.55rem 0.7rem;
@@ -372,70 +552,59 @@ button.modal-badge:focus-visible {
   color: #7a7a7a;
 }
 
-/* Red paraguas (comunidad pertenece a una umbrella org) */
-.community-modal-parent-network {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 0.75rem;
-  padding: 0.3rem 0.7rem;
-  background: #f4f2ff;
-  border: 1px solid #d0c9ff;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  color: #5a4fcf;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background 0.15s, border-color 0.15s;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.community-modal-parent-network:hover {
-  background: #e8e4ff;
-  border-color: #b0a6f0;
-}
-
-.community-modal-parent-network__count {
-  color: #8a80cc;
-}
-
-/* Comunidades hijas */
-.community-modal-children {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
+/*
+  Las relaciones comparten una sola forma: chip para la comunidad (ver `.community-modal-relation`)
+  y enlace discreto para lo que lleva al listado filtrado, no a otra ficha.
+*/
 .community-modal-children-count {
-  font-size: 0.875rem;
-  color: #555;
-  line-height: 1.65;
-  font-weight: 400;
-}
-
-.community-modal-children-btn {
-  background: none;
-  border: 1px solid #6c63ff;
-  color: #6c63ff;
-  border-radius: 4px;
-  padding: 0.15rem 0.6rem;
   font-size: 0.82rem;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  color: #555;
+  align-self: center;
 }
 
-.community-modal-children-btn:hover {
-  background: #6c63ff;
-  color: #fff;
+.community-modal-relation-link {
+  align-self: center;
+  padding: 0.25rem 0.4rem;
+  border: 0;
+  background: none;
+  color: #2f6fd0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.community-modal-relation-link:hover {
+  text-decoration: underline;
 }
 
 /* URLs agrupadas */
+/*
+  Rejilla de columnas iguales, no `flex-wrap`.
+
+  Todos los chips son visualmente idénticos —mismo borde, mismo fondo, mismo color— así que lo
+  único que variaba era el ancho, y cuando el único eje de variación es el tamaño el ojo no
+  tiene dónde anclarse: se lee como ruido. La envoltura dejaba además borde derecho irregular y
+  un hueco distinto al final de cada fila. Con columnas iguales hay tres alineaciones verticales
+  (icono, nombre y flecha) donde antes no había ninguna.
+*/
 .community-modal-url-groups {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.4rem;
+  align-items: stretch;
+}
+
+/* Las acciones de la ficha, en su propia rejilla y a su propio aire. */
+.community-modal-url-groups--actions {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 767px) {
+  .community-modal-url-groups,
+  .community-modal-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .community-modal-url-group {
@@ -465,31 +634,86 @@ button.modal-badge:focus-visible {
 }
 
 /*
-  Grupo de un solo canal: es un enlace, no un disparador de desplegable (ver
-  `resolveUrlGroupDisplay`). Mismo aspecto para que la fila no se vea desigual, con la flecha
-  de "abre fuera" en lugar del chevron.
+  Un canal, un chip (ver `flattenUrlGroups`). Antes convivían en la misma fila botones que
+  navegaban fuera y botones que abrían un panel, distinguidos sólo por un chevron de 8px: la
+  fila parecía homogénea y no lo era. Ahora todos los chips hacen lo mismo y lo dicen con la
+  flecha de "abre fuera".
 */
-.community-modal-url-group-btn--direct {
+/*
+  Alto de lectura por defecto, alto táctil sólo donde hay dedo. Los 36px venían de tratar el
+  chip como diana táctil en todas partes; en escritorio eso es un botón enorme para un enlace
+  de una línea, y además hacía que los chips de esta sección no midieran lo mismo que los de
+  eventos. El alto de diana se devuelve abajo, en el media query de móvil.
+*/
+.community-modal-url-chip,
+.community-modal-ote-actions .community-modal-url-group-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  /*
+    `border-box` o el `min-height` miente: en `content-box` fijaba el alto del **contenido**, y
+    el chip acababa midiendo 54,8px con un mínimo de 40 (40 + 12,8 de padding + 2 de borde).
+    Eso es lo que hacía que en escritorio se vieran enormes con un mínimo de 36.
+  */
+  box-sizing: border-box;
+  min-height: 0;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.community-modal-url-chip {
+  background: #fafafa;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #555;
   text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.community-modal-url-group-btn--direct:hover {
-  color: #3273dc;
+.community-modal-url-chip:hover,
+.community-modal-url-chip:focus-visible {
+  background: #eef4fd;
+  border-color: #3273dc;
+  color: #2a5fa8;
 }
 
-.community-modal-url-group-external {
+.community-modal-url-chip > i:first-child {
+  flex: none;
+  width: 1rem;
+  text-align: center;
+}
+
+.community-modal-url-chip > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* La flecha se va al extremo: tercera columna de alineación dentro de la celda. */
+.community-modal-url-chip-external,
+.community-modal-url-chip .community-modal-url-group-chevron {
+  margin-left: auto;
+  flex: none;
+}
+
+.community-modal-url-chip-external {
   font-size: 0.6rem;
-  color: #bbb;
+  color: #b8c2cf;
 }
 
-.community-modal-url-group-btn--direct:hover .community-modal-url-group-external {
+.community-modal-url-chip:hover .community-modal-url-chip-external,
+.community-modal-url-chip:focus-visible .community-modal-url-chip-external {
   color: #3273dc;
 }
 
-.community-modal-url-group-count {
-  font-size: 0.7rem;
-  font-weight: 400;
-  color: #aaa;
+.community-modal-url-chip--more {
+  color: #3273dc;
+  background: #fff;
+  border-style: dashed;
 }
 
 .community-modal-url-group-chevron {
@@ -566,14 +790,6 @@ button.modal-badge:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-/* Dos columnas */
-.community-modal-two-col {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  align-items: start;
 }
 
 .community-modal-url-item {
@@ -770,43 +986,17 @@ button.modal-badge:focus-visible {
   display: block;
 }
 
-.community-modal-cb-members {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+/* Quién representa a la comunidad: una línea, sin avatares — el mensaje es la invitación. */
+.community-modal-cb-reps,
+.community-modal-cb-invite {
+  margin: 0;
+  color: #3a4b64;
+  font-size: 0.85rem;
+  line-height: 1.5;
 }
 
-.community-modal-cb-member {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.3rem 0.65rem 0.3rem 0.3rem;
-  border-radius: 999px;
-  border: 1px solid #c8d9f5;
-  background: #f0f4ff;
-  color: #2e6be6;
-  font-size: 0.8rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.community-modal-cb-member:hover {
-  background: #2e6be6;
-  border-color: #2e6be6;
-  color: #fff;
-}
-
-.community-modal-cb-avatar {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.community-modal-cb-member:hover .community-modal-cb-avatar {
-  filter: brightness(1.1);
+.community-modal-cb-invite strong {
+  color: #25354a;
 }
 
 .community-modal-cb-inline-cta {
@@ -846,12 +1036,40 @@ button.modal-badge:focus-visible {
   transform: rotate(180deg);
 }
 
-.community-modal-collaboration-actions {
-  gap: 0.4rem;
+/*
+  Barra de acciones: fuera del scroll del cuerpo, no dentro de un colapsable al final.
+  `flex: none` la mantiene a su alto mientras el cuerpo se queda con el resto; el desplegable
+  de compartir ya abría hacia arriba, que aquí es lo único que cabe.
+*/
+.community-modal-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  border-top: 1px solid #e3e9f1;
+  background: #fff;
 }
 
-.community-modal-collaboration-actions .community-modal-share-btn {
-  padding-inline: 0.55rem;
+.community-modal-actions .community-modal-url-item {
+  min-height: 40px;
+  padding-inline: 0.8rem;
+}
+
+/* Editar/Revisar ficha es la acción principal de la ficha, y se pinta como tal. */
+.community-modal-edit-btn {
+  background: #2f6fd0;
+  border-color: #2f6fd0;
+  color: #fff;
+  font-weight: 600;
+}
+
+.community-modal-edit-btn:hover,
+.community-modal-edit-btn:focus-visible {
+  background: #2760b7;
+  border-color: #2760b7;
+  color: #fff;
 }
 
 .community-modal-share-dropdown {
@@ -862,18 +1080,50 @@ button.modal-badge:focus-visible {
 }
 
 /* Responsive */
+@media (max-width: 767px) {
+  .community-modal-actions .community-modal-url-item {
+    min-height: 44px;
+  }
+
+  /*
+    40px, no 44: en la rejilla cada celda mide ~160px de ancho, así que la diana sigue siendo
+    cómoda de sobra. Lo que cuesta pulsar es un objetivo estrecho, no uno de 40px de alto.
+  */
+  .community-modal-url-chip,
+  .community-modal-ote-actions .community-modal-url-group-btn {
+    min-height: 40px;
+    padding-block: 0.4rem;
+  }
+
+  .community-modal-open-to-links .community-modal-url-chip {
+    min-height: 0;
+    padding-block: 0.3rem;
+  }
+
+  /* El icono de la tarjeta sí crece en táctil: ahí no hay etiqueta a la que apuntar. */
+  .community-modal-ote-add-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
 @media (max-width: 480px) {
-  .community-modal-two-col {
-    grid-template-columns: 1fr;
+  .community-modal-overlay {
+    padding: 0.5rem;
   }
 
   .community-modal-header {
-    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.55rem 0.8rem;
+  }
+
+  .community-modal-body {
+    padding-inline: 0.8rem;
   }
 
   .community-modal-thumbnail-wrap {
-    width: 56px;
-    height: 56px;
+    width: 40px;
+    height: 40px;
   }
 
   .community-modal-name {
@@ -905,24 +1155,126 @@ button.modal-badge:focus-visible {
 }
 
 /* Eventos leídos del feed OTE de la comunidad (issues #57, #349) */
-.community-modal-ote { gap: 8px; }
-.community-modal-ote-header, .community-modal-ote-controls { display: flex; align-items: center; gap: .5rem; }
-.community-modal-ote-header { justify-content: space-between; }
-.community-modal-ote-controls { flex-shrink: 0; }
-.community-modal-ote-controls button { border: 1px solid #dce3ec; background: #fff; border-radius: .35rem; color: #365776; width: 1.9rem; height: 1.9rem; cursor: pointer; }
-.community-modal-ote-controls button:disabled { opacity: .35; cursor: default; }
-.community-modal-ote-controls button:focus-visible { outline: 2px solid #3273dc; outline-offset: 2px; }
-.community-modal-ote-position { font-size: .72rem; color: #777; font-variant-numeric: tabular-nums; }
-.community-modal-ote-item {
+/*
+  Evento y controles, juntos: en escritorio las flechas van a los flancos y el contador debajo;
+  por debajo de 520px no hay sitio a los lados, así que el evento ocupa la fila entera y los
+  tres controles bajan a la siguiente con el contador en medio.
+*/
+.community-modal-ote-nav {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "prev item next"
+    ".    pos  .";
+  align-items: center;
+  justify-items: center;
+  gap: 0.35rem 0.5rem;
+}
+
+.community-modal-ote-nav > .community-modal-ote-card { grid-area: item; justify-self: stretch; }
+.community-modal-ote-prev { grid-area: prev; }
+.community-modal-ote-next { grid-area: next; }
+.community-modal-ote-position { grid-area: pos; font-size: .72rem; color: #777; font-variant-numeric: tabular-nums; }
+
+.community-modal-ote-prev,
+.community-modal-ote-next {
+  border: 1px solid #dce3ec;
+  background: #fff;
+  border-radius: .35rem;
+  color: #365776;
+  width: 1.9rem;
+  height: 1.9rem;
+  cursor: pointer;
+}
+
+.community-modal-ote-prev:disabled,
+.community-modal-ote-next:disabled { opacity: .35; cursor: default; }
+
+.community-modal-ote-prev:focus-visible,
+.community-modal-ote-next:focus-visible { outline: 2px solid #3273dc; outline-offset: 2px; }
+
+@media (max-width: 519px) {
+  .community-modal-ote-nav {
+    grid-template-areas:
+      "item item item"
+      "prev pos  next";
+  }
+
+  .community-modal-ote-prev,
+  .community-modal-ote-next {
+    width: 2.4rem;
+    height: 2.4rem;
+  }
+}
+/*
+  La tarjeta: el recuadro lo pinta ella, y dentro van la región `aria-live` con el evento y el
+  botón de apuntarlo. Antes el recuadro **era** la región viva, y por eso el botón no podía
+  entrar sin reanunciarse en cada cambio de evento.
+*/
+.community-modal-ote-card {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  /*
+    Centrado, no `flex-start`. El icono vive en una caja de 2rem con el glifo en su centro, así
+    que alinear por arriba dejaba el dibujo unos 6px por debajo de la línea del evento: con un
+    evento de una sola línea (Codemotion) se veía caído. Centrado cuadra con la línea única y
+    queda equilibrado en las tarjetas de dos o tres.
+  */
+  align-items: center;
+  gap: 0.5rem;
   padding: 12px 14px;
   background: #f8fafc;
   border: 1px solid #e6ebf1;
   border-radius: 8px;
+}
+
+.community-modal-ote-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   font-size: .85rem;
   overflow-wrap: anywhere;
+}
+
+/* El desplegable cuelga del botón, que vive en la esquina de la tarjeta. */
+.community-modal-ote-add--card {
+  position: static;
+}
+
+.community-modal-ote-add--card .community-modal-url-dropdown {
+  right: 0;
+  left: auto;
+}
+
+.community-modal-ote-add-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: none;
+  color: #5b6b80;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.community-modal-ote-add-icon:hover,
+.community-modal-ote-add-icon:focus-visible,
+.community-modal-ote-add-icon.is-open {
+  background: #fff;
+  border-color: #c8d8f7;
+  color: #2f6fd0;
+}
+
+.community-modal-ote-add-icon:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 2px;
 }
 .community-modal-ote-item > a, .community-modal-ote-item > span { font-weight: 600; }
 .community-modal-ote-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .65rem; }
@@ -968,20 +1320,7 @@ button.modal-badge:focus-visible {
   margin: 0.3rem 0 0;
 }
 
-/* Procedencia en la propia línea del título: de dónde salen los datos y con qué formato.
-   Sustituye al pie de cuatro enlaces, que debajo de "no hay eventos publicados" era mucha
-   letra técnica para una no-respuesta. */
-.community-modal-ote-source {
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: #888;
-  /* El título de sección va en versalitas; la procedencia es prosa y vive dentro de él, así
-     que hay que devolverle la caja baja: "VÍA EVENTOS.WIKI, CON OTE" se lee a gritos. */
-  text-transform: none;
-  letter-spacing: normal;
-}
-
-.community-modal-ote-source a {
+.community-modal-sec-meta a {
   color: inherit;
 }
 
@@ -993,15 +1332,99 @@ button.modal-badge:focus-visible {
   cursor: help;
 }
 
-/* Acciones del evento que se está viendo. Sólo existen cuando hay evento: en el estado
-   vacío no hay nada que llevarse al calendario. */
+/* Canales de la agenda y acciones del evento, en la misma fila cuando hay espacio. */
 .community-modal-ote-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.9rem;
-  margin: 0.5rem 0 0;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
   font-size: 0.8rem;
+}
+
+/* La fila de acciones arranca a la izquierda y envuelve por grupos, no se estira. */
+.community-modal-ote-actions {
+  justify-content: flex-start;
+  gap: 0.4rem 0.75rem;
+}
+
+/*
+  Sin línea: existía para separar las acciones del evento de las de la agenda cuando las dos
+  colgaban debajo de la tarjeta. Ahora lo del evento vive **dentro** de la tarjeta, que ya
+  tiene su propio borde, y una segunda línea justo debajo sólo repetía esa separación.
+*/
+.community-modal-ote-actions--feed {
+  padding-top: 0.2rem;
+}
+
+/*
+  "Suscribirse" comparte celda con los canales para que las columnas cuadren, pero va **relleno**:
+  los chips navegan fuera y éste despliega un panel, y distinguir eso sólo con un chevron de 8px
+  es justo la afordancia mixta que se quitó de "Enlaces y contacto".
+*/
+.community-modal-ote-actions--feed {
+  flex-direction: column;
+  /*
+    `nowrap` a propósito: la regla base trae `flex-wrap: wrap`, y un contenedor flex **en
+    columna** con `wrap` reparte el contenido en columnas y estira los ítems a lo alto. Con él,
+    la rejilla de canales pasaba de 29,06 a 64,5px y los chips se veían enormes en escritorio.
+  */
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+/* El botón llena su celda: si no, la fila estira el envoltorio y él se queda a su alto. */
+.community-modal-ote-actions--feed .community-modal-ote-add {
+  display: flex;
+}
+
+.community-modal-ote-subscribe {
+  flex: 1;
+}
+
+.community-modal-ote-actions--feed .community-modal-ote-add {
+  position: relative;
+}
+
+/*
+  Sin canales de agenda es el único de la rejilla, y una celda suelta a la izquierda se lee
+  como algo que se ha caído de su sitio: ahí ocupa la fila entera.
+*/
+.community-modal-ote-actions--feed .community-modal-ote-add:only-child {
+  grid-column: 1 / -1;
+}
+
+.community-modal-ote-subscribe {
+  width: 100%;
+  justify-content: center;
+  background: #eef4fd;
+  border-color: #c8d8f7;
+  color: #2a5fa8;
+  font-weight: 600;
+}
+
+.community-modal-ote-subscribe:hover,
+.community-modal-ote-subscribe:focus-visible,
+.community-modal-ote-subscribe.is-open {
+  background: #e2ecfb;
+  border-color: #a8c2ef;
+}
+
+.community-modal-ote-subscribe .community-modal-url-group-chevron {
+  margin-left: 0.1rem;
+  color: currentColor;
+}
+
+/* Cierra la línea del evento: mismo tamaño pequeño, pero sin romper el flujo de la frase. */
+.community-modal-ote-source {
+  margin: 0;
+  color: #8a97a8;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.community-modal-ote-source a {
+  color: inherit;
 }
 
 /* `position: relative` es lo que ancla el desplegable al botón: `.community-modal-url-dropdown`
@@ -1019,6 +1442,7 @@ button.modal-badge:focus-visible {
 /* Fusión: esta comunidad continúa en otra (src/lib/mergedCommunities.js) */
 .community-modal-merged {
   display: flex;
+  margin-bottom: 0.5rem;
   gap: 0.65rem;
   align-items: flex-start;
   background: #f4f2ff;
@@ -1064,41 +1488,7 @@ button.modal-badge:focus-visible {
   text-decoration: underline;
 }
 
-.community-modal-merged-from-intro {
-  font-size: 0.82rem;
-  color: #4b5168;
-  margin-bottom: 0.4rem;
-}
-
-.community-modal-merged-from {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.community-modal-merged-from-item {
-  padding: 0.25rem 0.65rem;
-  border-radius: 20px;
-  background: #f4f2ff;
-  border: 1px solid #d0c9ff;
-  color: #5a4fcf;
-  font-size: 0.8rem;
-  font-family: inherit;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
-}
-
-.community-modal-merged-from-item:hover:not(:disabled) {
-  background: #e8e4ff;
-  border-color: #b0a6f0;
-}
-
-.community-modal-merged-from-item:disabled {
-  cursor: default;
-  opacity: 0.7;
-}
-
-/* Autoría de encuentros recurrentes (issue #475): "organizada por" y su cara inversa. */
+/* Un chip por comunidad relacionada, sea cual sea el tipo de vínculo. */
 .community-modal-relations {
   display: flex;
   flex-wrap: wrap;
@@ -1183,28 +1573,27 @@ button.modal-badge:focus-visible {
 .community-modal-open-to-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.6rem;
-}
-
-.community-modal-open-to-link {
-  display: inline-flex;
-  align-items: center;
   gap: 0.4rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #2f6fb3;
-  text-decoration: none;
 }
 
-.community-modal-open-to-link:hover {
-  text-decoration: underline;
+/*
+  Aquí el chip está **solo**, al lado de una etiqueta de una línea; el alto de 36px viene de la
+  rejilla de "Enlaces", donde es una celda entre nueve. Suelto, junto a los badges de 22px de la
+  fila de encima, hacía que dos filas del mismo bloque tuvieran alturas muy distintas.
+
+  Baja a la escala del badge. Se queda por debajo de los 44px de diana táctil a propósito: es el
+  único enlace de la sección, no una rejilla donde fallar el dedo lleva a otro sitio, y conserva
+  padding lateral de sobra.
+*/
+.community-modal-open-to-links .community-modal-url-chip {
+  flex: 0 1 auto;
 }
 
-.community-modal-open-to-link .fa-arrow-up-right-from-square {
-  font-size: 0.7em;
-  opacity: 0.7;
+.community-modal-open-to-links .community-modal-url-chip-external {
+  margin-left: 0.15rem;
 }
+
+
 
 /* El evento en una sola línea que envuelve por sus juntas: nombre, cuándo, dónde y la
    convocatoria. Apilado ocupaba el triple y dejaba el nombre —lo que identifica el
@@ -1253,24 +1642,6 @@ button.modal-badge:focus-visible {
 
 
 
-/* Identidad en prosa: lo mismo que los badges de arriba, pero legible de una pasada. Gris
-   medio porque acompaña al título, no compite con él. */
-.community-modal-identity {
-  margin: 0.4rem 0 0;
-  font-size: 0.86rem;
-  color: #5d6f80;
-  line-height: 1.5;
-}
-
-.community-modal-identity strong {
-  color: #363636;
-  font-weight: 600;
-}
-
-.community-modal-identity-sep {
-  color: #a8b6c2;
-}
-
 /* "De qué va" en filas etiqueta/valor. La rejilla da la columna de etiquetas; una fila que
    falta no deja encabezado huérfano, que es lo que pasaba con una sección por campo en el
    40% de las fichas activas. */
@@ -1281,11 +1652,17 @@ button.modal-badge:focus-visible {
   margin: 0;
 }
 
+/*
+  Centrado, no `start` + un `padding-top` a ojo en la etiqueta. Ese padding estaba calibrado
+  para un chip de otra altura y dejaba "TEMÁTICAS" y "PARA" 3,4px por encima de su valor; y no
+  hay un número que sirva, porque los valores miden 24,8 / 27,6 / 28,7px según sean badge, chip
+  de tema o chip de enlace. Centrar no depende de la altura de nadie.
+*/
 .community-modal-about-row {
   display: grid;
   grid-template-columns: 6rem 1fr;
   gap: 0.2rem 0.75rem;
-  align-items: start;
+  align-items: center;
 }
 
 .community-modal-about-row > dt {
@@ -1294,7 +1671,6 @@ button.modal-badge:focus-visible {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #8798a7;
-  padding-top: 0.25rem;
 }
 
 .community-modal-about-row > dd {
@@ -1308,7 +1684,7 @@ button.modal-badge:focus-visible {
     grid-template-columns: 1fr;
   }
   .community-modal-about-row > dt {
-    padding-top: 0;
+    align-self: start;
   }
 }
 
@@ -1331,20 +1707,23 @@ button.modal-badge:focus-visible {
 /* Eventos: la agenda del feed y dónde publican, en un bloque. El grupo "Eventos" de la lista
    de canales era un eco de esta sección, y en la mayoría de fichas con feed ese grupo no era
    más que el propio feed. */
-.community-modal-events {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
+/*
+  Los canales de agenda usan la **misma rejilla** que el resto de la ficha, con la etiqueta
+  encima. En línea al ancho de su contenido eran el único grupo de chips que quedaba
+  desigual, justo lo que se corrigió en "Enlaces y contacto" y en los datos de la comunidad.
 
-.community-modal-events-channels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 0.6rem;
+  (Antes reutilizaban esa rejilla con la etiqueta **al lado**: pide 150px por columna y, metida
+  en el hueco que dejaba la etiqueta, colapsaba a una sola columna y apilaba tres chips
+  enormes. El problema era la etiqueta inline, no la rejilla.)
+*/
+.community-modal-events-channels-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8798a7;
 }
 
 .community-modal-events-channels > span {
-  font-size: 0.78rem;
   color: #8798a7;
 }

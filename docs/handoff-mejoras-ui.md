@@ -1,6 +1,6 @@
 # Handoff de las mejoras de UI
 
-Actualizado: 14 de noviembre de 2026.
+Actualizado: 3 de diciembre de 2026.
 
 ## Criterios de aceptación para todas las entradas
 
@@ -25,6 +25,14 @@ Estas son **correcciones del usuario que deben trasladarse a la siguiente implem
 Antes de entregar, revisar expresamente: **solo español; apoyo visual para los controles explicados; ausencia de prosa obvia; espaciado real; acciones y prompts verificados; pausa para revisión**. Registrar lo pendiente y justificar las adaptaciones al contenido. No hace falta pedir de nuevo aprobación para aplicar lo ya acordado.
 
 ## Punto de continuación
+
+**Ficha de comunidad — 3 de diciembre de 2026.** La ficha usa una cabecera compacta y el cuerpo desplazable. La descripción y «De qué va» preceden a los enlaces, el correo y la agenda. Los datos se agrupan en filas compactas de lectura dentro de un bloque con borde. El acceso al mapa está junto a los enlaces. Enlaces, contacto y eventos empiezan plegados en móvil y escritorio. Los desplegables de la ficha tienen iconos. «Más sobre la comunidad» empieza plegado en móvil y abierto en escritorio. La revisión, edición y acciones de compartir quedan en «Sobre esta ficha». La ficha fusionada conserva arriba el acceso a la sucesora. Pendiente de revisión del usuario.
+
+**Acceso móvil al explorador — 3 de diciembre de 2026.** La barra fija dice «Buscar o explorar…». Al abrir la búsqueda se muestra el botón «Explorar temas y públicos» debajo del campo, con borde. El listado recupera esa fila y el acceso de escritorio sigue junto al campo. Pendiente de revisión del usuario.
+
+**Menú móvil de filtros — 3 de diciembre de 2026.** El panel móvil abre un menú de categorías con el valor marcado o el número de selecciones. Cada categoría abre su propio detalle con casillas, búsqueda para temáticas y públicos, y limpieza de la faceta. Los filtros se aplican al marcar y «Ver comunidades» cierra el panel conservando la posición cuando el listado sigue teniendo esa altura. Pendiente de revisión del usuario.
+
+**Barra compacta de búsqueda y resultados — 3 de diciembre de 2026.** La selección se consulta y edita en el resumen y en el panel de filtros. Las facetas con varios valores se agrupan y la limpieza global recupera el estado inicial de comunidades activas conservando vista y orden. En móvil se fija una fila con búsqueda y filtros, y el panel permite limpiar sin volver arriba. El explorador queda accesible al inicio y en la búsqueda dedicada. Pendiente de revisión del usuario. Los nuevos textos están en castellano.
 
 **Orden e insignia de las fichas — 3 de diciembre de 2026.** La tarjeta recupera el formato cuadrado. El anillo de la esquina indica la cantidad de datos esenciales y el icono central muestra la vigencia de la revisión. La ayuda del indicador explica qué falta y la ficha recoge el detalle junto al acceso de edición. «Al día» se calcula con la validación humana, la fecha de revisión y los datos esenciales de la ficha. El detalle está al final del plan temporal.
 
