@@ -1,0 +1,48 @@
+{
+  "id": null,
+  "name": "Jornadas de Ciberseguridad, Ciberdefensa y Seguridad Nacional",
+  "status": "active",
+  "lastReviewed": "10/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Almería",
+      "latLon": {
+        "lat": 36.8685739,
+        "lon": -2.3120282
+      }
+    }
+  ],
+  "geographicScope": "unknown",
+  "parentId": null,
+  "shortDescription": "Encuentro anual abierto en la Universidad de Almería sobre ciberseguridad, ciberdefensa, fraude, informática forense y protección de infraestructuras críticas, dirigido tanto a especialistas como al público general interesado en riesgos digitales.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "digital-forensics",
+    "cybersecurity"
+  ],
+  "targetAudience": [],
+  "openTo": [
+    "speakers"
+  ],
+  "matchesAllAudience": true,
+  "contactInfo": "cybersec@ual.es",
+  "communityUrl": "https://jornadasciberseguridad.ual.es/",
+  "urls": [
+    {
+      "url": "https://ciberdefensa.ual.es/jornadas/",
+      "kind": "web"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/jornadas-de-ciberseguridad-ciberdefensa-y-seguridad-nacional.json",
+      "kind": "ote"
+    }
+  ],
+  "thumbnailUrl": "images/jornadas-de-ciberseguridad-ciberdefensa-y-seguridad-nacional.webp",
+  "displayOnMap": true,
+  "humanValidated": true
+}
