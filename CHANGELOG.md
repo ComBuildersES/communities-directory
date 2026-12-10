@@ -19,6 +19,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-10 `1c95363` [Añadida Jornadas de Ciberseguridad, Ciberdefensa y Seguridad Nacional](https://directory.communitybuilders.dev/?community=687) ([PR #572](https://github.com/ComBuildersES/communities-directory/pull/572))
 - 2026-12-10 `8b37523` Update community-builders-members.json
 - 2026-12-03 `8640fd2` [Actualizada GeeksCAT](https://directory.communitybuilders.dev/?community=647) ([PR #567](https://github.com/ComBuildersES/communities-directory/pull/567))
 - 2026-12-02 `a9cd943` [Actualizada MálagaJam](https://directory.communitybuilders.dev/?community=343) ([PR #564](https://github.com/ComBuildersES/communities-directory/pull/564))
