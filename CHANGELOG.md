@@ -19,6 +19,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-18 `9e10481` [Actualizada TheAntiEvent](https://directory.communitybuilders.dev/?community=447) ([PR #576](https://github.com/ComBuildersES/communities-directory/pull/576))
 - 2026-12-18 `f5db5a2` [Actualizada PyCamp España](https://directory.communitybuilders.dev/?community=397) ([PR #574](https://github.com/ComBuildersES/communities-directory/pull/574))
 - 2026-12-10 `51a221e` Update community-builders-members.json
 - 2026-12-10 `1c95363` [Añadida Jornadas de Ciberseguridad, Ciberdefensa y Seguridad Nacional](https://directory.communitybuilders.dev/?community=687) ([PR #572](https://github.com/ComBuildersES/communities-directory/pull/572))
