@@ -19,6 +19,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-19 `4e95e32` [Actualizada PyCamp España](https://directory.communitybuilders.dev/?community=397) ([PR #580](https://github.com/ComBuildersES/communities-directory/pull/580))
 - 2026-12-18 `9e10481` [Actualizada TheAntiEvent](https://directory.communitybuilders.dev/?community=447) ([PR #576](https://github.com/ComBuildersES/communities-directory/pull/576))
 - 2026-12-18 `f5db5a2` [Actualizada PyCamp España](https://directory.communitybuilders.dev/?community=397) ([PR #574](https://github.com/ComBuildersES/communities-directory/pull/574))
 - 2026-12-10 `51a221e` Update community-builders-members.json
