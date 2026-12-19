@@ -2,7 +2,7 @@
   "id": 397,
   "name": "PyCamp España",
   "status": "active",
-  "lastReviewed": "18/12/2026",
+  "lastReviewed": "19/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -48,6 +48,9 @@
     {
       "url": "https://confs.rauljimenez.info/conf/pycamp-espa-a.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/pycamp/"
     }
   ],
   "thumbnailUrl": "images/pycamp-espana.webp",
