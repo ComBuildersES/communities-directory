@@ -2,7 +2,7 @@
   "id": 397,
   "name": "PyCamp España",
   "status": "active",
-  "lastReviewed": "18/12/2026",
+  "lastReviewed": "19/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -15,7 +15,7 @@
     }
   ],
   "geographicScope": "national",
-  "parentId": null,
+  "parentId": 404,
   "shortDescription": "Encuentro anual itinerante y sin ánimo de lucro de la comunidad Python en España. Durante cuatro días, personas de distintos niveles de experiencia conviven en un entorno rural, desarrollan proyectos de código abierto en equipo y comparten conocimientos.",
   "shortDescriptionI18n": {
     "en": "An annual, itinerant, nonprofit gathering of the Python community in Spain. Over four days, people of different experience levels share a rural setting, develop open source projects together, and exchange knowledge."
@@ -48,6 +48,9 @@
     {
       "url": "https://confs.rauljimenez.info/conf/pycamp-espa-a.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://www.linkedin.com/company/pycamp/"
     }
   ],
   "thumbnailUrl": "images/pycamp-espana.webp",
