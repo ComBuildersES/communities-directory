@@ -1,0 +1,88 @@
+{
+  "id": null,
+  "name": "Gen AI Summit EU",
+  "status": "active",
+  "lastReviewed": "21/12/2026",
+  "communityType": "conference",
+  "eventFormat": "hybrid",
+  "locations": [
+    {
+      "name": "Valencia",
+      "latLon": {
+        "lat": 39.4697065,
+        "lon": -0.3763353
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Annual European conference bringing together engineers, researchers, technology leaders and business professionals to share practical experiences in generative AI, AI agents, software engineering, security, ethics and AI governance through talks, workshops, panels and networking.",
+  "shortDescriptionI18n": {
+    "en": "Annual European conference bringing together engineers, researchers, technology leaders and business professionals to share practical experiences in generative AI, AI agents, software engineering, security, ethics and AI governance through talks, workshops, panels and networking.",
+    "es": "Conferencia europea anual que reúne a ingenieros, investigadores, líderes tecnológicos y profesionales de negocio para compartir experiencias prácticas sobre IA generativa, agentes de IA, ingeniería de software, seguridad, ética y gobernanza de la IA mediante charlas, talleres, mesas redondas y networking."
+  },
+  "topics": "",
+  "langs": [
+    "en"
+  ],
+  "tags": [
+    "generative-ai",
+    "llm",
+    "ai-coding-agents",
+    "machine-learning",
+    "mlops",
+    "data-science",
+    "data-engineering",
+    "big-data",
+    "software-architecture",
+    "cybersecurity",
+    "tech-ethics",
+    "innovation"
+  ],
+  "targetAudience": [
+    "ml-engineer",
+    "data-scientist",
+    "data-engineer",
+    "software-architect",
+    "tech-lead",
+    "senior-staff",
+    "devops-engineer",
+    "cybersecurity-engineer",
+    "researcher",
+    "entrepreneur",
+    "product-manager",
+    "business-innovation-manager"
+  ],
+  "openTo": [
+    "speakers",
+    "sponsors"
+  ],
+  "contactInfo": "",
+  "communityUrl": "https://genaisummit.eu/",
+  "urls": [
+    {
+      "url": "https://x.com/GenAISummit_EU"
+    },
+    {
+      "url": "https://www.linkedin.com/company/gen-ai-summit-eu/"
+    },
+    {
+      "url": "https://www.youtube.com/@GenAISummit_EU"
+    },
+    {
+      "url": "https://genaisummit.eu/partners/",
+      "kind": "collaborate"
+    },
+    {
+      "url": "https://genaisummit.eu/sponsorships/",
+      "kind": "collaborate"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/genai-summit.json",
+      "kind": "ote"
+    }
+  ],
+  "thumbnailUrl": "images/gen-ai-summit-eu.webp",
+  "displayOnMap": true,
+  "humanValidated": true
+}
