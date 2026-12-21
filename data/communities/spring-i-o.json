@@ -2,7 +2,7 @@
   "id": 430,
   "name": "Spring I/O",
   "status": "active",
-  "lastReviewed": "02/12/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -12,16 +12,59 @@
         "lat": 41.387917,
         "lon": 2.1699187
       }
+    },
+    {
+      "name": "Valencia",
+      "latLon": {
+        "lat": 39.4697065,
+        "lon": -0.3763353
+      }
     }
   ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Annual international conference dedicated to the Spring Framework ecosystem, bringing together developers, professionals and enthusiasts through technical talks, hands-on workshops and networking. It covers Spring Boot, Java, Kotlin, software architecture, cloud-native development and artificial intelligence.",
+  "shortDescriptionI18n": {
+    "en": "Annual international conference dedicated to the Spring Framework ecosystem, bringing together developers, professionals and enthusiasts through technical talks, hands-on workshops and networking. It covers Spring Boot, Java, Kotlin, software architecture, cloud-native development and artificial intelligence.",
+    "es": "Conferencia internacional anual dedicada al ecosistema Spring Framework, que reúne a desarrolladores, profesionales y entusiastas mediante charlas técnicas, talleres prácticos y actividades de networking. Aborda Spring Boot, Java, Kotlin, arquitectura de software, desarrollo cloud-native e inteligencia artificial."
+  },
   "topics": "",
   "langs": [
-    "es"
+    "en"
   ],
-  "tags": [],
-  "targetAudience": [],
+  "tags": [
+    "java",
+    "kotlin",
+    "software-architecture",
+    "microservices",
+    "distributed-systems",
+    "event-driven",
+    "docker",
+    "kubernetes",
+    "sql-databases",
+    "generative-ai",
+    "llm",
+    "ai-coding-agents",
+    "web-security",
+    "open-source"
+  ],
+  "targetAudience": [
+    "backend-developer",
+    "fullstack-developer",
+    "software-architect",
+    "tech-lead",
+    "cloud-engineer",
+    "devops-engineer",
+    "senior-staff",
+    "junior-developer",
+    "open-source-contributor"
+  ],
+  "openTo": [
+    "speakers",
+    "sponsors"
+  ],
   "contactInfo": "info@springio.net",
-  "communityUrl": "https://2025.springio.net/",
+  "communityUrl": "https://www.springio.net/",
   "urls": [
     {
       "url": "https://www.youtube.com/@SpringIOConference"
@@ -32,9 +75,45 @@
     },
     {
       "url": "https://www.linkedin.com/company/spring-io/"
+    },
+    {
+      "url": "https://x.com/spring_io"
+    },
+    {
+      "url": "https://bsky.app/profile/springio.net"
+    },
+    {
+      "url": "https://www.springio.net/",
+      "kind": "web",
+      "label": "Official website"
+    },
+    {
+      "url": "https://2025.springio.net/",
+      "kind": "web",
+      "label": "2025 edition"
+    },
+    {
+      "url": "https://2026.springio.net/",
+      "kind": "web",
+      "label": "2026 edition"
+    },
+    {
+      "url": "https://2027.springio.net/",
+      "kind": "web",
+      "label": "2027 edition"
+    },
+    {
+      "url": "https://w.springio.net/",
+      "kind": "web",
+      "label": "Alternative URL (unverified)"
+    },
+    {
+      "url": "https://ww.springio.net/",
+      "kind": "web",
+      "label": "Alternative URL (unverified)"
     }
   ],
   "thumbnailUrl": "images/spring-io.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
