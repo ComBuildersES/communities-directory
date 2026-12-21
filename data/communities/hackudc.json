@@ -2,7 +2,7 @@
   "id": 671,
   "name": "HackUDC",
   "status": "active",
-  "lastReviewed": "24/11/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "hackathon",
   "eventFormat": "in-person",
   "locations": [
@@ -36,12 +36,19 @@
   "targetAudience": [
     "student"
   ],
+  "openTo": [
+    "mentors"
+  ],
   "contactInfo": "hackudc@gpul.org",
   "communityUrl": "https://hackudc.com/",
   "urls": [
     {
       "url": "https://confs.rauljimenez.info/conf/hackudc.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://hackudc.com/mentors/",
+      "kind": "collaborate"
     }
   ],
   "thumbnailUrl": "images/hackudc.webp",
