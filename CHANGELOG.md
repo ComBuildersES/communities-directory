@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-21 `f474719` conservar enlaces y búsquedas por nombres históricos de comunidades
+- 2026-12-21 `0cda5a1` añadir feeds OTE de confs.rauljimenez.info a 16 conferencias
+- 2026-12-21 `c272824` conservar enlaces y búsquedas por nombres históricos de comunidades
 - 2026-12-21 `c85112c` distinguir las puertas de «Cómo participar» y leer varios feeds OTE
 - 2026-12-04 `2724c2d` rediseñar la ficha de comunidad y pedir una vía para saber cuándo se reúnen
 - 2026-12-03 `6f14f4e` mejorar el orden y la revisión de las fichas

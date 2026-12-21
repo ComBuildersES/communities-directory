@@ -2,7 +2,7 @@
   "id": 371,
   "name": "NSSpain",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -29,6 +29,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/nsspain/events.json"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/nsspain.json"
     }
   ],
   "thumbnailUrl": "images/nsspain.webp",

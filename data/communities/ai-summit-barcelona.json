@@ -2,7 +2,7 @@
   "id": 595,
   "name": "AI Summit Barcelona",
   "status": "active",
-  "lastReviewed": "01/09/2025",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -38,6 +38,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/ai-summit-barcelona/events.json"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/ai-summit-barcelona.json"
     }
   ],
   "thumbnailUrl": "images/ai-summit-barcelona.webp",

@@ -2,7 +2,7 @@
   "id": 377,
   "name": "OpenSouthCode",
   "status": "active",
-  "lastReviewed": "24/03/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -104,6 +104,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/opensouthcode/events.json"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/opensouthcode.json"
     }
   ],
   "thumbnailUrl": "images/opensouthcode.webp",

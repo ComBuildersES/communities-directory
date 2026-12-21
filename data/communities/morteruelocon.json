@@ -2,7 +2,7 @@
   "id": 350,
   "name": "MorterueloCon",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -44,6 +44,10 @@
     {
       "url": "https://eventos.wiki/organizations/morteruelocon/events.json",
       "kind": "ote"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/morteruelocon.json"
     },
     {
       "url": "https://www.linkedin.com/company/morteruelocon/"
