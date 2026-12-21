@@ -2,9 +2,9 @@
   "id": 3,
   "name": "#esLibre",
   "status": "active",
-  "lastReviewed": "17/10/2024",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
-  "eventFormat": "in-person",
+  "eventFormat": "hybrid",
   "locations": [
     {
       "name": "Itinerante",
@@ -14,21 +14,57 @@
       }
     }
   ],
+  "geographicScope": "national",
+  "parentId": null,
+  "shortDescription": "Congreso anual itinerante dedicado al software libre, el hardware libre y la cultura libre, que reúne a personas y comunidades de diferentes perfiles para compartir conocimientos y experiencias mediante charlas, talleres y otras actividades colaborativas.",
+  "shortDescriptionI18n": {
+    "en": "Annual traveling conference dedicated to free software, open hardware, and free culture, bringing together people and communities from diverse backgrounds to share knowledge and experiences through talks, workshops, and other collaborative activities."
+  },
   "topics": "",
   "langs": [
-    "es"
+    "es",
+    "gl",
+    "ca"
   ],
-  "tags": [],
+  "tags": [
+    "free-software",
+    "open-source",
+    "open-hardware"
+  ],
   "targetAudience": [],
-  "contactInfo": "",
-  "communityUrl": "https://eslib.re",
+  "openTo": [
+    "speakers",
+    "co-organisers",
+    "volunteers",
+    "venues",
+    "collaborations",
+    "sponsors"
+  ],
+  "matchesAllAudience": true,
+  "contactInfo": "hola@eslib.re",
+  "communityUrl": "https://eslib.re/",
   "urls": [
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/conf/eslibre.json"
+      "url": "https://confs.rauljimenez.info/conf/eslibre.json",
+      "kind": "ote"
+    },
+    {
+      "url": "https://t.me/esLibre"
+    },
+    {
+      "url": "https://floss.social/@eslibre",
+      "kind": "mastodon"
+    },
+    {
+      "url": "https://matrix.to/#/#esLibre:matrix.org",
+      "label": "Matrix"
+    },
+    {
+      "url": "https://gitlab.com/eslibre",
+      "label": "GitLab"
     }
   ],
   "thumbnailUrl": "images/eslibre.webp",
   "displayOnMap": false,
-  "humanValidated": false
+  "humanValidated": true
 }
