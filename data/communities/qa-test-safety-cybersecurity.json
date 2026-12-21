@@ -49,6 +49,20 @@
     {
       "url": "https://confs.rauljimenez.info/conf/qa-test.json",
       "kind": "ote"
+    },
+    {
+      "url": "https://x.com/QATESTMadrid"
+    },
+    {
+      "url": "https://www.linkedin.com/showcase/qa-test-safety-and-cybersecurity/"
+    },
+    {
+      "url": "https://safety.qatest.org/partners/",
+      "kind": "collaborate"
+    },
+    {
+      "url": "https://safety.qatest.org/noticias/",
+      "kind": "blog"
     }
   ],
   "thumbnailUrl": "images/qatest-safety--cybersecurity.webp",
