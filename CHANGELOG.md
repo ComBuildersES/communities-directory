@@ -23,6 +23,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-21 `4f35e55` [Actualizada /RootedCON](https://directory.communitybuilders.dev/?community=2) ([PR #593](https://github.com/ComBuildersES/communities-directory/pull/593))
 - 2026-12-21 `ee94f52` [Actualizada #esLibre](https://directory.communitybuilders.dev/?community=3) ([PR #588](https://github.com/ComBuildersES/communities-directory/pull/588))
 - 2026-12-21 `570df9b` [Añadida Gen AI Summit EU](https://directory.communitybuilders.dev/?community=688) ([PR #586](https://github.com/ComBuildersES/communities-directory/pull/586))
 - 2026-12-21 `05ff32a` [Añadida QA&TEST Safety & Cybersecurity](https://directory.communitybuilders.dev/?community=689) ([PR #584](https://github.com/ComBuildersES/communities-directory/pull/584))
