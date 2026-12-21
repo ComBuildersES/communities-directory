@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-21 `0a28ff9` añadir Kernel Panic! al directorio
 - 2026-12-04 `2724c2d` rediseñar la ficha de comunidad y pedir una vía para saber cuándo se reúnen
 - 2026-12-03 `6f14f4e` mejorar el orden y la revisión de las fichas
 - 2026-12-03 `cfead4b` añadir nueve comunidades de ciberseguridad

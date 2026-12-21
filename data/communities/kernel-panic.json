@@ -1,0 +1,48 @@
+{
+  "id": null,
+  "name": "Kernel Panic!",
+  "status": "active",
+  "lastReviewed": "21/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Madrid",
+      "latLon": {
+        "lat": 40.4167047,
+        "lon": -3.7035825
+      }
+    }
+  ],
+  "parentId": null,
+  "shortDescription": "Conferencia de ingeniería de IA organizada por Helmcode en Madrid. Los equipos que desarrollan y operan sistemas de IA en producción comparten decisiones, errores y aprendizajes sobre agentes, modelos abiertos e infraestructura a escala.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "generative-ai",
+    "machine-learning",
+    "mlops"
+  ],
+  "targetAudience": [
+    "ml-engineer",
+    "researcher"
+  ],
+  "openTo": [
+    "volunteers",
+    "speakers",
+    "sponsors"
+  ],
+  "contactInfo": "marketing@helmcode.com",
+  "communityUrl": "https://kernelpanic.helmcode.com/",
+  "urls": [
+    {
+      "kind": "web",
+      "url": "https://kernelpanic.helmcode.com/"
+    }
+  ],
+  "thumbnailUrl": "images/kernel-panic.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}
