@@ -1,0 +1,71 @@
+{
+  "id": null,
+  "name": "QA&TEST Safety & Cybersecurity",
+  "status": "active",
+  "lastReviewed": "21/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Madrid",
+      "latLon": {
+        "lat": 40.416782,
+        "lon": -3.703507
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Conferencia internacional anual organizada por Software Quality Systems (SQS), centrada en la integración de la seguridad funcional, la ciberseguridad y la ciberresiliencia a lo largo del ciclo de vida de sistemas embebidos, complejos y críticos.",
+  "shortDescriptionI18n": {
+    "en": "Annual international conference organized by Software Quality Systems (SQS), focused on integrating functional safety, cybersecurity and cyber resilience throughout the lifecycle of embedded, complex and critical systems. It brings together professionals and researchers to share experiences, methodologies and best practices in development, verification, validation and testing."
+  },
+  "topics": "",
+  "langs": [
+    "en",
+    "es"
+  ],
+  "tags": [
+    "cybersecurity",
+    "software-architecture",
+    "iot"
+  ],
+  "targetAudience": [
+    "cybersecurity-engineer",
+    "qa-engineer",
+    "test-automation-engineer",
+    "embedded-iot-engineer",
+    "software-architect",
+    "researcher",
+    "tech-lead",
+    "project-manager"
+  ],
+  "openTo": [
+    "speakers"
+  ],
+  "contactInfo": "info@qatest.org",
+  "communityUrl": "https://safety.qatest.org/",
+  "urls": [
+    {
+      "url": "https://confs.rauljimenez.info/conf/qa-test.json",
+      "kind": "ote"
+    },
+    {
+      "url": "https://x.com/QATESTMadrid"
+    },
+    {
+      "url": "https://www.linkedin.com/showcase/qa-test-safety-and-cybersecurity/"
+    },
+    {
+      "url": "https://safety.qatest.org/partners/",
+      "kind": "collaborate"
+    },
+    {
+      "url": "https://safety.qatest.org/noticias/",
+      "kind": "blog"
+    }
+  ],
+  "thumbnailUrl": "images/qatest-safety--cybersecurity.webp",
+  "displayOnMap": true,
+  "humanValidated": true
+}
