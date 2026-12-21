@@ -2,7 +2,7 @@
   "id": 96,
   "name": "CodeRioja",
   "status": "active",
-  "lastReviewed": "25/03/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -14,6 +14,8 @@
       }
     }
   ],
+  "geographicScope": "unknown",
+  "parentId": null,
   "organizedBy": [
     201,
     311
@@ -48,8 +50,11 @@
       "url": "https://youtu.be/88m4uHDIzRs"
     },
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/conf/coderioja.json"
+      "url": "https://confs.rauljimenez.info/conf/coderioja.json",
+      "kind": "ote"
+    },
+    {
+      "url": "https://x.com/coderioja"
     }
   ],
   "thumbnailUrl": "images/coderioja.webp",
