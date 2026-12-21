@@ -198,6 +198,7 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
           'assignment on the next deploy; use the slug as the durable key if you need one.',
       },
       name: { type: 'string', description: 'Community name as it calls itself.' },
+      previousNames: { type: 'array', items: { type: 'string' }, uniqueItems: true, description: 'Former names of this same community, used for search and historical links.' },
       status: enumProperty('status', 'Whether the community is currently alive.'),
       lastReviewed: {
         type: 'string',
@@ -418,6 +419,7 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
 function formatCommunitySection(community, { tagLabels, audienceLabels, nameById = {} }) {
   const slug = communitySlug(community);
   const lines = [`## ${community.name}`, ''];
+  if (community.previousNames?.length) lines.push('Former names: ' + community.previousNames.join(', '), '');
 
   const description = meaningfulText(community.shortDescription);
   if (description) {
@@ -589,6 +591,7 @@ regenerated on every deploy.
 - \`lastReviewed\` is the date this record was last edited or reviewed. It is **not** an activity signal: most records have not been revisited since they were added. The only place where live activity can be checked is the \`urls\` entry whose \`kind\` is \`ote\`, the community's events feed (${withOte} active communities publish one). The field only says the community publishes one; it says nothing about what is in it, and keeping it current is the community's call, not the directory's. Read the dates inside the feed rather than inferring activity from the field being present.
 - \`humanValidated: false\` means a person added the community but its tagging was filled in semi-automatically and nobody has checked it. Say so if you present it as fact. Only ${withHumanValidation} of the active communities have been reviewed by a person, and ${reviewed} of all ${total} records. The live counts are in [coverage.json](${SITE_URL}/data/coverage.json).
 - \`urls\` is a **list** of channels, not an object keyed by platform: each entry is \`{ url, kind?, label?, purpose? }\`. \`kind\` is omitted whenever the domain already identifies the platform, so to find a community's Telegram you look at the URLs, not only at \`kind\`. The same \`kind\` can appear more than once, and there \`label\` is the name to show (a group's Meetup plus its own annual event); on \`collaborate\` entries that job is done by \`purpose\`, an \`openTo\` id saying which door the page is for, so each language can name it. Event platforms have their own kinds (\`meetup\`, \`eventbrite\`, \`luma\`) and \`eventsUrl\` is the generic one, so to find where a community publishes events look at that whole family, not at one key.
+- \`previousNames\` lists historical names for the same community. Use its current name for display.
 - \`archivedUrls\` are dead channels kept for history. Never recommend them: they look alive and nobody is listening.
 - \`status: "inactive"\` communities are kept deliberately. Filter them out before telling someone where to go.
 - \`organizedBy\` lists the communities **in this directory** that organise the record, for recurring events with their own brand (a community and its annual conference are two records, both alive). It is not the full organiser list: companies, sponsors and institutional support are not in the directory, so do not present it as "run only by these". A record with no \`organizedBy\` may still be run by someone: plenty of conferences have no standing community behind them.

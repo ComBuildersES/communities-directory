@@ -413,11 +413,15 @@ export function resolveCommunityFromIdentifier(communities, identifier) {
   if (!hasQueryParamValue(identifier)) return null;
 
   const rawIdentifier = String(identifier).trim();
-  return communities.find((community) => {
-    const idMatches = String(community.id) === rawIdentifier;
-    const slugMatches = slugifyCommunityName(community.name) === rawIdentifier;
-    return idMatches || slugMatches;
-  }) ?? null;
+  const current = communities.find((c) => c.id != null && String(c.id) === rawIdentifier)
+    ?? communities.find((c) => slugifyCommunityName(c.name) === rawIdentifier);
+  if (current) return current;
+
+  // Un alias compartido por dos fichas no identifica a ninguna con seguridad.
+  const historical = communities.filter((c) =>
+    c.previousNames?.some((name) => slugifyCommunityName(name) === rawIdentifier)
+  );
+  return historical.length === 1 ? historical[0] : null;
 }
 
 export function getEmptyCommunityDraft(nextId = null) {

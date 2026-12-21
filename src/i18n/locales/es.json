@@ -356,6 +356,7 @@
       "renewOn": "Conviene volver a revisar la ficha el {{date}}."
     },
     "close": "Cerrar",
+    "previousNames": "Anteriormente {{names}}",
     "aboutRecord": "Sobre esta ficha",
     "communityData": "Más sobre la comunidad",
     "jumpToEvents": "Ir a eventos",

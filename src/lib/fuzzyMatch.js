@@ -139,3 +139,21 @@ export function scoreRelatedCommunity(query, name) {
   const matched = tokens.filter((token) => scoreCommunity(token, name) !== null).length;
   return matched > 0 ? matched / tokens.length : null;
 }
+
+export function matchesAnyCommunityName(query, community) {
+  return matchesCommunityName(query, community.name)
+    || (community.previousNames ?? []).some((name) => matchesCommunityName(query, name));
+}
+
+// Cada ficha aparece una vez, con la mejor puntuación de sus nombres.
+export function scoreCommunityNames(query, community, mode = "all") {
+  const names = [community.name, ...(community.previousNames ?? [])];
+  if (mode === "related" && matchesAnyCommunityName(query, community)) return null;
+  let best = null;
+  for (const name of names) {
+    if (mode === "direct" && !matchesCommunityName(query, name)) continue;
+    const score = mode === "related" ? scoreRelatedCommunity(query, name) : scoreCommunity(query, name);
+    if (score !== null && (best === null || score > best)) best = score;
+  }
+  return best;
+}

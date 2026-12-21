@@ -423,6 +423,15 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
     `pending` **no** se acorta: "aún no consta dónde se reúne" no lo dice ninguna otra celda, y
     además es lo que pide ayuda para completar la ficha.
   */
+  // Las variantes con y sin espacios conservan sus enlaces, pero se muestran una vez.
+  const formerNames = [];
+  const seenNames = new Set();
+  for (const formerName of community.previousNames ?? []) {
+    const key = formerName.replace(/\s/g, "").toLowerCase();
+    if (!seenNames.has(key)) formerNames.push(formerName);
+    seenNames.add(key);
+  }
+
   const venuesTooltip = missingLocationReason && missingLocationReason !== "pending"
     ? t(`communityModal.locations.missing.${missingLocationReason}`)
     : null;
@@ -503,6 +512,11 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
 
           <ModalSection className="community-modal-sec--lead" defaultOpen
             title={t("communityModal.shortDescription")} icon="fas fa-align-left">
+            {formerNames.length > 0 && (
+              <p className="community-modal-previous-names">
+                {t("communityModal.previousNames", { names: formatPlaceList(formerNames, i18n.resolvedLanguage) })}
+              </p>
+            )}
             {description.text && (
               <p
                 className="community-modal-summary"

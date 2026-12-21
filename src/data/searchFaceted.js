@@ -1,4 +1,4 @@
-import { matchesCommunityName } from "../lib/fuzzyMatch.js";
+import { matchesAnyCommunityName } from "../lib/fuzzyMatch.js";
 
 export const facetedSearch = (data, indexInverso, filtros) => {
   const filtroskeys = Object.keys(filtros).filter(
@@ -51,7 +51,7 @@ export const searchFaceted = (data, inverseIndex, filters) => {
   const nameQueries = filters.nameQuery ?? [];
   // Filtrar registros antes de cruzar IDs evita confundir propuestas aún sin ID.
   const matchingData = nameQueries.length > 0
-    ? data.filter((community) => nameQueries.some((query) => matchesCommunityName(query, community.name)))
+    ? data.filter((community) => nameQueries.some((query) => matchesAnyCommunityName(query, community)))
     : data;
   const filterKeys = Object.keys(filters).filter(
     (key) => key !== "nameQuery" && key !== "tagMatch" && key !== "audienceMatch" && filters[key].length > 0

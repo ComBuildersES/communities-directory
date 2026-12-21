@@ -14,7 +14,7 @@ import {
   buildDirectoryStatePath,
   slugifyCommunityName,
 } from "../../lib/communitySubmission";
-import { scoreItem, scoreCommunity, matchesCommunityName, scoreRelatedCommunity } from "../../lib/fuzzyMatch";
+import { scoreItem, scoreCommunityNames } from "../../lib/fuzzyMatch";
 import {
   MEMBER_QUERY_PREFIX,
   filterMemberSuggestions,
@@ -274,8 +274,7 @@ export function TagSearch({ onShowResults, searchReset }) {
   const buildCommunitySuggestions = (related = false) => communityCandidates
     .map((community) => ({
       community,
-      score: related ? scoreRelatedCommunity(q, community.name)
-        : matchesCommunityName(q, community.name) ? scoreCommunity(q, community.name) : null,
+      score: scoreCommunityNames(q, community, related ? "related" : "direct"),
     }))
     .filter(({ score }) => score !== null)
     .sort((a, b) => b.score - a.score

@@ -68,6 +68,7 @@ const PENDING_MODAL_TRANSLATIONS = [
   "communityModal.aboutRecord",
   "communityModal.communityData",
   "communityModal.jumpToEvents",
+  "communityModal.previousNames",
   "communityModal.linksAndContact",
   "communityModal.oteEvents.emptyFromSource",
   "communityModal.sendEmail",

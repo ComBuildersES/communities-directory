@@ -24,6 +24,7 @@ export const META_PATH = 'public/data/communities.meta.json';
 const CANONICAL_KEY_ORDER = [
   'id',
   'name',
+  'previousNames',
   'status',
   'hidden',
   'lastReviewed',
@@ -98,6 +99,19 @@ function sortKeys(record, order) {
     .sort();
 
   return Object.fromEntries([...known, ...extra].map((key) => [key, record[key]]));
+}
+
+// El ID estable permite distinguir un cambio de nombre de un alta.
+function preserveNames(community, previous) {
+  if (!previous) return community;
+  if (previous.name === community.name) {
+    return previous.previousNames && !community.previousNames
+      ? { ...community, previousNames: previous.previousNames }
+      : community;
+  }
+  const names = new Set([previous.name, ...(community.previousNames ?? []), ...(previous.previousNames ?? [])]);
+  names.delete(community.name);
+  return { ...community, previousNames: [...names] };
 }
 
 function sortCommunityKeys(community) {
@@ -223,7 +237,7 @@ export function writeCommunity(community, { recompile = true } = {}) {
     fs.rmSync(previous.filePath, { force: true });
   }
 
-  fs.writeFileSync(sourceFilePath(slug), serializeCommunity(community));
+  fs.writeFileSync(sourceFilePath(slug), serializeCommunity(preserveNames(community, previous?.community)));
 
   if (recompile) compileBundle();
 
@@ -253,6 +267,8 @@ export function writeCommunities(communities, { recompile = true } = {}) {
     (hasSourceDir() ? readCommunityFiles() : []).map((entry) => [entry.slug, entry])
   );
   const taken = new Set();
+  const previousById = new Map([...previousBySlug.values()]
+    .map(({ community }) => [community.id, community]));
   const written = new Set();
 
   for (const community of communities) {
@@ -260,7 +276,8 @@ export function writeCommunities(communities, { recompile = true } = {}) {
 
     taken.add(slug);
     written.add(slug);
-    fs.writeFileSync(sourceFilePath(slug), serializeCommunity(community));
+    const previous = Number.isInteger(community.id) ? previousById.get(community.id) : null;
+    fs.writeFileSync(sourceFilePath(slug), serializeCommunity(preserveNames(community, previous)));
   }
 
   for (const [slug, entry] of previousBySlug) {

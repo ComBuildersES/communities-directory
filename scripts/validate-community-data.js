@@ -379,6 +379,13 @@ function validateCommunityGlobal(community, index, knownTagIds, knownAudienceIds
     );
   }
 
+  if ("previousNames" in community && (!Array.isArray(community.previousNames)
+    || !community.previousNames.every(isNonEmptyString)
+    || new Set(community.previousNames).size !== community.previousNames.length
+    || community.previousNames.includes(community.name))) {
+    pushIssue(issues.errors, "error", label + ": previousNames debe contener nombres anteriores únicos y no vacíos.");
+  }
+
   if ("archivedUrls" in community && !Array.isArray(community.archivedUrls)) {
     pushIssue(issues.errors, "error", `${label}: archivedUrls debe ser un array de URLs.`);
   }

@@ -532,6 +532,12 @@ button.modal-badge:focus-visible {
   padding-left: 1.15rem;
 }
 
+.community-modal-previous-names {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 .community-modal-summary {
   margin: 0;
   font-size: 0.875rem;

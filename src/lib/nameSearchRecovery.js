@@ -1,5 +1,5 @@
 import { searchFaceted } from '../data/searchFaceted.js';
-import { matchesCommunityName, scoreCommunity } from './fuzzyMatch.js';
+import { matchesAnyCommunityName, scoreCommunityNames } from './fuzzyMatch.js';
 
 /** Salidas explícitas de una búsqueda vacía; nunca modifica consulta ni filtros. */
 export function getNameSearchRecovery(data, index, filters = {}) {
@@ -17,12 +17,12 @@ export function getNameSearchRecovery(data, index, filters = {}) {
   }
 
   // Un nombre exacto excluido por filtros no justifica sustituirlo por otro aproximado.
-  if (visible.some(community => matchesCommunityName(query, community.name))) {
+  if (visible.some(community => matchesAnyCommunityName(query, community))) {
     return { inactiveCount, inactiveFilters, alternatives: [] };
   }
   const otherFilters = Object.fromEntries(Object.entries(filters).filter(([key]) => key !== 'nameQuery' && key !== 'status'));
   const alternatives = searchFaceted(visible, index, otherFilters)
-    .map(community => ({ community, score: scoreCommunity(query, community.name),
+    .map(community => ({ community, score: scoreCommunityNames(query, community),
       excludedByStatus: statuses.length > 0 && !statuses.includes(community.status) }))
     .filter(({ score }) => score !== null)
     .sort((left, right) => right.score - left.score
