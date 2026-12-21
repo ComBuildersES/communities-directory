@@ -104,7 +104,14 @@ describe("writeCommunity / readCommunities", () => {
     writeCommunity(makeCommunity({ id: 7, name: "Nombre Nuevo" }));
 
     expect(fs.readdirSync("data/communities")).toEqual(["nombre-nuevo.json"]);
-    expect(readCommunities()).toHaveLength(1);
+    expect(readCommunities()).toMatchObject([{ previousNames: ["Nombre Viejo"] }]);
+
+    writeCommunity(makeCommunity({ id: 7, name: "Nombre Nuevo" }));
+    expect(readCommunities()[0].previousNames).toEqual(["Nombre Viejo"]);
+    writeCommunities([makeCommunity({ id: 7, name: "Tercero" })]);
+    expect(readCommunities()[0].previousNames).toEqual(["Nombre Nuevo", "Nombre Viejo"]);
+    writeCommunity(makeCommunity({ id: 7, name: "Nombre Viejo" }));
+    expect(readCommunities()[0].previousNames).toEqual(["Tercero", "Nombre Nuevo"]);
   });
 });
 

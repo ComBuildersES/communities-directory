@@ -52,16 +52,13 @@
       "url": "https://t.me/esLibre"
     },
     {
-      "url": "https://floss.social/@eslibre",
-      "kind": "mastodon"
+      "url": "https://floss.social/@eslibre"
     },
     {
-      "url": "https://matrix.to/#/#esLibre:matrix.org",
-      "label": "Matrix"
+      "url": "https://matrix.to/#/#esLibre:matrix.org"
     },
     {
-      "url": "https://gitlab.com/eslibre",
-      "label": "GitLab"
+      "url": "https://gitlab.com/eslibre"
     }
   ],
   "thumbnailUrl": "images/eslibre.webp",

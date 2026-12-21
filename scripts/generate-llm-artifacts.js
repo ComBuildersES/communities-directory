@@ -27,7 +27,7 @@ import {
 } from './lib/communities-store.js';
 import { buildCoverage } from '../src/lib/dataCoverage.js';
 import { formatLocationNames, getDisplayLocationNames } from '../src/lib/communityLocations.js';
-import { URL_KINDS, resolveUrlEntry, toLegacyUrlMap, toUrlEntries } from '../src/lib/communityUrls.js';
+import { COLLABORATE_PURPOSES, URL_KINDS, resolveUrlEntry, toLegacyUrlMap, toUrlEntries } from '../src/lib/communityUrls.js';
 
 export const SITE_URL = 'https://directory.communitybuilders.dev';
 export const REPO_URL = 'https://github.com/ComBuildersES/communities-directory';
@@ -198,6 +198,7 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
           'assignment on the next deploy; use the slug as the durable key if you need one.',
       },
       name: { type: 'string', description: 'Community name as it calls itself.' },
+      previousNames: { type: 'array', items: { type: 'string' }, uniqueItems: true, description: 'Former names of this same community, used for search and historical links.' },
       status: enumProperty('status', 'Whether the community is currently alive.'),
       lastReviewed: {
         type: 'string',
@@ -345,12 +346,16 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
           'locate a channel by its URL, not by `kind` alone; it is present when the domain ' +
           'cannot say it (`blog`, `rss`, `forum`, `mailingList`, `ote`, `mastodon`) or when it ' +
           'contradicts it. Several entries may share a `kind`: a group with its Meetup plus its ' +
-          'own annual event are both `eventsUrl`, told apart by `label`. Meetup, Eventbrite ' +
+          'own annual event are both `eventsUrl`, told apart by `label` (or, for `collaborate`, ' +
+          'by `purpose`). Meetup, Eventbrite ' +
           'and Luma have keys of their own, so to find where a community publishes events you ' +
           'must read the whole family, not one key. Two kinds answer "how do I take part?" ' +
           'rather than "what do they publish?": `collaborate` is the page explaining how to ' +
           'join in (volunteering, co-organising, mentoring, venues, sponsorship) and `cfp` is ' +
-          'where talk proposals are sent. Both are permanent doors and neither is ever ' +
+          'where talk proposals are sent. A community may also publish more than one `ote` ' +
+          'feed (an organisation agenda plus a specific edition); the directory shows ' +
+          'whichever has events, so read them all rather than the first. ' +
+          'Both are permanent doors and neither is ever ' +
           'inferred from a domain: a single-edition call for papers is not here, it travels in ' +
           'the event\'s own OTE feed with its deadline. They are the counterpart to `openTo`, ' +
           'which says what a community accepts but not where to apply; each can exist without ' +
@@ -370,6 +375,16 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
               description:
                 'Name to display instead of the platform name, e.g. "DevFest Zaragoza" for an ' +
                 'annual event that lives alongside the group\'s own Meetup.',
+            },
+            purpose: {
+              type: 'string',
+              enum: COLLABORATE_PURPOSES,
+              description:
+                'Only on `collaborate` entries: which of the `openTo` doors this page is for. ' +
+                'A community that publishes one page per door (one to take part, another for ' +
+                'sponsorship) has one entry each, told apart by this id rather than by a ' +
+                'label, so every language can name it in its own words. `label` wins over it ' +
+                'when both are present.',
             },
           },
         },
@@ -404,6 +419,7 @@ export function buildSchema({ tags = [], audience = [] } = {}) {
 function formatCommunitySection(community, { tagLabels, audienceLabels, nameById = {} }) {
   const slug = communitySlug(community);
   const lines = [`## ${community.name}`, ''];
+  if (community.previousNames?.length) lines.push('Former names: ' + community.previousNames.join(', '), '');
 
   const description = meaningfulText(community.shortDescription);
   if (description) {
@@ -574,7 +590,8 @@ regenerated on every deploy.
 - Coverage is uneven, so do not read an empty field as a statement about the community. Of the ${active} active communities, ${withTags} have \`tags\`, ${withAudience} have \`targetAudience\` and ${withScope} have \`geographicScope\`. ${withEnglishDescription} carry an English translation of \`shortDescription\` in \`shortDescriptionI18n\`; the rest are described in their own language only. An empty field means nobody has filled it in yet, not that the community has no topic or serves nowhere. Say which recommendations rest on a field that is often missing.
 - \`lastReviewed\` is the date this record was last edited or reviewed. It is **not** an activity signal: most records have not been revisited since they were added. The only place where live activity can be checked is the \`urls\` entry whose \`kind\` is \`ote\`, the community's events feed (${withOte} active communities publish one). The field only says the community publishes one; it says nothing about what is in it, and keeping it current is the community's call, not the directory's. Read the dates inside the feed rather than inferring activity from the field being present.
 - \`humanValidated: false\` means a person added the community but its tagging was filled in semi-automatically and nobody has checked it. Say so if you present it as fact. Only ${withHumanValidation} of the active communities have been reviewed by a person, and ${reviewed} of all ${total} records. The live counts are in [coverage.json](${SITE_URL}/data/coverage.json).
-- \`urls\` is a **list** of channels, not an object keyed by platform: each entry is \`{ url, kind?, label? }\`. \`kind\` is omitted whenever the domain already identifies the platform, so to find a community's Telegram you look at the URLs, not only at \`kind\`. The same \`kind\` can appear more than once, and there \`label\` is the name to show (a group's Meetup plus its own annual event). Event platforms have their own kinds (\`meetup\`, \`eventbrite\`, \`luma\`) and \`eventsUrl\` is the generic one, so to find where a community publishes events look at that whole family, not at one key.
+- \`urls\` is a **list** of channels, not an object keyed by platform: each entry is \`{ url, kind?, label?, purpose? }\`. \`kind\` is omitted whenever the domain already identifies the platform, so to find a community's Telegram you look at the URLs, not only at \`kind\`. The same \`kind\` can appear more than once, and there \`label\` is the name to show (a group's Meetup plus its own annual event); on \`collaborate\` entries that job is done by \`purpose\`, an \`openTo\` id saying which door the page is for, so each language can name it. Event platforms have their own kinds (\`meetup\`, \`eventbrite\`, \`luma\`) and \`eventsUrl\` is the generic one, so to find where a community publishes events look at that whole family, not at one key.
+- \`previousNames\` lists historical names for the same community. Use its current name for display.
 - \`archivedUrls\` are dead channels kept for history. Never recommend them: they look alive and nobody is listening.
 - \`status: "inactive"\` communities are kept deliberately. Filter them out before telling someone where to go.
 - \`organizedBy\` lists the communities **in this directory** that organise the record, for recurring events with their own brand (a community and its annual conference are two records, both alive). It is not the full organiser list: companies, sponsors and institutional support are not in the directory, so do not present it as "run only by these". A record with no \`organizedBy\` may still be run by someone: plenty of conferences have no standing community behind them.

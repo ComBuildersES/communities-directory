@@ -2,7 +2,7 @@
   "id": 94,
   "name": "Codemotion Madrid",
   "status": "active",
-  "lastReviewed": "02/12/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -50,6 +50,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/codemotion/events.json"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/codemotion-madrid.json"
     }
   ],
   "thumbnailUrl": "images/codemotion.webp",

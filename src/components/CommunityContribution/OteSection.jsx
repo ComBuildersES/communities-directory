@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { resolveOteFieldState } from "../../lib/communityUrls.js";
+import { resolveOteFieldsState } from "../../lib/communityUrls.js";
 import { openSupportFab } from "../../lib/supportFab.js";
 
 const OTE_SITE_URL = "https://opentechevents.org/";
@@ -34,10 +34,10 @@ const OTE_READER_URL = "https://reader.opentechevents.org/";
  * lista de canales, y el desplegable de plataformas no ofrece OTE: un campo con dos sitios
  * donde editarlo acaba con dos valores distintos.
  */
-export function OteSection({ urls = [], onChange }) {
+export function OteSection({ urls = [], onChange, onAddFeed }) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
-  const { value, hasFeed } = resolveOteFieldState(urls);
+  const { feeds, hasFeed } = resolveOteFieldsState(urls);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -76,29 +76,56 @@ export function OteSection({ urls = [], onChange }) {
         <label className="label" htmlFor="community-ote-feed">
           {t("contribution.urls.ote.fieldLabel")}
         </label>
-        <div className="control">
-          <input
-            id="community-ote-feed"
-            className="input"
-            type="url"
-            value={value}
-            onChange={(event) => onChange?.(event.target.value)}
-            placeholder="https://comunidad.dev/events/feed.json"
-          />
-        </div>
+        {/*
+          Un campo por feed. Son varios porque la agenda de la organización y el feed de una
+          edición concreta pueden estar en sitios distintos (DevBcn), y cuál se enseña en la
+          ficha lo decide el contenido, no el orden: aquí sólo se declaran.
+        */}
+        {feeds.map(({ rowId, value: feedValue }, index) => (
+          <div className="control contribution-ote-feed-row" key={rowId ?? `new-${index}`}>
+            <input
+              id={index === 0 ? "community-ote-feed" : undefined}
+              className="input"
+              type="url"
+              value={feedValue}
+              onChange={(event) => onChange?.(rowId, event.target.value)}
+              placeholder="https://comunidad.dev/events/feed.json"
+              aria-label={index === 0
+                ? undefined
+                : t("contribution.urls.ote.fieldLabelNumbered", { number: index + 1 })}
+            />
+            {feedValue.trim() && (
+              <a
+                className="contribution-ote-feed-check"
+                href={`${OTE_READER_URL}?subscribe=${encodeURIComponent(feedValue.trim())}`}
+                target="_blank"
+                rel="noreferrer"
+                title={t("contribution.urls.ote.readerCta")}
+                aria-label={t("contribution.urls.ote.readerCta")}
+              >
+                <i className="fas fa-binoculars" aria-hidden="true"></i>
+              </a>
+            )}
+          </div>
+        ))}
+        {/*
+          Añadir otro sólo se ofrece cuando ya hay uno: a quien aún no publica ninguno,
+          "añadir otro feed" no le dice nada y ensucia justo la cara que recluta.
+        */}
+        {hasFeed && onAddFeed && (
+          <button type="button" className="button is-small contribution-ote-add-feed" onClick={onAddFeed}>
+            <i className="fas fa-plus" aria-hidden="true"></i>
+            <span>{t("contribution.urls.ote.addFeed")}</span>
+          </button>
+        )}
         {/*
           El pie del campo es lo que decide si esto recluta o estorba: sin feed, el camino
-          para crearlo; con feed, dónde comprobar que se lee bien. Nunca las dos cosas.
+          para crearlo; con feed, dónde comprobar que se lee bien (el prismático de cada
+          fila, porque con varios un enlace suelto no diría de cuál habla).
         */}
         <p className="help contribution-ote-field-help">
           {hasFeed ? (
-            <a
-              href={`${OTE_READER_URL}?subscribe=${encodeURIComponent(value.trim())}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("contribution.urls.ote.readerCta")}
-            </a>
+            <span>{t("contribution.urls.ote.multipleHint")}</span>
           ) : (
             <>
               <span>{t("contribution.urls.ote.noFeedPrompt")}</span>{" "}

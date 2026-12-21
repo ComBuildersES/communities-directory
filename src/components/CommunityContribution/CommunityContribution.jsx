@@ -28,20 +28,23 @@ import {
   GEOGRAPHIC_SCOPE_OPTIONS,
 } from "../../lib/communitySubmission";
 import {
+  COLLABORATE_PURPOSE_LABEL_KEY,
+  COLLABORATE_VARIANTS,
   FALLBACK_ICON,
   URL_KINDS,
   URL_KIND_BY_KEY,
   inferKindFromUrl,
   isCalendarUrl,
   isOteRow,
-  resolveOteFieldState,
+  resolveOteFieldsState,
   makeUrlRow,
   resolveKindOrLabelInput,
+  resolveUrlPurpose,
   toUrlEntries,
   toUrlRows,
 } from "../../lib/communityUrls.js";
 import { OpenToOptions } from "../OpenToOptions.jsx";
-import { resolveOpenToChannelGaps } from "../../lib/communityOpenTo.js";
+import { resolveCfpPromptKey, resolveOpenToChannelGaps } from "../../lib/communityOpenTo.js";
 import { OteSection } from "./OteSection.jsx";
 import { UrlKindCombobox } from "./UrlKindCombobox.jsx";
 import { MERGED_STATUS } from "../../lib/mergedCommunities.js";
@@ -64,7 +67,7 @@ import {
   normalizeDescriptionTranslations,
   resolveDescriptionTranslationLangs,
 } from "../../lib/localizedText.js";
-import { resolveOrganizedByFieldState } from "../../lib/organizedCommunities.js";
+import { normalizeOrganizedBy, resolveOrganizedByFieldState } from "../../lib/organizedCommunities.js";
 
 function getFieldHelp(t) {
   return {
@@ -707,37 +710,45 @@ function UrlRow({ row, index, onChange, onRemove, onArchive, helpContent, isHelp
   const kind = row.kind || inferredKind;
   const known = kind ? URL_KIND_BY_KEY[kind] : null;
   const icon = known ? known.icon : FALLBACK_ICON;
+  // Las plataformas y, detrás, las puertas concretas de "Cómo participar": esas traen
+  // `purpose`, que es lo que hace que elegir "Patrocinio" guarde `kind: "collaborate"` **y**
+  // la puerta, en vez de dejar dos filas que se pintan igual. Va como id y no como etiqueta
+  // porque un id se traduce.
   const kindLabels = useMemo(
-    () => URL_KINDS.map(({ kind: key }) => ({ kind: key, label: t(`communityModal.url.${key}`, { defaultValue: key }) })),
+    () => [
+      ...URL_KINDS.map(({ kind: key }) => ({ kind: key, label: t(`communityModal.url.${key}`, { defaultValue: key }) })),
+      ...COLLABORATE_VARIANTS.map(({ kind: key, purpose, labelKey }) => ({
+        kind: key,
+        purpose,
+        label: t(labelKey, { defaultValue: labelKey }),
+      })),
+    ],
     [t]
   );
 
   // Lo que se ve en el campo: la etiqueta propia si la hay, y si no el nombre de la
   // plataforma. Vacío solo cuando no hay ni una ni otra, que es cuando el placeholder pide
   // que alguien lo escriba.
-  const fieldValue = row.label ?? (!row.kind && isCalendarUrl(url)
-    ? "Calendario de eventos"
-    : known ? t(`communityModal.url.${kind}`, { defaultValue: kind }) : "");
+  const purpose = resolveUrlPurpose({ ...row, kind });
+  const fieldValue = row.label ?? (purpose
+    ? t(COLLABORATE_PURPOSE_LABEL_KEY(purpose))
+    : !row.kind && isCalendarUrl(url)
+      ? "Calendario de eventos"
+      : known ? t(`communityModal.url.${kind}`, { defaultValue: kind }) : "");
 
   const handleKindOrLabelChange = (value) => {
     onChange(resolveKindOrLabelInput({ text: value, url, kindLabels }));
   };
 
+  /*
+    El orden es **URL → qué es → icono**, y no al revés. Pedir primero la plataforma era pedir
+    un dato que el propio pegado resuelve: en cuanto hay URL, el dominio rellena el campo
+    solo. Quien llega con un enlace en el portapapeles lo pega, ve qué ha deducido el
+    directorio y solo lo toca si hace falta. El icono va al final porque no es un control: es
+    la confirmación de lo que se ha deducido, y confirmar algo antes de decirlo no se puede.
+  */
   return (
     <div className="contribution-url-row">
-      <span className="contribution-url-row-icon" aria-hidden="true">
-        <i className={icon}></i>
-      </span>
-
-      <div className="contribution-url-row-kind">
-        <UrlKindCombobox
-          value={fieldValue}
-          onChange={handleKindOrLabelChange}
-          placeholder={t("contribution.urls.row.kindPlaceholder")}
-          ariaLabel={t("contribution.urls.row.kindLabel")}
-        />
-      </div>
-
       <div className="contribution-url-row-url">
         <input
           ref={urlInput}
@@ -749,6 +760,19 @@ function UrlRow({ row, index, onChange, onRemove, onArchive, helpContent, isHelp
           aria-label={t("contribution.urls.row.urlLabel", { position: index + 1 })}
         />
       </div>
+
+      <div className="contribution-url-row-kind">
+        <UrlKindCombobox
+          value={fieldValue}
+          onChange={handleKindOrLabelChange}
+          placeholder={t("contribution.urls.row.kindPlaceholder")}
+          ariaLabel={t("contribution.urls.row.kindLabel")}
+        />
+      </div>
+
+      <span className="contribution-url-row-icon" aria-hidden="true">
+        <i className={icon}></i>
+      </span>
 
       <div className="contribution-url-row-actions">
         {helpContent && (
@@ -936,7 +960,21 @@ function UrlFields({
   );
 }
 
-function DuplicateWarning({ matches, emptyMessage }) {
+/**
+ * Comunidades del directorio que se parecen a la que se está escribiendo, por nombre o por URL.
+ *
+ * `onLinkOrganizer` añade el atajo de autoría, y existe porque el parecido muchas veces **no**
+ * es un duplicado: "Gen AI Summit EU" sale contra "Gen AI Community" porque una organiza a la
+ * otra. Sin el atajo, el aviso sólo ofrece irse a editar la otra ficha —que no es lo que hay
+ * que hacer— y el vínculo se queda sin poner.
+ *
+ * Se ofrece únicamente en los tipos donde la autoría se espera (`resolveOrganizedByFieldState`)
+ * y sobre comunidades con id: en un meetup, "la organiza" se rellena con el paraguas, que es
+ * `parentId`, y un vínculo de autoría equivocado es peor que ninguno.
+ */
+function DuplicateWarning({ matches, emptyMessage, onLinkOrganizer = null, linkedIds = [] }) {
+  const { t } = useTranslation();
+
   if (!matches.length) return null;
 
   return (
@@ -948,6 +986,22 @@ function DuplicateWarning({ matches, emptyMessage }) {
             <a href={buildContributionPath({ mode: "edit", identifier: community.id })}>
               {community.name}
             </a>
+            {onLinkOrganizer && Number.isInteger(community.id) && (
+              linkedIds.includes(community.id) ? (
+                <span className="contribution-inline-note">
+                  <i className="fas fa-check" aria-hidden="true"></i>{" "}
+                  {t("contribution.duplicate.organizerLinked", { name: community.name })}
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className="contribution-inline-action"
+                  onClick={() => onLinkOrganizer(community.id)}
+                >
+                  {t("contribution.duplicate.organizerAction")}
+                </button>
+              )
+            )}
           </li>
         ))}
       </ul>
@@ -1469,7 +1523,7 @@ export function CommunityContribution({
   // Con feed, el aviso de ponentes cambia de texto: la convocatoria por edición ya la publica
   // el feed con su plazo, así que lo que aquí se pide es la puerta permanente. Quien no lo lee
   // mete el CFP de la edición en curso y en tres meses manda gente a un plazo vencido.
-  const hasOteFeed = resolveOteFieldState(draft.urls ?? []).hasFeed;
+  const hasOteFeed = resolveOteFieldsState(draft.urls ?? []).hasFeed;
 
   const baseDraftSignature = useMemo(
     () => buildEditableDraftSignature(latestBaseDraft),
@@ -1733,13 +1787,54 @@ export function CommunityContribution({
    * de canales como una fila vacía sin plataforma, que es exactamente el ruido que esta
    * tarjeta viene a evitar.
    */
-  const handleOteFeedChange = (url) => {
+  const handleOteFeedChange = (rowId, url) => {
     updateUrlRows((rows) => {
-      const existing = rows.find((row) => isOteRow(row));
+      const existing = rowId == null ? null : rows.find((row) => row._rowId === rowId);
       if (!existing) return url.trim() ? [...rows, makeUrlRow({ url, kind: "ote" })] : rows;
       if (!url.trim()) return rows.filter((row) => row !== existing);
       return rows.map((row) => (row === existing ? { ...row, url, kind: "ote" } : row));
     });
+  };
+
+  /**
+   * Otro feed para la misma ficha: la agenda de la organización y el de una edición concreta
+   * pueden vivir en sitios distintos (DevBcn). La fila nace vacía y, si se queda así, no
+   * llega al fichero: `toUrlEntries` descarta lo que no tiene URL.
+   */
+  const handleAddOteFeed = () => {
+    updateUrlRows((rows) => [...rows, makeUrlRow({ url: "", kind: "ote" })]);
+  };
+
+  /**
+   * Lleva a la tarjeta del feed de eventos, que es la otra salida de la pregunta de ponentes.
+   *
+   * No crea ninguna fila, al contrario que `handleAddOpenToChannel`: ahí hay que leer qué es
+   * OTE antes de pegar nada, y por eso el campo vive dentro de su explicación.
+   */
+  /**
+   * Declara una comunidad del directorio como organizadora de esta.
+   *
+   * Abre el campo si estaba plegado y lleva el foco: el atajo vive en el aviso de duplicados,
+   * que está arriba del todo, y sin esto la relación se añadiría fuera de pantalla sin que se
+   * vea pasar nada.
+   */
+  const handleLinkOrganizer = (organizerId) => {
+    if (!Number.isInteger(organizerId)) return;
+    setShowOrganizedBy(true);
+    handleFieldChange(
+      "organizedBy",
+      normalizeOrganizedBy([...(draft.organizedBy ?? []), organizerId], { selfId: draft.id ?? null })
+    );
+    requestAnimationFrame(() => {
+      document.getElementById("organized-by-input")?.scrollIntoView({ block: "center", behavior: "smooth" });
+    });
+  };
+
+  const focusOteFeedField = () => {
+    const field = document.getElementById("community-ote-feed");
+    if (!field) return;
+    field.scrollIntoView({ block: "center", behavior: "smooth" });
+    field.focus();
   };
 
   const handleRemoveUrlRow = (rowId) => {
@@ -2074,6 +2169,8 @@ export function CommunityContribution({
             <DuplicateWarning
               matches={duplicates.byName}
               emptyMessage={t("contribution.duplicate.byNameWarning")}
+              onLinkOrganizer={organizedByFieldState.collapsible ? null : handleLinkOrganizer}
+              linkedIds={draft.organizedBy ?? []}
             />
           </div>
 
@@ -2371,24 +2468,42 @@ export function CommunityContribution({
               formulario, y bloquear el envío las empuja a desmarcar la casilla, que es peor
               que el enlace que falta — `openTo` vacío significa «sin información», no rechazo.
             */}
-            {openToChannelGaps.map(({ kind, options }) => (
-              <p className="open-to-channel-prompt" key={kind}>
-                <i className="fas fa-circle-question" aria-hidden="true"></i>
-                <span>
-                  {t(`openTo.channelPrompt.${kind === "cfp" && hasOteFeed ? "cfpWithFeed" : kind}`, {
-                    options: options.map((option) => t(`openTo.labels.${option}`)).join(", "),
-                  })}
-                  {" "}
-                  <button type="button" className="open-to-channel-prompt-action"
-                    onClick={() => handleAddOpenToChannel(kind)}>
-                    {t("openTo.channelPrompt.action")}
-                  </button>
-                  <span className="open-to-channel-prompt-optional">
-                    {t("openTo.channelPrompt.optional")}
+            {openToChannelGaps.map(({ kind, options }) => {
+              /*
+                En una conferencia la convocatoria suele ser por edición, y esa va en el feed
+                con su plazo: por eso ahí la pregunta nombra los dos casos y ofrece **las dos
+                salidas**. Sin la segunda, lo que se pega en `cfp` es el CFP de la edición en
+                curso, que caduca sin que nadie se entere (`resolveCfpPromptKey`).
+              */
+              const promptKey = kind === "cfp"
+                ? resolveCfpPromptKey({ communityType: draft.communityType, hasOteFeed })
+                : kind;
+
+              return (
+                <p className="open-to-channel-prompt" key={kind}>
+                  <i className="fas fa-circle-question" aria-hidden="true"></i>
+                  <span>
+                    {t(`openTo.channelPrompt.${promptKey}`, {
+                      options: options.map((option) => t(`openTo.labels.${option}`)).join(", "),
+                    })}
+                    {" "}
+                    <button type="button" className="open-to-channel-prompt-action"
+                      onClick={() => handleAddOpenToChannel(kind)}>
+                      {t("openTo.channelPrompt.action")}
+                    </button>
+                    {promptKey === "cfpConference" && (
+                      <button type="button" className="open-to-channel-prompt-action"
+                        onClick={focusOteFeedField}>
+                        {t("openTo.channelPrompt.feedAction")}
+                      </button>
+                    )}
+                    <span className="open-to-channel-prompt-optional">
+                      {t("openTo.channelPrompt.optional")}
+                    </span>
                   </span>
-                </span>
-              </p>
-            ))}
+                </p>
+              );
+            })}
           </fieldset>
 
           {shouldShowLocationField && (
@@ -2682,13 +2797,20 @@ export function CommunityContribution({
         focusRowId={focusUrlRowId}
       />
 
-      <OteSection urls={draft.urls ?? []} onChange={handleOteFeedChange} />
+      <OteSection urls={draft.urls ?? []} onChange={handleOteFeedChange} onAddFeed={handleAddOteFeed} />
 
       <ArchivedUrlWarning matches={archivedUrlMatches} />
 
+      {/*
+        El atajo va en los dos avisos, no sólo en el del nombre: el caso que lo motivó
+        (Gen AI Summit EU / Gen AI Community) salta por **URL**, porque la organizadora
+        comparte dominio con el encuentro que organiza.
+      */}
       <DuplicateWarning
         matches={duplicates.byUrl}
         emptyMessage={t("contribution.duplicate.byUrlWarning")}
+        onLinkOrganizer={organizedByFieldState.collapsible ? null : handleLinkOrganizer}
+        linkedIds={draft.organizedBy ?? []}
       />
 
       <TaxonomyPicker

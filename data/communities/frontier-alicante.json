@@ -1,0 +1,53 @@
+{
+  "id": 411,
+  "name": "Frontier ALICANTE",
+  "previousNames": [
+    "ReactAlicante",
+    "React Alicante"
+  ],
+  "status": "active",
+  "lastReviewed": "21/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Alicante",
+      "latLon": {
+        "lat": 38.34521,
+        "lon": -0.4809945
+      }
+    }
+  ],
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "react"
+  ],
+  "targetAudience": [],
+  "contactInfo": "frontier-alicante@limenius.com",
+  "communityUrl": "https://frontieralicante.com/",
+  "urls": [
+    {
+      "url": "https://x.com/FrontierAlicant"
+    },
+    {
+      "url": "https://www.instagram.com/frontieralicante/"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/react-alicante.json"
+    }
+  ],
+  "archivedUrls": [
+    "https://reactalicante.es/",
+    "http://twitter.com/lukasz_app",
+    "http://github.com/lukasz_app",
+    "https://eventos.wiki/organizations/reactalicante",
+    "https://eventos.wiki/organizations/reactalicante/events.json"
+  ],
+  "thumbnailUrl": "images/frontier-alicante.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

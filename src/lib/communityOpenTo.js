@@ -1,4 +1,4 @@
-import { inferKindFromUrl, toUrlEntries } from './communityUrls.js';
+import { inferKindFromUrl, resolveUrlPurpose, toUrlEntries } from './communityUrls.js';
 
 /** Disponibilidad declarada, nunca inferida. Vacío o ausente significa «sin información». */
 export const OPEN_TO_OPTIONS = [
@@ -118,34 +118,76 @@ export function resolveOpenToChannelGaps({ openTo = [], urls = [] } = {}) {
 }
 
 /**
+ * Qué pregunta hace el formulario cuando alguien marca "ponentes" y no hay canal `cfp`.
+ *
+ * El enlace de `cfp` es la puerta **permanente**, y en una conferencia eso casi nunca existe:
+ * la convocatoria se abre por edición, con su plazo, y eso lo publica el feed de eventos. Con
+ * la pregunta genérica ("¿tenéis un sitio donde se proponen charlas?") la respuesta honesta es
+ * que sí, y lo que se acaba pegando es el CFP de la edición en curso, que caduca sin que nadie
+ * se entere: es justo lo que `resolveCfpState` oculta en la ficha para no mandar a nadie a un
+ * plazo vencido.
+ *
+ * Así que no se adivina: **se nombran los dos casos**. Con feed ya se hacía; lo que faltaba
+ * era hacerlo también cuando la ficha es una conferencia y todavía no lo tiene, que es
+ * exactamente cuando la otra vía hay que explicarla, no darla por sabida.
+ */
+export function resolveCfpPromptKey({ communityType = '', hasOteFeed = false } = {}) {
+  if (hasOteFeed) return 'cfpWithFeed';
+  return communityType === 'conference' ? 'cfpConference' : 'cfp';
+}
+
+/**
  * Los canales accionables de la ficha para lo que declara en `openTo`.
  *
- * Son **como mucho dos**, nunca uno por opción: los cinco "quiero sumarme" comparten
- * `collaborate`, así que un enlace por badge llevaría tres veces a la misma URL y el clic
- * mentiría sobre su especificidad.
+ * No es uno por opción: los cinco "quiero sumarme" comparten `collaborate`, así que un enlace
+ * por badge llevaría cinco veces a la misma URL y el clic mentiría sobre su especificidad.
  *
  * Existe porque el enlace está enterrado en el desplegable de un grupo de canales, bajo el
  * nombre del cajón ("Comunidad", "Eventos") y no del destino. Es lo accionable para quien
  * está leyendo **esta** ficha, así que se saca aparte; los badges siguen filtrando el
  * directorio, como los otros siete del modal.
  *
- * Con un `kind` repetido gana el primero, igual que `toLegacyUrlMap`: el enlace es uno.
+ * Lo que decide cuántos salen es la **etiqueta**, no el `kind`. Una comunidad puede publicar
+ * una puerta por cosa —Gen AI Summit EU tiene una página para colaboradores y otra para
+ * patrocinio, las dos `collaborate`—, y entonces son destinos distintos y tienen que estar
+ * los dos: enseñar solo el primero esconde la mitad de lo que esa ficha ofrece. Lo que no
+ * puede haber es **dos del mismo `kind` sin nada que las nombre** —ni `purpose` ni `label`—:
+ * ahí se pintarían las dos como "Cómo participar", y entonces gana la primera, igual que en
+ * `toLegacyUrlMap`.
+ *
+ * Ni `label` ni `purpose` se traducen aquí: viajan en crudo y el texto lo pone la ficha, que
+ * es la que tiene i18n. `purpose` es la puerta concreta elegida en el desplegable (un id que
+ * cada locale pinta a su manera) y `label` el nombre propio que alguien haya escrito; manda
+ * el segundo, como en `resolveUrlEntry`.
  */
 export function resolveOpenToChannelLinks({ openTo = [], urls = [] } = {}) {
   const declared = normalizeOpenTo(openTo);
   if (declared.length === 0) return [];
 
   const wanted = new Set(declared.map((option) => OPEN_TO_CHANNEL_KIND[option]).filter(Boolean));
-  const byKind = new Map();
+  const links = [];
+  const seenUrls = new Set();
+  const unlabelled = new Set();
+
   for (const entry of toUrlEntries(urls)) {
     const kind = entry.kind || inferKindFromUrl(entry.url);
-    if (!kind || !wanted.has(kind) || byKind.has(kind)) continue;
-    byKind.set(kind, entry.url);
+    if (!kind || !wanted.has(kind)) continue;
+
+    const key = entry.url.trim().toLowerCase();
+    if (seenUrls.has(key)) continue;
+
+    const label = typeof entry.label === 'string' && entry.label.trim() ? entry.label.trim() : null;
+    const purpose = resolveUrlPurpose({ ...entry, kind });
+    if (!label && !purpose) {
+      if (unlabelled.has(kind)) continue;
+      unlabelled.add(kind);
+    }
+
+    seenUrls.add(key);
+    links.push({ kind, url: entry.url, label, purpose });
   }
 
-  return CHANNEL_KIND_ORDER
-    .filter((kind) => byKind.has(kind))
-    .map((kind) => ({ kind, url: byKind.get(kind) }));
+  return CHANNEL_KIND_ORDER.flatMap((kind) => links.filter((link) => link.kind === kind));
 }
 
 /**

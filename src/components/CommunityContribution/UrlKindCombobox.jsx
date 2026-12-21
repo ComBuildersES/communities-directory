@@ -39,7 +39,12 @@ export function UrlKindCombobox({ value, onChange, placeholder, ariaLabel }) {
 
   const options = useMemo(
     () =>
-      URL_KIND_PICKER_OPTIONS.map(({ kind, labelKey, icon, group, hintKey }) => ({
+      URL_KIND_PICKER_OPTIONS.map(({ value: optionValue, kind, labelKey, icon, group, hintKey }) => ({
+        // `value` es la identidad de la opción y `kind` lo que se guarda: las seis puertas de
+        // "Cómo participar" comparten `collaborate`, así que la clave de React, el id del
+        // `aria-activedescendant` y el resaltado tienen que ir por `value` o las seis se
+        // pisan entre ellas.
+        value: optionValue ?? kind,
         kind,
         icon,
         group,
@@ -57,7 +62,7 @@ export function UrlKindCombobox({ value, onChange, placeholder, ariaLabel }) {
     return options.filter(
       (option) =>
         normalize(option.label).includes(filter) ||
-        normalize(option.kind).includes(filter) ||
+        normalize(option.value).includes(filter) ||
         normalize(option.hint).includes(filter)
     );
   }, [filter, options]);
@@ -153,7 +158,7 @@ export function UrlKindCombobox({ value, onChange, placeholder, ariaLabel }) {
           aria-expanded={isOpen}
           aria-controls={listboxId}
           aria-autocomplete="list"
-          aria-activedescendant={activeOption ? `${listboxId}-${activeOption.kind}` : undefined}
+          aria-activedescendant={activeOption ? `${listboxId}-${activeOption.value}` : undefined}
           aria-label={ariaLabel}
           placeholder={placeholder}
           value={query ?? value ?? ""}
@@ -187,13 +192,13 @@ export function UrlKindCombobox({ value, onChange, placeholder, ariaLabel }) {
                 </p>
                 <ul>
                   {groupOptions.map((option) => {
-                    const isActive = activeOption?.kind === option.kind;
+                    const isActive = activeOption?.value === option.value;
                     const isSelected = normalize(option.label) === normalize(value);
                     return (
-                      <li key={option.kind}>
+                      <li key={option.value}>
                         <button
                           type="button"
-                          id={`${listboxId}-${option.kind}`}
+                          id={`${listboxId}-${option.value}`}
                           role="option"
                           aria-selected={isSelected}
                           className={`url-kind-combobox-option${isActive ? " is-active" : ""}${isSelected ? " is-selected" : ""}`}

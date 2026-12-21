@@ -356,6 +356,7 @@
       "renewOn": "Conviene volver a revisar la ficha el {{date}}."
     },
     "close": "Cerrar",
+    "previousNames": "Anteriormente {{names}}",
     "aboutRecord": "Sobre esta ficha",
     "communityData": "Más sobre la comunidad",
     "jumpToEvents": "Ir a eventos",
@@ -449,7 +450,17 @@
       "eventbrite": "Eventbrite",
       "luma": "Luma",
       "cfp": "Proponer charla",
-      "collaborate": "Cómo participar"
+      "collaborate": "Cómo participar",
+      "gitlab": "GitLab",
+      "matrix": "Matrix",
+      "collaborateVariant": {
+        "volunteers": "Voluntariado",
+        "sponsors": "Patrocinio",
+        "co-organisers": "Coorganizar",
+        "mentors": "Mentorías",
+        "venues": "Ceder un espacio",
+        "collaborations": "Colaborar con otras comunidades"
+      }
     },
     "urlGroup": {
       "community": "Comunidad",
@@ -509,7 +520,10 @@
       },
       "addEvent": "Añadir este evento",
       "followAgenda": "Suscribirse",
-      "subscribeRss": "RSS"
+      "subscribeRss": "RSS",
+      "sourceEventCount_one": "{{count}} evento",
+      "sourceEventCount_other": "{{count}} eventos",
+      "feedPickerLabel": "Eventos de esta comunidad en {{count}} fuentes:"
     },
     "pendingReviewTitle": "Pendiente de validación",
     "pendingReviewBody": "El etiquetado se hizo de forma semiautomática y queda pendiente de revisión.",
@@ -670,7 +684,10 @@
         "linkTools": "Herramientas del ecosistema OTE",
         "linkSkills": "Agent skills (ote-tools)",
         "linkEditor": "Editor OTE",
-        "linkTemplate": "ote-template"
+        "linkTemplate": "ote-template",
+        "fieldLabelNumbered": "URL del feed {{number}}",
+        "addFeed": "Añadir otro feed",
+        "multipleHint": "Si publicáis más de uno (la agenda de la organización y el de una edición concreta, por ejemplo), añádelos todos: la ficha enseña el que traiga eventos y deja cambiar al resto. El prismático abre cada feed en el lector de OTE para comprobar que se lee bien."
       },
       "row": {
         "add": "Añadir canal",
@@ -690,7 +707,8 @@
         "ote": "Feed abierto de eventos (Open Tech Events)",
         "mailingList": "Lista de correo o grupo de Google",
         "cfp": "Dónde se envía una propuesta de charla. Solo si vale entre ediciones: el CFP de una edición concreta va en el feed de eventos, con su plazo.",
-        "collaborate": "La página que explica cómo sumarse (voluntariado, coorganizar, mentorías, sedes, patrocinio). No vuestra web."
+        "collaborate": "La página que explica cómo sumarse (voluntariado, coorganizar, mentorías, sedes, patrocinio). No vuestra web. Si publicáis una página por cada vía, elige abajo la concreta en vez de esta.",
+        "matrix": "Sala de Matrix (matrix.to, Element…)"
       }
     },
     "urlHelp": {
@@ -922,7 +940,9 @@
     "duplicate": {
       "warning": "He encontrado comunidades con un nombre o una URL coincidente. Revisa si conviene editar una existente antes de continuar:",
       "byNameWarning": "Ya existe al menos una comunidad con este nombre o uno equivalente:",
-      "byUrlWarning": "Ya existe al menos una comunidad con alguna de estas URLs:"
+      "byUrlWarning": "Ya existe al menos una comunidad con alguna de estas URLs:",
+      "organizerAction": "La organiza esta comunidad",
+      "organizerLinked": "Añadida como organizadora"
     },
     "form": {
       "baseDataTitle": "Datos base",
@@ -1504,7 +1524,9 @@
       "cfpWithFeed": "Has marcado «{{options}}». Si abrís convocatoria por edición, eso ya lo publica vuestro feed de eventos con su plazo. Este enlace es solo para una puerta permanente: un formulario o un Sessionize que sigue ahí entre eventos.",
       "collaborate": "Has marcado «{{options}}». Si tenéis una página que explique cómo sumarse, añádela: así quien quiera ayudar no tiene que escribir para preguntar por dónde.",
       "action": "Añadir ese enlace",
-      "optional": "Opcional: si se habla por el grupo de chat o por correo, déjalo sin rellenar."
+      "optional": "Opcional: si se habla por el grupo de chat o por correo, déjalo sin rellenar.",
+      "cfpConference": "Has marcado «{{options}}». En una conferencia la convocatoria suele abrirse por edición, y esa va en vuestra agenda de eventos con su plazo. Este enlace es solo para una puerta permanente: un formulario o un Sessionize que sigue ahí entre ediciones.",
+      "feedAction": "Publicarla en vuestra agenda"
     },
     "contactGap": "Lo declaran, pero no publican por dónde se les contacta para esto. Pregunta en sus canales.",
     "channelLink": {

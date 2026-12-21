@@ -532,6 +532,12 @@ button.modal-badge:focus-visible {
   padding-left: 1.15rem;
 }
 
+.community-modal-previous-names {
+  margin: 0 0 0.5rem;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
 .community-modal-summary {
   margin: 0;
   font-size: 0.875rem;
@@ -1425,6 +1431,61 @@ button.modal-badge:focus-visible {
 
 .community-modal-ote-source a {
   color: inherit;
+}
+
+/* Selector de feed cuando la ficha publica varios. **En el flujo, no en un desplegable**: el
+   cuerpo del modal recorta lo que se sale, así que el panel aparecía cortado, y hasta abrirlo
+   nada decía que hubiera otra agenda. Aquí no hay nada que recortar y se ve sin pulsar. */
+.community-modal-ote-feeds {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.community-modal-ote-feeds-label {
+  font-size: 0.78rem;
+  color: #6b7a8d;
+}
+
+.community-modal-ote-feeds-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.community-modal-ote-feed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #d7e0ea;
+  border-radius: 999px;
+  background: #fff;
+  color: #45546a;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.community-modal-ote-feed:hover {
+  border-color: #b9ccdf;
+}
+
+/* El activo se marca con relleno **y** con el icono: el color por sí solo no se ve si falla
+   la percepción del contraste, y `aria-pressed` ya lo dice para el lector. */
+.community-modal-ote-feed.is-active {
+  background: #eef4fb;
+  border-color: #9dbbd8;
+  color: #1f4f7d;
+  font-weight: 600;
+  cursor: default;
+}
+
+.community-modal-ote-feed-count {
+  color: #8a97a8;
+  font-weight: 400;
 }
 
 /* `position: relative` es lo que ancla el desplegable al botón: `.community-modal-url-dropdown`

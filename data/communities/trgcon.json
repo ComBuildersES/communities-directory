@@ -2,7 +2,7 @@
   "id": 451,
   "name": "TRGCON",
   "status": "active",
-  "lastReviewed": "24/03/2026",
+  "lastReviewed": "21/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -66,6 +66,10 @@
     {
       "kind": "ote",
       "url": "https://eventos.wiki/organizations/trgcon/events.json"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/trgx.json"
     }
   ],
   "thumbnailUrl": "images/trgcon.webp",

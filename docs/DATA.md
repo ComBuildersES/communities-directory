@@ -96,6 +96,7 @@ datos ya estructurados, y de ahí sale una PR automática. Ver
 {
   id: number | null,            // null mientras la propuesta no se ha publicado
   name: string,
+  previousNames?: string[],     // nombres históricos para búsquedas y enlaces por slug. El ID y el slug actual tienen prioridad.
   status: "active" | "inactive" | "unknown" | "merged",
   lastReviewed: "DD/MM/YYYY",   // fecha de la última edición o revisión de la ficha
   communityType: "tech-meetup" | "conference" | "hackathon" | "umbrella-org" | "hacklab"

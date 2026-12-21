@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ASSIST_PROVIDERS,
@@ -7,6 +7,7 @@ import {
   normalizeAssistUrls,
   parseAssistedCommunityJson,
 } from "../../lib/aiAssist";
+import { toUrlEntries } from "../../lib/communityUrls.js";
 
 /**
  * Alta asistida: abre Claude o ChatGPT con un prompt preparado y acepta de vuelta el JSON
@@ -32,16 +33,51 @@ export function AiAssistPanel({ draft, allTags, allAudience, onApply }) {
   const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   // Varias fuentes dan mejor ficha que una: la web dice de qué va, el Meetup si sigue
-  // viva, el GitHub qué publican. Se arranca con lo que ya haya en el borrador.
+  // viva, el GitHub qué publican. Se arranca con **todos** los canales del borrador.
+  //
+  // Van por `toUrlEntries` como todo lo que lee `urls`: desde #478 el borrador trae una lista
+  // de filas `{ url, kind, label, _rowId }`, y el `Object.values` de antes devolvía los
+  // objetos de fila enteros, que `normalizeAssistUrls` descarta por no ser cadenas. El efecto
+  // era que editar una ficha con ocho canales abría el chat con uno: la URL principal.
   const [urls, setUrls] = useState(() => {
     const seeded = normalizeAssistUrls([
       draft?.communityUrl,
-      ...Object.values(draft?.urls ?? {}),
+      ...toUrlEntries(draft?.urls).map((entry) => entry.url),
     ]);
     return seeded.length > 0 ? [...seeded, ""] : [""];
   });
   const [response, setResponse] = useState("");
   const [result, setResult] = useState(null);
+
+  // El borrador de una edición no está listo al montar: los canales de la ficha llegan
+  // después, cuando el formulario resuelve la comunidad y el borrador guardado (ver el efecto
+  // de `latestBaseDraft` en CommunityContribution). Sembrar solo en el `useState` dejaba el
+  // panel con la URL principal aunque la ficha tuviera ocho canales.
+  //
+  // Se añade lo que aún no se haya sembrado nunca, no lo que falte: así, si alguien quita una
+  // fila a mano, no vuelve a aparecer sola en el siguiente render.
+  const seededRef = useRef(new Set(normalizeAssistUrls([
+    draft?.communityUrl,
+    ...toUrlEntries(draft?.urls).map((entry) => entry.url),
+  ])));
+  const draftUrlSignature = normalizeAssistUrls([
+    draft?.communityUrl,
+    ...toUrlEntries(draft?.urls).map((entry) => entry.url),
+  ]).join("\u0001");
+
+  useEffect(() => {
+    const incoming = draftUrlSignature ? draftUrlSignature.split("\u0001") : [];
+    const pending = incoming.filter((url) => !seededRef.current.has(url));
+    if (pending.length === 0) return;
+
+    pending.forEach((url) => seededRef.current.add(url));
+    setUrls((current) => {
+      const filled = current.filter((value) => value.trim());
+      const known = new Set(filled.map((value) => value.trim()));
+      const added = pending.filter((url) => !known.has(url));
+      return added.length > 0 ? [...filled, ...added, ""] : current;
+    });
+  }, [draftUrlSignature]);
 
   const prompt = useMemo(
     () =>
