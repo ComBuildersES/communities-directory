@@ -14,18 +14,36 @@
       }
     }
   ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Comunidad de ciberseguridad y tecnología que promueve el intercambio de conocimientos, la investigación y el talento mediante congresos, formaciones técnicas y actividades prácticas de hacking. Celebra encuentros en España y otros países.",
+  "shortDescriptionI18n": {
+    "en": "Cybersecurity and technology community that promotes knowledge sharing, research, and talent through conferences, technical training, and hands-on hacking activities. It organizes events in Spain and other countries."
+  },
   "topics": "",
   "langs": [
-    "es"
+    "es",
+    "en"
   ],
   "tags": [
     "cybersecurity",
     "ethical-hacking",
+    "pentesting",
+    "cryptography",
+    "digital-forensics",
     "cloud-security",
-    "web-security"
+    "web-security",
+    "iot"
   ],
   "targetAudience": [
-    "cybersecurity-engineer"
+    "cybersecurity-engineer",
+    "pentester",
+    "researcher",
+    "student",
+    "sysadmin"
+  ],
+  "openTo": [
+    "speakers"
   ],
   "contactInfo": "info@rootedcon.com",
   "communityUrl": "https://www.rootedcon.com/",
@@ -49,15 +67,39 @@
       "url": "https://eventos.wiki/organizations/rootedcon"
     },
     {
-      "kind": "ote",
-      "url": "https://eventos.wiki/organizations/rootedcon/events.json"
+      "url": "https://eventos.wiki/organizations/rootedcon/events.json",
+      "kind": "ote"
     },
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/conf/rootedcon.json"
+      "url": "https://www.rootedcon.com/",
+      "kind": "web"
+    },
+    {
+      "url": "https://www.youtube.com/rootedconmadrid"
+    },
+    {
+      "url": "https://rootedcon.com/blog/",
+      "kind": "blog"
+    },
+    {
+      "url": "https://rootedcon.ghost.io/",
+      "kind": "blog",
+      "label": "RootedCON Newsletter"
+    },
+    {
+      "url": "https://reg.rootedcon.com/",
+      "kind": "eventsUrl"
+    },
+    {
+      "url": "https://cfp.rootedcon.com/",
+      "kind": "cfp"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/rootedcon.json",
+      "kind": "ote"
     }
   ],
   "thumbnailUrl": "images/rootedcon.webp",
   "displayOnMap": false,
-  "humanValidated": false
+  "humanValidated": true
 }
