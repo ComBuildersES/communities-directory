@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   OPEN_TO_CHANNEL_KIND,
+  resolveCfpPromptKey,
   OPEN_TO_OPTIONS,
   hasOpenToContactGap,
   resolveOpenToChannelGaps,
@@ -144,7 +145,7 @@ describe('resolveOpenToChannelLinks', () => {
     expect(resolveOpenToChannelLinks({
       openTo: ['speakers'],
       urls: [{ kind: 'cfp', url: 'https://saraos.tech/@x/cfp' }],
-    })).toEqual([{ kind: 'cfp', url: 'https://saraos.tech/@x/cfp' }]);
+    })).toEqual([{ kind: 'cfp', url: 'https://saraos.tech/@x/cfp', label: null, purpose: null }]);
   });
 
   // Un enlace por badge llevaría tres veces al mismo sitio, y entonces el clic miente sobre
@@ -153,10 +154,62 @@ describe('resolveOpenToChannelLinks', () => {
     expect(resolveOpenToChannelLinks({
       openTo: ['volunteers', 'venues', 'sponsors'],
       urls: [{ kind: 'collaborate', url: 'https://x.org/participa' }],
-    })).toEqual([{ kind: 'collaborate', url: 'https://x.org/participa' }]);
+    })).toEqual([{ kind: 'collaborate', url: 'https://x.org/participa', label: null, purpose: null }]);
   });
 
-  it('nunca pasa de dos, y cfp va primero', () => {
+  // Lo que decide cuántos salen es cómo se nombran, no el kind: Gen AI Summit EU publica una
+  // página para colaboradores y otra para patrocinio, y enseñar solo la primera esconde la
+  // mitad de lo que ofrece. `purpose` es un id, así que cada idioma lo pinta a su manera.
+  it('enlaza cada puerta de collaborate que diga de qué es', () => {
+    expect(resolveOpenToChannelLinks({
+      openTo: ['collaborations', 'sponsors'],
+      urls: [
+        { kind: 'collaborate', url: 'https://genaisummit.eu/partners/', purpose: 'collaborations' },
+        { kind: 'collaborate', url: 'https://genaisummit.eu/sponsorships/', purpose: 'sponsors' },
+      ],
+    })).toEqual([
+      { kind: 'collaborate', url: 'https://genaisummit.eu/partners/', label: null, purpose: 'collaborations' },
+      { kind: 'collaborate', url: 'https://genaisummit.eu/sponsorships/', label: null, purpose: 'sponsors' },
+    ]);
+  });
+
+  // Sin `purpose` ni `label` no hay nada que las distinga: las dos se pintarían "Cómo
+  // participar" llevando a sitios distintos, así que gana la primera.
+  it('con dos collaborate sin nada que las nombre sigue enlazando uno', () => {
+    expect(resolveOpenToChannelLinks({
+      openTo: ['sponsors'],
+      urls: [
+        { kind: 'collaborate', url: 'https://x.org/participa' },
+        { kind: 'collaborate', url: 'https://x.org/patrocinio' },
+      ],
+    })).toEqual([{ kind: 'collaborate', url: 'https://x.org/participa', label: null, purpose: null }]);
+  });
+
+  // `purpose` solo significa algo en `collaborate`: en otro kind no se pinta, así que no
+  // puede servir para colar dos entradas que se leerían igual.
+  it('ignora purpose fuera de collaborate', () => {
+    expect(resolveOpenToChannelLinks({
+      openTo: ['speakers'],
+      urls: [
+        { kind: 'cfp', url: 'https://x.org/cfp-uno', purpose: 'sponsors' },
+        { kind: 'cfp', url: 'https://x.org/cfp-dos', purpose: 'volunteers' },
+      ],
+    })).toEqual([{ kind: 'cfp', url: 'https://x.org/cfp-uno', label: null, purpose: null }]);
+  });
+
+  it('no repite la misma URL aunque venga dos veces', () => {
+    expect(resolveOpenToChannelLinks({
+      openTo: ['sponsors'],
+      urls: [
+        { kind: 'collaborate', url: 'https://x.org/participa', purpose: 'sponsors' },
+        { kind: 'collaborate', url: 'https://x.org/participa', purpose: 'volunteers' },
+      ],
+    })).toEqual([
+      { kind: 'collaborate', url: 'https://x.org/participa', label: null, purpose: 'sponsors' },
+    ]);
+  });
+
+  it('pone cfp antes que collaborate', () => {
     const links = resolveOpenToChannelLinks({
       openTo: ['volunteers', 'speakers', 'sponsors', 'mentors'],
       urls: [
@@ -166,8 +219,8 @@ describe('resolveOpenToChannelLinks', () => {
     });
 
     expect(links).toEqual([
-      { kind: 'cfp', url: 'https://x.org/cfp' },
-      { kind: 'collaborate', url: 'https://x.org/participa' },
+      { kind: 'cfp', url: 'https://x.org/cfp', label: null, purpose: null },
+      { kind: 'collaborate', url: 'https://x.org/participa', label: null, purpose: null },
     ]);
   });
 
@@ -180,14 +233,14 @@ describe('resolveOpenToChannelLinks', () => {
     })).toEqual([]);
   });
 
-  it('con el kind repetido gana el primero: el enlace es uno', () => {
+  it('con el kind repetido y sin etiqueta gana el primero: el enlace es uno', () => {
     expect(resolveOpenToChannelLinks({
       openTo: ['speakers'],
       urls: [
         { kind: 'cfp', url: 'https://x.org/cfp-uno' },
         { kind: 'cfp', url: 'https://x.org/cfp-dos' },
       ],
-    })).toEqual([{ kind: 'cfp', url: 'https://x.org/cfp-uno' }]);
+    })).toEqual([{ kind: 'cfp', url: 'https://x.org/cfp-uno', label: null, purpose: null }]);
   });
 
   it('no enlaza nada cuando el canal falta, que es el caso de casi todas', () => {
@@ -195,5 +248,26 @@ describe('resolveOpenToChannelLinks', () => {
       openTo: ['speakers', 'volunteers'],
       urls: [{ url: 'https://t.me/x' }],
     })).toEqual([]);
+  });
+});
+
+describe('resolveCfpPromptKey', () => {
+  // El enlace de `cfp` es la puerta permanente. En una conferencia eso casi nunca existe: la
+  // convocatoria se abre por edición, así que la pregunta genérica se responde que sí y lo que
+  // se pega es un CFP que caduca.
+  it('en una conferencia sin feed nombra las dos vías', () => {
+    expect(resolveCfpPromptKey({ communityType: 'conference' })).toBe('cfpConference');
+  });
+
+  it('con feed manda el texto del feed, sea del tipo que sea', () => {
+    expect(resolveCfpPromptKey({ communityType: 'conference', hasOteFeed: true })).toBe('cfpWithFeed');
+    expect(resolveCfpPromptKey({ communityType: 'tech-meetup', hasOteFeed: true })).toBe('cfpWithFeed');
+  });
+
+  // En un meetup la pregunta de siempre vale: no hay ediciones ni plazos, y nombrar el feed
+  // ahí es explicar algo que no viene a cuento.
+  it('fuera de las conferencias sigue preguntando lo de siempre', () => {
+    expect(resolveCfpPromptKey({ communityType: 'tech-meetup' })).toBe('cfp');
+    expect(resolveCfpPromptKey({})).toBe('cfp');
   });
 });

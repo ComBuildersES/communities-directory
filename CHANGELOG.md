@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-21 `06d8a29` distinguir las puertas de «Cómo participar» y leer varios feeds OTE
 - 2026-12-04 `2724c2d` rediseñar la ficha de comunidad y pedir una vía para saber cuándo se reúnen
 - 2026-12-03 `6f14f4e` mejorar el orden y la revisión de las fichas
 - 2026-12-03 `cfead4b` añadir nueve comunidades de ciberseguridad

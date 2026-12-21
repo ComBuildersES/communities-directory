@@ -17,6 +17,7 @@ import {
   getFeedAttribution,
   resolveCfpState,
   resolveEventDateNoteKey,
+  selectActiveFeedIndex,
   selectCarouselEvents,
 } from "./oteEvents.js";
 
@@ -31,10 +32,21 @@ function textLang(resolved, locale) {
     : lang;
 }
 
-/** Feed de la comunidad; si no admite CORS, quedan disponibles sus enlaces. */
-export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, agendaLabelKey }) {
+/**
+ * Feeds de la comunidad; si no admiten CORS, quedan disponibles sus enlaces.
+ *
+ * `feedUrls` es una lista porque una ficha puede declarar más de un feed OTE, y el que se
+ * enseña lo decide **el contenido** (`selectActiveFeedIndex`): el de DevBcn en eventos.wiki se
+ * regenera a diario y viene vacío, mientras el de su edición de 2027 anuncia el evento y su
+ * CFP. Se piden todos a la vez —son peticiones independientes y en paralelo cuestan lo que la
+ * más lenta— y quien quiera ver otro lo cambia desde el "vía …".
+ */
+export function OteEvents({ feedUrls = [], communityName, summaryRef, agendaLinks, agendaLabelKey }) {
   const { t, i18n } = useTranslation();
-  const [state, setState] = useState({ status: "loading", feed: null });
+  const [results, setResults] = useState([]);
+  // `null` = lo decide el contenido. Al elegir a mano, manda la elección: quien abre el
+  // desplegable de procedencia ha ido a ver justamente el otro feed.
+  const [pickedFeed, setPickedFeed] = useState(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isFollowOpen, setIsFollowOpen] = useState(false);
@@ -44,19 +56,33 @@ export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, age
   const dropsUp = useDropUp(isAddOpen, addRef, ".community-modal-ote-add-dropdown");
   const followDropsUp = useDropUp(isFollowOpen, followRef, ".community-modal-ote-add-dropdown");
 
+  // Una cadena y no el array: el padre lo recalcula en cada render y un array nuevo con las
+  // mismas URLs volvería a pedir los feeds en bucle.
+  const feedsKey = feedUrls.join("\u0001");
+
   useEffect(() => {
-    if (!feedUrl) return undefined;
+    const urls = feedsKey ? feedsKey.split("\u0001") : [];
+    if (urls.length === 0) return undefined;
+
     const controller = new AbortController();
-    setState({ status: "loading", feed: null });
+    setResults(urls.map((url) => ({ url, status: "loading", feed: null })));
+    setPickedFeed(null);
     setActiveIndex(0);
-    fetchOteFeed(feedUrl, { signal: controller.signal })
-      .then((feed) => setState({ status: "ready", feed }))
-      .catch((error) => {
-        if (error.name === "AbortError") return;
-        setState({ status: "error", feed: null });
+
+    // `allSettled` y no `all`: un feed caído no puede llevarse por delante a los demás, que
+    // es justo el caso que esto viene a cubrir.
+    Promise.allSettled(urls.map((url) => fetchOteFeed(url, { signal: controller.signal })))
+      .then((settled) => {
+        if (controller.signal.aborted) return;
+        setResults(urls.map((url, position) => (
+          settled[position].status === "fulfilled"
+            ? { url, status: "ready", feed: settled[position].value }
+            : { url, status: "error", feed: null }
+        )));
       });
+
     return () => controller.abort();
-  }, [feedUrl]);
+  }, [feedsKey]);
 
   useEffect(() => {
     if (!isAddOpen) return undefined;
@@ -77,9 +103,47 @@ export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, age
     };
   }, [isAddOpen]);
 
-  if (!feedUrl) return null;
+  if (feedUrls.length === 0) return null;
 
-  const { feed, status } = state;
+  /*
+    Qué feed se enseña: el que haya elegido la persona y, si no, el que tenga contenido
+    (`selectActiveFeedIndex`). El estado de la sección es el de **ese** feed: con dos feeds y
+    uno caído, decir "no se pudo cargar" sería mentir sobre el que sí está en pantalla.
+  */
+  const autoIndex = selectActiveFeedIndex(results);
+  const pickedIndex = pickedFeed != null ? results.findIndex(({ url }) => url === pickedFeed) : -1;
+  const feedIndex = pickedIndex >= 0 ? pickedIndex : (autoIndex ?? 0);
+  const active = results[feedIndex] ?? { url: feedUrls[0], status: "loading", feed: null };
+  const feedUrl = active.url;
+  const feed = active.feed;
+  const status = results.length === 0
+    ? "loading"
+    : results.every(({ status: each }) => each === "loading")
+      ? "loading"
+      : autoIndex == null && pickedIndex < 0
+        ? "error"
+        : active.status;
+
+  /*
+    Los feeds de la ficha, para poder cambiar de uno a otro. Sólo los que cargaron: ofrecer
+    uno que no responde es ofrecer una sección vacía.
+
+    Se listan **todos**, incluido el que se está enseñando: un selector que sólo enumera "los
+    otros" obliga a deducir cuál está activo, y aquí lo que hay que ver de un vistazo es que
+    esta comunidad publica dos agendas y cuál se está leyendo.
+  */
+  const loadedFeeds = results
+    .filter((result) => result.status === "ready")
+    .map((result, position, list) => ({
+      url: result.url,
+      label: getFeedAttribution(result.feed, result.url).label ?? result.url,
+      count: selectCarouselEvents(result.feed?.events).events.length,
+      isActive: result.url === active.url,
+      position,
+      total: list.length,
+    }));
+  const hasSeveralFeeds = loadedFeeds.length > 1;
+
   const { events, upcoming } = selectCarouselEvents(feed?.events);
   const attribution = status === "ready" ? getFeedAttribution(feed, feedUrl) : { label: null, url: null };
   const readerUrl = buildOteReaderUrl(feedUrl);
@@ -120,6 +184,48 @@ export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, age
     línea del título competía con él y, en pantalla estrecha, bajaba igualmente a su propia línea
     empujando el chevron a una tercera. Debajo del evento no hace ninguna de las dos cosas.
   */
+  /*
+    Con **varios feeds** la procedencia deja de ser sólo una atribución: es la respuesta a
+    "¿de dónde sale esto, y qué hay en el otro sitio?". Así que ahí se dice en voz alta que
+    hay más de uno y se puede cambiar — con su chevron, porque un texto que despliega sin
+    nada que lo indique no lo pulsa nadie. Con uno solo se queda como estaba: un enlace.
+  */
+  /*
+    El selector de feed, **en el flujo y a la vista**, no en un desplegable.
+
+    Primero fue un desplegable colgando del "vía …", y tenía los dos fallos a la vez: en el
+    cuerpo del modal —que recorta lo que se sale— el panel salía cortado, y hasta abrirlo nada
+    decía que hubiera otra agenda. Lo que tiene que verse sin pulsar es justo eso: que hay dos
+    fuentes con sus eventos y cuál se está leyendo. Aquí ya no hay nada que recortar.
+
+    El texto habla de **fuentes**, no de lo que la comunidad publica: un feed puede mantenerlo
+    un directorio por iniciativa propia (eventos.wiki recopila), así que decir "esta comunidad
+    publica dos agendas" le atribuye algo que a lo mejor no ha hecho.
+  */
+  const feedPicker = hasSeveralFeeds ? (
+    <div className="community-modal-ote-feeds">
+      <span className="community-modal-ote-feeds-label">
+        {t("communityModal.oteEvents.feedPickerLabel", { count: loadedFeeds.length })}
+      </span>
+      <div className="community-modal-ote-feeds-list" role="group"
+        aria-label={t("communityModal.oteEvents.feedPickerLabel", { count: loadedFeeds.length })}>
+        {loadedFeeds.map(({ url, label, count, isActive }) => (
+          <button key={url} type="button" aria-pressed={isActive}
+            className={`community-modal-ote-feed${isActive ? " is-active" : ""}`}
+            onClick={() => { setPickedFeed(url); setActiveIndex(0); }}>
+            <i className={isActive ? "fas fa-circle-check" : "fas fa-calendar-days"} aria-hidden="true"></i>
+            <span className="community-modal-ote-feed-name">{label}</span>
+            {/* Cuántos eventos trae: es lo que dice si merece la pena cambiar, y es el dato
+                que faltaba cuando el feed que se enseñaba estaba vacío. */}
+            <span className="community-modal-ote-feed-count">
+              {t("communityModal.oteEvents.sourceEventCount", { count })}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  ) : null;
+
   const sourceMeta = event && attribution.label ? (
     <>
       <a href={attribution.url ?? feedUrl} target="_blank" rel="noopener noreferrer">
@@ -146,7 +252,13 @@ export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, age
     <ModalSection className="community-modal-ote" title={title} meta={nextDate}
       icon="fas fa-calendar-days" headRef={summaryRef}>
         {status === "loading" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.loading")}</p>}
-        {status === "error" && <p className="community-modal-ote-note">{t("communityModal.oteEvents.error")}</p>}
+        {/*
+          El selector va también aquí: al cambiar al feed vacío desaparecía con el evento, y
+          entonces no había forma de volver al que sí traía algo.
+        */}
+        {status === "error" && (
+          <p className="community-modal-ote-note">{t("communityModal.oteEvents.error")}</p>
+        )}
         {status === "ready" && !event && (
           <p className="community-modal-ote-note">
             {attribution.label ? (
@@ -285,6 +397,13 @@ export function OteEvents({ feedUrl, communityName, summaryRef, agendaLinks, age
             </>
           )}
         </div>}
+
+        {/*
+          Entre el evento y la agenda: después de lo que se está leyendo, y antes de dónde
+          seguirla. Se pinta en los tres estados —con evento, vacío y error— porque es justo
+          cuando el feed que manda no trae nada cuando hay que poder saltar al otro.
+        */}
+        {feedPicker}
 
         {/*
           Repartido por ámbito. Lo que es del evento vive **en su tarjeta**: la procedencia

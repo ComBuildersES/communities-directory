@@ -19,6 +19,7 @@ import { OPEN_TO_OPTIONS } from "./communityOpenTo.js";
 import { COMMUNITY_TYPE_OPTIONS, URL_PLATFORM_OPTIONS } from "./communitySubmission";
 import { DESCRIPTION_I18N_KEY, normalizeDescriptionTranslations } from "./localizedText.js";
 import { isLocationPlaceholder, normalizeLocationKey } from "./communityLocations.js";
+import { COLLABORATE_PURPOSES } from "./communityUrls.js";
 
 export const SCHEMA_URL = "https://directory.communitybuilders.dev/data/schema.json";
 export const TAGS_URL = "https://directory.communitybuilders.dev/data/tags.json";
@@ -108,6 +109,66 @@ function cleanString(value) {
 }
 
 /**
+ * Canales que propone la IA.
+ *
+ * Acepta **las dos formas**, y esa es la razón de existir de esta función: `schema.json` dice
+ * desde #478 que `urls` es una **lista** de `{ url, kind?, label? }`, así que un modelo que lee
+ * el esquema —que es justo lo que el prompt le pide— devuelve una lista. El parser solo
+ * aceptaba el objeto por clave del formato antiguo, de modo que la respuesta correcta se caía
+ * entera y en silencio: la ficha llegaba al formulario sin ni un canal. El objeto se sigue
+ * leyendo porque es lo que devuelve un modelo trabajando contra un esquema cacheado.
+ *
+ * Lo que llega del portapapeles no se cree: se descartan las entradas sin URL, los `kind` que
+ * no están en el catálogo (avisando, no rompiendo) y las URLs repetidas. El `label` sí pasa
+ * tal cual, porque es el único sitio donde cabe distinguir dos canales del mismo `kind` (dos
+ * páginas de "cómo participar", una para colaborar y otra para patrocinio).
+ */
+export function parseAssistUrls(value, warnings = []) {
+  if (!value || typeof value !== "object") return [];
+
+  const raw = Array.isArray(value)
+    ? value.map((entry) => (typeof entry === "string"
+      ? { url: entry }
+      : {
+        url: cleanString(entry?.url),
+        kind: cleanString(entry?.kind),
+        label: cleanString(entry?.label),
+        purpose: cleanString(entry?.purpose),
+      }))
+    : Object.entries(value).map(([kind, url]) => ({ url: cleanString(url), kind: cleanString(kind) }));
+
+  const entries = [];
+  const seen = new Set();
+  const droppedKinds = [];
+
+  for (const item of raw) {
+    const url = cleanString(item.url);
+    if (!url) continue;
+
+    const key = url.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+
+    const entry = { url };
+    if (item.kind) {
+      if (URL_KEYS.has(item.kind)) entry.kind = item.kind;
+      else droppedKinds.push(item.kind);
+    }
+    if (item.label) entry.label = item.label;
+    // `purpose` se descarta en silencio si no es una de las puertas: `toUrlEntries` lo haría
+    // igual, y un aviso por cada id inventado enterraría los que sí hay que mirar.
+    if (COLLABORATE_PURPOSES.includes(item.purpose)) entry.purpose = item.purpose;
+    entries.push(entry);
+  }
+
+  if (droppedKinds.length > 0) {
+    warnings.push(`unknown:urls:${[...new Set(droppedKinds)].join(", ")}`);
+  }
+
+  return entries;
+}
+
+/**
  * Los modelos devuelven el JSON envuelto de mil formas: en una valla ```json, con una
  * frase delante, o ambas. Quedarse con el primer objeto de nivel superior cubre todas.
  */
@@ -193,25 +254,8 @@ export function parseAssistedCommunityJson(raw, { knownTagIds = [], knownAudienc
     if (kept.length > 0) community[field] = kept;
   });
 
-  if (parsed.urls && typeof parsed.urls === "object" && !Array.isArray(parsed.urls)) {
-    const urls = {};
-    const droppedKeys = [];
-
-    Object.entries(parsed.urls).forEach(([key, value]) => {
-      const url = cleanString(value);
-      if (!url) return;
-      if (URL_KEYS.has(key)) {
-        urls[key] = url;
-      } else {
-        droppedKeys.push(key);
-      }
-    });
-
-    if (droppedKeys.length > 0) {
-      warnings.push(`unknown:urls:${[...new Set(droppedKeys)].join(", ")}`);
-    }
-    if (Object.keys(urls).length > 0) community.urls = urls;
-  }
+  const urls = parseAssistUrls(parsed.urls, warnings);
+  if (urls.length > 0) community.urls = urls;
 
   // Traducciones de la descripción (`{ idioma: texto }`). Se filtran a los idiomas del
   // catálogo igual que `langs`: un modelo que devuelve "english" o "castellano" como clave
@@ -309,10 +353,10 @@ Rules that matter:
 - "openTo" is an array of these ids: volunteers, collaborations, co-organisers, speakers, sponsors, venues, mentors. Include only explicitly documented openness to these contributions; it does not mean urgent recruitment. Omit it without evidence; an empty or absent field means unknown, not refusal.
 - "locations" is an array of the cities where the community meets in person on a regular basis, main one first, one city per entry (e.g. ["Barcelona", "Madrid"]). Names only, no coordinates. Use [] for an online-only community. "geographicScope" is the territory served. They are different.
 - "shortDescription": one or two sentences in the community own language. "shortDescriptionI18n" holds that SAME text translated, keyed by language code: always "en", plus "es" when the canonical text is not Spanish.
-- "urls" only takes the platform keys listed in the schema. Meetup, Eventbrite and Luma have their own keys ("meetup", "eventbrite", "luma"); "eventsUrl" is for any other events platform.
-- "collaborate" is a page on how to take part (get involved, volunteer, sponsor, host) -- not the plain homepage, which is "web". "cfp" is where talk proposals are sent, and only if it holds between editions: a single-edition call ("CFP 2026") belongs to the event, not here.
+- "urls" is a **list**, one object per channel: { "url", "kind", "label" }. "kind" is one of the values the schema lists, and may repeat when "label" tells them apart. Meetup, Eventbrite and Luma have their own kinds; "eventsUrl" is for any other events platform.
+- "collaborate" is a page on how to take part (get involved, volunteer, sponsor, host) -- not the plain homepage, which is "web". If there is more than one, give each its own entry with its "purpose" ("sponsors", "volunteers"…). "cfp" is where talk proposals are sent, and only if it holds between editions: a single-edition call ("CFP 2026") belongs to the event, not here.
 - Set "matchesAllTags" (or "matchesAllAudience") to true only for a genuinely generalist community, and leave its array empty in that case.
-- Fill "urls" with the channels you found, each under its own key.
+- Fill "urls" with every channel you found, including the ones I gave you.
 - Leave out any field you cannot establish. Do not guess, and do not invent contact emails or URLs.
 - If something is ambiguous, say so **after** the JSON, not inside it.
 
@@ -337,10 +381,10 @@ Reglas que importan:
 - "openTo" es un array de estos IDs: volunteers, collaborations, co-organisers, speakers, sponsors, venues, mentors. Incluye solo disponibilidad explícitamente documentada para esas aportaciones; no significa búsqueda urgente. Omítelo si no hay evidencia: vacío o ausente significa sin información, no rechazo.
 - "locations" es un array con las ciudades donde la comunidad se reúne en persona de forma habitual, la principal primero y una ciudad por elemento (p. ej. ["Barcelona", "Madrid"]). Solo nombres, sin coordenadas. Usa [] si es solo online. "geographicScope" es el territorio al que da servicio. No son lo mismo.
 - "shortDescription": una o dos frases en el idioma de la comunidad. En "shortDescriptionI18n" va ese MISMO texto traducido, por código de idioma: siempre "en", y "es" si el canónico no está en castellano.
-- "urls" solo admite las claves de plataforma del esquema. Meetup, Eventbrite y Luma tienen clave propia ("meetup", "eventbrite", "luma"); "eventsUrl" es para cualquier otra plataforma de eventos.
-- "collaborate" es la página de cómo participar (colabora, voluntariado, patrocinio, cesión de espacio), no la web a secas, que es "web". "cfp" es dónde se envían propuestas de charla, y solo si vale entre ediciones: el CFP de una edición ("CFP 2026") es del evento, no va aquí.
+- "urls" es una **lista**, un objeto por canal: { "url", "kind", "label" }. El "kind" es uno de los del esquema, y puede repetirse si "label" los distingue. Meetup, Eventbrite y Luma tienen kind propio; "eventsUrl" es para cualquier otra plataforma de eventos.
+- "collaborate" es la página de cómo participar (colabora, voluntariado, patrocinio, cesión de espacio), no la web a secas, que es "web". Si hay varias, una entrada por cada una con su "purpose" ("sponsors", "volunteers"…). "cfp" es dónde se envían propuestas de charla, y solo si vale entre ediciones: el CFP de una edición ("CFP 2026") es del evento, no va aquí.
 - Pon "matchesAllTags" (o "matchesAllAudience") a true solo si la comunidad es realmente generalista, y en ese caso deja su array vacío.
-- Rellena "urls" con los canales que hayas encontrado, cada uno en su clave.
+- Rellena "urls" con todos los canales que hayas encontrado, incluidos los que te he dado.
 - Omite cualquier campo que no puedas establecer. No adivines, y no te inventes correos ni URLs.
 - Si algo es ambiguo, dímelo **después** del JSON, no dentro.
 

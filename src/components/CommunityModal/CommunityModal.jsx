@@ -13,7 +13,9 @@ import { findMergeTarget, isMergedCommunity } from "../../lib/mergedCommunities.
 import { findOrganizers } from "../../lib/organizedCommunities.js";
 import {
   FALLBACK_GROUP,
+  COLLABORATE_PURPOSE_LABEL_KEY,
   flattenUrlGroups,
+  getOteFeedUrls,
   groupUrlEntries,
   resolveEventsChannelsLabelKey,
   toLegacyUrlMap,
@@ -356,8 +358,9 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
     broadScopes: BROAD_SCOPES,
   });
   // URLs a mostrar: las entradas de `urls`, y communityUrl como fallback si no hay ninguna web.
-  // `urlsByKind` existe solo para las preguntas de clave única ("¿tiene feed OTE?"); lo que
-  // se pinta son las entradas, porque puede haber dos del mismo kind con etiquetas distintas.
+  // Lo que se pinta son las entradas, porque puede haber dos del mismo kind con etiquetas
+  // distintas. Ni siquiera "¿tiene feed OTE?" se responde ya con el mapa por clave: también
+  // de ésos puede haber varios (`getOteFeedUrls`).
   const urlGroups = groupUrlEntries(rawUrls, t);
 
   // El grupo de canales de eventos, para pintarlo dentro de la sección de eventos. `null`
@@ -368,7 +371,11 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
     const meaningful = group.entries.filter((entry) => entry.kind !== "ote");
     return meaningful.length > 0 ? { ...group, entries: meaningful } : null;
   })();
-  const urlsByKind = toLegacyUrlMap(rawUrls);
+  // Todos los feeds declarados, no sólo el primero: cuál se enseña lo decide el contenido al
+  // abrir la ficha (`selectActiveFeedIndex`). `toLegacyUrlMap` se queda con el primero, y con
+  // él DevBcn enseñaba la agenda vacía de eventos.wiki teniendo al lado la de su edición.
+  const oteFeedUrls = getOteFeedUrls(rawUrls);
+  const hasOteFeed = oteFeedUrls.length > 0;
   const urlEntries = urlGroups.flatMap((group) => group.entries);
   const hasCommunityUrlInUrls = urlEntries.some((entry) => entry.url === communityUrl);
   const showFallbackUrl = communityUrl && !hasCommunityUrlInUrls;
@@ -382,7 +389,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
     ? getCommunityReviewExpiryDate(lastReviewed)
     : null;
   const contactGroups = withEmptyUrlGroups(urlGroups)
-    .filter(({ group }) => !(urlsByKind.ote && group === "events"))
+    .filter(({ group }) => !(hasOteFeed && group === "events"))
     .map((group) => ({
       ...group,
       entries: group.entries.filter(({ url }) => !openToChannelLinks.some((channel) => channel.url === url)),
@@ -435,7 +442,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
     + (communityType === "umbrella-org" ? childCount : 0);
   const hasRelations = organizers.length > 0 || organizes.length > 0 || mergedFrom.length > 0
     || Boolean(parentCommunity) || (communityType === "umbrella-org" && childCount > 0);
-  const showOrganizerChannels = contactGroups.length === 0 && !contactInfo && !urlsByKind.ote && organizers.length > 0;
+  const showOrganizerChannels = contactGroups.length === 0 && !contactInfo && !hasOteFeed && organizers.length > 0;
 
   return (
     <dialog ref={dialogRef} className="community-modal-overlay" aria-labelledby={titleId}
@@ -692,7 +699,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                   dentro de la de canales — en una rejilla de columnas iguales, un margen en
                   una celda rompe justo la alineación que la rejilla viene a dar.
                 */}
-                {(contactInfo || mapLocations.length > 0 || urlsByKind.ote) && (
+                {(contactInfo || mapLocations.length > 0 || hasOteFeed) && (
                 <div className="community-modal-url-groups community-modal-url-groups--actions">
                   {contactInfo && (
                     <a href={`mailto:${contactInfo}`} className="community-modal-url-chip community-modal-url-chip--action" title={contactInfo}>
@@ -727,7 +734,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                       </ul>
                     </details>
                   )}
-                  {urlsByKind.ote && (
+                  {hasOteFeed && (
                     <button type="button" className="community-modal-url-chip community-modal-url-chip--action" onClick={() => {
                       const head = eventsRef.current;
                       if (!head) return;
@@ -801,8 +808,9 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                 </div>
                 {/*
                   Lo accionable para quien está leyendo esta ficha: el canal por donde se
-                  solicita. Son como mucho dos, no uno por badge — los cinco "quiero sumarme"
-                  comparten `collaborate`.
+                  solicita. No es uno por badge —los cinco "quiero sumarme" comparten
+                  `collaborate`—, pero sí uno por destino: una ficha puede publicar una página
+                  para colaborar y otra para patrocinio, y cada una se lee por su etiqueta.
                 */}
                 {openToChannelLinks.length > 0 && (
                   <div className="community-modal-about-row">
@@ -817,12 +825,18 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                         manos en ángulo, que no lo reconoce nadie.
                       */}
                       <div className="community-modal-open-to-links">
-                        {openToChannelLinks.map(({ kind, url }) => (
-                          <a key={kind} href={url} target="_blank" rel="noopener noreferrer"
+                        {openToChannelLinks.map(({ kind, url, label, purpose }) => (
+                          <a key={url} href={url} target="_blank" rel="noopener noreferrer"
                             className="community-modal-url-chip">
                             <i className={kind === "cfp" ? "fas fa-bullhorn" : "fas fa-circle-info"}
                               aria-hidden="true"></i>
-                            <span>{t(`openTo.channelLink.${kind}`)}</span>
+                            {/* Lo que nombra la puerta: el nombre propio si lo hay, y si no
+                                el id de `purpose`, que se traduce. */}
+                            <span>
+                              {label
+                                ?? (purpose && t(COLLABORATE_PURPOSE_LABEL_KEY(purpose)))
+                                ?? t(`openTo.channelLink.${kind}`)}
+                            </span>
                             <i className="fas fa-arrow-up-right-from-square community-modal-url-chip-external"
                               aria-hidden="true"></i>
                           </a>
@@ -854,8 +868,8 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
             eco de esta sección, y en 56 de las 95 fichas con feed ese grupo era sólo el
             propio feed, justo bajo la línea que ya lo nombra.
           */}
-          {urlsByKind.ote && (
-            <OteEvents key={community.id ?? name} feedUrl={urlsByKind.ote} communityName={name} summaryRef={eventsRef}
+          {hasOteFeed && (
+            <OteEvents key={community.id ?? name} feedUrls={oteFeedUrls} communityName={name} summaryRef={eventsRef}
               agendaLinks={eventsUrlGroup ? renderUrlChips([eventsUrlGroup]) : null}
               agendaLabelKey={eventsUrlGroup ? resolveEventsChannelsLabelKey(eventsUrlGroup.entries) : null} />
           )}

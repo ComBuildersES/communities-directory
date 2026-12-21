@@ -88,7 +88,47 @@ describe('parseAssistedCommunityJson', () => {
     expect(warnings).toContain('unknown:tags:pitón');
   });
 
-  it('descarta las claves de urls que no existen', () => {
+  /**
+   * El bug que motivó esto: `schema.json` dice desde #478 que `urls` es una **lista**, el
+   * prompt le pide al modelo que se ciña al esquema, y el parser solo aceptaba el objeto por
+   * clave. O sea, la respuesta correcta se caía entera y en silencio: la ficha llegaba al
+   * formulario sin ni un canal.
+   */
+  it('acepta la lista de canales del esquema', () => {
+    const { community, warnings } = parseAssistedCommunityJson(
+      JSON.stringify({
+        name: 'A',
+        urls: [
+          { url: 'https://a.dev', kind: 'web' },
+          { url: 'https://x.com/a' },
+          { url: 'https://a.dev/partners', kind: 'collaborate', label: 'Colaborar' },
+          { url: 'https://a.dev/sponsors', kind: 'collaborate', label: 'Patrocinio' },
+        ],
+      }),
+      CATALOGUES
+    );
+
+    expect(community.urls).toEqual([
+      { url: 'https://a.dev', kind: 'web' },
+      { url: 'https://x.com/a' },
+      { url: 'https://a.dev/partners', kind: 'collaborate', label: 'Colaborar' },
+      { url: 'https://a.dev/sponsors', kind: 'collaborate', label: 'Patrocinio' },
+    ]);
+    expect(warnings.some((w) => w.startsWith('unknown:urls'))).toBe(false);
+  });
+
+  it('no repite la misma URL aunque el modelo la devuelva dos veces', () => {
+    const { community } = parseAssistedCommunityJson(
+      JSON.stringify({ name: 'A', urls: [{ url: 'https://a.dev' }, { url: 'https://a.dev' }] }),
+      CATALOGUES
+    );
+
+    expect(community.urls).toEqual([{ url: 'https://a.dev' }]);
+  });
+
+  // El objeto del formato antiguo se sigue leyendo: es lo que devuelve un modelo trabajando
+  // contra un esquema cacheado.
+  it('descarta los kinds que no existen, y conserva la URL', () => {
     const { community, warnings } = parseAssistedCommunityJson(
       JSON.stringify({
         name: 'A',
@@ -97,7 +137,10 @@ describe('parseAssistedCommunityJson', () => {
       CATALOGUES
     );
 
-    expect(community.urls).toEqual({ web: 'https://a.dev' });
+    expect(community.urls).toEqual([
+      { url: 'https://a.dev', kind: 'web' },
+      { url: 'https://a.dev/x' },
+    ]);
     expect(warnings).toContain('unknown:urls:inventada');
   });
 
@@ -116,11 +159,11 @@ describe('parseAssistedCommunityJson', () => {
       CATALOGUES
     );
 
-    expect(community.urls).toEqual({
-      meetup: 'https://meetup.com/a',
-      luma: 'https://lu.ma/a',
-      eventbrite: 'https://eventbrite.es/e/1',
-    });
+    expect(community.urls).toEqual([
+      { url: 'https://meetup.com/a', kind: 'meetup' },
+      { url: 'https://lu.ma/a', kind: 'luma' },
+      { url: 'https://eventbrite.es/e/1', kind: 'eventbrite' },
+    ]);
     expect(warnings.some((w) => w.startsWith('unknown:urls'))).toBe(false);
   });
 
@@ -168,11 +211,11 @@ describe('buildAssistPrompt', () => {
     expect(prompt).toContain('https://a.dev');
     // El prompt viaja en una query string (`claude.ai/new?q=`), así que el tope es un
     // guardarraíl contra el truncado, no un límite del navegador. Subió de 3000 al añadir
-    // la traducción de la descripción (`shortDescriptionI18n`), y de 3200 al añadir los
-    // canales `collaborate` y `cfp`. Cada regla nueva compite con las que ya están: la
-    // tercera que se escribió sobre estos dos canales (qué los distingue de `openTo`) se
-    // cayó por eso, no por ser falsa.
-    expect(prompt.length).toBeLessThan(3500);
+    // la traducción de la descripción (`shortDescriptionI18n`), de 3200 al añadir los
+    // canales `collaborate` y `cfp`, y de 3500 al decir que `urls` es una lista de pares.
+    // Cada regla nueva compite con las que ya están: la tercera que se escribió sobre estos
+    // dos canales (qué los distingue de `openTo`) se cayó por eso, no por ser falsa.
+    expect(prompt.length).toBeLessThan(3700);
   });
 
   it('avisa de las dos trampas del modelo de datos', () => {

@@ -71,11 +71,13 @@
     },
     {
       "url": "https://genaisummit.eu/partners/",
-      "kind": "collaborate"
+      "kind": "collaborate",
+      "purpose": "collaborations"
     },
     {
       "url": "https://genaisummit.eu/sponsorships/",
-      "kind": "collaborate"
+      "kind": "collaborate",
+      "purpose": "sponsors"
     },
     {
       "url": "https://confs.rauljimenez.info/conf/genai-summit.json",

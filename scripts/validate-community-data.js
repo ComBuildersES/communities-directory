@@ -4,7 +4,7 @@ import process from "node:process";
 import { COMMUNITY_LANGUAGE_SET } from "../src/lib/communityLanguages.js";
 import { MERGED_STATUS, validateMergedReferences } from "../src/lib/mergedCommunities.js";
 import { validateOrganizedByReferences } from "../src/lib/organizedCommunities.js";
-import { URL_KINDS, URL_KIND_BY_KEY } from "../src/lib/communityUrls.js";
+import { COLLABORATE_PURPOSES, URL_KINDS, URL_KIND_BY_KEY, inferKindFromUrl } from "../src/lib/communityUrls.js";
 import { COMMUNITY_TYPE_OPTIONS } from "../src/lib/communitySubmission.js";
 import { DESCRIPTION_I18N_KEY } from "../src/lib/localizedText.js";
 import {
@@ -752,6 +752,24 @@ function validateUrlsContainer(community, label, issues) {
       pushIssue(issues.errors, "error", `${label}: ${at}.label debe ser un texto no vacío.`);
     }
 
+    // `purpose` dice de qué puerta de `openTo` es este enlace, y solo existe en
+    // `collaborate`: en cualquier otro kind no significa nada y nadie lo pintaría.
+    if ("purpose" in entry) {
+      if (!COLLABORATE_PURPOSES.includes(entry.purpose)) {
+        pushIssue(
+          issues.errors,
+          "error",
+          `${label}: ${at}.purpose no soportado: "${entry.purpose}". Admitidos: ${COLLABORATE_PURPOSES.join(", ")}.`,
+        );
+      } else if ((entry.kind ?? inferKindFromUrl(entry.url ?? "")) !== "collaborate") {
+        pushIssue(
+          issues.errors,
+          "error",
+          `${label}: ${at}.purpose solo se admite en entradas de kind "collaborate".`,
+        );
+      }
+    }
+
     // La misma URL dos veces no es un canal más: es la que se queda sin actualizar cuando
     // alguien cambia una de las dos.
     const normalized = typeof entry.url === "string" ? entry.url.trim().toLowerCase() : null;
@@ -765,19 +783,24 @@ function validateUrlsContainer(community, label, issues) {
 
   // Dos entradas del mismo `kind` son el caso que motivó el cambio (el Meetup de un GDG y su
   // DevFest), pero solo se distinguen si al menos una lleva etiqueta propia.
+  //
+  // `ote` queda fuera: ese canal **no se pinta** como enlace en la ficha —lo lee la sección de
+  // eventos, que elige por contenido cuál enseña (`selectActiveFeedIndex`)—, así que dos feeds
+  // no se "leen igual" en ninguna parte. Es el caso de DevBcn: la agenda de su organización y
+  // el feed de su edición de 2027.
   const byKind = new Map();
   for (const entry of urls) {
-    if (!isPlainObject(entry) || !URL_KIND_BY_KEY[entry.kind]) continue;
+    if (!isPlainObject(entry) || !URL_KIND_BY_KEY[entry.kind] || entry.kind === "ote") continue;
     const list = byKind.get(entry.kind) ?? [];
     list.push(entry);
     byKind.set(entry.kind, list);
   }
   for (const [kind, list] of byKind) {
-    if (list.length > 1 && list.every((entry) => !isNonEmptyString(entry.label))) {
+    if (list.length > 1 && list.every((entry) => !isNonEmptyString(entry.label) && !entry.purpose)) {
       pushIssue(
         issues.warnings,
         "warning",
-        `${label}: urls tiene ${list.length} entradas de kind "${kind}" y ninguna con label propia: en la ficha se leerán todas igual.`,
+        `${label}: urls tiene ${list.length} entradas de kind "${kind}" y ninguna con label ni purpose: en la ficha se leerán todas igual.`,
       );
     }
   }

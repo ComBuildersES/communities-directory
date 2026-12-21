@@ -361,6 +361,26 @@
   padding-left: 1.25rem;
 }
 
+/* El atajo de autoría del aviso de duplicados: se lee como enlace, no como botón, porque va
+   dentro de una frase (ver `DuplicateWarning`). */
+.contribution-inline-action {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-left: 0.4rem;
+  font: inherit;
+  color: #2f6fb3;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.contribution-inline-note {
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+  color: #3a7a45;
+}
+
 .contribution-inline-warning {
   margin-top: 0.45rem;
   padding: 0.7rem 0.8rem;
@@ -1073,6 +1093,41 @@
   margin-right: 0.15rem;
 }
 
+/* Un campo por feed, con el prismático que lo abre en el lector de OTE pegado a su fila:
+   con varios, un enlace suelto al pie no diría de cuál habla. */
+.contribution-ote-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.contribution-ote-feed-row + .contribution-ote-feed-row {
+  margin-top: 0.4rem;
+}
+
+.contribution-ote-feed-row .input {
+  flex: 1 1 auto;
+}
+
+.contribution-ote-feed-check {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #2f6fb3;
+}
+
+.contribution-ote-add-feed {
+  margin-top: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .contribution-ote-field-help {
   margin-top: 0.4rem;
 }
@@ -1407,9 +1462,10 @@
   color: #4a4a4a;
 }
 
+/* URL primero, luego "¿qué es?", y el icono al final: ver el comentario de `UrlRow`. */
 .contribution-url-row {
   display: grid;
-  grid-template-columns: auto minmax(9rem, 14rem) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem) auto auto;
   align-items: center;
   gap: 0.5rem;
 }
@@ -1442,10 +1498,10 @@
 /* En móvil la fila se apila: con cuatro columnas el input de URL se queda sin ancho. */
 @media (max-width: 768px) {
   .contribution-url-row {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "icon kind"
       "url  url"
+      "kind icon"
       "actions actions";
   }
 
@@ -1696,6 +1752,12 @@
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Con dos salidas (añadir el enlace / publicarla en la agenda) hacen falta separarlas: en una
+   sola línea de texto se leían como un único enlace partido. */
+.open-to-channel-prompt-action + .open-to-channel-prompt-action {
+  margin-left: 0.75rem;
 }
 
 .open-to-channel-prompt-optional {

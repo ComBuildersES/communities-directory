@@ -8,6 +8,7 @@ import {
   resolveCfpCoverage,
   resolveCfpState,
   resolveEventDateNoteKey,
+  selectActiveFeedIndex,
   selectEventsToShow,
   selectCarouselEvents,
 } from "../src/components/CommunityModal/oteEvents.js";
@@ -261,5 +262,45 @@ describe("resolveCfpCoverage", () => {
     };
 
     expect(resolveCfpState(evento, { now }).covers).toEqual([{ key: "travel", covered: true }]);
+  });
+});
+
+describe('selectActiveFeedIndex', () => {
+  const now = new Date('2026-12-21T00:00:00Z');
+  const ready = (events) => ({ status: 'ready', feed: { events } });
+  const upcoming = [{ name: 'DevBcn 2027', startDate: '2027-07-06' }];
+  const past = [{ name: 'DevBcn 2026', startDate: '2026-07-07' }];
+
+  it('sin feeds no hay nada que enseñar', () => {
+    expect(selectActiveFeedIndex([], { now })).toBeNull();
+    expect(selectActiveFeedIndex([{ status: 'error', feed: null }], { now })).toBeNull();
+  });
+
+  /**
+   * El caso de DevBcn: eventos.wiki se regenera a diario —así que es el más "fresco" por
+   * `updatedAt`— y viene vacío, mientras el feed de la edición de 2027 anuncia el evento.
+   * Por eso el criterio es el contenido y no la fecha.
+   */
+  it('gana el que trae eventos por venir, aunque no sea el primero', () => {
+    expect(selectActiveFeedIndex([ready([]), ready(upcoming)], { now })).toBe(1);
+  });
+
+  it('entre dos con eventos próximos gana el primero declarado', () => {
+    expect(selectActiveFeedIndex([ready(upcoming), ready(upcoming)], { now })).toBe(0);
+  });
+
+  // La sección cae al último celebrado cuando no quedan futuros, así que un feed con pasado
+  // dice más que uno vacío.
+  it('sin nada por venir, el que al menos tenga algo celebrado', () => {
+    expect(selectActiveFeedIndex([ready([]), ready(past)], { now })).toBe(1);
+  });
+
+  it('si ninguno trae nada, el primero que cargó: la atribución sigue existiendo', () => {
+    expect(selectActiveFeedIndex([{ status: 'error', feed: null }, ready([])], { now })).toBe(1);
+  });
+
+  // Un feed caído no puede llevarse por delante al que sí responde.
+  it('ignora los que no cargaron', () => {
+    expect(selectActiveFeedIndex([{ status: 'error', feed: null }, ready(upcoming)], { now })).toBe(1);
   });
 });

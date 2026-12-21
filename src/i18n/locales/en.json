@@ -386,7 +386,17 @@
       "eventbrite": "Eventbrite",
       "luma": "Luma",
       "cfp": "Propose a talk",
-      "collaborate": "How to take part"
+      "collaborate": "How to take part",
+      "gitlab": "GitLab",
+      "matrix": "Matrix",
+      "collaborateVariant": {
+        "volunteers": "Volunteering",
+        "sponsors": "Sponsorship",
+        "co-organisers": "Co-organising",
+        "mentors": "Mentoring",
+        "venues": "Offering a venue",
+        "collaborations": "Collaborating with other communities"
+      }
     },
     "urlGroup": {
       "community": "Community",
@@ -445,7 +455,10 @@
       },
       "addEvent": "Add this event",
       "followAgenda": "Subscribe",
-      "subscribeRss": "RSS"
+      "subscribeRss": "RSS",
+      "sourceEventCount_one": "{{count}} event",
+      "sourceEventCount_other": "{{count}} events",
+      "feedPickerLabel": "This community's events in {{count}} sources:"
     },
     "pendingReviewTitle": "Community pending review",
     "pendingReviewBody": "This community's tagging — topics, links, status — was filled in by a semi-automated pass and no person has checked it yet. It may be incomplete or out of date.",
@@ -594,7 +607,10 @@
         "linkTools": "Tools in the OTE ecosystem",
         "linkSkills": "Agent skills (ote-tools)",
         "linkEditor": "OTE editor",
-        "linkTemplate": "ote-template"
+        "linkTemplate": "ote-template",
+        "fieldLabelNumbered": "Feed {{number}} URL",
+        "addFeed": "Add another feed",
+        "multipleHint": "If you publish more than one (your organisation agenda and a specific edition, say), add them all: the record shows whichever has events and lets people switch to the others. The binoculars open each feed in the OTE reader so you can check it reads correctly."
       },
       "row": {
         "add": "Add channel",
@@ -614,7 +630,8 @@
         "ote": "Open events feed (Open Tech Events)",
         "mailingList": "Mailing list or Google group",
         "cfp": "Where talk proposals are submitted. Only if it holds between editions: a single edition call for papers belongs in the events feed, with its deadline.",
-        "collaborate": "The page explaining how to join in (volunteering, co-organising, mentoring, venues, sponsorship). Not your website."
+        "collaborate": "The page explaining how to join in (volunteering, co-organising, mentoring, venues, sponsorship). Not your website. If you publish one page per door, pick the specific option below instead of this one.",
+        "matrix": "A Matrix room (matrix.to, Element…)"
       }
     },
     "urlHelp": {
@@ -846,7 +863,9 @@
     "duplicate": {
       "warning": "I found communities with a matching name or URL. Check if it's worth editing an existing one before continuing:",
       "byNameWarning": "At least one community with this name or an equivalent one already exists:",
-      "byUrlWarning": "At least one community with one of these URLs already exists:"
+      "byUrlWarning": "At least one community with one of these URLs already exists:",
+      "organizerAction": "This community organises it",
+      "organizerLinked": "Added as an organiser"
     },
     "form": {
       "baseDataTitle": "Base data",
@@ -1428,7 +1447,9 @@
       "cfpWithFeed": "You ticked \"{{options}}\". If you open a call per edition, your events feed already publishes that with its deadline. This link is only for a permanent door: a form or a Sessionize that stays up between events.",
       "collaborate": "You ticked \"{{options}}\". If you have a page explaining how to join in, add it: whoever wants to help then does not have to write just to ask where.",
       "action": "Add that link",
-      "optional": "Optional: if it is handled over the chat group or by email, leave it blank."
+      "optional": "Optional: if it is handled over the chat group or by email, leave it blank.",
+      "cfpConference": "You ticked \"{{options}}\". At a conference the call usually opens per edition, and that one belongs in your events feed with its deadline. This link is only for a permanent door: a form or a Sessionize that stays up between editions.",
+      "feedAction": "Publish it in your events feed"
     },
     "contactGap": "They declare this, but do not publish how to reach them about it. Ask through their channels.",
     "channelLink": {

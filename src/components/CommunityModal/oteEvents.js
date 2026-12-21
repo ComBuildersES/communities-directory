@@ -137,6 +137,40 @@ export function selectCarouselEvents(events, { now = new Date() } = {}) {
   return { events: past, upcoming: false };
 }
 
+/**
+ * Cuál de los feeds de la ficha es el que se enseña.
+ *
+ * Una comunidad puede publicar más de un feed OTE, y no porque alguien se haya equivocado:
+ * DevBcn tiene la agenda de su organización en eventos.wiki —que se regenera a diario y
+ * **viene vacía**— y, aparte, el feed de la edición de 2027 con su CFP abierto. Quedarse con
+ * el primero dejaba la sección diciendo "no hay eventos" mientras el otro feed anunciaba uno.
+ *
+ * El criterio es **el contenido, no la fecha**: `updatedAt` diría que el vacío es el más
+ * fresco (se regenera todos los días sin traer nada), así que gana el primero que tenga algo
+ * **por venir**. Si ninguno lo tiene, el primero con algo celebrado —la sección cae al último
+ * evento cuando no quedan futuros—, y si ninguno trae nada, el primero que haya cargado, para
+ * que la atribución y los enlaces sigan existiendo.
+ *
+ * Devuelve el índice dentro de la lista, o `null` si no cargó ninguno. Es una función pura
+ * porque el fallo que importa no da error: da una agenda vacía con la buena al lado.
+ */
+export function selectActiveFeedIndex(results = [], { now = new Date() } = {}) {
+  const ready = results.map((result, index) => ({ index, result }))
+    .filter(({ result }) => result?.status === "ready");
+
+  if (ready.length === 0) return null;
+
+  const withUpcoming = ready.find(({ result }) =>
+    selectEventsToShow(result.feed?.events, { now, limit: 1 }).upcoming.length > 0);
+  if (withUpcoming) return withUpcoming.index;
+
+  const withPast = ready.find(({ result }) =>
+    selectEventsToShow(result.feed?.events, { now, limit: 1 }).past);
+  if (withPast) return withPast.index;
+
+  return ready[0].index;
+}
+
 const OTE_READER_URL = "https://reader.opentechevents.org/";
 
 /**

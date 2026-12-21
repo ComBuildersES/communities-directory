@@ -580,6 +580,13 @@ lógica en `src/lib/organizedCommunities.js`.
   organizadora.
 - La IA del formulario **no rellena este campo** (ni `parentId`, ni `mergedIntoId`): un id solo
   significa algo dentro de este dataset, así que un modelo que lo rellena está adivinando.
+- **El aviso de duplicados ofrece el atajo para enlazarlo**, en los dos (nombre y URL). Un
+  parecido muchas veces no es un duplicado sino autoría: "Gen AI Summit EU" salta contra
+  "Gen AI Community" porque la organizadora comparte dominio con el encuentro. Sin el atajo, lo
+  único que ofrece el aviso es irse a editar la otra ficha —que no es lo que hay que hacer— y
+  el vínculo se queda sin poner. Sólo aparece en los tipos donde la autoría se espera
+  (`resolveOrganizedByFieldState`): en un meetup, "la organiza" se rellena con el paraguas, que
+  es `parentId`.
 - El relleno de las conferencias ya publicadas es **manual**, caso a caso. Un vínculo de
   autoría equivocado es peor que ninguno, así que no hay script de matching por nombre.
 
@@ -818,6 +825,37 @@ ficha y muestra los próximos eventos (o el último celebrado).
 - La atribución se deriva del **dominio que sirve el feed** (`feed.url` y, si falta, la URL
   del propio feed): un feed OTE puede estar alojado en eventos.wiki, en GitHub Pages o en la
   web de la comunidad.
+- **Una ficha puede declarar varios feeds `ote`, y el que se enseña lo decide el contenido**
+  (`selectActiveFeedIndex`, función pura con test). DevBcn tiene la agenda de su organización
+  en eventos.wiki —que se regenera a diario y **viene vacía**— y, aparte, el feed de su
+  edición de 2027 con el CFP abierto; quedarse con el primero dejaba la sección diciendo "no
+  hay eventos" con el otro al lado. El criterio **no es `updatedAt`**: ahí ganaría el vacío,
+  que es el que se regenera cada día. Gana el primero con algo **por venir**; si ninguno, el
+  primero con algo celebrado; si ninguno, el primero que cargó, para que la atribución y los
+  enlaces sigan existiendo.
+  - Se piden **todos a la vez** con `allSettled`: un feed caído no puede llevarse por delante
+    al que sí responde, que es justo el caso que esto cubre.
+  - El selector va **en el flujo y a la vista**, no colgando del "vía …". Como desplegable
+    tenía los dos fallos a la vez: el cuerpo del modal recorta lo que se sale, así que el
+    panel aparecía cortado en pantalla estrecha, y hasta abrirlo nada decía que hubiera otra
+    agenda. Ahora hay una línea ("Eventos de esta comunidad en 2 fuentes") con **todos** los
+    feeds que cargaron, cada uno con su dominio y cuántos eventos trae — eso es lo que
+    responde si merece la pena cambiar — y el activo marcado con relleno **y** icono, no sólo
+    con color.
+  - Habla de **fuentes**, no de lo que la comunidad publica: un feed puede mantenerlo un
+    directorio por iniciativa propia (eventos.wiki recopila), y "esta comunidad publica dos
+    agendas" le atribuiría algo que a lo mejor no ha hecho.
+  - Se enumera también el que se está enseñando: un selector que sólo lista "los otros"
+    obliga a deducir cuál está activo.
+  - Se pinta en los tres estados (con evento, vacío y error), porque es justo cuando el feed
+    que manda no trae nada cuando hace falta saltar al otro. La elección a mano manda sobre
+    la automática.
+  - La **suscripción es la del feed que se está mostrando**, no la de todos: es la agenda que
+    la persona tiene delante.
+  - El formulario edita **un campo por feed** (`resolveOteFieldsState`), con "añadir otro"
+    sólo cuando ya hay uno. El validador no avisa de dos entradas `ote` sin etiqueta —a
+    diferencia del resto de kinds repetidos— porque ese canal **no se pinta** como enlace en
+    ninguna parte: no hay dos chips que se lean igual.
 - La sección enlaza al [lector de OTE](https://reader.opentechevents.org/) (`?subscribe=<feed>`):
   muestra todo lo que publique el evento (C4P, precios, ponentes), no solo lo que cabe en la ficha.
 - No todos los dominios sirven CORS, y **un redirect sin cabeceras CORS también rompe el
@@ -988,6 +1026,18 @@ desde el servidor: el directorio es estático y la IA la pone quien la usa.
 
 - El prompt **enlaza** `schema.json`, `tags.json` y `audience.json` en vez de incrustarlos:
   166 tags no caben en una query string, y así el modelo trabaja contra la versión vigente.
+- **El JSON que devuelve la IA trae `urls` como lista**, porque es lo que dice `schema.json`
+  desde #478 y es lo que el prompt le manda leer. El parser sólo aceptaba el objeto por clave
+  del formato antiguo, así que la respuesta correcta se caía **entera y en silencio**: la ficha
+  llegaba al formulario sin ni un canal. `parseAssistUrls` acepta las dos formas, conserva el
+  `label` (es lo único que distingue dos canales del mismo `kind`) y avisa de los `kind` que no
+  existen en vez de tirar la URL.
+- **El prompt arranca con todos los canales de la ficha, no con uno.** El panel los sembraba con
+  `Object.values(draft.urls)`, que sobre la lista de filas devuelve los objetos enteros, y
+  `normalizeAssistUrls` los descarta por no ser cadenas: editar una ficha con ocho canales abría
+  el chat con la URL principal y nada más. Van por `toUrlEntries`, como todo lo que lee `urls`.
+  Y se vuelven a sembrar cuando el borrador llega (en una edición no está listo al montar), pero
+  sólo lo que no se haya sembrado nunca: una fila que alguien quita no puede reaparecer sola.
 - `parseAssistedCommunityJson` no se fía de lo que llega del portapapeles: extrae el objeto
   aunque venga en una valla ```json o con texto alrededor, filtra a las claves conocidas,
   descarta valores fuera de los enums y tags o claves de `urls` que no existan, y devuelve
@@ -1138,9 +1188,15 @@ ni grupo de chat, así que lo único que queda es un DM de Instagram. Toda la l�
   desde la lista sin haber tocado `openTo`; dos inputs sobre la misma fila acaban con dos
   valores. La fila recién creada con la URL vacía **ya calla el aviso**: seguir dando la lata
   mientras se teclea es dar la lata por haber hecho caso.
-- **Con feed OTE, el aviso de ponentes cambia de texto.** No se puede decidir leyéndolo —el
-  formulario no debe depender de la red, y un feed puede no traer ningún `cfp`—, así que se
-  nombran las dos posibilidades en vez de adivinar.
+- **El aviso de ponentes cambia de texto según a quién se le hace** (`resolveCfpPromptKey`).
+  Con feed OTE se nombran las dos posibilidades en vez de adivinar: no se puede decidir
+  leyéndolo —el formulario no debe depender de la red, y un feed puede no traer ningún `cfp`—.
+  Y en una **conferencia sin feed** se nombran igual, porque ahí la convocatoria casi siempre
+  se abre por edición: con la pregunta genérica ("¿tenéis un sitio donde se proponen
+  charlas?") la respuesta honesta es que sí, y lo que se acaba pegando en `cfp` es el CFP de
+  la edición en curso, que caduca sin que nadie se entere. Ese aviso lleva **las dos salidas**:
+  añadir el enlace permanente, o ir a la tarjeta del feed (no crea fila: ahí hay que leer qué
+  es OTE antes de pegar nada).
 - **Los badges de «Abierta a» siguen filtrando**, como los otros siete del modal; el canal
   sale **aparte**, debajo (`resolveOpenToChannelLinks`). No se cambió la acción del badge por
   tres motivos: el canal falta en casi todas las fichas y un badge que a veces navega y a
@@ -1152,6 +1208,26 @@ ni grupo de chat, así que lo único que queda es un DM de Instagram. Toda la l�
   ambiguo. Lo que sí era un fallo: el badge de `openTo` era **el único** cuyo `title` no
   decía que el clic filtra (y cierra la ficha) — ahora dice las dos cosas, porque "Sedes" a
   secas tampoco se entiende sin su descripción.
+- **Una comunidad puede publicar una puerta por cosa, y entonces salen las dos.** `collaborate`
+  es un kind para los cinco "quiero sumarme" porque quien publica cómo participar hace una
+  página, no cinco; pero Gen AI Summit EU tiene una para colaboradores y otra para patrocinio,
+  y dos entradas del mismo kind sin nada que las nombre se pintan las dos "Cómo participar"
+  llevando a sitios distintos. Lo que se añadió es **`purpose`**: un id del vocabulario de
+  `openTo` (`COLLABORATE_PURPOSES`, los seis menos `speakers`, que ya tiene `cfp`) que dice de
+  qué puerta es esa página. `COLLABORATE_VARIANTS` son las opciones del desplegable que lo
+  ponen.
+- **`purpose` es un id y no un `label` porque el texto libre no se traduce.** Guardar
+  "Patrocinio" dejaba esa palabra en castellano dentro de `/en/` para siempre, que es el mismo
+  problema que resolvió `shortDescriptionI18n` en la descripción. `label` sigue siendo el
+  nombre propio ("DevFest Zaragoza") y **manda sobre `purpose`** si alguien escribe uno; por
+  eso escribir texto libre en la fila **borra** el `purpose`: dos respuestas a la misma
+  pregunta acaban contradiciéndose.
+- **Tampoco son seis kinds.** Separarlos haría que `resolveOpenToChannelGaps` pidiese un
+  enlace por casilla marcada, que es justo el formulario que regaña que esto evita. El dato
+  sigue siendo `kind: "collaborate"`, con `purpose` como matiz, y el validador lo rechaza en
+  cualquier otro kind: ahí no se pinta, así que sería un dato muerto.
+- `resolveOpenToChannelLinks` enlaza **un destino por puerta**, y sigue dejando **uno solo sin
+  nombrar por kind**: ahí no hay nada que leer que los distinga.
 - **Pintar el enlace en dos sitios no choca con "un campo, un sitio"**: esa regla es sobre
   **editar** (dos inputs acaban con dos valores). Para pintar ya hay precedente: la URL
   principal es el enlace principal **y** entra en el grupo "Comunidad".
@@ -1173,6 +1249,13 @@ DevFest sin sitio al cerrar #475.
 - **El `kind` se omite cuando el dominio lo delata**, así que una entrada sin `kind` no es una
   entrada sin clasificar. Consecuencia para quien consuma los datos: **un canal se localiza
   por su URL, no sólo por su `kind`**.
+- **Una inferencia que falta no da error, da un canal con cara de enlace suelto**: se pinta con
+  su dominio, fuera del grupo que le toca, y en el formulario hay que escribir a mano lo que el
+  dominio ya decía. Es lo que pasó al dar de alta esLibre con Matrix, GitLab y `floss.social`,
+  los tres sin reconocer. Mastodon es el caso raro: no es un dominio sino una red de
+  instancias, así que se reconocen **las conocidas** y la convención `mastodon.*` / `mstdn.*`
+  (`MASTODON_HOSTS`), y en una instancia con dominio propio el `kind` sigue viajando explícito.
+  Matrix entra por `matrix.to`, `matrix.org` y `element.io`; un servidor propio, no.
 - **El mismo `kind` puede repetirse**, y entonces `label` es lo que distingue una entrada de
   otra. Es el caso que motivó el cambio, no una excepción.
 - Meetup, Eventbrite y Luma tienen clave propia porque antes competían por `eventsUrl` y
@@ -1207,6 +1290,11 @@ abiertos antes del cambio y los borradores a medias en `localStorage`.
 El formulario edita **la misma lista que se guarda**. Lo que no es evidente leyendo el
 componente:
 
+- **El orden de la fila es URL → "¿qué es?" → icono.** Al revés se pedía primero un dato que
+  el propio pegado resuelve: en cuanto hay URL, el dominio rellena el campo solo, así que
+  empezar por el desplegable era hacer trabajar a mano para que lo de al lado lo sobrescriba.
+  El icono va al final porque no es un control: es la confirmación de lo deducido, y confirmar
+  algo antes de decirlo no se puede.
 - El campo "¿qué es?" hace dos trabajos con un control, y poder elegir plataforma **no es
   cosmético**: hay kinds que no se infieren nunca por dominio. Sin poder elegirlos, alguien
   guardaría su feed OTE como etiqueta libre, sin `kind`, y la sección de próximos eventos de

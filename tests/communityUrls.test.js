@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { OPEN_TO_OPTIONS } from "../src/lib/communityOpenTo.js";
 import {
+  COLLABORATE_PURPOSES,
+  COLLABORATE_VARIANTS,
   URL_GROUPS,
   URL_KINDS,
   URL_KIND_BY_KEY,
   URL_KIND_PICKER_OPTIONS,
+  getOteFeedUrls,
   groupUrlEntries,
   inferKindFromUrl,
   mergeDraftUrls,
@@ -13,7 +17,7 @@ import {
   findOteRow,
   isOteRow,
   resolveKindOrLabelInput,
-  resolveOteFieldState,
+  resolveOteFieldsState,
   resolveUrlEntry,
   resolveUrlGroupDisplay,
   withEmptyUrlGroups,
@@ -56,9 +60,26 @@ describe("inferKindFromUrl", () => {
     expect(inferKindFromUrl("https://eventos.wiki/organizations/gdg-malaga")).toBe("eventosWiki");
   });
 
-  it("no infiere Mastodon: vive en miles de instancias con dominio propio", () => {
-    expect(inferKindFromUrl("https://mastodon.social/@alguien")).toBeNull();
-    expect(inferKindFromUrl("https://floss.social/@comunidad")).toBeNull();
+  // Mastodon no es un dominio, es una red de instancias: en general el kind viaja explícito.
+  // Lo que sí se reconoce son las instancias grandes y la convención `mastodon.*` / `mstdn.*`,
+  // que es lo que hacía que alguien diese de alta su perfil de floss.social como un enlace
+  // suelto sin plataforma.
+  it("infiere Mastodon en las instancias conocidas", () => {
+    expect(inferKindFromUrl("https://mastodon.social/@alguien")).toBe("mastodon");
+    expect(inferKindFromUrl("https://floss.social/@comunidad")).toBe("mastodon");
+    expect(inferKindFromUrl("https://mastodon.midominio.org/@x")).toBe("mastodon");
+  });
+
+  it("no infiere Mastodon en una instancia con dominio propio", () => {
+    expect(inferKindFromUrl("https://social.midominio.org/@comunidad")).toBeNull();
+  });
+
+  // Faltaban los tres al dar de alta esLibre, y lo que se pierde no es el icono: un canal sin
+  // kind ni etiqueta se pinta con su dominio y no entra en el grupo que le toca.
+  it("infiere Matrix y GitLab, que antes salían como enlace suelto", () => {
+    expect(inferKindFromUrl("https://matrix.to/#/#eslibre:matrix.org")).toBe("matrix");
+    expect(inferKindFromUrl("https://app.element.io/#/room/x")).toBe("matrix");
+    expect(inferKindFromUrl("https://gitlab.com/eslibre")).toBe("gitlab");
   });
 
   it("no infiere nada de un dominio propio: ahí el kind tiene que viajar explícito", () => {
@@ -512,12 +533,15 @@ describe("withEmptyUrlGroups", () => {
 /**
  * El feed de eventos lo edita su tarjeta propia, no una fila más de la lista de canales
  * (issue #478): "OTE" no le dice nada a nadie, así que el campo tiene que ir donde se
- * explica qué es. Quién es esa fila y cuál de las dos caras toca se decide aquí.
+ * explica qué es. Qué filas son y cuál de las dos caras toca se decide aquí.
  */
-describe("resolveOteFieldState", () => {
-  it("sin feed, devuelve el campo vacío y la cara de invitación", () => {
+describe("resolveOteFieldsState", () => {
+  it("sin feed, devuelve un campo vacío y la cara de invitación", () => {
     const rows = [{ _rowId: "r1", url: "https://t.me/grupo", kind: "telegram" }];
-    expect(resolveOteFieldState(rows)).toEqual({ rowId: null, value: "", hasFeed: false });
+    expect(resolveOteFieldsState(rows)).toEqual({
+      feeds: [{ rowId: null, value: "" }],
+      hasFeed: false,
+    });
   });
 
   it("con feed, devuelve la fila que hay que editar", () => {
@@ -525,9 +549,8 @@ describe("resolveOteFieldState", () => {
       { _rowId: "r1", url: "https://t.me/grupo", kind: "telegram" },
       { _rowId: "r2", url: "https://comunidad.dev/events/feed.json", kind: "ote" },
     ];
-    expect(resolveOteFieldState(rows)).toEqual({
-      rowId: "r2",
-      value: "https://comunidad.dev/events/feed.json",
+    expect(resolveOteFieldsState(rows)).toEqual({
+      feeds: [{ rowId: "r2", value: "https://comunidad.dev/events/feed.json" }],
       hasFeed: true,
     });
   });
@@ -535,21 +558,117 @@ describe("resolveOteFieldState", () => {
   // Mientras se teclea la URL, la cara de "ya publicáis" prometería un feed que no existe.
   it("una fila de feed sin URL todavía no cuenta como feed publicado", () => {
     const rows = [{ _rowId: "r2", url: "   ", kind: "ote" }];
-    expect(resolveOteFieldState(rows)).toMatchObject({ rowId: "r2", hasFeed: false });
+    expect(resolveOteFieldsState(rows)).toMatchObject({ hasFeed: false });
   });
 
-  it("se queda con la primera cuando hay dos feeds", () => {
+  // DevBcn: la agenda de su organización en eventos.wiki (vacía) y el feed de su edición de
+  // 2027 (con el evento). Con un solo campo, el segundo no se podía ni declarar.
+  it("devuelve los dos cuando la ficha declara dos feeds", () => {
     const rows = [
       { _rowId: "r1", url: "https://a.dev/feed.json", kind: "ote" },
       { _rowId: "r2", url: "https://b.dev/feed.json", kind: "ote" },
     ];
-    expect(resolveOteFieldState(rows).rowId).toBe("r1");
+    expect(resolveOteFieldsState(rows).feeds).toEqual([
+      { rowId: "r1", value: "https://a.dev/feed.json" },
+      { rowId: "r2", value: "https://b.dev/feed.json" },
+    ]);
+  });
+
+  // Lo que lee la ficha: todos, en el orden en que los declara. Cuál se enseña lo decide el
+  // contenido al abrir el modal (`selectActiveFeedIndex`), no este orden.
+  it("getOteFeedUrls devuelve todos los feeds declarados", () => {
+    expect(getOteFeedUrls([
+      { url: "https://t.me/grupo" },
+      { url: "https://eventos.wiki/organizations/devbcn/events.json", kind: "ote" },
+      { url: "  https://confs.example/e/devbcn-2027.json  ", kind: "ote" },
+    ])).toEqual([
+      "https://eventos.wiki/organizations/devbcn/events.json",
+      "https://confs.example/e/devbcn-2027.json",
+    ]);
+  });
+
+  it("getOteFeedUrls no devuelve nada sin feed", () => {
+    expect(getOteFeedUrls([{ url: "https://meetup.com/grupo" }])).toEqual([]);
+    expect(getOteFeedUrls(undefined)).toEqual([]);
   });
 
   it("no confunde el feed con las demás plataformas de eventos", () => {
     expect(isOteRow({ url: "https://meetup.com/grupo" })).toBe(false);
     expect(isOteRow({ url: "https://eventos.wiki/c/grupo", kind: "eventosWiki" })).toBe(false);
     expect(findOteRow([{ url: "https://meetup.com/grupo" }])).toBeNull();
+  });
+});
+
+describe("resolveKindOrLabelInput: las puertas de collaborate", () => {
+  const kindLabels = [
+    { kind: "collaborate", label: "Cómo participar" },
+    { kind: "collaborate", label: "Patrocinio", purpose: "sponsors" },
+  ];
+
+  // Lo que se guarda es el id, no el texto: "Patrocinio" en el fichero se queda en castellano
+  // dentro de /en/ para siempre, que es justo lo que ya pasó con las descripciones.
+  it("guarda kind y purpose al elegir una puerta concreta", () => {
+    expect(resolveKindOrLabelInput({
+      text: "Patrocinio",
+      url: "https://genaisummit.eu/sponsorships/",
+      kindLabels,
+    })).toEqual({ kind: "collaborate", label: undefined, purpose: "sponsors" });
+  });
+
+  it("el genérico no declara puerta", () => {
+    expect(resolveKindOrLabelInput({
+      text: "Cómo participar",
+      url: "https://genaisummit.eu/partners/",
+      kindLabels,
+    })).toEqual({ kind: "collaborate", label: undefined, purpose: undefined });
+  });
+
+  // Quien escribe un nombre propio ya ha dicho lo que hay que leer: dejar el `purpose` puesto
+  // guardaría dos respuestas a la misma pregunta.
+  it("un nombre propio se lleva por delante la puerta", () => {
+    expect(resolveKindOrLabelInput({
+      text: "Programa de partners",
+      url: "https://genaisummit.eu/partners/",
+      kindLabels,
+    })).toEqual({ label: "Programa de partners", purpose: undefined });
+  });
+});
+
+describe("purpose: la puerta concreta de collaborate", () => {
+  // Es un id del vocabulario de `openTo`: lo que lo justifica es que se traduce.
+  it("sale de las opciones de openTo, sin ponentes (que ya tiene kind propio)", () => {
+    expect(COLLABORATE_PURPOSES).not.toContain("speakers");
+    for (const purpose of COLLABORATE_PURPOSES) {
+      expect(OPEN_TO_OPTIONS).toContain(purpose);
+    }
+  });
+
+  it("se conserva en una entrada de collaborate", () => {
+    expect(toUrlEntries([
+      { url: "https://x.org/sponsors", kind: "collaborate", purpose: "sponsors" },
+    ])).toEqual([{ url: "https://x.org/sponsors", kind: "collaborate", purpose: "sponsors" }]);
+  });
+
+  // En otro kind no significa nada y nadie lo pintaría: guardarlo sería dejar un dato muerto
+  // en la ficha.
+  it("se cae fuera de collaborate o con un id inventado", () => {
+    expect(toUrlEntries([{ url: "https://t.me/x", purpose: "sponsors" }]))
+      .toEqual([{ url: "https://t.me/x" }]);
+    expect(toUrlEntries([{ url: "https://x.org/a", kind: "collaborate", purpose: "patrocinio" }]))
+      .toEqual([{ url: "https://x.org/a", kind: "collaborate" }]);
+  });
+
+  // Es lo que arregla el bug: la ficha en inglés tiene que leer "Sponsorship", no la palabra
+  // que escribió quien rellenó el formulario en castellano.
+  it("se pinta traducido, y el nombre propio manda sobre él", () => {
+    const t = (key) => (key === "communityModal.url.collaborateVariant.sponsors" ? "Sponsorship" : key);
+
+    expect(resolveUrlEntry({ url: "https://x.org/s", kind: "collaborate", purpose: "sponsors" }, t).label)
+      .toBe("Sponsorship");
+    expect(resolveUrlEntry(
+      { url: "https://x.org/s", kind: "collaborate", purpose: "sponsors", label: "Partners" },
+      t,
+    ).label).toBe("Partners");
   });
 });
 
@@ -561,9 +680,36 @@ describe("URL_KIND_PICKER_OPTIONS", () => {
   });
 
   it("mantiene el resto de plataformas, en el mismo orden", () => {
-    expect(URL_KIND_PICKER_OPTIONS.map(({ kind }) => kind)).toEqual(
+    const withoutVariants = URL_KIND_PICKER_OPTIONS
+      .filter(({ purpose }) => !purpose)
+      .map(({ kind }) => kind);
+    expect(withoutVariants).toEqual(
       URL_KINDS.map(({ kind }) => kind).filter((kind) => kind !== "ote")
     );
+  });
+
+  // Seis opciones comparten `collaborate`, así que la identidad de una opción es `value`: con
+  // `kind` como clave de React y como id del `aria-activedescendant`, las seis se pisan.
+  it("da a cada opción un `value` único", () => {
+    const values = URL_KIND_PICKER_OPTIONS.map(({ value }) => value);
+    expect(values.every(Boolean)).toBe(true);
+    expect(new Set(values).size).toBe(values.length);
+  });
+
+  // Sueltas al final del grupo nadie las relaciona con el genérico del que son variantes.
+  it("pone las puertas de collaborate justo detrás del genérico", () => {
+    const values = URL_KIND_PICKER_OPTIONS.map(({ value }) => value);
+    const start = values.indexOf("collaborate");
+    expect(values.slice(start + 1, start + 1 + COLLABORATE_VARIANTS.length))
+      .toEqual(COLLABORATE_VARIANTS.map(({ value }) => value));
+  });
+
+  // No son kinds nuevos: el dato guardado sigue siendo `collaborate` + `label`.
+  it("no añade kinds al catálogo con las variantes", () => {
+    for (const variant of COLLABORATE_VARIANTS) {
+      expect(variant.kind).toBe("collaborate");
+      expect(URL_KIND_BY_KEY[variant.value]).toBeUndefined();
+    }
   });
 
   // Quitarlo del desplegable no lo quita del modelo: sigue llegando de los issues, del alta

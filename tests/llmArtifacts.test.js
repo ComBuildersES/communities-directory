@@ -244,7 +244,7 @@ describe('cobertura declarada en llms.txt', () => {
     const index = buildLlmsIndex([community()], { tags: TAGS, audience: AUDIENCE, deleted: [] });
 
     expect(index).toMatch(/`urls` is a \*\*list\*\*/);
-    expect(index).toContain('`{ url, kind?, label? }`');
+    expect(index).toContain('`{ url, kind?, label?, purpose? }`');
     expect(index).toMatch(/same `kind` can appear more than once/);
   });
 });
