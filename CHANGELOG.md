@@ -19,6 +19,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-21 `570df9b` [Añadida Gen AI Summit EU](https://directory.communitybuilders.dev/?community=688) ([PR #586](https://github.com/ComBuildersES/communities-directory/pull/586))
+- 2026-12-21 `05ff32a` [Añadida QA&TEST Safety & Cybersecurity](https://directory.communitybuilders.dev/?community=689) ([PR #584](https://github.com/ComBuildersES/communities-directory/pull/584))
 - 2026-12-21 `657cfa4` [Actualizada CodeRioja](https://directory.communitybuilders.dev/?community=96) ([PR #582](https://github.com/ComBuildersES/communities-directory/pull/582))
 - 2026-12-19 `4e95e32` [Actualizada PyCamp España](https://directory.communitybuilders.dev/?community=397) ([PR #580](https://github.com/ComBuildersES/communities-directory/pull/580))
 - 2026-12-18 `9e10481` [Actualizada TheAntiEvent](https://directory.communitybuilders.dev/?community=447) ([PR #576](https://github.com/ComBuildersES/communities-directory/pull/576))
@@ -39,6 +41,10 @@ Se organiza por mes y por tipo de cambio.
 ### Maintenance
 
 - 2026-12-03 `cb833f1` actualizar perfiles de LinkedIn de siete comunidades
+
+### Other
+
+- 2026-12-21 `c836a43` Add additional URLs to qa-test-safety-cybersecurity.json
 
 ## 2026-11
 
