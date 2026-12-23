@@ -14,12 +14,73 @@
       }
     }
   ],
+  "geographicScope": "international",
+  "parentId": null,
+  "shortDescription": "Annual multidisciplinary conference organized by and for software developers, formerly known as JBCNConf. It brings together technology professionals to share knowledge and experiences in backend and frontend development, Java and JVM, cloud, DevOps, artificial intelligence, software architecture and technical leadership.",
+  "shortDescriptionI18n": {
+    "en": "Annual multidisciplinary conference organized by and for software developers, formerly known as JBCNConf. It brings together technology professionals to share knowledge and experiences in backend and frontend development, Java and JVM, cloud, DevOps, artificial intelligence, software architecture and technical leadership.",
+    "es": "Conferencia multidisciplinar anual organizada por y para profesionales del desarrollo de software, anteriormente conocida como JBCNConf. Reúne a profesionales tecnológicos para compartir conocimientos y experiencias sobre desarrollo backend y frontend, Java y JVM, cloud, DevOps, inteligencia artificial, arquitectura de software y liderazgo técnico."
+  },
   "topics": "",
   "langs": [
-    "es"
+    "en"
   ],
-  "tags": [],
-  "targetAudience": [],
+  "tags": [
+    "java",
+    "javascript",
+    "typescript",
+    "python",
+    "go",
+    "rust",
+    "angular",
+    "javascript-frameworks",
+    "software-architecture",
+    "microservices",
+    "distributed-systems",
+    "software-craftsmanship",
+    "functional-programming",
+    "clean-code",
+    "ddd",
+    "tdd",
+    "aws",
+    "azure",
+    "gcp",
+    "kubernetes",
+    "virtualization",
+    "ci-cd",
+    "big-data",
+    "machine-learning",
+    "generative-ai",
+    "ai-coding-agents",
+    "vector-databases",
+    "cybersecurity",
+    "product-management",
+    "diversity",
+    "mentoring"
+  ],
+  "targetAudience": [
+    "junior-developer",
+    "senior-staff",
+    "frontend-developer",
+    "backend-developer",
+    "fullstack-developer",
+    "software-architect",
+    "tech-lead",
+    "devops-engineer",
+    "cloud-engineer",
+    "sre",
+    "ml-engineer",
+    "data-engineer",
+    "data-scientist",
+    "qa-engineer",
+    "test-automation-engineer",
+    "agile-practitioner",
+    "product-manager"
+  ],
+  "openTo": [
+    "speakers",
+    "sponsors"
+  ],
   "contactInfo": "info@devbcn.com",
   "communityUrl": "https://www.devbcn.com/",
   "urls": [
@@ -42,19 +103,34 @@
       "url": "https://eventos.wiki/organizations/devbcn"
     },
     {
-      "kind": "ote",
-      "url": "https://eventos.wiki/organizations/devbcn/events.json"
+      "url": "https://eventos.wiki/organizations/devbcn/events.json",
+      "kind": "ote"
     },
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/conf/devbcn.json"
+      "url": "https://confs.rauljimenez.info/conf/devbcn.json",
+      "kind": "ote"
     },
     {
-      "kind": "ote",
-      "url": "https://confs.rauljimenez.info/e/devbcn-2027.json"
+      "url": "https://www.devbcn.com/",
+      "kind": "web",
+      "label": "DevBcn"
+    },
+    {
+      "url": "https://github.com/dev-bcn",
+      "label": "GitHub"
+    },
+    {
+      "url": "https://www.flickr.com/photos/devbcn/",
+      "label": "Flickr"
+    },
+    {
+      "url": "https://www.devbcn.com/event-single/sponsorship",
+      "kind": "collaborate",
+      "label": "Sponsorship",
+      "purpose": "sponsors"
     }
   ],
   "thumbnailUrl": "images/devbcn.webp",
   "displayOnMap": true,
-  "humanValidated": false
+  "humanValidated": true
 }
