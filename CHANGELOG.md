@@ -23,6 +23,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Data
 
+- 2026-12-21 `8205bf8` [Actualizada Spring I/O](https://directory.communitybuilders.dev/?community=430) ([PR #597](https://github.com/ComBuildersES/communities-directory/pull/597))
+- 2026-12-21 `15fd3c2` [Actualizada DevBcn](https://directory.communitybuilders.dev/?community=135) ([PR #595](https://github.com/ComBuildersES/communities-directory/pull/595))
 - 2026-12-21 `4f35e55` [Actualizada /RootedCON](https://directory.communitybuilders.dev/?community=2) ([PR #593](https://github.com/ComBuildersES/communities-directory/pull/593))
 - 2026-12-21 `411c448` [Actualizada HackUDC](https://directory.communitybuilders.dev/?community=671) ([PR #590](https://github.com/ComBuildersES/communities-directory/pull/590))
 - 2026-12-21 `ee94f52` [Actualizada #esLibre](https://directory.communitybuilders.dev/?community=3) ([PR #588](https://github.com/ComBuildersES/communities-directory/pull/588))
