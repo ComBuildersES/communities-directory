@@ -2,7 +2,7 @@
   "id": 471,
   "name": "Wikiproyecto Burgos",
   "status": "active",
-  "lastReviewed": "25/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "online",
   "locations": [
@@ -19,7 +19,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "open-knowledge"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://es.wikipedia.org/wiki/Wikiproyecto:Burgos/participantes",

@@ -5,10 +5,10 @@ import tags from '../public/data/tags.json';
 import audience from '../public/data/audience.json';
 
 describe('explorador de públicos', () => {
-  it('agrupa los 43 públicos en sus diez categorías y busca en todo el catálogo', () => {
+  it('agrupa los 44 públicos en sus diez categorías y busca en todo el catálogo', () => {
     const groups = groupTopics(audience, 'audience');
     expect(groups).toHaveLength(10);
-    expect(groups.flatMap(group => group.items)).toHaveLength(43);
+    expect(groups.flatMap(group => group.items)).toHaveLength(44);
     expect(searchTopics(audience, 'estudiante').length).toBeGreaterThan(0);
   });
 

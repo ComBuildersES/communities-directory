@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `1cf4dbf` etiqueta de conocimiento abierto y perfil sin perfil técnico
 - 2026-12-21 `836b40c` añadir Kernel Panic! al directorio
 - 2026-12-21 `836b1db` añadir feeds OTE de confs.rauljimenez.info a 16 conferencias
 - 2026-12-21 `c272824` conservar enlaces y búsquedas por nombres históricos de comunidades

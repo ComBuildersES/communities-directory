@@ -43,6 +43,20 @@
     ]
   },
   {
+    "id": "no-tech-background",
+    "label": "Sin perfil técnico",
+    "category": "Etapa profesional",
+    "description": "Persona sin formación ni experiencia técnica previa que puede participar de pleno en las actividades, sin necesidad de dedicarse a la tecnología ni de querer hacerlo.",
+    "synonyms": [
+      "sin conocimientos técnicos",
+      "no técnico",
+      "público general",
+      "cualquier persona",
+      "non-technical",
+      "no tech background"
+    ]
+  },
+  {
     "id": "mentee",
     "label": "Mentee",
     "category": "Etapa profesional",

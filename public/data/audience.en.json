@@ -21,6 +21,13 @@
     "synonyms": ["career changer", "career switcher", "tech transition", "reskilling", "upskilling"]
   },
   {
+    "id": "no-tech-background",
+    "label": "No Technical Background",
+    "category": "Career Stage",
+    "description": "Person with no prior technical training or experience who can fully take part in the activities, without working in technology or wanting to.",
+    "synonyms": ["non-technical", "no tech background", "general public", "anyone", "no coding required"]
+  },
+  {
     "id": "mentee",
     "label": "Mentee",
     "category": "Career Stage",

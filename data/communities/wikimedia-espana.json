@@ -2,7 +2,7 @@
   "id": 469,
   "name": "Wikimedia España",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -10,7 +10,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "open-knowledge"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://es.wikipedia.org/wiki/Wikiproyecto:Espa%C3%B1a",

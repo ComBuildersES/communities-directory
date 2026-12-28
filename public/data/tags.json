@@ -932,7 +932,9 @@
       "maps",
       "location intelligence",
       "spatial analysis",
-      "cartografía"
+      "cartografía",
+      "openstreetmap",
+      "osm"
     ]
   },
   {
@@ -1542,6 +1544,27 @@
       "oss",
       "foss",
       "open source software"
+    ]
+  },
+  {
+    "id": "open-knowledge",
+    "label": "Conocimiento abierto",
+    "description": "Proyectos colaborativos de conocimiento libre: edición de Wikipedia, Wikidata y Wikimedia Commons, cartografía colaborativa en OpenStreetMap y otras iniciativas de cultura abierta.",
+    "category": "Tech for Social Good",
+    "synonyms": [
+      "conocimiento libre",
+      "cultura libre",
+      "cultura abierta",
+      "wikipedia",
+      "wikimedia",
+      "wikidata",
+      "wikimedia commons",
+      "wikiproyecto",
+      "editatón",
+      "openstreetmap",
+      "osm",
+      "mapeo colaborativo",
+      "creative commons"
     ]
   },
   {

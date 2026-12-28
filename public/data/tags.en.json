@@ -641,7 +641,7 @@
     "label": "Geospatial / GIS",
     "description": "Location intelligence, geolocation, maps, spatial analysis and geographic information systems.",
     "category": "Data, AI & Analytics",
-    "synonyms": ["gis", "geolocation", "maps", "location intelligence", "spatial analysis", "cartography"]
+    "synonyms": ["gis", "geolocation", "maps", "location intelligence", "spatial analysis", "cartography", "openstreetmap", "osm"]
   },
   {
     "id": "mlops",
@@ -1013,6 +1013,13 @@
     "description": "Software developed with open code, available to be used, modified and distributed by anyone.",
     "category": "Tech for Social Good",
     "synonyms": ["oss", "foss", "open source software"]
+  },
+  {
+    "id": "open-knowledge",
+    "label": "Open Knowledge",
+    "description": "Collaborative free-knowledge projects: editing Wikipedia, Wikidata and Wikimedia Commons, collaborative mapping on OpenStreetMap and other open culture initiatives.",
+    "category": "Tech for Social Good",
+    "synonyms": ["open knowledge", "free culture", "open culture", "wikipedia", "wikimedia", "wikidata", "wikimedia commons", "wikiproject", "edit-a-thon", "openstreetmap", "osm", "collaborative mapping", "creative commons"]
   },
   {
     "id": "startups",

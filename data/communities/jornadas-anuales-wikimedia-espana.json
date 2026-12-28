@@ -2,7 +2,7 @@
   "id": 304,
   "name": "Jornadas Anuales Wikimedia España",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "open-knowledge"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://wikimedia.es/category/eventos/jornadas-anuales/",
