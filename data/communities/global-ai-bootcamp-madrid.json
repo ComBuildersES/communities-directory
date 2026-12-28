@@ -2,7 +2,7 @@
   "id": 215,
   "name": "Global AI Bootcamp Madrid",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "generative-ai",
+    "azure"
+  ],
   "targetAudience": [],
   "contactInfo": "staff@globalai.es",
   "communityUrl": "https://globalai.es/",

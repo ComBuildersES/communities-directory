@@ -2,7 +2,7 @@
   "id": 457,
   "name": "VDS",
   "status": "active",
-  "lastReviewed": "17/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "startups"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://vds.tech/",

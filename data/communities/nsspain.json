@@ -2,7 +2,7 @@
   "id": 371,
   "name": "NSSpain",
   "status": "active",
-  "lastReviewed": "21/12/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "ios",
+    "macos"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://2024.nsspain.com/",

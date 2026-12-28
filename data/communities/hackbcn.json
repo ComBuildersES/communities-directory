@@ -2,7 +2,7 @@
   "id": 585,
   "name": "HackBcn",
   "status": "active",
-  "lastReviewed": "26/05/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "cybersecurity",
+    "ethical-hacking"
+  ],
   "targetAudience": [],
   "contactInfo": "it@hackbcn.org",
   "communityUrl": "https://hackbcn.org/",
