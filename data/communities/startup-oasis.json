@@ -2,7 +2,7 @@
   "id": 431,
   "name": "Startup Oasis",
   "status": "active",
-  "lastReviewed": "25/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "startups"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/startup-oasis/",

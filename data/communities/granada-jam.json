@@ -2,7 +2,7 @@
   "id": 224,
   "name": "Granada Jam",
   "status": "active",
-  "lastReviewed": "30/01/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "game-development"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://granadajam.com/",

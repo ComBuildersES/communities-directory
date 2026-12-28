@@ -2,7 +2,7 @@
   "id": 245,
   "name": "HackMadrid %27",
   "status": "active",
-  "lastReviewed": "26/05/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "ethical-hacking",
+    "cybersecurity"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/es-ES/hackmadrid-27/",

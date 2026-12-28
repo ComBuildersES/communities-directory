@@ -2,7 +2,7 @@
   "id": 202,
   "name": "GDG Madrid",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,12 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "android",
+    "flutter",
+    "gcp",
+    "machine-learning"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://gdg.community.dev/gdg-madrid/",

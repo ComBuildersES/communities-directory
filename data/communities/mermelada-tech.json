@@ -2,7 +2,7 @@
   "id": 345,
   "name": "Mermelada.tech",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "online",
   "locations": [],
@@ -10,7 +10,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "women-in-tech",
+    "mentoring"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://mermeladatech.com/",

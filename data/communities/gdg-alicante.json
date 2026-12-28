@@ -2,7 +2,7 @@
   "id": 587,
   "name": "GDG Alicante",
   "status": "active",
-  "lastReviewed": "07/06/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -19,7 +19,12 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "android",
+    "flutter",
+    "gcp",
+    "machine-learning"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://gdg.community.dev/gdg-alicante/",

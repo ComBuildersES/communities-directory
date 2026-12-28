@@ -2,7 +2,7 @@
   "id": 560,
   "name": "Beers Storming",
   "status": "active",
-  "lastReviewed": "16/05/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "machine-learning",
+    "blockchain"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://beersstorming.com/",

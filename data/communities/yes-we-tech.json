@@ -2,7 +2,7 @@
   "id": 535,
   "name": "Yes we tech",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "women-in-tech",
+    "stem"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.yeswetech.org/",

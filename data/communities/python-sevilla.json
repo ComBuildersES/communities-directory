@@ -2,7 +2,7 @@
   "id": 570,
   "name": "Python Sevilla",
   "status": "active",
-  "lastReviewed": "26/05/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "python"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://x.com/python_sevilla",

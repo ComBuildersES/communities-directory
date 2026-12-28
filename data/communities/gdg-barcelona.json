@@ -2,7 +2,7 @@
   "id": 613,
   "name": "GDG Barcelona",
   "status": "active",
-  "lastReviewed": "30/03/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -23,7 +23,13 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "android",
+    "kotlin",
+    "flutter",
+    "dart",
+    "angular"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://gdg.community.dev/gdg-barcelona/",

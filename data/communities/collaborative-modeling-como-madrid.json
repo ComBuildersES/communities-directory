@@ -2,7 +2,7 @@
   "id": 99,
   "name": "Collaborative Modeling (CoMo) Madrid",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "ddd"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://collaborativemodeling.carrd.co/",

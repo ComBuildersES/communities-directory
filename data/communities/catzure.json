@@ -2,7 +2,7 @@
   "id": 75,
   "name": "CATzure",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "azure"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/es-ES/CATzure/",

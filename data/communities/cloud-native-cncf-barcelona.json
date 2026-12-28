@@ -2,7 +2,7 @@
   "id": 80,
   "name": "Cloud Native (CNCF) Barcelona",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "kubernetes",
+    "microservices"
+  ],
   "targetAudience": [],
   "openTo": [
     "speakers"

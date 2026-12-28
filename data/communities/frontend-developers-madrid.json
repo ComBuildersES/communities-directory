@@ -2,7 +2,7 @@
   "id": 188,
   "name": "Frontend Developers Madrid",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,12 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "html",
+    "css",
+    "javascript",
+    "web-performance"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/es-ES/Front-Developers-Madrid/",

@@ -2,7 +2,7 @@
   "id": 435,
   "name": "SVQJUG",
   "status": "active",
-  "lastReviewed": "11/04/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "java"
+  ],
   "targetAudience": [],
   "contactInfo": "svqjug@gmail.com",
   "communityUrl": "https://www.meetup.com/svqjug",

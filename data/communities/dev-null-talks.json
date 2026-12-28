@@ -2,7 +2,7 @@
   "id": 1,
   "name": "/dev/null talks",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "28/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "diversity"
+  ],
   "targetAudience": [],
   "contactInfo": "devnulltalks@gmail.com",
   "communityUrl": "https://devnulltalks.github.io/",
