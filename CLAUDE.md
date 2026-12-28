@@ -240,6 +240,23 @@ Los componentes (`CommunityCard`, `CommunityModal`, `Map`) reciben URLs ya resue
 - En el payload final y en el JSON que viaja al issue, si uno de esos flags está activo, el array correspondiente debe compactarse a `[]`.
 - Esa compactación ocurre al construir el payload y al procesar el issue, no en el estado visible del formulario.
 
+**Las dos casillas se preguntan desde quien filtra, no desde la comunidad.** "Abierta a cualquier
+perfil" se leía como una invitación ("cualquiera puede acercarse", que es verdad en casi todas),
+pero lo que hace es meter la ficha en todos los filtros de público: Wikiproyecto Almería salía
+al filtrar por Python. Por eso:
+
+- Temáticas: la casilla dice "aceptamos charlas sobre cualquier tema tecnológico", con una
+  prueba **fija** de temas lejanos entre sí (Kubernetes, hacking ético, videojuegos). Si esa
+  charla no encaja en la agenda, la comunidad no es generalista.
+- Público: se pregunta a quién se dirigen **principalmente** las actividades, no a quién se deja
+  entrar.
+- El aviso al marcar pide pensar en quien busca: si le va a servir o lo va a ver como ruido. Un
+  resultado inútil hace que se deje de confiar en el directorio. Sustituyó a la lista de todo
+  el catálogo, que no leía nadie.
+- "No hace falta saber de tecnología" tiene su perfil propio (`no-tech-background`), y la ayuda
+  de la casilla ofrece un atajo que lo marca y desmarca la casilla. "Quién puede proponer
+  actividades y sobre qué" va en `openTo` + el canal `collaborate`, no en la taxonomía.
+
 ## Troubleshooting local
 
 Si `http://localhost:5173` muestra código que no coincide con lo que hay en disco, sospecha primero de un conflicto de puerto o de un port forwarding local.

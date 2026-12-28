@@ -346,7 +346,7 @@
     "topics": "Topics",
     "allTopics": "Generalist community: covers any tech topic",
     "audience": "Target audience",
-    "allAudience": "Open to any tech profile",
+    "allAudience": "Aimed at any technical profile",
     "showMore": "+{{count}} more",
     "moreChannels": "+{{count}} channels",
     "showLess": "Show less",
@@ -922,18 +922,21 @@
       "description": "Select tags from the catalog to improve discoverability and filters.",
       "suggestionText": "Missing a tag or want to suggest an improvement to the taxonomy?",
       "openIssue": "Open issue",
-      "matchesAllLabel": "Generalist community — covers all tech topics",
-      "matchesAllNotice": "Checking this option means the community will appear in results for any tag filter. This implies applying all tags in the catalog:",
-      "matchesAllWarning": "Please make sure this accurately reflects your community to avoid creating false expectations for others."
+      "matchesAllLabel": "We welcome talks and activities on any tech topic",
+      "matchesAllHint": "Only check this if a talk on Kubernetes, ethical hacking or game development would fit your agenda as well as one on your usual topic.",
+      "matchesAllNotice": "With this option, the community will show up when someone filters by Kubernetes, ethical hacking, game development or any other topic in the catalogue.",
+      "matchesAllWarning": "Think about the person searching, not about whether you would like to show up: if someone filters by one of those topics and finds you, will you be useful to them or will it feel like noise? A result that does not help makes people stop trusting the directory."
     },
     "audience": {
       "title": "Target audience",
-      "description": "Indicate who the community is especially aimed at.",
+      "description": "Who are your activities mainly aimed at? Almost every community is open to anyone: the question is not who you let in, but who you are addressing.",
       "suggestionText": "Missing an audience profile or want to suggest an improvement to the taxonomy?",
       "openIssue": "Open issue",
-      "matchesAllLabel": "Open to any audience profile",
-      "matchesAllNotice": "Checking this option means the community will appear in results for any audience filter. This implies applying all profiles in the catalog:",
-      "matchesAllWarning": "Please make sure this accurately reflects your community to avoid creating false expectations for others."
+      "matchesAllLabel": "We address any technical profile, with no particular specialty",
+      "matchesAllHint": "No technical knowledge needed to take part? Use the \"No Technical Background\" profile. Want to explain who can propose activities and on which topics? Say so under \"Open to…\" and link the page where you explain it.",
+      "matchesAllHintAction": "Use \"No Technical Background\"",
+      "matchesAllNotice": "With this option, the community will show up when someone filters by any profile: backend development, cybersecurity, UX design, data science…",
+      "matchesAllWarning": "Think about the person searching, not about whether you would like to show up: if someone filters by one of those profiles and finds you, will you be useful to them or will it feel like noise? A result that does not help makes people stop trusting the directory."
     },
     "json": {
       "title": "Generated JSON",

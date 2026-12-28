@@ -410,7 +410,7 @@
     "topics": "Temáticas",
     "allTopics": "Comunidad generalista: cubre cualquier tema tecnológico",
     "audience": "Público objetivo",
-    "allAudience": "Abierta a cualquier perfil tecnológico",
+    "allAudience": "Dirigida a cualquier perfil técnico",
     "showMore": "+{{count}} más",
     "moreChannels": "+{{count}} canales",
     "showLess": "Mostrar menos",
@@ -999,18 +999,21 @@
       "description": "Selecciona las etiquetas del catálogo para mejorar descubrimiento y filtros.",
       "suggestionText": "¿Echas en falta alguna etiqueta o quieres proponer una mejora en la taxonomía?",
       "openIssue": "Abrir issue",
-      "matchesAllLabel": "Comunidad generalista — cubre todos los temas tecnológicos",
-      "matchesAllNotice": "Al marcar esta opción, la comunidad aparecerá en los resultados de cualquier filtro de etiqueta. Esto implica aplicar todas las etiquetas del catálogo:",
-      "matchesAllWarning": "Por favor, asegúrate de que esto refleja bien a tu comunidad para evitar crear falsas expectativas a otras personas."
+      "matchesAllLabel": "Aceptamos charlas y actividades sobre cualquier tema tecnológico",
+      "matchesAllHint": "Márcalo solo si una charla sobre Kubernetes, hacking ético o desarrollo de videojuegos encajaría en vuestra agenda igual de bien que una sobre vuestra temática habitual.",
+      "matchesAllNotice": "Con esta opción, la comunidad aparecerá cuando alguien filtre por Kubernetes, hacking ético, desarrollo de videojuegos o cualquier otra temática del catálogo.",
+      "matchesAllWarning": "Piensa en quien busca, no en si os gustaría aparecer: si alguien filtra por una de esas temáticas y os encuentra, ¿le resultaréis útiles o lo verá como ruido? Un resultado que no sirve hace que deje de fiarse del directorio."
     },
     "audience": {
       "title": "Público objetivo",
-      "description": "Indica a quién va especialmente dirigida la comunidad.",
+      "description": "¿A quién se dirigen principalmente vuestras actividades? Casi todas las comunidades están abiertas a cualquier persona: aquí no se pregunta a quién dejáis entrar, sino a quién os dirigís.",
       "suggestionText": "¿Echas en falta algún público o quieres proponer una mejora en la taxonomía?",
       "openIssue": "Abrir issue",
-      "matchesAllLabel": "Comunidad abierta a cualquier perfil",
-      "matchesAllNotice": "Al marcar esta opción, la comunidad aparecerá en los resultados de cualquier filtro de público. Esto implica aplicar todos los perfiles del catálogo:",
-      "matchesAllWarning": "Por favor, asegúrate de que esto refleja bien a tu comunidad para evitar crear falsas expectativas a otras personas."
+      "matchesAllLabel": "Nos dirigimos a cualquier perfil técnico, sin especialidad concreta",
+      "matchesAllHint": "¿Para participar no hace falta saber de tecnología? Usa el perfil «Sin perfil técnico». ¿Queréis explicar quién puede proponer actividades y sobre qué temas? Indícalo en «Abierta a…» y enlaza la página donde lo contáis.",
+      "matchesAllHintAction": "Usar «Sin perfil técnico»",
+      "matchesAllNotice": "Con esta opción, la comunidad aparecerá cuando alguien filtre por cualquier perfil: desarrollo backend, ciberseguridad, diseño UX, ciencia de datos…",
+      "matchesAllWarning": "Piensa en quien busca, no en si os gustaría aparecer: si alguien filtra por uno de esos perfiles y os encuentra, ¿le resultaréis útiles o lo verá como ruido? Un resultado que no sirve hace que deje de fiarse del directorio."
     },
     "json": {
       "title": "JSON generado",

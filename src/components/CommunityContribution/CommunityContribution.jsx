@@ -225,6 +225,9 @@ function getFieldHelp(t) {
 }
 
 const NOT_TECH_DISCUSSION_URL = "https://github.com/ComBuildersES/communities-directory/issues/62";
+// Perfil de public/data/audience.json al que se manda a quien marca «cualquier perfil»
+// queriendo decir que no hace falta saber de tecnología.
+const NO_TECH_AUDIENCE_ID = "no-tech-background";
 
 function getDeletionReasonOptions(t) {
   return [
@@ -343,29 +346,6 @@ function FieldHelpModal({ content, isOpen, onClose }) {
         </div>
       </div>
     </div>
-  );
-}
-
-function GroupChip({ label, items }) {
-  const [isVisible, setIsVisible] = useState(false);
-  const tooltipText = items.map((i) => i.label).join(", ");
-
-  return (
-    <span
-      className="contribution-matches-all-group-chip"
-      onMouseEnter={() => setIsVisible(true)}
-      onMouseLeave={() => setIsVisible(false)}
-      onFocus={() => setIsVisible(true)}
-      onBlur={() => setIsVisible(false)}
-      tabIndex={0}
-    >
-      {label} ({items.length})
-      {isVisible && (
-        <span className="contribution-matches-all-group-tooltip" role="tooltip">
-          {tooltipText}
-        </span>
-      )}
-    </span>
   );
 }
 
@@ -584,16 +564,24 @@ function TaxonomyPicker({
         </label>
       )}
 
+      {matchesAllToggle?.hint && (
+        <div className="contribution-matches-all-hint">
+          <p>{matchesAllToggle.hint}</p>
+          {matchesAllToggle.hintAction && (
+            <button
+              type="button"
+              className="button is-small is-light"
+              onClick={matchesAllToggle.hintAction.onClick}
+            >
+              {matchesAllToggle.hintAction.label}
+            </button>
+          )}
+        </div>
+      )}
+
       {matchesAllToggle?.checked && (
         <div className="contribution-matches-all-notice">
           <p>{matchesAllToggle.notice}</p>
-          {allGroupedItems.length > 0 && (
-            <div className="contribution-matches-all-groups">
-              {allGroupedItems.map((group) => (
-                <GroupChip key={group.label || "ungrouped"} label={group.label} items={group.items} />
-              ))}
-            </div>
-          )}
           <p className="contribution-matches-all-warning">{matchesAllToggle.warning}</p>
         </div>
       )}
@@ -2839,6 +2827,7 @@ export function CommunityContribution({
             setDraft((current) => ({ ...current, matchesAllTags: checked }));
           },
           label: t("contribution.tags.matchesAllLabel"),
+          hint: t("contribution.tags.matchesAllHint"),
           notice: t("contribution.tags.matchesAllNotice"),
           warning: t("contribution.tags.matchesAllWarning"),
         }}
@@ -2873,6 +2862,25 @@ export function CommunityContribution({
             setDraft((current) => ({ ...current, matchesAllAudience: checked }));
           },
           label: t("contribution.audience.matchesAllLabel"),
+          hint: t("contribution.audience.matchesAllHint"),
+          // Quien marca «cualquier perfil» suele querer decir que no hace falta saber de
+          // tecnología, y eso tiene su propio perfil: el atajo lo cambia sin buscarlo.
+          hintAction:
+            draft.matchesAllAudience || !draft.targetAudience.includes(NO_TECH_AUDIENCE_ID)
+              ? {
+                  label: t("contribution.audience.matchesAllHintAction"),
+                  onClick: () => {
+                    setHasUserInteracted(true);
+                    setDraft((current) => ({
+                      ...current,
+                      matchesAllAudience: false,
+                      targetAudience: current.targetAudience.includes(NO_TECH_AUDIENCE_ID)
+                        ? current.targetAudience
+                        : [...current.targetAudience, NO_TECH_AUDIENCE_ID],
+                    }));
+                  },
+                }
+              : null,
           notice: t("contribution.audience.matchesAllNotice"),
           warning: t("contribution.audience.matchesAllWarning"),
         }}
