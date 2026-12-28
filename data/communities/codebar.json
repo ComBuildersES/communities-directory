@@ -2,7 +2,7 @@
   "id": 92,
   "name": "Codebar",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -10,7 +10,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "diversity",
+    "mentoring"
+  ],
   "targetAudience": [],
   "contactInfo": "hello@codebar.io",
   "communityUrl": "https://codebar.io",

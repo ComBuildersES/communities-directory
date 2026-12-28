@@ -2,7 +2,7 @@
   "id": 583,
   "name": "Saturdays.AI",
   "status": "active",
-  "lastReviewed": "26/05/2025",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "in-person",
   "locations": [],
@@ -10,7 +10,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "machine-learning",
+    "tech4good"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://saturdays.ai/cities/",

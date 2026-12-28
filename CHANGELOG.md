@@ -11,6 +11,8 @@ Se organiza por mes y por tipo de cambio.
 - 2026-12-29 `f55d796` etiqueta de conocimiento abierto y perfil sin perfil técnico
 - 2026-12-28 `c44a338` etiquetar 36 fichas activas sin tags (tech-meetup)
 - 2026-12-28 `b1ff8d5` etiquetar 18 fichas activas sin tags (conference)
+- 2026-12-28 `70c4652` etiquetar 10 fichas activas sin tags (umbrella-org)
+- 2026-12-28 `3a8c81f` etiquetar 18 fichas activas sin tags (conference)
 - 2026-12-28 `cf981d0` etiquetar 36 fichas activas sin tags (tech-meetup)
 - 2026-12-21 `836b40c` añadir Kernel Panic! al directorio
 - 2026-12-21 `836b1db` añadir feeds OTE de confs.rauljimenez.info a 16 conferencias

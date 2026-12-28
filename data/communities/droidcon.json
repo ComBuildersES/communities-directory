@@ -2,7 +2,7 @@
   "id": 148,
   "name": "Droidcon",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -10,7 +10,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "android"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.droidcon.com/",

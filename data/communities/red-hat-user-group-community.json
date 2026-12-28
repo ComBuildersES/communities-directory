@@ -2,7 +2,7 @@
   "id": 412,
   "name": "Red Hat User Group Community",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -10,7 +10,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "open-source"
+  ],
   "targetAudience": [],
   "contactInfo": "rhug@redhat.com",
   "communityUrl": "https://www.redhat.com/en/red-hat-user-group/europe-middle-east-africa",

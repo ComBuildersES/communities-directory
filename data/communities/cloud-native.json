@@ -2,7 +2,7 @@
   "id": 79,
   "name": "Cloud Native",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
@@ -10,7 +10,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "kubernetes",
+    "microservices"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://community.cncf.io",
