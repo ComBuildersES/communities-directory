@@ -13,6 +13,8 @@ Se organiza por mes y por tipo de cambio.
 - 2026-12-28 `b1ff8d5` etiquetar 18 fichas activas sin tags (conference)
 - 2026-12-28 `70c4652` etiquetar 10 fichas activas sin tags (umbrella-org)
 - 2026-12-28 `50cef4a` etiquetar 6 fichas activas sin tags (hacklab)
+- 2026-12-29 `8674f1c` etiquetar 5 fichas activas sin tags (collaborative-group)
+- 2026-12-28 `8b1127e` etiquetar 6 fichas activas sin tags (hacklab)
 - 2026-12-28 `f898cbe` etiquetar 10 fichas activas sin tags (umbrella-org)
 - 2026-12-28 `3a8c81f` etiquetar 18 fichas activas sin tags (conference)
 - 2026-12-28 `cf981d0` etiquetar 36 fichas activas sin tags (tech-meetup)

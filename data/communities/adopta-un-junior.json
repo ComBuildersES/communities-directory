@@ -2,7 +2,7 @@
   "id": 9,
   "name": "Adopta un Junior",
   "status": "active",
-  "lastReviewed": "15/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "online",
   "locations": [],
@@ -10,7 +10,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "mentoring"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://adoptaunjunior.es/",
