@@ -2,7 +2,7 @@
   "id": 337,
   "name": "MakespaceMadrid",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "makerspace"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://makespacemadrid.org/",

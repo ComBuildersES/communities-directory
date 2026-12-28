@@ -2,7 +2,7 @@
   "id": 123,
   "name": "Danaus",
   "status": "active",
-  "lastReviewed": "19/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "stem"
+  ],
   "targetAudience": [],
   "contactInfo": "info@danaus.io",
   "communityUrl": "https://www.danaus.io/",

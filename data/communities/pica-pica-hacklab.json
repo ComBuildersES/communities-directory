@@ -2,7 +2,7 @@
   "id": 390,
   "name": "Pica Pica HackLab",
   "status": "active",
-  "lastReviewed": "24/10/2024",
+  "lastReviewed": "28/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,11 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "free-software",
+    "tech-ethics",
+    "digital-activism"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "http://www.picahack.org/",
