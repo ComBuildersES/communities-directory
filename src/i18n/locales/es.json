@@ -1620,5 +1620,20 @@
       "seeEvent": "Ver el evento",
       "seeCommunity": "{{community}} en el directorio"
     }
+  },
+  "follow": {
+    "button": "Seguir las novedades de {{name}}",
+    "buttonTitle": "Seguir en tu lector de feeds (RSS)",
+    "title": "Seguir a {{name}}",
+    "directory": "Cambios en el directorio",
+    "directoryHint": "Si deja de estar activa, se fusiona con otra, vuelve o sale del directorio.",
+    "agenda": "Sus próximos eventos",
+    "agendaHint": "Su agenda, a medida que publica eventos nuevos.",
+    "copy": "Copiar URL",
+    "copied": "Copiada",
+    "copyAria": "Copiar la URL del feed: {{what}}",
+    "note": "Pega la URL en tu lector de feeds (Feedly, Inoreader, NetNewsWire…).",
+    "calendar": "¿Prefieres su agenda en tu calendario?",
+    "many": "¿Sigues varias? Guárdalas con la estrella y descárgalas todas juntas desde «Mis favoritas»."
   }
 }

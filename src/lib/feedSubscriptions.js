@@ -80,3 +80,22 @@ ${lines.join("\n")}${lines.length ? "\n" : ""}    </outline>
 </opml>
 `;
 }
+
+/**
+ * Lo que ofrece el botón "Seguir" de la ficha: su feed en el directorio y, si publica feeds
+ * OTE, cada agenda como RSS del conversor. Mismas suscripciones que el OPML, una a una.
+ * Sin `id` no hay feed del directorio (la alta aún no tiene id); la agenda sí se puede seguir.
+ * `host` sólo cuando hay varias agendas: es lo que las distingue.
+ */
+export function resolveFollowOptions(community, { locale = "es" } = {}) {
+  const options = [];
+  if (Number.isInteger(community?.id)) {
+    options.push({ kind: "directory", url: feedUrl(locale, { community: community.id }) });
+  }
+  const oteFeeds = [...new Set(getOteFeedUrls(community?.urls))];
+  for (const oteFeed of oteFeeds) {
+    const rss = buildFeedCalendarUrls(oteFeed, { locale })?.rss;
+    if (rss) options.push({ kind: "agenda", url: rss, host: oteFeeds.length > 1 ? hostOf(oteFeed) : null });
+  }
+  return options;
+}

@@ -27,6 +27,7 @@ import { getDisplayLocations, hasCoordinates, resolveHeaderPresenceLine, resolve
 import { resolveFichaGaps, resolveIdentityParts, shouldAnnounceFichaGaps } from "../../lib/communityIdentity.js";
 import { buildCommunityShareUrl } from "../../lib/communityShare.js";
 import { OteEvents } from "./OteEvents.jsx";
+import { FollowCommunityButton } from "./FollowCommunityButton.jsx";
 import { ModalSection } from "./ModalSection.jsx";
 import { useFavoritesStore } from "../../stores/favorites.store.js";
 import { isFavorite } from "../../lib/favoriteCommunities.js";
@@ -181,6 +182,16 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const closeRef = useRef(null);
   const bodyRef = useRef(null);
   const eventsRef = useRef(null);
+  // Lo usan el chip "Ir a eventos" y el panel de "Seguir" (atajo al calendario).
+  const jumpToEvents = () => {
+    const head = eventsRef.current;
+    if (!head) return;
+    // La sección de eventos ya no siempre es un <details>: sólo se abre si lo es.
+    const parent = head.closest("details");
+    if (parent) parent.open = true;
+    head.focus({ preventScroll: true });
+    head.scrollIntoView({ block: "start" });
+  };
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [thumbBg, setThumbBg] = useState(null);
   const shareRef = useRef(null);
@@ -489,6 +500,9 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
               <i className={isSaved ? "fas fa-star" : "far fa-star"} aria-hidden="true" />
             </button>
           )}
+          {/* Junto a la estrella: guardar es "en este navegador", seguir es "en tu lector". */}
+          <FollowCommunityButton community={community} name={name}
+            onJumpToEvents={hasOteFeed ? jumpToEvents : null} />
           <button ref={closeRef} type="button" className="community-modal-close" onClick={onClose}
             aria-label={t("communityModal.close")}>
             <i className="fas fa-times" aria-hidden="true" />
@@ -767,15 +781,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
                     </details>
                   )}
                   {hasOteFeed && (
-                    <button type="button" className="community-modal-url-chip community-modal-url-chip--action" onClick={() => {
-                      const head = eventsRef.current;
-                      if (!head) return;
-                      // La sección de eventos ya no siempre es un <details>: sólo se abre si lo es.
-                      const parent = head.closest("details");
-                      if (parent) parent.open = true;
-                      head.focus({ preventScroll: true });
-                      head.scrollIntoView({ block: "start" });
-                    }}>
+                    <button type="button" className="community-modal-url-chip community-modal-url-chip--action" onClick={jumpToEvents}>
                       <i className="fas fa-calendar-days" aria-hidden="true" />
                       <span>{t("communityModal.jumpToEvents")}</span>
                     </button>

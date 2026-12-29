@@ -1042,6 +1042,12 @@ Generados en `npm run build`, gitignorados. La clasificación es pura, en
     cambia la URL (`?view=map`, filtros, `/` → `/es/`): guarda la URL al cargar y el popup la
     compara con la actual. No es el feed; no tiene arreglo desde la página. Feedly y similares
     leen el `head` en vivo.
+- **Botón "Seguir" de la ficha** (`FollowCommunityButton.jsx`, `resolveFollowOptions`): RSS
+  junto a la estrella; abre un panel con su feed del directorio y cada agenda OTE como RSS,
+  con copiar. Un panel aunque haya una opción (copiar sin avisar parece no hacer nada), icono
+  RSS y no campana (no hay notificaciones). El **calendario no se repite**: el panel lleva un
+  atajo a la sección de eventos, que es donde viven esos destinos. Escape cierra el panel y
+  no la ficha (`preventDefault` del `cancel` del `<dialog>`).
 - **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
   barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
   agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.

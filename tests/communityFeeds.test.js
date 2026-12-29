@@ -7,7 +7,7 @@ import {
   collectCommunityEvents,
   sortEventsNewestFirst,
 } from "../scripts/lib/community-events.js";
-import { buildCommunitiesOpml } from "../src/lib/feedSubscriptions.js";
+import { buildCommunitiesOpml, resolveFollowOptions } from "../src/lib/feedSubscriptions.js";
 import {
   EVENTS_JSON_PATH,
   buildAtomFeed,
@@ -359,5 +359,35 @@ describe("buildCommunitiesOpml", () => {
 describe("escapeXml", () => {
   it("escapa lo que rompería el XML", () => {
     expect(escapeXml(`QA&TEST <"x">`)).toBe("QA&amp;TEST &lt;&quot;x&quot;&gt;");
+  });
+});
+
+describe("resolveFollowOptions (botón Seguir de la ficha)", () => {
+  it("ofrece su feed del directorio y cada agenda OTE, con el dominio sólo si hay varias", () => {
+    const options = resolveFollowOptions(community({
+      id: 7,
+      name: "DevBcn",
+      urls: [
+        { url: "https://eventos.wiki/organizations/devbcn/events.json", kind: "ote" },
+        { url: "https://confs.example.org/devbcn/feed.json", kind: "ote" },
+      ],
+    }), { locale: "en" });
+    expect(options.map(({ kind, host }) => [kind, host])).toEqual([
+      ["directory", undefined],
+      ["agenda", "eventos.wiki"],
+      ["agenda", "confs.example.org"],
+    ]);
+    expect(options[0].url).toBe("https://directory.communitybuilders.dev/feeds/en/community/7.xml");
+    expect(options[1].url).toMatch(/^https:\/\/convert\.opentechevents\.org\/rss\?feed=.*&lang=en$/);
+  });
+
+  it("una sola agenda va sin dominio, y una alta sin id sólo ofrece la agenda", () => {
+    const options = resolveFollowOptions(community({ id: null, name: "Nueva", urls: [{ url: "https://x.dev/feed.json", kind: "ote" }] }));
+    expect(options).toHaveLength(1);
+    expect(options[0]).toMatchObject({ kind: "agenda", host: null });
+  });
+
+  it("sin id ni feed no hay nada que seguir", () => {
+    expect(resolveFollowOptions(community({ id: null, name: "Nada" }))).toEqual([]);
   });
 });

@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `79f53d0` botón "Seguir" en la ficha de cada comunidad (#350)
 - 2026-12-29 `15af66e` autodescubrimiento de feeds según lo que se mira (#350)
 - 2026-12-29 `21561ab` agenda de próximos eventos y CFP abiertos, con rebuild diario (#350)
 - 2026-12-29 `c0ed518` feeds por provincia, tipo y comunidad, events.json y favoritas en OPML (#350)
