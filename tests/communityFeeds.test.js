@@ -7,7 +7,9 @@ import {
   collectCommunityEvents,
   sortEventsNewestFirst,
 } from "../scripts/lib/community-events.js";
+import { buildCommunitiesOpml } from "../src/lib/feedSubscriptions.js";
 import {
+  EVENTS_JSON_PATH,
   buildAtomFeed,
   buildFeeds,
   communityRegionIds,
@@ -16,7 +18,7 @@ import {
 } from "../scripts/generate-feeds.js";
 import es from "../src/i18n/locales/es.json";
 import { PROVINCE_IDS } from "../src/lib/provinceNormalization.js";
-import { SPAIN_REGIONS, regionFeedUrl, regionIdForProvince, regionIdsForProvinces } from "../src/lib/spainRegions.js";
+import { PROVINCE_LABEL_IDS, SPAIN_REGIONS, feedPath, regionFeedUrl, regionIdForProvince, regionIdsForProvinces } from "../src/lib/spainRegions.js";
 
 const P = (slug) => `data/communities/${slug}.json`;
 const D = (slug) => `data/deleted-communities/${slug}.json`;
@@ -39,6 +41,18 @@ describe("spainRegions", () => {
     const assigned = SPAIN_REGIONS.flatMap((region) => region.provinces);
     expect(new Set(assigned).size).toBe(assigned.length);
     expect([...assigned].sort()).toEqual([...PROVINCE_IDS].sort());
+  });
+
+  it("hay etiqueta para cada provincia", () => {
+    expect([...PROVINCE_LABEL_IDS].sort()).toEqual([...PROVINCE_IDS].sort());
+  });
+
+  it("una sola definición de cada ruta de feed", () => {
+    expect(feedPath("es")).toBe("feeds/es/all.xml");
+    expect(feedPath("es", { region: "galicia" })).toBe("feeds/es/region/galicia.xml");
+    expect(feedPath("en", { province: "soria" })).toBe("feeds/en/province/soria.xml");
+    expect(feedPath("es", { type: "conference" })).toBe("feeds/es/type/conference.xml");
+    expect(feedPath("es", { community: 42 })).toBe("feeds/es/community/42.xml");
   });
 
   it("agrupa sin repetir y en orden", () => {
@@ -262,6 +276,83 @@ describe("buildFeeds", () => {
     const empty = buildAtomFeed({ locale: "es", title: "t", subtitle: "s", selfPath: "feeds/es/all.xml", alternateUrl: "x", entries: [] });
     expect(empty).toContain("<updated>2026-11-05T00:00:00.000Z</updated>");
     expect(empty).not.toContain("<entry>");
+  });
+});
+
+describe("buildFeeds: provincias, tipos, comunidades y JSON", () => {
+  const sevilla = community({ id: 700, name: "Python Sevilla" });
+  const gone = { id: 134, name: "DES", communityType: "conference", locations: [{ name: "Madrid" }] };
+  const events = [
+    { type: "added", slug: "python-sevilla", id: 700, record: sevilla, date: "2026-12-01T10:00:00.000Z", guid: "g1" },
+    { type: "deleted", slug: "des", id: 134, record: gone, tombstone: { removalReason: "No es tech" }, date: "2026-11-11T10:00:00.000Z", guid: "g2" },
+  ];
+  const outputs = buildFeeds(events, { communities: [sevilla, community({ id: 5, name: "Sin novedades" })], localeMessages: { es } });
+
+  it("publica un feed por provincia aunque esté vacío", () => {
+    expect(outputs["feeds/es/province/soria.xml"]).toBeDefined();
+    expect(outputs["feeds/es/province/soria.xml"]).not.toContain("<entry>");
+    expect(outputs["feeds/es/province/sevilla.xml"]).toContain("Python Sevilla");
+    expect(outputs["feeds/es/province/malaga.xml"]).not.toContain("Python Sevilla");
+  });
+
+  it("publica un feed por tipo", () => {
+    expect(outputs["feeds/es/type/tech-meetup.xml"]).toContain("Python Sevilla");
+    expect(outputs["feeds/es/type/conference.xml"]).toContain("DES sale del directorio");
+    expect(outputs["feeds/es/type/conference.xml"]).not.toContain("Python Sevilla");
+  });
+
+  it("publica un feed por comunidad, también sin novedades y también para las que salieron", () => {
+    expect(outputs["feeds/es/community/700.xml"]).toContain("Nueva en el directorio: Python Sevilla");
+    expect(outputs["feeds/es/community/5.xml"]).not.toContain("<entry>");
+    expect(outputs["feeds/es/community/134.xml"]).toContain("DES sale del directorio");
+  });
+
+  it("publica los hechos en JSON con lo necesario para filtrar", () => {
+    const json = JSON.parse(outputs[EVENTS_JSON_PATH]);
+    expect(json.updated).toBe("2026-12-01T10:00:00.000Z");
+    expect(json.events.map((event) => event.type)).toEqual(["added", "deleted"]);
+    expect(json.events[0].community).toMatchObject({ id: 700, slug: "python-sevilla", provinceIds: ["sevilla"], regionIds: ["andalucia"], communityType: "tech-meetup" });
+    expect(json.events[1]).toMatchObject({ removalReason: "No es tech", community: { url: null } });
+  });
+});
+
+describe("buildCommunitiesOpml", () => {
+  const withOte = community({ id: 7, name: "DevBcn", urls: [{ url: "https://devbcn.com/feed.json", kind: "ote" }] });
+  const plain = community({ id: 8, name: "QA&TEST" });
+  const opml = buildCommunitiesOpml([withOte, plain, community({ id: null, name: "Sin id" })], {
+    locale: "es",
+    title: "Mis comunidades",
+    slugify: (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+  });
+
+  it("suscribe al feed de cada comunidad en el directorio", () => {
+    expect(opml).toContain('xmlUrl="https://directory.communitybuilders.dev/feeds/es/community/7.xml"');
+    expect(opml).toContain('xmlUrl="https://directory.communitybuilders.dev/feeds/es/community/8.xml"');
+    expect(opml).not.toContain("Sin id");
+  });
+
+  it("añade su agenda OTE como RSS del conversor, en el idioma de lectura", () => {
+    expect(opml).toContain("convert.opentechevents.org/rss?feed=https%3A%2F%2Fdevbcn.com%2Ffeed.json&amp;lang=es");
+    expect((opml.match(/convert\.opentechevents\.org/g) ?? []).length).toBe(1);
+  });
+
+  it("escapa los nombres", () => {
+    expect(opml).toContain('text="QA&amp;TEST"');
+  });
+
+  it("con varios feeds OTE los incluye todos, distinguidos por dominio", () => {
+    const devbcn = community({
+      id: 135,
+      name: "DevBcn",
+      urls: [
+        { url: "https://eventos.wiki/organizations/devbcn/events.json", kind: "ote" },
+        { url: "https://www.devbcn.com/2027/feed.json", kind: "ote" },
+      ],
+    });
+    const result = buildCommunitiesOpml([devbcn], { locale: "en", labels: { agenda: (name) => `${name} events` } });
+    expect(result).toContain('text="DevBcn events (eventos.wiki)"');
+    expect(result).toContain('text="DevBcn events (devbcn.com)"');
+    expect(result).toContain("&amp;lang=en");
   });
 });
 

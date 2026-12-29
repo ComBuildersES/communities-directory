@@ -24,10 +24,22 @@ Los ficheros publicados se sirven desde la propia app, listos para consumir:
 [`feeds/es/all.xml`](https://directory.communitybuilders.dev/feeds/es/all.xml) (y
 [`feeds/en/all.xml`](https://directory.communitybuilders.dev/feeds/en/all.xml)) es un feed
 Atom con las comunidades que se suman al directorio, dejan de estar activas, se fusionan,
-vuelven o salen de él. Hay uno por comunidad autónoma, según dónde están sus sedes:
-`feeds/<es|en>/region/<id>.xml` (`andalucia`, `catalunya`, `madrid`, `pais-vasco`…). Las
-correcciones de fichas no se publican ahí a propósito: los lotes de etiquetado tocan cientos
-de fichas y ahogarían lo que de verdad es novedad.
+vuelven o salen de él. Hay feeds más estrechos, todos bajo `feeds/<es|en>/`:
+
+| Ruta | Qué trae |
+| --- | --- |
+| `region/<id>.xml` | Comunidades con sede en una comunidad autónoma (`andalucia`, `catalunya`, `madrid`, `pais-vasco`…) |
+| `province/<id>.xml` | Comunidades con sede en una provincia (`sevilla`, `a-coruna`, `soria`…). Existen todas, también las que aún no tienen novedades |
+| `type/<communityType>.xml` | Por tipo de comunidad (`conference`, `tech-meetup`, `hacklab`…) |
+| `community/<id>.xml` | Una comunidad concreta. Es lo que exporta la lista de favoritas como OPML |
+
+Los mismos hechos están en JSON en
+[`feeds/events.json`](https://directory.communitybuilders.dev/feeds/events.json), con la zona,
+el tipo y las temáticas de cada comunidad para poder filtrarlos.
+
+Las correcciones de fichas no se publican ahí a propósito: los lotes de etiquetado tocan
+cientos de fichas y ahogarían lo que de verdad es novedad. Una comunidad sin sede física (online,
+paraguas) solo sale en el feed general y en el de su tipo.
 
 Las etiquetas y los perfiles también están traducidos al inglés en
 [`tags.en.json`](https://directory.communitybuilders.dev/data/tags.en.json) y

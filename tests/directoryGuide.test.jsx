@@ -70,12 +70,12 @@ describe.each([{ locale: 'es', data: es }, { locale: 'en', data: en }])('tour li
     expect(map).not.toHaveBeenCalled();
   });
 
-  it('presenta los cuatro bloques cerrados al entrar', () => {
+  it('presenta los cinco bloques cerrados al entrar', () => {
     state.locale = locale;
     const html = renderToStaticMarkup(<FindCommunityGuide />);
-    expect((html.match(/class="guide-accordion-trigger"/g) ?? []).length).toBe(4);
+    expect((html.match(/class="guide-accordion-trigger"/g) ?? []).length).toBe(5);
     expect((html.match(/class="guide-accordion-trigger"[^>]*aria-expanded="true"/g) ?? []).length).toBe(0);
-    for (const id of ['search', 'filters', 'map', 'follow']) {
+    for (const id of ['search', 'filters', 'map', 'save', 'follow']) {
       expect(html).toContain(`aria-controls="guide-section-panel-${id}"`);
       expect(html).toContain(data.directoryGuide.find[`${id}Hint`]);
       expect(html).toContain(`aria-labelledby="guide-section-${id}" hidden=""`);

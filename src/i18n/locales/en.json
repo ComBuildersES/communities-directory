@@ -1124,11 +1124,19 @@
       },
       "followTitle": "Keep up with what's new",
       "followHint": "New communities in your area, in your feed reader",
-      "follow": "Copy the feed URL into your reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and you'll get every community that joins the directory, goes inactive, merges or leaves it.",
-      "followZone": "Area",
+      "follow": "Copy the feed URL into your reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and you'll get every community that joins the directory, goes inactive, merges or leaves it. You can follow everything, an autonomous community, a province or a type of community.",
       "followAll": "The whole directory",
       "followUrl": "Feed URL",
-      "followNote": "Each autonomous community includes the communities that meet there; online-only ones are in the whole-directory feed. Corrections to existing entries are not published."
+      "followNote": "Each area includes the communities that meet there; online-only ones are in the whole-directory feed. If your province has no news yet, subscribe anyway: it will reach you when there is some. Corrections to existing entries are not published.",
+      "followWhat": "What do you want to follow?",
+      "followWholeRegion": "{{region}} (all provinces)",
+      "followByType": "By type of community",
+      "saveTitle": "Save the ones you like",
+      "saveHint": "Favourites in this browser, to share or follow",
+      "save": "Open a community and press the star next to the close button. They're saved only in this browser: there are no accounts and nothing is sent anywhere.",
+      "saveShow": "“My favourites”, in the header, filters the directory to the ones you've saved.",
+      "saveLink": "Copy the list's link: it's your backup, a way to move it to another device or to send it to someone.",
+      "saveFollow": "“Follow in a feed reader” downloads the list for your reader: you'll hear if any goes inactive, merges or leaves the directory, and about events from those that publish an agenda."
     }
   },
   "openData": {
@@ -1485,12 +1493,19 @@
     "savedBadge": "Saved to favourites",
     "show": "My favourites ({{count}})",
     "showTitle": "See the communities you have saved in this browser",
-    "copyLink": "Copy link to this list"
+    "copyLink": "Copy link to this list",
+    "exportOpml": "Follow in a feed reader",
+    "exportOpmlTitle": "Download this list as OPML to import it into your feed reader (Feedly, Inoreader, NetNewsWire…): you'll hear if any goes inactive, merges or leaves the directory, and about events from those that publish an agenda",
+    "opmlTitle": "Saved communities · Tech communities directory",
+    "opmlAgenda": "{{name}} · events",
+    "opmlFileName": "communities.opml"
   },
   "feeds": {
     "title": {
       "all": "What's new · Tech communities directory",
-      "region": "What's new in {{region}} · Tech communities directory"
+      "region": "What's new in {{region}} · Tech communities directory",
+      "type": "What's new · {{type}} · Tech communities directory",
+      "community": "{{name}} · Tech communities directory"
     },
     "subtitle": "Communities joining the directory, going inactive, merging, coming back or leaving it. Corrections to existing entries are not published here.",
     "entry": {
@@ -1504,6 +1519,7 @@
     "reason": "Reason: {{reason}}",
     "topics": "Topics: {{topics}}",
     "seeCommunity": "See the community in the directory",
-    "seeTarget": "See {{target}}"
+    "seeTarget": "See {{target}}",
+    "subtitleCommunity": "Changes to this community in the directory: whether it goes inactive, merges, comes back or leaves. Its events are in its own agenda."
   }
 }

@@ -25,7 +25,15 @@ import {
 } from './lib/community-events.js';
 import { getDisplayLocationNames, inferProvinceIdsFromLocations } from '../src/lib/communityLocations.js';
 import { resolveShortDescription } from '../src/lib/localizedText.js';
-import { SPAIN_REGIONS, regionIdsForProvinces, regionLabel } from '../src/lib/spainRegions.js';
+import {
+  PROVINCE_LABEL_IDS,
+  SPAIN_REGIONS,
+  feedPath,
+  provinceLabel,
+  regionIdsForProvinces,
+  regionLabel,
+} from '../src/lib/spainRegions.js';
+import { COMMUNITY_TYPE_OPTIONS } from '../src/lib/communitySubmission.js';
 import { SITE_URL } from './generate-llm-artifacts.js';
 
 export const FEEDS_DIR = 'public/feeds';
@@ -61,13 +69,20 @@ export function escapeXml(value = '') {
     .replace(/'/g, '&apos;');
 }
 
-export function feedPath(locale, regionId = null) {
-  return regionId ? `feeds/${locale}/region/${regionId}.xml` : `feeds/${locale}/all.xml`;
-}
+export { feedPath };
+export const EVENTS_JSON_PATH = 'feeds/events.json';
 
 /** Comunidades autónomas de todas las sedes de la comunidad. */
 export function communityRegionIds(community) {
-  return regionIdsForProvinces(inferProvinceIdsFromLocations(community?.locations));
+  return regionIdsForProvinces(communityProvinceIds(community));
+}
+
+export function communityProvinceIds(community) {
+  return inferProvinceIdsFromLocations(community?.locations);
+}
+
+function cleanName(value) {
+  return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
 // ---------------------------------------------------------------------------
@@ -180,13 +195,13 @@ function identityLine(community, { messages }) {
 export function buildEntry(event, { locale, messages, tagLabels, byId, bySlug }) {
   const community = resolveEventCommunity(event, { byId, bySlug });
   // Hay nombres con saltos de línea en la fuente; en un título de feed se leen como basura.
-  const name = String(community?.name ?? event.record?.name ?? event.slug).replace(/\s+/g, ' ').trim();
+  const name = cleanName(community?.name ?? event.record?.name ?? event.slug);
   const t = (key, values) => interpolate(lookup(messages, `feeds.${key}`) ?? key, values);
 
   let title;
   if (event.type === 'merged') {
     const target = byId.get(event.record?.mergedIntoId);
-    title = target ? t('entry.mergedInto', { name, target: target.name.replace(/\s+/g, ' ').trim() }) : t('entry.merged', { name });
+    title = target ? t('entry.mergedInto', { name, target: cleanName(target.name) }) : t('entry.merged', { name });
   } else {
     title = t(`entry.${event.type}`, { name });
   }
@@ -241,7 +256,56 @@ export function buildEntry(event, { locale, messages, tagLabels, byId, bySlug })
     link,
     summary: summaryParts.join(' — '),
     content: paragraphs.join(''),
+    communityId: Number.isInteger(community?.id) ? community.id : event.id,
+    communityName: name,
+    communityType: community?.communityType ?? null,
+    provinceIds: communityProvinceIds(community),
     regionIds: communityRegionIds(community),
+  };
+}
+
+/**
+ * Los mismos hechos en JSON, sin idioma (#350): lo que lee un bot o una integración (#603,
+ * #604) sin tener que interpretar XML ni texto ya redactado. Los campos de la comunidad son
+ * los que hacen falta para **filtrar** (zona, tipo, temáticas), no la ficha entera, que ya
+ * está en `communities.json`.
+ */
+export function buildEventsJson(events, { byId, bySlug }) {
+  const sorted = sortEventsNewestFirst(events);
+  const items = sorted.map((event) => {
+    const community = resolveEventCommunity(event, { byId, bySlug }) ?? {};
+    const name = cleanName(community.name ?? event.slug);
+    const listed = event.type !== 'deleted';
+    const target = event.type === 'merged' ? byId.get(event.record?.mergedIntoId) : null;
+    return {
+      id: event.guid,
+      type: event.type,
+      date: event.date,
+      community: {
+        id: Number.isInteger(community.id) ? community.id : event.id,
+        slug: slugifyCommunityName(name),
+        name,
+        url: listed ? `${SITE_URL}/es/?community=${slugifyCommunityName(name)}` : null,
+        status: community.status ?? null,
+        communityType: community.communityType ?? null,
+        eventFormat: community.eventFormat ?? null,
+        geographicScope: community.geographicScope ?? null,
+        locations: getDisplayLocationNames(community),
+        provinceIds: communityProvinceIds(community),
+        regionIds: communityRegionIds(community),
+        tags: Array.isArray(community.tags) ? community.tags : [],
+      },
+      mergedInto: target ? { id: target.id, name: cleanName(target.name) } : null,
+      removalReason: event.type === 'deleted' ? event.tombstone?.removalReason?.trim() || null : null,
+    };
+  });
+  return {
+    version: 1,
+    license: 'CC BY 4.0',
+    updated: items[0]?.date ?? EMPTY_FEED_UPDATED,
+    description:
+      'What changed in the directory: communities joining (added), going inactive, merging, becoming active again (reactivated) or leaving it (deleted). Corrections to existing records are not included. Same facts as the Atom feeds under /feeds/.',
+    events: items,
   };
 }
 
@@ -295,29 +359,65 @@ export function buildFeeds(events, { communities = [], localeMessages = {}, tagL
     const t = (key, values) => interpolate(lookup(messages, `feeds.${key}`) ?? key, values);
     const entries = sorted.map((event) => buildEntry(event, { locale, messages, tagLabels, byId, bySlug }));
     const subtitle = t('subtitle');
+    const home = `${SITE_URL}/${locale}/`;
 
-    const allPath = feedPath(locale);
-    outputs[allPath] = buildAtomFeed({
-      locale,
-      title: t('title.all'),
-      subtitle,
-      selfPath: allPath,
-      alternateUrl: `${SITE_URL}/${locale}/`,
-      entries: entries.slice(0, MAX_ENTRIES),
-    });
+    const emit = (scope, title, selected, { subtitle: ownSubtitle = subtitle, alternateUrl = home } = {}) => {
+      const selfPath = feedPath(locale, scope);
+      outputs[selfPath] = buildAtomFeed({
+        locale,
+        title,
+        subtitle: ownSubtitle,
+        selfPath,
+        alternateUrl,
+        entries: selected.slice(0, MAX_ENTRIES),
+      });
+    };
+
+    emit({}, t('title.all'), entries);
 
     for (const region of SPAIN_REGIONS) {
-      const regionPath = feedPath(locale, region.id);
-      outputs[regionPath] = buildAtomFeed({
-        locale,
-        title: t('title.region', { region: regionLabel(region.id, locale) }),
-        subtitle,
-        selfPath: regionPath,
-        alternateUrl: `${SITE_URL}/${locale}/`,
-        entries: entries.filter((entry) => entry.regionIds.includes(region.id)).slice(0, MAX_ENTRIES),
+      emit(
+        { region: region.id },
+        t('title.region', { region: regionLabel(region.id, locale) }),
+        entries.filter((entry) => entry.regionIds.includes(region.id))
+      );
+    }
+
+    // Una por provincia **aunque hoy no tenga nada**: así se puede suscribir quien está en
+    // Soria antes de que haya novedades, y el feed le llegará el día que las haya.
+    for (const provinceId of PROVINCE_LABEL_IDS) {
+      emit(
+        { province: provinceId },
+        t('title.region', { region: provinceLabel(provinceId, locale) }),
+        entries.filter((entry) => entry.provinceIds.includes(provinceId))
+      );
+    }
+
+    for (const type of COMMUNITY_TYPE_OPTIONS) {
+      emit(
+        { type },
+        t('title.type', { type: lookup(messages, `communityType.${type}`) ?? type }),
+        entries.filter((entry) => entry.communityType === type)
+      );
+    }
+
+    // Una por comunidad, también vacía: es lo que exporta el OPML de favoritas (#602), y una
+    // comunidad sin novedades hoy puede tenerlas mañana. Las que salieron del directorio
+    // conservan la suya para que quien la seguía se entere de la baja, no de un 404.
+    const communityIds = new Set([...byId.keys()]);
+    for (const entry of entries) if (Number.isInteger(entry.communityId)) communityIds.add(entry.communityId);
+    for (const id of [...communityIds].sort((a, b) => a - b)) {
+      const own = entries.filter((entry) => entry.communityId === id);
+      const current = byId.get(id);
+      const name = cleanName(current?.name ?? own[0]?.communityName ?? String(id));
+      emit({ community: id }, t('title.community', { name }), own, {
+        subtitle: t('subtitleCommunity'),
+        alternateUrl: current ? `${SITE_URL}/${locale}/?community=${slugifyCommunityName(name)}` : home,
       });
     }
   }
+
+  outputs[EVENTS_JSON_PATH] = `${JSON.stringify(buildEventsJson(events, { byId, bySlug }), null, 2)}\n`;
 
   return outputs;
 }

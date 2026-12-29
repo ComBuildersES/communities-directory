@@ -977,9 +977,11 @@ cuando lo que pasa es que nadie lo ha rellenado.
 
 ### Feeds de novedades (`scripts/generate-feeds.js`)
 
-Atom en `public/feeds/<locale>/all.xml` y uno por comunidad autónoma en
-`public/feeds/<locale>/region/<id>.xml` (issue #350). Generados en `npm run build`,
-gitignorados. La clasificación es pura, en `scripts/lib/community-events.js`, con test.
+Atom en `public/feeds/<locale>/all.xml` y por `region/`, `province/`, `type/` y
+`community/<id>.xml`, más los mismos hechos en `public/feeds/events.json` (issue #350).
+Generados en `npm run build`, gitignorados. La clasificación es pura, en
+`scripts/lib/community-events.js`, con test. **Las rutas salen sólo de `feedPath`**
+(`src/lib/spainRegions.js`), que usan el generador, la guía y el OPML.
 
 - **Hechos, no commits**: alta, paso a inactiva, fusión, vuelta a activa y baja. Una edición
   sin cambio de estado no es novedad: los lotes de etiquetado tocan 100+ fichas. El paso a
@@ -1009,7 +1011,15 @@ gitignorados. La clasificación es pura, en `scripts/lib/community-events.js`, c
   feed en el navegador es XML en crudo. La URL es la de producción (`regionFeedUrl`): se pega
   en un lector que no entra en tu `localhost`. El pie está oculto en móvil, así que no basta.
   Para quien construye, el chip "Novedades" de `DataFiles`.
-- Pendiente: canal de Telegram alimentado por el feed (fase 2 de #350, issue aparte).
+- **Se publican también los feeds vacíos** (las 52 provincias, las ~690 comunidades): quien
+  está en Soria se suscribe hoy y le llega la primera novedad cuando la haya. Un 404 lo
+  borraría del lector. Las comunidades dadas de baja conservan el suyo con la entrada de baja.
+- `events.json` no lleva idioma ni texto redactado: es lo que leen los bots y las
+  integraciones (#603 Telegram, #604 digest a WhatsApp vía Matrix), con los campos para
+  filtrar (provincias, zonas, tipo, temáticas), no la ficha entera.
+- **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
+  barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
+  agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.
 
 ### Transparencia: cuánto de esto lo ha mirado una persona
 

@@ -14,6 +14,7 @@ import { FilterPanel, FilterToggle } from "./FilterPanel.jsx";
 import { ViewToggleButton } from "./ViewToggleButton.jsx";
 import { bajaString } from "../constants";
 import { CopyFilterLink, CopyMemberFilterLink } from "./CopyMemberFilterLink.jsx";
+import { ExportOpmlButton } from "./ExportOpmlButton.jsx";
 import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
 import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
@@ -59,6 +60,9 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
         {valueKey === "id" && !grouped && (
           <CopyFilterLink filters={filters} className="results-chip-action" label={t("favorites.copyLink")} />
         )}
+        {valueKey === "id" && !grouped && (
+          <ExportOpmlButton ids={values} className="results-chip-action" />
+        )}
         <button type="button" className="results-chip-action"
           onClick={(event) => removeValue(valueKey, value, event.currentTarget)}
           aria-label={t("resultsBar.removeFilter", { label })}>
@@ -96,6 +100,11 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
           <CopyFilterLink filters={filters} className="button is-small is-light" label={t("favorites.copyLink")}>
             <span>{t("favorites.copyLink")}</span>
           </CopyFilterLink>
+        )}
+        {key === "id" && (
+          <ExportOpmlButton ids={values} className="button is-small is-light">
+            <span>{t("favorites.exportOpml")}</span>
+          </ExportOpmlButton>
         )}
         <button type="button" className="button is-small is-light"
           onClick={(event) => clearFacet(key, event.currentTarget)}>

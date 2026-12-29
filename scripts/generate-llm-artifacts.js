@@ -581,7 +581,7 @@ regenerated on every deploy.
 - [deleted-communities.json](${SITE_URL}/data/deleted-communities.json): ${deleted.length} record${deleted.length === 1 ? '' : 's'} removed from the directory, with the reason why.
 - [coverage.json](${SITE_URL}/data/coverage.json): how much of the dataset a person has reviewed, and how many records carry each sparsely-filled field. Regenerated on every deploy.
 - [llms-full.txt](${SITE_URL}/llms-full.txt): the whole directory as Markdown, one section per community, for when you want prose rather than JSON.
-- [feeds/en/all.xml](${SITE_URL}/feeds/en/all.xml): Atom feed of what changes in the directory: communities joining, going inactive, merging, coming back or leaving. Corrections to existing records are deliberately left out. Spanish: [feeds/es/all.xml](${SITE_URL}/feeds/es/all.xml). One feed per Spanish autonomous community, by venue: \`${SITE_URL}/feeds/<es|en>/region/<id>.xml\` (ids: ${SPAIN_REGIONS.map((region) => region.id).join(', ')}).
+- [feeds/en/all.xml](${SITE_URL}/feeds/en/all.xml): Atom feed of what changes in the directory: communities joining, going inactive, merging, coming back or leaving. Corrections to existing records are deliberately left out. Spanish: [feeds/es/all.xml](${SITE_URL}/feeds/es/all.xml). Narrower feeds, by venue or type: \`feeds/<es|en>/region/<id>.xml\` (ids: ${SPAIN_REGIONS.map((region) => region.id).join(', ')}), \`feeds/<es|en>/province/<id>.xml\`, \`feeds/<es|en>/type/<communityType>.xml\` and \`feeds/<es|en>/community/<id>.xml\`. The same facts as JSON, with the fields needed to filter them: [feeds/events.json](${SITE_URL}/feeds/events.json).
 
 ## How to read a community record
 

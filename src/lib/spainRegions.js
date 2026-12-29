@@ -31,6 +31,73 @@ export const SPAIN_REGIONS = [
   { id: "melilla", es: "Melilla", en: "Melilla", provinces: ["melilla"] },
 ];
 
+/**
+ * Nombre de cada provincia para enseñarlo (los alias de `provinceNormalization.js` son para
+ * reconocer texto, no para pintarlo: allí la primera forma de Baleares es "Balears").
+ */
+const PROVINCE_LABELS = {
+  "albacete": { es: "Albacete", en: "Albacete" },
+  "alicante": { es: "Alicante/Alacant", en: "Alicante/Alacant" },
+  "almeria": { es: "Almería", en: "Almería" },
+  "araba": { es: "Araba/Álava", en: "Álava" },
+  "asturias": { es: "Asturias", en: "Asturias" },
+  "avila": { es: "Ávila", en: "Ávila" },
+  "a-coruna": { es: "A Coruña", en: "A Coruña" },
+  "badajoz": { es: "Badajoz", en: "Badajoz" },
+  "balears": { es: "Illes Balears", en: "Balearic Islands" },
+  "barcelona": { es: "Barcelona", en: "Barcelona" },
+  "bizkaia": { es: "Bizkaia", en: "Bizkaia" },
+  "burgos": { es: "Burgos", en: "Burgos" },
+  "caceres": { es: "Cáceres", en: "Cáceres" },
+  "cadiz": { es: "Cádiz", en: "Cádiz" },
+  "cantabria": { es: "Cantabria", en: "Cantabria" },
+  "castellon": { es: "Castellón/Castelló", en: "Castellón/Castelló" },
+  "ciudad-real": { es: "Ciudad Real", en: "Ciudad Real" },
+  "cordoba": { es: "Córdoba", en: "Córdoba" },
+  "cuenca": { es: "Cuenca", en: "Cuenca" },
+  "gipuzkoa": { es: "Gipuzkoa", en: "Gipuzkoa" },
+  "girona": { es: "Girona", en: "Girona" },
+  "granada": { es: "Granada", en: "Granada" },
+  "guadalajara": { es: "Guadalajara", en: "Guadalajara" },
+  "huelva": { es: "Huelva", en: "Huelva" },
+  "huesca": { es: "Huesca", en: "Huesca" },
+  "jaen": { es: "Jaén", en: "Jaén" },
+  "la-rioja": { es: "La Rioja", en: "La Rioja" },
+  "las-palmas": { es: "Las Palmas", en: "Las Palmas" },
+  "leon": { es: "León", en: "León" },
+  "lleida": { es: "Lleida", en: "Lleida" },
+  "lugo": { es: "Lugo", en: "Lugo" },
+  "madrid": { es: "Madrid", en: "Madrid" },
+  "malaga": { es: "Málaga", en: "Málaga" },
+  "murcia": { es: "Murcia", en: "Murcia" },
+  "navarra": { es: "Navarra", en: "Navarre" },
+  "ourense": { es: "Ourense", en: "Ourense" },
+  "palencia": { es: "Palencia", en: "Palencia" },
+  "pontevedra": { es: "Pontevedra", en: "Pontevedra" },
+  "salamanca": { es: "Salamanca", en: "Salamanca" },
+  "santa-cruz-de-tenerife": { es: "Santa Cruz de Tenerife", en: "Santa Cruz de Tenerife" },
+  "segovia": { es: "Segovia", en: "Segovia" },
+  "sevilla": { es: "Sevilla", en: "Sevilla" },
+  "soria": { es: "Soria", en: "Soria" },
+  "tarragona": { es: "Tarragona", en: "Tarragona" },
+  "teruel": { es: "Teruel", en: "Teruel" },
+  "toledo": { es: "Toledo", en: "Toledo" },
+  "valencia": { es: "Valencia/València", en: "Valencia/València" },
+  "valladolid": { es: "Valladolid", en: "Valladolid" },
+  "zamora": { es: "Zamora", en: "Zamora" },
+  "zaragoza": { es: "Zaragoza", en: "Zaragoza" },
+  "ceuta": { es: "Ceuta", en: "Ceuta" },
+  "melilla": { es: "Melilla", en: "Melilla" },
+};
+
+export function provinceLabel(provinceId, locale = "es") {
+  const label = PROVINCE_LABELS[provinceId];
+  if (!label) return provinceId;
+  return label[locale] ?? label.es;
+}
+
+export const PROVINCE_LABEL_IDS = Object.keys(PROVINCE_LABELS);
+
 const PROVINCE_TO_REGION = new Map(
   SPAIN_REGIONS.flatMap((region) => region.provinces.map((province) => [province, region.id]))
 );
@@ -59,11 +126,31 @@ export function regionLabel(regionId, locale = "es") {
   URL de producción, no la del despliegue: se pega en un lector de feeds, que no puede entrar
   en tu `localhost` (y `npm run dev` ni siquiera genera los feeds).
 */
-const FEEDS_SITE_URL = "https://directory.communitybuilders.dev";
+export const FEEDS_SITE_URL = "https://directory.communitybuilders.dev";
+
+/**
+ * Ruta de un feed de novedades (#350), relativa a la raíz del sitio. Es la única definición:
+ * la usan el generador, el selector de la guía y el OPML de favoritas, y una ruta escrita a
+ * mano en dos sitios deja a alguien suscrito a un 404.
+ *
+ * `scope`: `{ region }`, `{ province }`, `{ type }`, `{ community }` o nada (todo el directorio).
+ */
+export function feedPath(locale, scope = {}) {
+  if (scope.region) return `feeds/${locale}/region/${scope.region}.xml`;
+  if (scope.province) return `feeds/${locale}/province/${scope.province}.xml`;
+  if (scope.type) return `feeds/${locale}/type/${scope.type}.xml`;
+  if (scope.community !== undefined && scope.community !== null) return `feeds/${locale}/community/${scope.community}.xml`;
+  return `feeds/${locale}/all.xml`;
+}
+
+/** URL absoluta de producción de un feed (ver `feedPath`). */
+export function feedUrl(locale, scope = {}) {
+  return `${FEEDS_SITE_URL}/${feedPath(locale, scope)}`;
+}
 
 /** URL del feed de novedades de una zona, o del directorio entero sin zona (#350). */
 export function regionFeedUrl(locale, regionId = null) {
   return regionId && SPAIN_REGIONS.some((region) => region.id === regionId)
-    ? `${FEEDS_SITE_URL}/feeds/${locale}/region/${regionId}.xml`
-    : `${FEEDS_SITE_URL}/feeds/${locale}/all.xml`;
+    ? feedUrl(locale, { region: regionId })
+    : feedUrl(locale);
 }

@@ -1183,11 +1183,19 @@
       },
       "followTitle": "Entérate de las novedades",
       "followHint": "Comunidades nuevas en tu zona, en tu lector de feeds",
-      "follow": "Copia la URL del feed en tu lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) y te llegará cada comunidad que se sume al directorio, deje de estar activa, se fusione o salga de él.",
-      "followZone": "Zona",
+      "follow": "Copia la URL del feed en tu lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) y te llegará cada comunidad que se sume al directorio, deje de estar activa, se fusione o salga de él. Puedes seguir todo, una comunidad autónoma, una provincia o un tipo de comunidad.",
       "followAll": "Todo el directorio",
       "followUrl": "URL del feed",
-      "followNote": "Cada comunidad autónoma incluye las comunidades con sede allí; las que solo funcionan online están en el feed de todo el directorio. Las correcciones de fichas no se publican."
+      "followNote": "Cada zona incluye las comunidades con sede allí; las que solo funcionan online están en el feed de todo el directorio. Si tu provincia aún no tiene novedades, suscríbete igual: te llegarán cuando las haya. Las correcciones de fichas no se publican.",
+      "followWhat": "¿Qué quieres seguir?",
+      "followWholeRegion": "{{region}} (todas sus provincias)",
+      "followByType": "Por tipo de comunidad",
+      "saveTitle": "Guarda las que te interesan",
+      "saveHint": "Favoritas en este navegador, para compartir o seguir",
+      "save": "Abre una comunidad y pulsa la estrella junto al botón de cerrar. Se guardan solo en este navegador: no hay cuentas y no se envían a ningún sitio.",
+      "saveShow": "«Mis favoritas», en la cabecera, filtra el directorio a las que has guardado.",
+      "saveLink": "Copia el enlace de la lista: sirve de copia de seguridad, para pasarla a otro dispositivo o para enviársela a alguien.",
+      "saveFollow": "«Seguir en un lector de feeds» descarga la lista para tu lector: te avisará si alguna deja de estar activa, se fusiona o sale del directorio, y de los eventos de las que publican su agenda."
     },
     "build": {
       "title": "Construir con los datos",
@@ -1560,12 +1568,19 @@
     "savedBadge": "Guardada en favoritas",
     "show": "Mis favoritas ({{count}})",
     "showTitle": "Ver las comunidades que has guardado en este navegador",
-    "copyLink": "Copiar enlace a la lista"
+    "copyLink": "Copiar enlace a la lista",
+    "exportOpml": "Seguir en un lector de feeds",
+    "exportOpmlTitle": "Descargar esta lista como OPML para importarla en tu lector de feeds (Feedly, Inoreader, NetNewsWire…): te avisará si alguna deja de estar activa, se fusiona o sale del directorio, y de los eventos de las que publican agenda",
+    "opmlTitle": "Comunidades guardadas · Directorio de comunidades tech",
+    "opmlAgenda": "{{name}} · agenda",
+    "opmlFileName": "comunidades.opml"
   },
   "feeds": {
     "title": {
       "all": "Novedades · Directorio de comunidades tech",
-      "region": "Novedades en {{region}} · Directorio de comunidades tech"
+      "region": "Novedades en {{region}} · Directorio de comunidades tech",
+      "type": "Novedades · {{type}} · Directorio de comunidades tech",
+      "community": "{{name}} · Directorio de comunidades tech"
     },
     "subtitle": "Comunidades que se suman al directorio, que dejan de estar activas, que se fusionan, que vuelven o que salen de él. Las correcciones de fichas no se publican aquí.",
     "entry": {
@@ -1579,6 +1594,7 @@
     "reason": "Motivo: {{reason}}",
     "topics": "Temáticas: {{topics}}",
     "seeCommunity": "Ver la comunidad en el directorio",
-    "seeTarget": "Ver {{target}}"
+    "seeTarget": "Ver {{target}}",
+    "subtitleCommunity": "Cambios de esta comunidad en el directorio: si deja de estar activa, se fusiona, vuelve o sale de él. Sus eventos, en su propia agenda."
   }
 }

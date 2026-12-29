@@ -102,6 +102,14 @@ export function FindCommunityGuide({ onSearch, onFilters, onMap, onContribute })
               <p className="opendata-note">{t("directoryGuide.find.mapNote")}</p>
               <button className="opendata-footer-btn" type="button" onClick={onMap}>{t("directoryGuide.actions.map")}</button>
             </GuideSection>
+            <GuideSection {...sectionProps("save", "fa-star")}>
+              <p>{t("directoryGuide.find.save")}</p>
+              <ul className="guide-tips">
+                <li>{t("directoryGuide.find.saveShow")}</li>
+                <li>{t("directoryGuide.find.saveLink")}</li>
+                <li>{t("directoryGuide.find.saveFollow")}</li>
+              </ul>
+            </GuideSection>
             <GuideSection {...sectionProps("follow", "fa-rss")}>
               <p>{t("directoryGuide.find.follow")}</p>
               <FeedPicker />

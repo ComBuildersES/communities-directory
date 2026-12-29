@@ -1577,6 +1577,7 @@ dialog.filter-panel {
 
 /* Botón con texto de la lista de favoritas: el icono y la etiqueta necesitan aire. */
 .results-filter-group-content .button .fa-link + span,
-.results-filter-group-content .button .fa-check + span {
+.results-filter-group-content .button .fa-check + span,
+.results-filter-group-content .button .fa-rss + span {
   margin-left: 0.4rem;
 }
