@@ -664,6 +664,36 @@ pestaña**: quien mira su provincia como organizadora sigue en ella en "Mantengo
 - **Por comunidad autónoma** (`buildCoverageByZone`): ordenado por lo que **falta**, no por el
   porcentaje, porque a quien reparte el trabajo le importa dónde hay más por hacer.
 
+#### ¿Cuándo organizo mi conferencia? (Organizo, `kind: "calendar"`)
+
+Responde **cuándo hay más o menos competencia** (público, ponentes, patrocinio), **no "el
+mejor mes"**: no hay datos de asistencia, y un agosto vacío lo está por buenas razones. Lo dice
+la propia gráfica.
+
+- **Datos del build diario**: `scripts/lib/conference-calendar.js` (puro, con test) lee los
+  mismos feeds OTE que la agenda y publica `feeds/conference-calendar.json` (generado,
+  gitignorado; no se escribe con `FEEDS_SKIP_AGENDA=1`, y la sección dice que no está). Pedir
+  76 feeds desde cada visita sería lento, dependería del CORS de cada dominio y contaría a
+  terceros quién mira.
+- **Edición** = evento de una comunidad `conference`/`hackathon` (`BIG_EVENT_TYPES`, como
+  "Grandes eventos"), desde hace 12 meses. Mismo evento en dos feeds se fusiona como en la
+  agenda, y además **mismo día + misma comunidad** (una comunidad publica a veces su
+  conferencia en dos feeds con nombres distintos: "TRG26" y "TRGCON 2026").
+- **Por mes cuenta conferencias, no ediciones**: la que celebró octubre de 2026 y anuncia
+  octubre de 2027 es una en octubre. Cuenta con los filtros del directorio **menos el tipo**
+  (la sección ya es de conferencias), con fantasma de la base. Los meses **no son un filtro**
+  (el directorio no filtra por fecha): pulsar uno lleva a "comprobar una fecha".
+- **Comprobar una fecha** (`findClashes`): lo anunciado a ±7/14 días, y lo celebrado **hace un
+  año** por esas fechas que aún no ha anunciado edición (lo probable es que se repita). "Con
+  tus filtros" sólo se marca si hay filtros además de la base; si no, lo cumplirían todas.
+- **Festivos** de Nager.Date (API pública sin clave, nacionales + autonómicos), leídos **en el
+  build**, nunca en el navegador. Se refrescan solos con el build diario: no hay fichero que
+  actualizar a mano. Tres estados por año (`holidays.years`): `published`, `forecast` (el año
+  siguiente antes de noviembre: el BOE y las comunidades los publican en otoño; heurística por
+  fecha, la fuente no lo distingue) y `missing` (no se pudo leer: se avisa en el panel y en el
+  log del deploy, porque un año sin datos no es un año sin festivos). **Nunca incluye los
+  locales**, y el panel lo dice. Con zona filtrada, nacionales + los de su comunidad autónoma.
+
 #### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
 
 - **Población**: `public/data/population.json`, versionado (52 números al año). Sale del

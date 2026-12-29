@@ -1158,3 +1158,92 @@
     grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 5.5rem;
   }
 }
+
+/* --- ¿Cuándo? (calendario de conferencias) ------------------------------------------------- */
+
+.stats-bar-label--month::first-letter {
+  text-transform: uppercase;
+}
+
+.stats-date-check {
+  margin-top: 0.75rem;
+}
+
+.stats-date-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.stats-date-controls input[type="date"] {
+  width: auto;
+}
+
+.stats-date-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.stats-date-heading {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-clashes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-clash {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem 0.5rem;
+  border-left: 2px solid #e3e9f2;
+  font-size: 0.86rem;
+}
+
+.stats-clash + .stats-clash {
+  margin-top: 0.25rem;
+}
+
+.stats-clash--match {
+  border-left-color: #3273dc;
+  background: #f7faff;
+}
+
+.stats-clash-name {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-clash-meta {
+  font-size: 0.8rem;
+  color: #5b6a80;
+}
+
+.stats-clash-badge {
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #1d4385;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.stats-calendar-warning {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: #7a4d00;
+}
+
+@media (max-width: 900px) {
+  .stats-date-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

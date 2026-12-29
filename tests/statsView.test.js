@@ -142,6 +142,12 @@ describe("visibleRows", () => {
 });
 
 describe("buildStatsSummary", () => {
+  it("con una zona filtrada sólo cuenta sus provincias (no «8 de 4»)", () => {
+    const multi = [{ provinces: ["barcelona", "madrid"] }, { provinces: ["girona"] }];
+    const summary = buildStatsSummary(multi, { provinceDomain: ["barcelona", "girona", "lleida", "tarragona"] });
+    expect(summary).toMatchObject({ provinces: 2, provincesTotal: 4 });
+  });
+
   it("cuenta provincias distintas sin el «none», agenda OTE y contacto", () => {
     const active = data.filter((c) => c.status === "active");
     expect(buildStatsSummary(active)).toEqual({
@@ -257,7 +263,7 @@ describe("paneles por persona", () => {
   it("hay cuatro, con ids únicos, y cada sección sabe pintarse", () => {
     expect(STATS_PANELS.map((panel) => panel.id)).toEqual(["explore", "organize", "support", "maintain"]);
     expect(parseStatsPanel("?panel=maintain")).toBe("maintain");
-    const kinds = new Set([undefined, "territory", "gaps", "coverage", "coverageByZone"]);
+    const kinds = new Set([undefined, "territory", "gaps", "calendar", "coverage", "coverageByZone"]);
     for (const panel of STATS_PANELS) {
       const ids = panel.sections.map((section) => section.id);
       expect(new Set(ids).size).toBe(ids.length);

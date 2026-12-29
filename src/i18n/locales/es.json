@@ -1888,6 +1888,10 @@
       "review": {
         "title": "Revisión y estado",
         "lead": "Qué está repasado por una persona y qué sigue pendiente."
+      },
+      "when": {
+        "title": "¿Cuándo?",
+        "lead": "Si organizas una conferencia o un hackathon: qué meses están más llenos, cuándo cierran sus CFP y qué cae cerca de tu fecha. Se cuentan conferencias y hackathones con los filtros que tengas (temática, zona…)."
       }
     },
     "charts": {
@@ -2076,6 +2080,41 @@
       "hint": "El largo de la barra son las comunidades de la zona; lo relleno, las que tienen el dato.",
       "value": "faltan {{missing}} de {{total}}",
       "rowTitle": "{{label}}: {{filled}} de {{total}} (faltan {{missing}}). Pulsa para filtrar."
+    },
+    "calendar": {
+      "loading": "Cargando el calendario de conferencias…",
+      "unavailable": "El calendario de conferencias no está disponible ahora mismo (se genera una vez al día).",
+      "monthsTitle": "Conferencias por mes",
+      "monthsHint": "Celebradas en el último año o ya anunciadas. Más conferencias es más competencia por público, ponentes y patrocinio; no dice qué mes funciona mejor. Pulsa un mes para comprobarlo.",
+      "monthTitle": "{{month}}: {{held}} celebradas el último año, {{announced}} anunciadas, {{cfp}} cierres de CFP",
+      "coverage": "De {{loaded}} de {{conferences}} conferencias y hackathones (las que publican su agenda en abierto), desde el {{from}}.",
+      "cfpTitle": "Cierres de CFP por mes",
+      "cfpHint": "Cuándo cierran las convocatorias de ponencias de las demás: los mismos ponentes preparan varias a la vez.",
+      "cfpCoverage_one": "Sólo 1 edición publica su CFP en el feed.",
+      "cfpCoverage_other": "Sólo {{count}} ediciones publican su CFP en el feed.",
+      "checkTitle": "Comprobar una fecha",
+      "dateLabel": "Fecha",
+      "windowLabel": "Margen",
+      "window_one": "± {{count}} día",
+      "window_other": "± {{count}} días",
+      "checkHint": "Lo ya anunciado alrededor de esa fecha, lo que se celebró hace un año por las mismas fechas (lo más probable es que se repita) y los festivos.",
+      "announced_one": "1 anunciada",
+      "announced_other": "{{count}} anunciadas",
+      "lastYear_one": "1 hace un año",
+      "lastYear_other": "{{count}} hace un año",
+      "holidays_one": "1 festivo",
+      "holidays_other": "{{count}} festivos",
+      "noneAnnounced": "Nada anunciado todavía en esas fechas.",
+      "noneLastYear": "Nada hace un año por estas fechas.",
+      "noHolidays": "Sin festivos nacionales ni autonómicos.",
+      "sameFilters": "con tus filtros",
+      "online": "Online",
+      "national": "Nacional",
+      "holidays_forecast": "Los festivos de {{year}} son una previsión: el BOE y las comunidades autónomas los publican en otoño del año anterior.",
+      "holidays_missing": "No hay datos de festivos de {{year}}: que no salga ninguno no significa que no los haya.",
+      "holidaysScopeZone": "Nacionales y de tu zona.",
+      "holidaysScopeAll": "Nacionales y de todas las comunidades autónomas.",
+      "holidaysNoLocal": "No incluye festivos locales (de cada municipio). Fuente:"
     }
   }
 }

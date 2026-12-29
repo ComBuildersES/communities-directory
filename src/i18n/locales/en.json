@@ -1813,6 +1813,10 @@
       "review": {
         "title": "Review and status",
         "lead": "What a person has reviewed and what's still pending."
+      },
+      "when": {
+        "title": "When?",
+        "lead": "If you run a conference or hackathon: which months are busiest, when CFPs close and what falls near your date. Counts conferences and hackathons with your current filters (topic, area…)."
       }
     },
     "charts": {
@@ -2001,6 +2005,41 @@
       "hint": "Bar length is the area's communities; the filled part, those that have the data.",
       "value": "{{missing}} of {{total}} missing",
       "rowTitle": "{{label}}: {{filled}} of {{total}} ({{missing}} missing). Click to filter."
+    },
+    "calendar": {
+      "loading": "Loading the conference calendar…",
+      "unavailable": "The conference calendar isn't available right now (it's generated once a day).",
+      "monthsTitle": "Conferences per month",
+      "monthsHint": "Held in the last year or already announced. More conferences means more competition for audience, speakers and sponsors; it doesn't say which month works best. Click a month to check it.",
+      "monthTitle": "{{month}}: {{held}} held last year, {{announced}} announced, {{cfp}} CFP closings",
+      "coverage": "From {{loaded}} of {{conferences}} conferences and hackathons (those publishing an open agenda), since {{from}}.",
+      "cfpTitle": "CFP closings per month",
+      "cfpHint": "When the others' calls for papers close: the same speakers prepare several at once.",
+      "cfpCoverage_one": "Only 1 edition publishes its CFP in the feed.",
+      "cfpCoverage_other": "Only {{count}} editions publish their CFP in the feed.",
+      "checkTitle": "Check a date",
+      "dateLabel": "Date",
+      "windowLabel": "Range",
+      "window_one": "± {{count}} day",
+      "window_other": "± {{count}} days",
+      "checkHint": "What's already announced around that date, what was held a year ago on the same dates (likely to repeat) and public holidays.",
+      "announced_one": "1 announced",
+      "announced_other": "{{count}} announced",
+      "lastYear_one": "1 a year ago",
+      "lastYear_other": "{{count}} a year ago",
+      "holidays_one": "1 holiday",
+      "holidays_other": "{{count}} holidays",
+      "noneAnnounced": "Nothing announced yet on those dates.",
+      "noneLastYear": "Nothing a year ago on these dates.",
+      "noHolidays": "No national or regional holidays.",
+      "sameFilters": "matches your filters",
+      "online": "Online",
+      "national": "National",
+      "holidays_forecast": "{{year}} holidays are a forecast: the BOE and the regions publish them in the autumn of the previous year.",
+      "holidays_missing": "No holiday data for {{year}}: none showing doesn't mean there are none.",
+      "holidaysScopeZone": "National and your area's.",
+      "holidaysScopeAll": "National and every region's.",
+      "holidaysNoLocal": "Local (municipal) holidays not included. Source:"
     }
   }
 }

@@ -44,6 +44,14 @@ import {
   parsePublishedDates,
   resolveAgendaDates,
 } from './lib/ote-agenda.js';
+import {
+  CONFERENCE_CALENDAR_JSON_PATH,
+  HOLIDAYS_SOURCE,
+  buildConferenceCalendarJson,
+  collectConferenceEditions,
+  conferenceCoverage,
+  holidayYears,
+} from './lib/conference-calendar.js';
 import { SITE_URL } from './generate-llm-artifacts.js';
 
 export const FEEDS_DIR = 'public/feeds';
@@ -552,6 +560,15 @@ async function fetchJson(url) {
  * demás (`allSettled`, con tiempo límite): la agenda sale sin sus eventos, nada más.
  */
 /**
+ * Festivos por año (`HOLIDAYS_SOURCE`). Un año que no se puede leer queda a `null` y el panel
+ * avisa de que faltan: un año sin datos no se pinta como un año sin festivos.
+ */
+export async function readHolidays(years = [], { fetcher = fetchJson } = {}) {
+  const results = await Promise.allSettled(years.map((year) => fetcher(HOLIDAYS_SOURCE.apiUrl(year))));
+  return Object.fromEntries(years.map((year, index) => [year, results[index].status === 'fulfilled' ? results[index].value : null]));
+}
+
+/**
  * Fechas de aparición de la agenda ya publicada (ver `resolveAgendaDates`). Si no se puede
  * leer (primer deploy, sin red) se sigue sin ellas: lo peor es que los eventos salgan como
  * nuevos una vez.
@@ -769,12 +786,18 @@ export async function generateFeeds({ skipAgenda = process.env.FEEDS_SKIP_AGENDA
 
   let agendaItems = null;
   let agendaStats = null;
+  let conferenceCalendar = null;
   let previousAgendaDates = new Map();
   if (!skipAgenda) {
     const [{ sources, failures, total }, previous] = await Promise.all([readOteSources(communities), readPreviousAgendaDates()]);
     previousAgendaDates = previous;
-    agendaItems = collectAgendaEvents(sources, { today: todayInDirectoryZone() });
+    const today = todayInDirectoryZone();
+    agendaItems = collectAgendaEvents(sources, { today });
     agendaStats = { feeds: total, loaded: sources.length, failures, events: agendaItems.length, cfps: agendaItems.filter((item) => item.cfp).length };
+    // Mismos feeds, otra lectura: ediciones de conferencias para el panel de estadísticas.
+    const editions = collectConferenceEditions(sources, { today });
+    const holidaysByYear = await readHolidays(holidayYears(editions, { today }));
+    conferenceCalendar = buildConferenceCalendarJson({ editions, holidaysByYear, coverage: conferenceCoverage(communities, sources), today });
   }
 
   const localeMessages = Object.fromEntries(
@@ -786,6 +809,7 @@ export async function generateFeeds({ skipAgenda = process.env.FEEDS_SKIP_AGENDA
   };
 
   const outputs = buildFeeds(events, { communities, localeMessages, tagLabelsByLocale, agendaItems, previousAgendaDates });
+  if (conferenceCalendar) outputs[CONFERENCE_CALENDAR_JSON_PATH] = `${JSON.stringify(conferenceCalendar, null, 2)}\n`;
 
   fs.rmSync(FEEDS_DIR, { recursive: true, force: true });
   for (const [relativePath, contents] of Object.entries(outputs)) {
@@ -794,18 +818,26 @@ export async function generateFeeds({ skipAgenda = process.env.FEEDS_SKIP_AGENDA
     fs.writeFileSync(filePath, contents);
   }
 
-  return { events, files: Object.keys(outputs), agendaStats };
+  return { events, files: Object.keys(outputs), agendaStats, conferenceCalendar };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
-    const { events, files, agendaStats } = await generateFeeds();
+    const { events, files, agendaStats, conferenceCalendar } = await generateFeeds();
     const byType = events.reduce((acc, event) => ({ ...acc, [event.type]: (acc[event.type] ?? 0) + 1 }), {});
     console.log(`✔ ${files.length} feeds en ${FEEDS_DIR}/`);
     console.log(`  ${events.length} hechos: ${JSON.stringify(byType)}`);
     if (agendaStats) {
       console.log(`  agenda: ${agendaStats.events} eventos por venir y ${agendaStats.cfps} CFP de ${agendaStats.loaded}/${agendaStats.feeds} feeds OTE`);
       for (const failure of agendaStats.failures) console.warn(`  ⚠ ${failure.feedUrl}: ${failure.reason}`);
+      if (conferenceCalendar) {
+        const { editions, holidays } = conferenceCalendar;
+        console.log(`  calendario de conferencias: ${editions.length} ediciones, festivos ${JSON.stringify(holidays.years)}`);
+        // El aviso de festivos que faltan sale en el log del deploy diario y en el panel.
+        for (const [year, { status }] of Object.entries(holidays.years)) {
+          if (status === 'missing') console.warn(`  ⚠ sin festivos de ${year} (${HOLIDAYS_SOURCE.url})`);
+        }
+      }
     } else {
       console.log('  agenda: omitida (FEEDS_SKIP_AGENDA=1)');
     }

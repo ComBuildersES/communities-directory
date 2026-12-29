@@ -95,6 +95,9 @@ export const STATS_PANELS = [
       { id: "myZone", kind: "territory", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
       // `gaps`: temáticas por debajo de lo esperable en la zona (`buildTopicGaps`).
       { id: "gaps", kind: "gaps", charts: [] },
+      // `calendar`: cuándo hay más o menos conferencias, y una fecha contra lo anunciado y los
+      // festivos (src/lib/conferenceCalendar.js, datos del build diario).
+      { id: "when", kind: "calendar", charts: [] },
       {
         id: "peers",
         charts: [
@@ -361,13 +364,16 @@ export function visibleRows(rows = [], { limit, expanded = false } = {}) {
  * Cifras clave sobre lo que se está mirando. Los porcentajes se dan con su numerador: "25 %"
  * a secas no deja ver si son 100 comunidades o 4.
  */
-export function buildStatsSummary(communities = [], { provincesTotal = PROVINCE_LABEL_IDS.length } = {}) {
+export function buildStatsSummary(communities = [], { provinceDomain = PROVINCE_LABEL_IDS, provincesTotal = provinceDomain.length } = {}) {
   const total = communities.length;
   const provinces = new Set();
+  // Sólo las del dominio: con Cataluña filtrada, una comunidad con otra sede en Madrid no puede
+  // hacer que salgan "8 de 4".
+  const domain = new Set(provinceDomain);
   let withAgenda = 0;
   let withContact = 0;
   for (const community of communities) {
-    for (const province of community.provinces ?? []) if (province !== STATS_NONE) provinces.add(province);
+    for (const province of community.provinces ?? []) if (domain.has(province)) provinces.add(province);
     if ((community.eventPlatforms ?? []).includes("ote")) withAgenda += 1;
     if (community.directContact === true) withContact += 1;
   }

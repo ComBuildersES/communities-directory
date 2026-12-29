@@ -14,6 +14,7 @@ import {
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
 import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, STATS_METRICS, STATS_PANELS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { StatsConferenceCalendar } from "./StatsConferenceCalendar.jsx";
 import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
 import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
 import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
@@ -61,13 +62,13 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
     }
     return result;
   }, [data, index, filters, sections]);
-  const provincesTotal = domainFor("provinces", filters).length;
-  const summary = useMemo(() => buildStatsSummary(filtered, { provincesTotal }), [filtered, provincesTotal]);
+  const provinceDomain = useMemo(() => domainFor("provinces", filters), [filters]);
+  const summary = useMemo(() => buildStatsSummary(filtered, { provinceDomain }), [filtered, provinceDomain]);
   // La base con la que se compara: sin más filtros que el estado (o la lista de favoritas).
   const hasGap = hasReferenceGap(filters);
   const referenceSummary = useMemo(
-    () => (hasGap ? buildStatsSummary(searchFaceted(data, index, referenceFilters(filters)), { provincesTotal }) : null),
-    [hasGap, data, index, filters, provincesTotal],
+    () => (hasGap ? buildStatsSummary(searchFaceted(data, index, referenceFilters(filters)), { provinceDomain }) : null),
+    [hasGap, data, index, filters, provinceDomain],
   );
   const sectionIds = useMemo(() => sections.map((section) => section.id), [sections]);
   const [activeSection, goToSection] = useActiveSection(sectionIds);
@@ -90,6 +91,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
             population={population} onShowMap={onShowMap} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
+      case "calendar": return <StatsConferenceCalendar {...shared} />;
       case "coverage": return <StatsCoverage {...shared} />;
       case "coverageByZone": return <StatsCoverageByZone {...shared} />;
       default:
