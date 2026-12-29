@@ -91,6 +91,7 @@ const DIRECTORY_FILTER_KEYS = [
   "parentId",
   "humanValidated",
   "cbMembers",
+  "id",
 ];
 const FILTER_KEY_SHORT = {
   status: "s",
@@ -112,6 +113,9 @@ const FILTER_KEY_SHORT = {
   // `cb=<handle>` = las comunidades que mantiene esa persona de Community Builders. Es el
   // enlace que se le pasa a quien quieres que repase lo suyo (src/lib/cbMembers.js).
   cbMembers: "cb",
+  // `ids=33,145` = una lista concreta de comunidades: las favoritas de alguien
+  // (src/lib/favoriteCommunities.js). El enlace es la copia de seguridad de la lista.
+  id: "ids",
 };
 
 function getTodayDate() {
@@ -354,8 +358,9 @@ export function buildDirectoryStatePath({
 
     const filtered = values.filter(Boolean);
     if (filtered.length === 0) return;
-    // Omit status=active (default) to keep URLs short
-    if (key === "status" && filtered.length === 1 && filtered[0] === "active") return;
+    // Omit status=active (default) to keep URLs short. Con una lista (`ids`) no hay default:
+    // sin `s`, la lista se abre con todos los estados (src/lib/favoriteCommunities.js).
+    if (key === "status" && filtered.length === 1 && filtered[0] === "active" && !filters.id?.length) return;
     params.set(FILTER_KEY_SHORT[key], filtered.join(","));
   });
 

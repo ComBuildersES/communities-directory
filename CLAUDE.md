@@ -557,6 +557,24 @@ desplegable con avatar y recuento, y al elegir se filtra el directorio. Toda la 
 - La coincidencia es por **subcadena, no fuzzy**: un handle no tiene sinónimos ni acentos, y
   tolerar erratas devuelve a otra persona.
 
+### Comunidades favoritas (`?ids=`)
+
+Quien explora guarda comunidades para contactarlas o seguirlas (issue #602). Lógica pura en
+`src/lib/favoriteCommunities.js`, estado en `src/stores/favorites.store.js`.
+
+- **Solo en el navegador** (`localStorage`, clave `directory-favorite-communities`). Sin
+  cuentas, y mandarlas fuera sería contarle a un tercero qué le interesa a alguien.
+- Por **`id`**, no por slug: el slug cambia al renombrar y el favorito se perdería en silencio.
+- La lista se ve con el filtro `id` (clave corta `ids`), que el índice invertido ya cubre. Esa
+  URL **es** la copia de seguridad y el enlace para compartir; abrirla filtra pero no toca los
+  favoritos de quien la abre. Es una foto: quitar una estrella con la lista abierta no la saca.
+- Una lista se abre **sin `status`**: una favorita que pasa a inactiva es justo lo que se
+  querría ver. Por eso, con `ids`, `status=active` no se omite de la URL.
+- Se guarda desde la **ficha** (estrella junto al cierre). La tarjeta solo **marca** las
+  guardadas: una estrella pulsable en cada tarjeta es ruido en la cuadrícula.
+- El botón de la cabecera solo aparece con alguna guardada.
+- Pendiente en #602: varias listas con nombre y "la ficha cambió desde que la guardaste".
+
 ### Autoría de encuentros recurrentes (`organizedBy`)
 
 Una asociación que hace quedadas pequeñas **y además** una conferencia anual con marca propia

@@ -146,7 +146,11 @@
       "parentId": "",
       "humanValidated": "Review",
       "cbMembers": "Person",
-      "nameQuery": "Name"
+      "nameQuery": "Name",
+      "id": "List"
+    },
+    "groupLabel": {
+      "id": "List"
     }
   },
   "tagSearch": {
@@ -1460,5 +1464,15 @@
       "collaborate": "How to take part"
     },
     "filterBadge": "{{description}} Click to filter communities open to this."
+  },
+  "favorites": {
+    "add": "Save {{name}} to favourites",
+    "remove": "Remove {{name}} from favourites",
+    "addTitle": "Save to favourites (in this browser only)",
+    "removeTitle": "Remove from favourites",
+    "savedBadge": "Saved to favourites",
+    "show": "My favourites ({{count}})",
+    "showTitle": "See the communities you have saved in this browser",
+    "copyLink": "Copy link to this list"
   }
 }

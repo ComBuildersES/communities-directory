@@ -7,6 +7,8 @@ import {
   getCommunityReviewStatus,
 } from "../lib/communityCardQuality.js";
 import { InfoTooltip } from "./OpenToOptions.jsx";
+import { useFavoritesStore } from "../stores/favorites.store.js";
+import { isFavorite } from "../lib/favoriteCommunities.js";
 
 /**
  * Iniciales con las que se rellena el hueco cuando una comunidad no tiene logo. Una o dos,
@@ -66,6 +68,7 @@ export function CommunityCard({
   const reviewDate = community.lastReviewed;
   const knownReviewDate = communityDateTimestamp(reviewDate) !== null;
   const openModal = () => onOpen?.(community.id);
+  const isSaved = useFavoritesStore((state) => isFavorite(state.favoriteIds, community.id));
   // Una imagen que no carga (fichero renombrado o borrado) salía como icono roto: el `src`
   // solo caía al sustituto cuando `thumbnailUrl` venía vacío, no cuando daba 404.
   const [imagenFallida, setImagenFallida] = useState(false);
@@ -126,6 +129,15 @@ export function CommunityCard({
           </figcaption>
         </figure>
       </div>
+      {/* Marca, no botón: una estrella pulsable en cada tarjeta es ruido en la cuadrícula
+          (ver "La tarjeta no cambia" en CLAUDE.md). Se guarda desde la ficha; aquí solo se
+          reconoce lo que ya está guardado. */}
+      {isSaved && (
+        <span className="community-card-favorite" role="img"
+          aria-label={t("favorites.savedBadge")} title={t("favorites.savedBadge")}>
+          <i className="fas fa-star" aria-hidden="true" />
+        </span>
+      )}
       <InfoTooltip
         className={`community-card-quality-badge community-card-quality-badge--${reviewStatus}`}
         label={t("communityCard.quality.progressLabel", { progress: progressSummary, name: comunidad, status: reviewLabel })}

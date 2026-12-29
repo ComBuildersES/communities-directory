@@ -13,7 +13,7 @@ import { useSidebarActions } from "../stores/sidebar.store.js";
 import { FilterPanel, FilterToggle } from "./FilterPanel.jsx";
 import { ViewToggleButton } from "./ViewToggleButton.jsx";
 import { bajaString } from "../constants";
-import { CopyMemberFilterLink } from "./CopyMemberFilterLink.jsx";
+import { CopyFilterLink, CopyMemberFilterLink } from "./CopyMemberFilterLink.jsx";
 import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
 import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
@@ -41,7 +41,7 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
   const matchKey = FILTER_MATCH_KEYS[key];
   const matchesAll = matchKey && filters[matchKey]?.includes("all");
   const grouped = values.length > 1 || matchesAll;
-  const groupLabel = key === "tags" || key === "targetAudience"
+  const groupLabel = key === "tags" || key === "targetAudience" || key === "id"
     ? t(`resultsBar.groupLabel.${key}`, { defaultValue: category })
     : category;
 
@@ -55,6 +55,9 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
         </span>
         {valueKey === "cbMembers" && (
           <CopyMemberFilterLink {...{ value, filters }} className="results-chip-action" />
+        )}
+        {valueKey === "id" && !grouped && (
+          <CopyFilterLink filters={filters} className="results-chip-action" label={t("favorites.copyLink")} />
         )}
         <button type="button" className="results-chip-action"
           onClick={(event) => removeValue(valueKey, value, event.currentTarget)}
@@ -88,6 +91,12 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
           {values.map((value) => renderChip(key, value))}
           {matchesAll && renderChip(matchKey, "all")}
         </div>
+        {/* El enlace es la copia de seguridad de la lista (src/lib/favoriteCommunities.js). */}
+        {key === "id" && (
+          <CopyFilterLink filters={filters} className="button is-small is-light" label={t("favorites.copyLink")}>
+            <span>{t("favorites.copyLink")}</span>
+          </CopyFilterLink>
+        )}
         <button type="button" className="button is-small is-light"
           onClick={(event) => clearFacet(key, event.currentTarget)}>
           {t("resultsBar.clearGroup", { defaultValue: t("tagSearch.clearFilters") })}
@@ -124,6 +133,7 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
       case "humanValidated": return t(value === "true" ? "review.chipReviewed" : "review.chipPending");
       case "parentId": return allCommunities.find((community) => String(community.id) === value)?.name ?? value;
       case "cbMembers": return `@${value}`;
+      case "id": return allCommunities.find((community) => String(community.id) === value)?.name ?? `#${value}`;
       case "tagMatch": return t("topicExplorer.all");
       case "audienceMatch": return t("topicExplorer.audience.all");
       default: return value;

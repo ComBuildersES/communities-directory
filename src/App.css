@@ -1137,6 +1137,22 @@ dialog.filter-panel {
   box-shadow: 0 1px 5px #17263c42;
 }
 
+.community-card-favorite {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.25rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fff;
+  color: #a15c00;
+  box-shadow: 0 1px 5px #17263c42;
+  pointer-events: none;
+}
+
 .community-card-quality-badge--current {
   color: #236449;
 }
@@ -1557,4 +1573,10 @@ dialog.filter-panel {
   color: var(--bulma-link-text, #485fc7);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/* Botón con texto de la lista de favoritas: el icono y la etiqueta necesitan aire. */
+.results-filter-group-content .button .fa-link + span,
+.results-filter-group-content .button .fa-check + span {
+  margin-left: 0.4rem;
 }

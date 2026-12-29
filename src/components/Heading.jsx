@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAddCommunityCTAStore } from "../stores/addCommunityCTA.store.js";
+import { useFavoritesStore } from "../stores/favorites.store.js";
 import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { buildShareLinks } from "../lib/shareLinks.js";
 import { openSupportFab } from "../lib/supportFab.js";
@@ -45,12 +46,14 @@ export function Heading ({
   goToHome,
   goToContribution,
   onSelectMember,
+  onShowFavorites,
   onShowMap,
   onShowList,
 }) {
   const { t } = useTranslation();
   const isAddCommunityCTADismissed = useAddCommunityCTAStore(state => state.isDismissed);
   const setAddCommunityCTADismissed = useAddCommunityCTAStore(state => state.setDismissed);
+  const favoriteCount = useFavoritesStore(state => state.favoriteIds.length);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const closeGuide = useCallback(() => setIsGuideOpen(false), []);
@@ -169,6 +172,20 @@ export function Heading ({
             </button>
 
             <div className={`heading-actions-inner${isMobileMenuOpen ? " heading-actions-inner--open" : ""}`}>
+              {/* Solo aparece con alguna guardada: un botón que lleva a una lista vacía no
+                  explica cómo se llena, y eso ya lo hace la estrella de la ficha. */}
+              {favoriteCount > 0 && onShowFavorites && <button
+                type="button"
+                className="heading-action-btn heading-favorites-btn"
+                onClick={() => {
+                  onShowFavorites();
+                  closeMobileMenu();
+                }}
+                title={t("favorites.showTitle")}
+              >
+                <i className="fas fa-star" aria-hidden="true" />
+                <span className="heading-btn-label">{t("favorites.show", { count: favoriteCount })}</span>
+              </button>}
               {isAddCommunityCTADismissed && <button
                 type="button"
                 className="heading-action-btn heading-reopen-community-cta"

@@ -146,7 +146,9 @@ const useCommunityStore = create(
           const urlFilters = parseDirectoryFilters();
           const initialFilters = Object.keys(urlFilters).length > 0
             ? {
-              ...(urlFilters.status ? {} : DEFAULT_DIRECTORY_FILTERS),
+              // Una lista de comunidades (`ids`) se abre con todos los estados: una favorita
+              // que ha pasado a inactiva es justo lo que quien la guardó querría ver.
+              ...(urlFilters.status || urlFilters.id ? {} : DEFAULT_DIRECTORY_FILTERS),
               ...urlFilters,
             }
             : DEFAULT_DIRECTORY_FILTERS;

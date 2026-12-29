@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `1b6a06e` guardar comunidades como favoritas (#602)
 - 2026-12-29 `6008743` descripción breve para 127 comunidades del lote sin etiquetar
 - 2026-12-29 `d87fb75` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
 - 2026-12-29 `ef0cf1a` etiquetar 5 fichas activas sin tags (collaborative-group)

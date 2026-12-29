@@ -28,6 +28,8 @@ import { resolveFichaGaps, resolveIdentityParts, shouldAnnounceFichaGaps } from 
 import { buildCommunityShareUrl } from "../../lib/communityShare.js";
 import { OteEvents } from "./OteEvents.jsx";
 import { ModalSection } from "./ModalSection.jsx";
+import { useFavoritesStore } from "../../stores/favorites.store.js";
+import { isFavorite } from "../../lib/favoriteCommunities.js";
 import "./CommunityModal.css";
 
 const WIDE_MODAL_QUERY = "(min-width: 768px) and (min-height: 521px)";
@@ -182,6 +184,9 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
   const [isLinkCopied, setIsLinkCopied] = useState(false);
   const [thumbBg, setThumbBg] = useState(null);
   const shareRef = useRef(null);
+  const isSaved = useFavoritesStore((state) => isFavorite(state.favoriteIds, community.id));
+  const toggleSaved = useFavoritesStore((state) => state.toggleFavorite);
+  const canSave = Number.isInteger(community.id);
 
   const CHIPS_THRESHOLD = 3;
 
@@ -471,6 +476,19 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
             </div>
           )}
           <h2 id={titleId} className="community-modal-name">{name}</h2>
+          {/* En la cabecera, junto al nombre: guardar es una decisión sobre la comunidad
+              entera, y abajo competiría con "Revisar ficha", que es otra cosa. Una alta aún
+              sin id no se puede guardar (el id es lo que sobrevive a un cambio de nombre). */}
+          {canSave && (
+            <button type="button"
+              className={`community-modal-favorite${isSaved ? " is-active" : ""}`}
+              onClick={() => toggleSaved(community.id)}
+              aria-pressed={isSaved}
+              aria-label={t(isSaved ? "favorites.remove" : "favorites.add", { name })}
+              title={t(isSaved ? "favorites.removeTitle" : "favorites.addTitle")}>
+              <i className={isSaved ? "fas fa-star" : "far fa-star"} aria-hidden="true" />
+            </button>
+          )}
           <button ref={closeRef} type="button" className="community-modal-close" onClick={onClose}
             aria-label={t("communityModal.close")}>
             <i className="fas fa-times" aria-hidden="true" />

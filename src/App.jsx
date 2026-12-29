@@ -34,6 +34,8 @@ import {
 } from "./stores/community.store.js";
 import { shouldRevalidateFreshData } from "./lib/freshness.js";
 import { builderFilters } from "./lib/communityBuilders.js";
+import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
+import { useFavoritesStore } from "./stores/favorites.store.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
@@ -481,6 +483,12 @@ function App () {
             setMapFocusTarget(null);
             setView("list");
             setFilters(builderFilters(handle));
+          }}
+          onShowFavorites={() => {
+            setSelectedCommunityIdentifier(null);
+            setMapFocusTarget(null);
+            setView("list");
+            setFilters(buildFavoritesFilters(useFavoritesStore.getState().favoriteIds));
           }}
         />
         {!showContributionView && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}

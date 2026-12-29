@@ -33,6 +33,9 @@ function isPendingOnly(filters = {}) {
  */
 export function resolveAddCommunityCTAVariant({ filters = {}, resultCount = 0, totalCount = 0 } = {}) {
   if (isPendingOnly(filters)) return ADD_COMMUNITY_CTA_VARIANTS.REVIEWING;
+  // Una lista de favoritas (`ids`) no es un recorte por etiquetas: decirle "puede que tu
+  // comunidad no salga porque le faltan etiquetas" sería mentir (src/lib/favoriteCommunities.js).
+  if (filters.id?.length) return ADD_COMMUNITY_CTA_VARIANTS.DEFAULT;
   // Sin resultados manda `EmptyResults`, que ya cuenta su propia historia.
   if (resultCount > 0 && totalCount > 0 && resultCount < totalCount) {
     return ADD_COMMUNITY_CTA_VARIANTS.FILTERED;

@@ -183,6 +183,36 @@ button.modal-badge:focus-visible {
   background: #e7edf5;
 }
 
+/* Mismo tamaño y fondo que el cierre: son los dos controles de la cabecera. */
+.community-modal-favorite {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  flex: 0 0 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0.45rem;
+  background: #f3f5f8;
+  color: #3a4656;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.community-modal-favorite:hover {
+  background: #e7edf5;
+}
+
+/* Ámbar oscuro: el amarillo de estrella típico no llega a 3:1 sobre el gris del botón. */
+.community-modal-favorite.is-active {
+  color: #a15c00;
+}
+
+.community-modal-favorite:focus-visible {
+  outline: 2px solid #3273dc;
+  outline-offset: 1px;
+}
+
 .community-modal-body {
   min-height: 0;
   overflow-y: auto;

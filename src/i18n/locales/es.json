@@ -148,7 +148,8 @@
     "moreFilters_other": "Ver {{count}} filtros más",
     "groupLabel": {
       "tags": "Temáticas",
-      "targetAudience": "Públicos"
+      "targetAudience": "Públicos",
+      "id": "Lista"
     },
     "filterLabel": {
       "status": "Estado",
@@ -162,7 +163,8 @@
       "nameQuery": "Nombre",
       "parentId": "",
       "humanValidated": "Revisión",
-      "cbMembers": "Persona"
+      "cbMembers": "Persona",
+      "id": "Lista"
     }
   },
   "mobileFilters": {
@@ -1537,5 +1539,15 @@
       "collaborate": "Cómo participar"
     },
     "filterBadge": "{{description}} Pulsa para filtrar las comunidades abiertas a esto."
+  },
+  "favorites": {
+    "add": "Guardar {{name}} en favoritas",
+    "remove": "Quitar {{name}} de favoritas",
+    "addTitle": "Guardar en favoritas (solo en este navegador)",
+    "removeTitle": "Quitar de favoritas",
+    "savedBadge": "Guardada en favoritas",
+    "show": "Mis favoritas ({{count}})",
+    "showTitle": "Ver las comunidades que has guardado en este navegador",
+    "copyLink": "Copiar enlace a la lista"
   }
 }
