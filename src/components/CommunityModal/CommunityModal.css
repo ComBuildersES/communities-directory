@@ -222,7 +222,8 @@ button.modal-badge:focus-visible {
   position: relative;
 }
 
-.community-modal-follow {
+.community-modal-follow.follow-panel-wrap {
+  position: static;
   align-self: flex-start;
   flex: 0 0 44px;
   display: flex;
@@ -237,84 +238,12 @@ button.modal-badge:focus-visible {
   color: #c2410c;
 }
 
-.community-modal-follow-panel {
-  position: absolute;
+.follow-panel.community-modal-follow-panel {
   top: calc(100% - 0.35rem);
   right: 0.75rem;
-  z-index: 20;
   width: min(22rem, calc(100% - 1.5rem));
-  padding: 0.85rem 0.95rem;
-  background: #fff;
-  border: 1px solid #d8e1ef;
-  border-radius: 0.6rem;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-  font-size: 0.875rem;
-  color: #3a4656;
 }
 
-.community-modal-follow-title {
-  margin: 0 0 0.55rem;
-  font-weight: 600;
-  color: #1f2a37;
-}
-
-.community-modal-follow-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.community-modal-follow-item {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.community-modal-follow-label {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.1rem;
-}
-
-.community-modal-follow-label strong {
-  color: #1f2a37;
-}
-
-.community-modal-follow-hint {
-  font-size: 0.8rem;
-  color: #5b6675;
-}
-
-.community-modal-follow-copy {
-  flex-shrink: 0;
-  gap: 0.35rem;
-}
-
-.community-modal-follow-note {
-  margin: 0.65rem 0 0;
-  font-size: 0.8rem;
-  color: #5b6675;
-}
-
-.community-modal-follow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 0.55rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #2160c4;
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
 
 .community-modal-body {
   min-height: 0;

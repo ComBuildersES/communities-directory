@@ -19,6 +19,7 @@ import {
 } from "../../stores/community.store.js";
 import { CommunityCard } from "../CommunityCard.jsx";
 import { buildMapLocations, uniqueCommunitiesById } from "../../lib/communityLocations.js";
+import { inferProvinceIdFromText } from "../../lib/provinceNormalization.js";
 
 import "./Map.css";
 
@@ -179,6 +180,7 @@ function Map({
   initialFocus = null,
   initialMapState = null,
   onMapStateChange = null,
+  onVisibleProvincesChange = null,
 }) {
   const { t, i18n } = useTranslation();
   const [activeView, setActiveView] = useState(null);
@@ -194,6 +196,8 @@ function Map({
   const isFirstLayerSyncRef = useRef(true);
   useLayoutEffect(() => { onOpenCommunityRef.current = onOpenCommunity; });
   useLayoutEffect(() => { onMapStateChangeRef.current = onMapStateChange; });
+  const onVisibleProvincesChangeRef = useRef(onVisibleProvincesChange);
+  useLayoutEffect(() => { onVisibleProvincesChangeRef.current = onVisibleProvincesChange; });
 
   const rawCommunities = useCommunitiesFiltered();
   const cbMemberIds = useCBMemberIds();
@@ -496,10 +500,13 @@ function Map({
 
       // Basta con que **una** de sus sedes caiga en el extent para que la comunidad salga
       // en la lista bajo el mapa, y sale una sola vez.
-      const visible = uniqueCommunitiesById(
-        mappableCommunities
-          .filter(({ point }) => extent.contains(point))
-          .map(({ community }) => community)
+      const pinsInExtent = mappableCommunities.filter(({ point }) => extent.contains(point));
+      const visible = uniqueCommunitiesById(pinsInExtent.map(({ community }) => community));
+      // Provincias de los **pins** en pantalla, no de las comunidades: "Seguir esta búsqueda"
+      // deduce de aquí la zona (`src/lib/searchFeeds.js`), y una comunidad con sede en Madrid
+      // y otra fuera de pantalla no hace que se esté mirando Madrid y Barcelona.
+      onVisibleProvincesChangeRef.current?.(
+        [...new Set(pinsInExtent.map(({ location }) => inferProvinceIdFromText(location?.name)).filter(Boolean))].sort()
       );
 
       startTransition(() => {

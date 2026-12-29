@@ -1,0 +1,119 @@
+/* Panel de "Seguir" (#350), compartido por la ficha y la barra de resultados. Quien lo usa
+   decide dónde se ancla (`top`/`right`/`left`). */
+.follow-panel-wrap {
+  position: relative;
+}
+
+.follow-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 30;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 0.85rem 0.95rem;
+  background: #fff;
+  border: 1px solid #d8e1ef;
+  border-radius: 0.6rem;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  font-size: 0.875rem;
+  color: #3a4656;
+  text-align: left;
+}
+
+.follow-panel-title {
+  margin: 0 0 0.55rem;
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.follow-panel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.follow-panel-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.follow-panel-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.follow-panel-label strong {
+  color: #1f2a37;
+}
+
+.follow-panel-hint {
+  font-size: 0.8rem;
+  color: #5b6675;
+}
+
+.follow-panel-copy {
+  flex-shrink: 0;
+  gap: 0.35rem;
+}
+
+.follow-panel-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.8rem;
+  color: #5b6675;
+}
+
+.follow-panel-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2160c4;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+
+/* Barra de resultados: el panel se abre bajo el botón, alineado a su derecha. */
+.results-follow-button {
+  gap: 0.35rem;
+}
+
+.results-follow-button.is-open {
+  background: #e7edf5;
+}
+
+.results-follow-button .fa-rss {
+  color: #c2410c;
+}
+
+/*
+  Anclado a la barra entera (`.results-bar`), no al botón: en móvil el botón no está pegado al
+  borde derecho (le siguen "Mapa" y "Limpiar filtros") y un panel de 22rem colgado de él se
+  salía por la izquierda. Y no a `.results-toolbar`, que en móvil es `display: contents` y no
+  puede contener nada.
+*/
+.results-bar {
+  position: relative;
+}
+
+.results-follow.follow-panel-wrap {
+  position: static;
+}
+
+.results-bar .follow-panel {
+  top: calc(100% - 0.2rem);
+  right: 0.75rem;
+  max-width: calc(100% - 1.5rem);
+}

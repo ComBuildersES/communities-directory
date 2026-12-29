@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `6c74039` "Seguir esta búsqueda" en la barra de resultados (#350)
 - 2026-12-29 `5b87b14` botón "Seguir" en la ficha de cada comunidad (#350)
 - 2026-12-29 `15af66e` autodescubrimiento de feeds según lo que se mira (#350)
 - 2026-12-29 `21561ab` agenda de próximos eventos y CFP abiertos, con rebuild diario (#350)

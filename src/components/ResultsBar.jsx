@@ -15,6 +15,7 @@ import { ViewToggleButton } from "./ViewToggleButton.jsx";
 import { bajaString } from "../constants";
 import { CopyFilterLink, CopyMemberFilterLink } from "./CopyMemberFilterLink.jsx";
 import { ExportOpmlButton } from "./ExportOpmlButton.jsx";
+import { SearchFollowButton } from "./SearchFollowButton.jsx";
 import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
 import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
@@ -115,7 +116,7 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
   );
 }
 
-export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch }) {
+export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch, mapProvinceIds = null }) {
   const { t } = useTranslation();
   const filters = useFilters();
   const allCommunities = useAllCommunities();
@@ -205,6 +206,7 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
           </div>
           <div className="results-bar__controls">
             {view === "list" && <SortControl {...{ communitySort, onSortChange }} />}
+            <SearchFollowButton filters={filters} mapProvinceIds={mapProvinceIds} />
             <FilterToggle className="results-filter-toggle" />
             <ViewToggleButton view={view} toggleView={toggleView} />
           </div>

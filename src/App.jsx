@@ -87,6 +87,11 @@ function App () {
   const [searchReset, setSearchReset] = useState(0);
   const [route, setRoute] = useState(() => parseContributionRoute());
   const [selectedCommunityIdentifier, setSelectedCommunityIdentifier] = useState(() => parseSelectedCommunityIdentifier());
+  // Provincias de los pins visibles en el mapa, para "Seguir esta búsqueda" (#350). Se guarda
+  // como cadena: el mapa avisa en cada movimiento y un array nuevo re-renderizaría la app.
+  const [mapProvinceKey, setMapProvinceKey] = useState("");
+  const setMapProvinceIds = useCallback((ids) => setMapProvinceKey(ids.join(",")), []);
+  const mapProvinceIds = useMemo(() => (mapProvinceKey ? mapProvinceKey.split(",") : []), [mapProvinceKey]);
   const [mapState, setMapState] = useState(() => parseMapState());
   const [contributionState, setContributionState] = useState({
     isDirty: false,
@@ -496,7 +501,8 @@ function App () {
         {!showContributionView && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
         {!showContributionView && (
           <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
-            onClearSearch={() => setSearchReset((current) => current + 1)} />
+            onClearSearch={() => setSearchReset((current) => current + 1)}
+            mapProvinceIds={view === "map" ? mapProvinceIds : null} />
         )}
         {!showContributionView && <ParentFilterBanner />}
         <div className="main">
@@ -555,7 +561,7 @@ function App () {
           )}
           {!showContributionView && view === "map" && (
             <Suspense fallback={<div className="map-loading-skeleton" aria-label="Cargando mapa…" />}>
-              <Map showListView={() => setView("list")} onOpenCommunity={openCommunityModal} initialFocus={mapFocusTarget} initialMapState={mapState} onMapStateChange={setMapState} />
+              <Map showListView={() => setView("list")} onOpenCommunity={openCommunityModal} initialFocus={mapFocusTarget} initialMapState={mapState} onMapStateChange={setMapState} onVisibleProvincesChange={setMapProvinceIds} />
             </Suspense>
           )}
         </div>

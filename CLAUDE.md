@@ -1047,7 +1047,15 @@ Generados en `npm run build`, gitignorados. La clasificación es pura, en
   con copiar. Un panel aunque haya una opción (copiar sin avisar parece no hacer nada), icono
   RSS y no campana (no hay notificaciones). El **calendario no se repite**: el panel lleva un
   atajo a la sección de eventos, que es donde viven esos destinos. Escape cierra el panel y
-  no la ficha (`preventDefault` del `cancel` del `<dialog>`).
+  no la ficha (`preventDefault` del `cancel` del `<dialog>`). El panel es `FollowPanel.jsx`,
+  compartido con el de la barra de resultados.
+- **"Seguir esta búsqueda"** (`SearchFollowButton.jsx`, `src/lib/searchFeeds.js`): en la barra
+  de resultados, **sólo** si lo que se mira tiene feed: un tipo filtrado, o en el mapa la zona
+  de los **pins visibles** (una provincia si caen todos en ella, su comunidad autónoma si caen
+  en varias de la misma, nada si cruzan comunidades). Del extent no: es un rectángulo y se
+  come las provincias vecinas. Cada opción nombra lo que sigue ("Novedades en Málaga"), y con
+  más filtros (temáticas, público…) o zona + tipo a la vez el panel avisa de que el feed es
+  más amplio que la búsqueda (`isBroader`): no hay feeds cruzados.
 - **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
   barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
   agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.

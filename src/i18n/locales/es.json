@@ -1634,6 +1634,18 @@
     "copyAria": "Copiar la URL del feed: {{what}}",
     "note": "Pega la URL en tu lector de feeds (Feedly, Inoreader, NetNewsWire…).",
     "calendar": "¿Prefieres su agenda en tu calendario?",
-    "many": "¿Sigues varias? Guárdalas con la estrella y descárgalas todas juntas desde «Mis favoritas»."
+    "many": "¿Sigues varias? Guárdalas con la estrella y descárgalas todas juntas desde «Mis favoritas».",
+    "search": {
+      "button": "Seguir",
+      "buttonTitle": "Seguir lo que estás viendo en tu lector de feeds (RSS)",
+      "title": "Seguir lo que estás viendo",
+      "zone": "Novedades en {{zone}}",
+      "zoneHint": "Comunidades que se suman, dejan de estar activas, se fusionan o vuelven.",
+      "agenda": "Próximos eventos en {{zone}}",
+      "agendaHint": "Lo que publican en su agenda las comunidades de la zona.",
+      "type": "Novedades: {{type}}",
+      "typeHint": "Altas, bajas y cambios de estado de este tipo de comunidad.",
+      "broader": "Los feeds no filtran por temáticas, público ni formato: recibirás todo lo de esa zona o ese tipo, no solo lo que coincide con tus filtros."
+    }
   }
 }
