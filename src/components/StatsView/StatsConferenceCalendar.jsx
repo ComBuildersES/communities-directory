@@ -10,7 +10,9 @@ import {
 } from "../../lib/conferenceCalendar.js";
 import { provinceLabel, regionIdForProvince } from "../../lib/spainRegions.js";
 import { assessSample, hasReferenceGap } from "../../lib/statsView.js";
+import { describePeak } from "../../lib/statsInsights.js";
 import { SampleGuard } from "./SampleGuard.jsx";
+import { StatsColumns } from "./StatsColumns.jsx";
 
 const CALENDAR_URL = `${import.meta.env.BASE_URL}${CONFERENCE_CALENDAR_PATH}`;
 const WINDOWS = [7, 14];
@@ -77,27 +79,23 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
   const pick = (month) => setDay(nextMidMonth(month, today));
   const currentMonth = Number(day.slice(5, 7));
 
-  const monthRows = (valueOf, scaleOf, { ghost = false } = {}) => (
-    <ul className="stats-bars">
-      {months.map((row) => {
-        const value = valueOf(row);
-        return (
-          <li key={row.month}>
-            <button type="button" className={`stats-bar${row.month === currentMonth ? " stats-bar--selected" : ""}`}
-              aria-pressed={row.month === currentMonth} onClick={() => pick(row.month)}
-              title={t("stats.calendar.monthTitle", { month: monthName(row.month), held: row.held, announced: row.announced, cfp: row.cfpCloses })}>
-              <span className="stats-bar-label stats-bar-label--month">{monthName(row.month)}</span>
-              <span className="stats-bar-track" aria-hidden="true">
-                {ghost && showReference && <span className="stats-bar-ghost" style={{ width: `${(row.referenceCount / scaleOf) * 100}%` }} />}
-                <span className="stats-bar-fill" style={{ width: `${value > 0 ? Math.max((value / scaleOf) * 100, 1.5) : 0}%` }} />
-              </span>
-              <span className="stats-bar-count">{value}</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
+  const monthShort = (month) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2000, month - 1, 15))).replace(".", "");
+  const monthRows = (valueOf, scaleOf, { ghost = false, label } = {}) => (
+    <StatsColumns max={scaleOf} ariaLabel={label}
+      rows={months.map((row) => ({
+        key: row.month,
+        label: monthShort(row.month),
+        up: valueOf(row),
+        ghost: ghost && showReference ? row.referenceCount : null,
+        selected: row.month === currentMonth,
+        onClick: () => pick(row.month),
+        title: t("stats.calendar.monthTitle", { month: monthName(row.month), held: row.held, announced: row.announced, cfp: row.cfpCloses }),
+      }))} />
   );
+  const peakLine = (prefix, valueOf) => {
+    const peak = describePeak(months, { countOf: valueOf, labelOf: (row) => monthName(row.month), locale });
+    return peak && <p className="stats-chart-insight">{t(`stats.calendar.${prefix}_${peak.key}`, peak.values)}</p>;
+  };
 
   const editionItem = (edition) => {
     const where = edition.online ? t("stats.calendar.online") : edition.provinceIds.map((id) => provinceLabel(id, locale)).join(", ");
@@ -120,9 +118,10 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
       <div className="stats-grid">
         <section className="stats-chart" aria-labelledby="stats-calendar-months">
           <h4 id="stats-calendar-months" className="stats-chart-title">{t("stats.calendar.monthsTitle")}</h4>
+          {assessSample({ known: mine.length, total: mine.length }).level === "ok" && peakLine("months", (row) => row.count)}
           <p className="stats-chart-hint">{t("stats.calendar.monthsHint")}</p>
           <SampleGuard assessment={assessSample({ known: mine.length, total: mine.length })}>
-            {monthRows((row) => row.count, scale, { ghost: true })}
+            {monthRows((row) => row.count, scale, { ghost: true, label: t("stats.calendar.monthsTitle") })}
           </SampleGuard>
           <p className="stats-chart-notes">
             {t("stats.calendar.coverage", { loaded: coverage.loaded ?? 0, conferences: coverage.conferences ?? 0, from: formatDay(calendar.window.from) })}
@@ -130,9 +129,10 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
         </section>
         <section className="stats-chart" aria-labelledby="stats-calendar-cfp">
           <h4 id="stats-calendar-cfp" className="stats-chart-title">{t("stats.calendar.cfpTitle")}</h4>
+          {assessSample({ known: withCfp, total: mine.length }).level === "ok" && peakLine("cfp", (row) => row.cfpCloses)}
           <p className="stats-chart-hint">{t("stats.calendar.cfpHint")}</p>
           <SampleGuard assessment={assessSample({ known: withCfp, total: mine.length })}>
-            {monthRows((row) => row.cfpCloses, cfpScale)}
+            {monthRows((row) => row.cfpCloses, cfpScale, { label: t("stats.calendar.cfpTitle") })}
           </SampleGuard>
           <p className="stats-chart-notes">{t("stats.calendar.cfpCoverage", { count: withCfp })}</p>
         </section>

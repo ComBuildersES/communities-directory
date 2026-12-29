@@ -236,12 +236,46 @@ export function buildChartStats({ data, index, filters, field }) {
 
   return {
     ...stats,
+    leading: leadingUnion(base, dimension, rows),
     rows,
     max: Math.max(0, ...rows.map((row) => row.count)),
     hasReference,
     referenceTotal: reference.total,
     referenceMax: Math.max(0, ...rows.map((row) => row.referenceCount)),
   };
+}
+
+/** Cuántos valores de cabeza mide `leadingUnion`. */
+export const LEADING_UNION_SIZE = 3;
+
+/**
+ * Las barras de cabeza (por recuento, sin "sin dato") y cuántas comunidades distintas suman
+ * juntas: `union[k]` = comunidades con alguno de los `k + 1` primeros valores. En un campo
+ * multivalor (provincias, idiomas) sumar barras contaría dos veces a quien tiene dos sedes, así
+ * que "Madrid y Barcelona reúnen el 30 %" sólo se puede decir contando comunidades, no barras.
+ * Las generalistas entran en todas (el filtro también las incluye).
+ */
+export function leadingUnion(communities = [], dimension = {}, rows = []) {
+  const values = rows
+    .filter((row) => row.count > 0 && row.value !== STATS_NONE)
+    .sort((a, b) => b.count - a.count || String(a.value).localeCompare(String(b.value)))
+    .slice(0, LEADING_UNION_SIZE)
+    .map((row) => row.value);
+  const position = new Map(values.map((value, rank) => [normalize(value), rank]));
+  const union = values.map(() => 0);
+  for (const community of communities) {
+    let first = Infinity;
+    if (dimension.matchesAllKey && community[dimension.matchesAllKey]) first = 0;
+    else {
+      const raw = community[dimension.field];
+      for (const value of Array.isArray(raw) ? raw : [raw]) {
+        const rank = position.get(normalize(value));
+        if (rank !== undefined && rank < first) first = rank;
+      }
+    }
+    for (let rank = first; rank < union.length; rank += 1) union[rank] += 1;
+  }
+  return { values, union };
 }
 
 /**

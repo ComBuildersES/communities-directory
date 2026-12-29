@@ -2051,7 +2051,13 @@
       "holidays_missing": "No holiday data for {{year}}: none showing doesn't mean there are none.",
       "holidaysScopeZone": "National and your area's.",
       "holidaysScopeAll": "National and every region's.",
-      "holidaysNoLocal": "Local (municipal) holidays not included. Source:"
+      "holidaysNoLocal": "Local (municipal) holidays not included. Source:",
+      "months_peak_one": "Most competition in {{label}}: {{count}} conference",
+      "months_peak_other": "Most competition in {{label}}: {{count}} conferences",
+      "months_peakTie_one": "Most competition in {{label}}: {{count}} conference each",
+      "months_peakTie_other": "Most competition in {{label}}: {{count}} conferences each",
+      "cfp_peak": "Most CFPs close in {{label}} ({{count}})",
+      "cfp_peakTie": "Most CFPs close in {{label}} ({{count}} each)"
     },
     "sample": {
       "insufficient": "Sample too small: only {{known}} communities have this data with these filters. With so few, a single one moves the split a lot.",
@@ -2191,7 +2197,19 @@
       "hint_one": "1 event announced for the next 12 months by the communities matching your filters.",
       "hint_other": "{{count}} events announced for the next 12 months by the communities matching your filters.",
       "monthTitle": "{{month}}: {{count}} events ({{online}} online) · baseline: {{reference}}",
-      "note": "This is what's announced, not what will happen: a meetup is announced weeks ahead and a conference months ahead, so nearby months always look fuller. Only communities with an open agenda (OTE) count; the full agenda is in What's new."
+      "note": "This is what's announced, not what will happen: a meetup is announced weeks ahead and a conference months ahead, so nearby months always look fuller. Only communities with an open agenda (OTE) count; the full agenda is in What's new.",
+      "peak": "{{label}}: the month with most announced events ({{count}})",
+      "peakTie": "{{label}}: the months with most announced events ({{count}} each)"
+    },
+    "insight": {
+      "selected": "{{label}}: {{count}} ({{share}})",
+      "above": "More {{label}} than overall: {{share}} vs {{reference}}",
+      "below": "Less {{label}} than overall: {{share}} vs {{reference}}",
+      "majority": "{{label}}: more than half ({{share}})",
+      "half": "{{labels}} account for more than half ({{share}})",
+      "top": "{{labels}} account for {{share}}",
+      "tie": "{{labels}} tie for first, with {{share}}",
+      "leader": "Most common: {{label}} ({{share}})"
     }
   }
 }

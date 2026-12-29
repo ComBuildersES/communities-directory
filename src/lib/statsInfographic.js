@@ -26,6 +26,7 @@ import {
   STATS_REFERENCE_KEYS,
 } from "./statsView.js";
 import { buildDirectoryStatePath } from "./communitySubmission.js";
+import { describeChartInsight } from "./statsInsights.js";
 import { extentAspect, layoutSpainMap, MAP_MAIN_EXTENT, qrPath } from "./infographicMap.js";
 
 /**
@@ -109,7 +110,9 @@ const COLORS = {
   muted: "#5b6a80",
   bar: "#3273dc",
   ghost: "#e3e9f2",
-  none: "#b5c0d0",
+  none: "#7d8899",
+  soft: "#a9c4f0",
+  kicker: "#5b6a80",
   warning: "#7a4d00",
   rule: "#e3e9f2",
   accent: "#3273dc",
@@ -183,13 +186,18 @@ export function defaultInfographicSelection(options = [], charts = {}, { max = 3
  * "sin dato" si existe (esconderlo es esconder el hueco). Las notas (sin dato, generalistas,
  * muestra) se escriben siempre: aquí no hay aviso al lado que las diga.
  */
-export function buildInfographicCharts({ fields = [], options = [], charts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, metric, locale, labelFor, titleFor, notesFor, colorOf }) {
+export function buildInfographicCharts({ fields = [], options = [], charts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, metric, locale, labelFor, titleFor, notesFor, colorOf, phrase = null }) {
   return fields.map((field) => {
     const stats = charts[field];
     const kind = options.find((option) => option.field === field)?.kind ?? "bars";
     const sample = assessChartSample(stats, field);
     const notes = notesFor({ field, stats, sample });
     const format = (count, total) => formatStatValue(count, total, { metric, locale });
+    // La conclusión va de titular y el nombre del campo, encima y pequeño. Las barras que nombra
+    // van en azul y las demás en azul claro: frase y color dicen lo mismo.
+    const found = phrase ? describeChartInsight(stats, field, { labelFor, locale }) : null;
+    const insight = found ? phrase(found) : null;
+    const emphasis = found && kind !== "segments" ? new Set(found.highlight.map((value) => String(value).toLowerCase())) : null;
 
     if (kind === "segments") {
       const segments = buildSegments(stats.rows, field).filter((segment) => segment.count > 0);
@@ -197,6 +205,7 @@ export function buildInfographicCharts({ fields = [], options = [], charts = {},
         field,
         kind,
         title: titleFor(field),
+        insight,
         segments: segments.map((segment) => ({
           label: labelFor(field, segment.value),
           value: format(segment.count, stats.total),
@@ -222,12 +231,14 @@ export function buildInfographicCharts({ fields = [], options = [], charts = {},
       field,
       kind,
       title: titleFor(field),
+      insight,
       rows: shown.map((row) => ({
         label: labelFor(field, row.value),
         value: format(row.count, stats.total),
         ratio: row.count / max,
         none: row.value === STATS_NONE,
         selected: Boolean(row.selected),
+        soft: Boolean(emphasis) && row.value !== STATS_NONE && !row.selected && !emphasis.has(String(row.value).toLowerCase()),
       })),
       hidden: Math.max(0, sorted.filter((row) => row.value !== STATS_NONE).length - top.length),
       notes,
@@ -403,8 +414,16 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     const x = padding + column * (columnWidth + gap);
     let cy = full ? Math.max(...cursors) : cursors[column];
     const blockTop = cy;
-    cy += titleSize;
-    cy += lines(x, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1 }) - titleSize + px(18) * b;
+    if (chart.insight) {
+      const kickerSize = px(18) * b;
+      cy += kickerSize;
+      text(x, cy, wrapText(chart.title.toLocaleUpperCase(), blockWidth, { size: kickerSize, weight: 600, measure, maxLines: 1 })[0], kickerSize, { weight: 600, color: COLORS.kicker });
+      cy += px(12) * b + titleSize;
+      cy += lines(x, cy, chart.insight, titleSize, blockWidth, { weight: 700, maxLines: 2 }) - titleSize + px(18) * b;
+    } else {
+      cy += titleSize;
+      cy += lines(x, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1 }) - titleSize + px(18) * b;
+    }
 
     const labelWidth = blockWidth * 0.4;
     const valueWidth = px(84) * b;
@@ -456,7 +475,7 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         const label = wrapText(row.label, labelWidth, { size: rowSize, measure, maxLines: 1 })[0];
         text(x, cy, label, rowSize, { color: row.none ? COLORS.muted : COLORS.text, weight: row.selected ? 700 : 400 });
         rect(barX, cy - rowSize * 0.62, barWidth, rowSize * 0.55, COLORS.ghost, px(3));
-        rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? px(4) : 0, barWidth * row.ratio), rowSize * 0.55, row.none ? COLORS.none : COLORS.bar, px(3));
+        rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? px(4) : 0, barWidth * row.ratio), rowSize * 0.55, row.none ? COLORS.none : row.soft ? COLORS.soft : COLORS.bar, px(3));
         text(x + blockWidth, cy, row.value, rowSize, { weight: 600, anchor: "end" });
       }
     }

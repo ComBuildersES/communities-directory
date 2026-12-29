@@ -637,6 +637,38 @@ pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era
   tabulación. Con filtros salen dos barras: lo que se mira y la base. `langs` es multivalor y
   se queda en barras normales.
 
+#### Cada gráfica dice su conclusión (`src/lib/statsInsights.js`)
+
+Todo eran barras azules con un título que nombraba el campo: nada destacaba y nada decía qué
+mirar. La respuesta **no** fue variar de tipo de gráfica por variar, sino una frase por gráfica
+(«Madrid, Barcelona y Málaga reúnen el 36 %») bajo el título en el panel y **como titular** en la
+imagen (el campo va encima, pequeño y en mayúsculas). Mucha gente sólo lee eso de una imagen
+que circula sola.
+
+- **Reglas, de más a menos concreta** (`describeChartInsight`): un valor seleccionado (cuánto es);
+  con filtros, la barra que más se aparta de la base (≥ 5 puntos y ≥ 25 % relativo, con al menos
+  3: «Más Meetup que en el total: 49 % frente a 35 %»); concentración; lo más frecuente o el
+  empate.
+- **Concentración sólo donde significa algo** (`CONCENTRATION_FIELDS`: territorio y campos de un
+  valor). Se cuenta en **comunidades distintas** (`leadingUnion`, en `buildChartStats`), no
+  sumando barras: quien tiene sedes en Madrid y Barcelona sumaría dos. Un test sobre el dataset
+  real comprueba que cada «reúnen el N %» es lo que lista ese filtro. En temáticas o público, con
+  las generalistas en todas las barras, «estas tres reúnen el 40 %» sería verdad y no diría nada.
+- **Sin frase** si la muestra no es «ok» (manda el aviso de muestra; un titular lo taparía), si
+  sólo hay una barra («Andalucía: 100 %» con Málaga filtrada), en tasa por habitante (en
+  provincias pequeñas una comunidad mueve la tasa) ni con «desconocido» o «sin provincia» en
+  cabeza.
+- **Frase y color dicen lo mismo**: las barras que nombra van en el azul de siempre; las demás,
+  en azul claro (`#a9c4f0`). Por eso «sin dato» pasó a un gris más oscuro (`#7d8899`): con el de
+  antes, azul claro y gris se confundían (ΔE 4,5, validado con el script de paleta). En las
+  barras al 100 % la frase no cambia colores: ahí el color es el del valor.
+- **El tiempo va en columnas** (`StatsColumns.jsx`): meses de conferencias, cierres de CFP, lo
+  anunciado por mes y el historial (divergente: entra arriba, sale abajo, mismo eje). En barras
+  horizontales, enero arriba y diciembre abajo se leía como un ranking. Su frase es el pico
+  (`describePeak`), con el mismo umbral de muestra.
+- Ojo al escribir opciones con nombre de método de `Object.prototype`: `{ valueOf = … } = {}` no
+  aplica el valor por defecto, porque `{}` ya hereda `valueOf`. Por eso es `countOf`.
+
 #### Muestras pequeñas: la gráfica que promete lo que el dato no da (`assessSample`, `SampleGuard.jsx`)
 
 Algunas gráficas (público, «aceptan», ámbito) enseñan el potencial del dato con un 7-14 %

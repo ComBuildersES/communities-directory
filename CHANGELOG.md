@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `df8802f` la infografía reparte el alto sobrante entre las gráficas
+- 2026-12-29 `a4ee44b` cada gráfica dice su conclusión, con énfasis y columnas para el tiempo
+- 2026-12-29 `5e73188` la infografía reparte el alto sobrante entre las gráficas
 - 2026-12-29 `9d2aa59` la infografía se reparte en un carrusel si no cabe en una imagen
 - 2026-12-29 `60696f9` infografía por destino, a medida, con orden y tamaño por bloque
 - 2026-12-29 `f6b904f` mapa de provincias y código QR en la infografía

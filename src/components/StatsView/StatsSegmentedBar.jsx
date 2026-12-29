@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { describeChartInsight } from "../../lib/statsInsights.js";
 import { assessChartSample, buildSegments, formatStatValue } from "../../lib/statsView.js";
 import { SampleGuard } from "./SampleGuard.jsx";
 import { segmentColor } from "./statsMapColors.js";
@@ -18,6 +19,8 @@ export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, lo
   const titleId = useId();
   const hint = t(`stats.charts.${field}.hint`, { defaultValue: "" });
   const current = buildSegments(stats.rows, field);
+  // Aquí la frase no cambia colores: en una barra al 100 % el color es el del valor.
+  const insight = describeChartInsight(stats, field, { labelFor, locale });
   const reference = stats.hasReference ? buildSegments(stats.rows, field, { key: "referenceCount" }) : null;
   const shareText = (count, total) => formatStatValue(count, total, { metric: "share", locale });
   const valueText = (count, total) => formatStatValue(count, total, { metric, locale });
@@ -40,6 +43,7 @@ export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, lo
   return (
     <section className="stats-chart stats-chart--stack" aria-labelledby={titleId}>
       <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+      {insight && <p className="stats-chart-insight">{t(`stats.insight.${insight.key}`, insight.values)}</p>}
       {hint && <p className="stats-chart-hint">{hint}</p>}
       <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {stats.total === 0 && !reference ? (

@@ -262,9 +262,24 @@
   background: #1d4385;
 }
 
-/* "Sin dato": gris, nunca escondido. */
+/* "Sin dato": gris, nunca escondido. Más oscuro que el azul claro de las barras sin resaltar:
+   con #b5c0d0 los dos se confundían (ΔE 4,5, validado con el script de paleta). */
 .stats-bar--none .stats-bar-fill {
-  background: #b5c0d0;
+  background: #7d8899;
+}
+
+/* Énfasis: la frase de la gráfica nombra unas barras; las demás, en azul claro. */
+.stats-bar--soft .stats-bar-fill {
+  background: #a9c4f0;
+}
+
+/* La conclusión de la gráfica, bajo el título: es lo que se lee primero. */
+.stats-chart-insight {
+  margin: 0.15rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #1f2a37;
 }
 
 .stats-bar--none .stats-bar-label {
@@ -1162,10 +1177,6 @@
 
 /* --- ¿Cuándo? (calendario de conferencias) ------------------------------------------------- */
 
-.stats-bar-label--month::first-letter {
-  text-transform: uppercase;
-}
-
 .stats-date-check {
   margin-top: 0.75rem;
 }
@@ -1524,14 +1535,6 @@
   max-width: 48rem;
 }
 
-.stats-bar--static {
-  cursor: default;
-}
-
-.stats-bar--static:hover {
-  background: none;
-}
-
 .stats-history-summary {
   display: flex;
   flex-wrap: wrap;
@@ -1561,91 +1564,6 @@
 
 .stats-history-net {
   font-weight: 600;
-}
-
-.stats-history {
-  margin: 0.5rem 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* etiqueta | salidas (crecen hacia la izquierda) | entradas (hacia la derecha); cada número
-   va pegado al final de su barra. */
-.stats-history-row {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: 0 0.4rem;
-  min-height: 1.6rem;
-  padding: 0 0.35rem;
-  border-radius: 6px;
-  font-size: 0.84rem;
-}
-
-.stats-history-row:hover {
-  background: #f0f4fb;
-}
-
-.stats-history-label {
-  white-space: nowrap;
-  color: #5b6a80;
-  font-variant-numeric: tabular-nums;
-}
-
-.stats-history-count {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.stats-history-track {
-  position: relative;
-  display: block;
-  height: 10px;
-}
-
-/* Eje central: una línea fina entre salidas y entradas. */
-.stats-history-track--out {
-  border-right: 1px solid #b5c0d0;
-}
-
-.stats-history-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: block;
-  transition: width 220ms ease-out;
-}
-
-.stats-history-fill--in {
-  left: 0;
-  margin-left: 2px;
-  border-radius: 0 4px 4px 0;
-  background: #3273dc;
-}
-
-.stats-history-fill--out {
-  right: 0;
-  margin-right: 2px;
-  border-radius: 4px 0 0 4px;
-  background: #f47230;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stats-history-fill {
-    transition: none;
-  }
-}
-
-@media (max-width: 520px) {
-  .stats-history-row {
-    grid-template-columns: 4.75rem minmax(0, 1fr) minmax(0, 1fr);
-    font-size: 0.8rem;
-  }
 }
 
 .stats-share-sub {
@@ -1795,4 +1713,137 @@
 
 .stats-share-preview .stats-share-check {
   font-size: 0.88rem;
+}
+
+/*
+  Columnas (StatsColumns.jsx): el tiempo, de izquierda a derecha. La columna entera es el
+  objetivo del clic, no sólo la barra. Divergente: las dos mitades miden lo mismo, para que
+  compartan escala.
+*/
+.stats-columns {
+  display: grid;
+  gap: 3px;
+  margin: 0.75rem 0 0.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-columns > li {
+  min-width: 0;
+}
+
+.stats-column {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1.15rem 0 0.15rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.stats-column--static {
+  cursor: default;
+}
+
+.stats-column:not(.stats-column--static):hover,
+.stats-column:focus-visible {
+  background: #f0f4fb;
+}
+
+.stats-column-plot {
+  position: relative;
+  display: block;
+  height: 8.5rem;
+}
+
+.stats-columns--diverging .stats-column-plot {
+  height: 5rem;
+}
+
+.stats-column-plot--up {
+  border-bottom: 1px solid #b5c0d0;
+}
+
+.stats-column-fill,
+.stats-column-ghost {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  display: block;
+  border-radius: 4px 4px 0 0;
+  transition: height 220ms ease-out;
+}
+
+.stats-column-ghost {
+  background: #e3e9f2;
+}
+
+.stats-column-fill--in {
+  background: #3273dc;
+}
+
+.stats-column-fill--out {
+  background: #f47230;
+}
+
+.stats-column-plot--down .stats-column-fill {
+  top: 1px;
+  bottom: auto;
+  border-radius: 0 0 4px 4px;
+}
+
+.stats-column--selected .stats-column-fill--in {
+  background: #1d4385;
+}
+
+.stats-column--selected .stats-column-label {
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.stats-column-value {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  padding-bottom: 2px;
+  transform: translateX(-50%);
+  font-size: 0.74rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: #1f2a37;
+}
+
+.stats-column-plot--down .stats-column-value {
+  top: 100%;
+  bottom: auto;
+  padding: 2px 0 0;
+}
+
+.stats-column-label {
+  display: block;
+  height: 1rem;
+  margin-top: 0.3rem;
+  font-size: 0.72rem;
+  line-height: 1rem;
+  text-align: center;
+  white-space: nowrap;
+  color: #5b6a80;
+}
+
+.stats-columns--diverging .stats-column-label {
+  margin-top: 1.1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-column-fill,
+  .stats-column-ghost {
+    transition: none;
+  }
 }

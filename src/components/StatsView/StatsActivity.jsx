@@ -2,9 +2,11 @@ import { useContext, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { searchFaceted } from "../../data/searchFaceted.js";
 import { buildAgendaByMonth, buildDirectoryHistory, DIRECTORY_HISTORY_START } from "../../lib/directoryHistory.js";
-import { hasReferenceGap, referenceFilters } from "../../lib/statsView.js";
+import { assessSample, hasReferenceGap, referenceFilters } from "../../lib/statsView.js";
 import { useCommunityActions } from "../../stores/community.store.js";
 import { useNewsStore } from "../../stores/news.store.js";
+import { describePeak } from "../../lib/statsInsights.js";
+import { StatsColumns } from "./StatsColumns.jsx";
 import { StatsContext } from "./statsContext.js";
 
 /** Los mismos dos JSON que la vista de Novedades, con el mismo store: se piden una vez. */
@@ -22,6 +24,8 @@ function withoutStatus(filters = {}) {
   const rest = Object.fromEntries(Object.entries(filters).filter(([key, values]) => key !== "status" && values?.length));
   return Object.keys(rest).length ? rest : null;
 }
+
+const upperFirst = (text) => text.charAt(0).toLocaleUpperCase() + text.slice(1);
 
 const formatDayUtc = (value, locale, options = { day: "numeric", month: "short" }) =>
   new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
@@ -61,9 +65,10 @@ export function StatsHistory({ data, index, filters, locale }) {
   const periodLabel = (start) => (history.granularity === "week"
     ? t("stats.history.week", { day: formatDayUtc(start, locale) })
     : formatDayUtc(start, locale, { month: "short", year: "numeric" }));
-  // El número va pegado al final de su barra; la pista reserva sitio para él en el extremo.
-  const barWidth = (count) => `calc((100% - 2.5rem) * ${count / history.max})`;
-  const countOffset = (count) => `calc((100% - 2.5rem) * ${count / history.max} + 6px)`;
+  // Bajo la columna sólo cabe lo corto: "5 nov" por semana, "nov 26" por mes.
+  const periodShort = (start) => (history.granularity === "week"
+    ? formatDayUtc(start, locale)
+    : formatDayUtc(start, locale, { month: "short", year: "2-digit" }));
   const net = new Intl.NumberFormat(locale, { signDisplay: "exceptZero" }).format(totals.net);
 
   return (
@@ -80,29 +85,19 @@ export function StatsHistory({ data, index, filters, locale }) {
           </span>
           <span className="stats-history-net">{t("stats.history.net", { net })}</span>
         </p>
-        <ul className="stats-history" aria-label={t(`stats.history.title_${history.granularity}`)}>
-          {history.periods.map((period) => {
-            const title = t("stats.history.periodTitle", {
+        <StatsColumns ariaLabel={t(`stats.history.title_${history.granularity}`)} max={history.max}
+          labelEvery={Math.ceil(history.periods.length / 8)}
+          rows={history.periods.map((period) => ({
+            key: period.start,
+            label: periodShort(period.start),
+            up: period.in,
+            down: period.out,
+            title: t("stats.history.periodTitle", {
               period: periodLabel(period.start),
               added: period.byType.added ?? 0, reactivated: period.byType.reactivated ?? 0,
               inactive: period.byType.inactive ?? 0, merged: period.byType.merged ?? 0, deleted: period.byType.deleted ?? 0,
-            });
-            return (
-              <li key={period.start} className="stats-history-row" title={title}>
-                <span className="stats-history-label">{periodLabel(period.start)}</span>
-                <span className="stats-history-track stats-history-track--out" aria-hidden="true">
-                  <span className="stats-history-fill stats-history-fill--out" style={{ width: barWidth(period.out) }} />
-                  {period.out > 0 && <span className="stats-history-count stats-history-count--out" style={{ right: countOffset(period.out) }}>−{period.out}</span>}
-                </span>
-                <span className="stats-history-track stats-history-track--in" aria-hidden="true">
-                  <span className="stats-history-fill stats-history-fill--in" style={{ width: barWidth(period.in) }} />
-                  {period.in > 0 && <span className="stats-history-count stats-history-count--in" style={{ left: countOffset(period.in) }}>+{period.in}</span>}
-                </span>
-                <span className="is-sr-only">{title}</span>
-              </li>
-            );
-          })}
-        </ul>
+            }),
+          }))} />
         {listIds.length > 0 && (
           <button type="button" className="stats-sample-action" onClick={showAdded}>
             {t("stats.history.showAdded", { count: listIds.length })}
@@ -134,27 +129,25 @@ export function StatsAgenda({ data, index, filters, locale }) {
 
   const monthName = (month) => new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${month}-15T12:00:00Z`));
   const scale = showReference ? result.max : Math.max(1, ...result.rows.map((row) => row.count));
+  // Bajo la columna sólo el mes ("ene 27" se pisaba con "feb" en el móvil); el año va en el título.
+  const monthShort = (month) => new Intl.DateTimeFormat(locale, { month: "short", timeZone: "UTC" })
+    .format(new Date(`${month}-15T12:00:00Z`)).replace(".", "");
+  const peak = assessSample({ known: result.total, total: result.total }).level === "ok" ? describePeak(result.rows, { labelOf: (row) => monthName(row.month), locale }) : null;
 
   return (
     <div className="stats-grid stats-grid--single">
       <section className="stats-chart" aria-labelledby="stats-agenda-title">
         <h4 id="stats-agenda-title" className="stats-chart-title">{t("stats.agendaMonths.title")}</h4>
+        {peak && <p className="stats-chart-insight">{upperFirst(t(`stats.agendaMonths.${peak.key}`, peak.values))}</p>}
         <p className="stats-chart-hint">{t("stats.agendaMonths.hint", { count: result.total })}</p>
-        <ul className="stats-bars">
-          {result.rows.map((row) => (
-            <li key={row.month}>
-              <div className="stats-bar stats-bar--static"
-                title={t("stats.agendaMonths.monthTitle", { month: monthName(row.month), count: row.count, online: row.online, reference: row.referenceCount })}>
-                <span className="stats-bar-label stats-bar-label--month">{monthName(row.month)}</span>
-                <span className="stats-bar-track" aria-hidden="true">
-                  {showReference && <span className="stats-bar-ghost" style={{ width: `${(row.referenceCount / scale) * 100}%` }} />}
-                  <span className="stats-bar-fill" style={{ width: `${row.count > 0 ? Math.max((row.count / scale) * 100, 1.5) : 0}%` }} />
-                </span>
-                <span className="stats-bar-count">{row.count}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <StatsColumns ariaLabel={t("stats.agendaMonths.title")} max={scale}
+          rows={result.rows.map((row) => ({
+            key: row.month,
+            label: monthShort(row.month),
+            up: row.count,
+            ghost: showReference ? row.referenceCount : null,
+            title: t("stats.agendaMonths.monthTitle", { month: monthName(row.month), count: row.count, online: row.online, reference: row.referenceCount }),
+          }))} />
         <p className="stats-chart-notes">{t("stats.agendaMonths.note")}</p>
       </section>
     </div>

@@ -260,6 +260,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       titleFor: (field) => t(`stats.charts.${field}.title`),
       notesFor,
       colorOf: segmentColor,
+      phrase: (insight) => t(`stats.insight.${insight.key}`, insight.values),
     }).map((chart) => [chart.field, chart]));
     return ordered
       .map((id) => (id === "map" ? mapChart : byField[id]))

@@ -60,6 +60,42 @@ describe("qué gráficas van en la imagen", () => {
   });
 });
 
+describe("la conclusión como titular", () => {
+  const phrase = (insight) => `${insight.key}:${insight.highlight.join(",")}`;
+
+  it("la frase va con la gráfica y las barras que no nombra, en azul claro", () => {
+    const [types, provinces] = buildInfographicCharts({ ...common, fields: ["communityType", "provinces"], phrase });
+    expect(types.insight).toBe("majority:tech-meetup");
+    expect(types.rows.map((row) => [row.label, row.soft])).toEqual([["communityType:tech-meetup", false], ["communityType:conference", true]]);
+    // "Sin provincia" nunca se aclara: es un dato, no una barra de relleno.
+    expect(provinces.rows.find((row) => row.none).soft).toBe(false);
+  });
+
+  it("sin `phrase`, como antes: título y todas en azul", () => {
+    const [types] = buildInfographicCharts({ ...common, fields: ["communityType"] });
+    expect(types.insight).toBeNull();
+    expect(types.rows.every((row) => !row.soft)).toBe(true);
+  });
+
+  it("titular en negrita y el nombre del campo encima, en mayúsculas; cabe en todos los formatos", () => {
+    for (const format of Object.keys(INFOGRAPHIC_FORMATS)) {
+      const result = layoutInfographic({
+        format,
+        header: { brand: "Directorio", title: "Comunidades tech en España", subtitle: "", total: "30", totalCaption: "de 30" },
+        footer: { source: "Datos a 29 dic 2026", url: "https://example.org" },
+        charts: buildInfographicCharts({ ...common, fields: ["communityType"], phrase }),
+      });
+      expect(result.dropped).toEqual([]);
+      const kicker = result.elements.find((element) => element.text === "COMMUNITYTYPE");
+      const headline = result.elements.find((element) => element.text === "majority:tech-meetup");
+      expect(kicker && headline).toBeTruthy();
+      expect(headline.weight).toBe(700);
+      expect(kicker.y).toBeLessThan(headline.y);
+      expect(result.elements.some((element) => element.type === "rect" && element.color === "#a9c4f0")).toBe(true);
+    }
+  });
+});
+
 describe("maquetación", () => {
   it("parte el texto por palabras, corta lo que no tiene espacios y pone «…» si se pasa de líneas", () => {
     const measure = (text) => text.length;

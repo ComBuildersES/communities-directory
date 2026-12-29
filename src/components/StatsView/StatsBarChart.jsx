@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STATS_NONE } from "../../lib/directoryStats.js";
+import { describeChartInsight } from "../../lib/statsInsights.js";
 import { assessChartSample, barGeometry, formatStatValue, visibleRows } from "../../lib/statsView.js";
 import { SampleGuard } from "./SampleGuard.jsx";
 
@@ -29,10 +30,16 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
   const rows = visibleRows(allRows, { limit, expanded });
   const hiddenCount = allRows.length - rows.length;
   const hint = t(`stats.charts.${field}.hint`, { defaultValue: "" });
+  // La conclusión y el color dicen lo mismo: las barras que nombra la frase van en el azul de
+  // siempre y las demás, en uno claro. En tasa por habitante no se afirma nada: en provincias
+  // pequeñas una comunidad mueve la tasa, y la frase lo convertiría en titular.
+  const insight = display ? null : describeChartInsight(stats, field, { labelFor, locale });
+  const emphasis = insight ? new Set(insight.highlight.map((value) => String(value).toLowerCase())) : null;
 
   return (
     <section className="stats-chart" aria-labelledby={titleId}>
       <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+      {insight && <p className="stats-chart-insight">{t(`stats.insight.${insight.key}`, insight.values)}</p>}
       {hint && <p className="stats-chart-hint">{hint}</p>}
       <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {allRows.length === 0 ? (
@@ -43,11 +50,12 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
             const label = labelFor(field, row.value);
             const { width, reference, marker } = geometry(row);
             const isNone = row.value === STATS_NONE;
+            const soft = emphasis && !isNone && !row.selected && !emphasis.has(String(row.value).toLowerCase());
             return (
               <li key={row.value}>
                 <button
                   type="button"
-                  className={`stats-bar${row.selected ? " stats-bar--selected" : ""}${isNone ? " stats-bar--none" : ""}`}
+                  className={`stats-bar${row.selected ? " stats-bar--selected" : ""}${isNone ? " stats-bar--none" : ""}${soft ? " stats-bar--soft" : ""}`}
                   aria-pressed={row.selected}
                   disabled={row.count === 0 && !row.selected}
                   onClick={() => onToggle(field, row.value, row.selected)}

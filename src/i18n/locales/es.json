@@ -2126,7 +2126,13 @@
       "holidays_missing": "No hay datos de festivos de {{year}}: que no salga ninguno no significa que no los haya.",
       "holidaysScopeZone": "Nacionales y de tu zona.",
       "holidaysScopeAll": "Nacionales y de todas las comunidades autónomas.",
-      "holidaysNoLocal": "No incluye festivos locales (de cada municipio). Fuente:"
+      "holidaysNoLocal": "No incluye festivos locales (de cada municipio). Fuente:",
+      "months_peak_one": "Más competencia en {{label}}: {{count}} conferencia",
+      "months_peak_other": "Más competencia en {{label}}: {{count}} conferencias",
+      "months_peakTie_one": "Más competencia en {{label}}: {{count}} conferencia en cada uno",
+      "months_peakTie_other": "Más competencia en {{label}}: {{count}} conferencias en cada uno",
+      "cfp_peak": "Más cierres de CFP en {{label}} ({{count}})",
+      "cfp_peakTie": "Más cierres de CFP en {{label}} ({{count}} en cada uno)"
     },
     "sample": {
       "insufficient": "Muestra demasiado pequeña: sólo {{known}} comunidades tienen este dato con estos filtros. Con tan pocas, una sola mueve mucho el reparto.",
@@ -2266,7 +2272,19 @@
       "hint_one": "1 evento anunciado en los próximos 12 meses por las comunidades que cumplen tus filtros.",
       "hint_other": "{{count}} eventos anunciados en los próximos 12 meses por las comunidades que cumplen tus filtros.",
       "monthTitle": "{{month}}: {{count}} eventos ({{online}} online) · base: {{reference}}",
-      "note": "Es lo anunciado, no lo que habrá: un meetup se anuncia con semanas y una conferencia con meses, así que los meses cercanos siempre salen más llenos. Sólo cuentan las comunidades con agenda en abierto (OTE); la agenda completa está en Novedades."
+      "note": "Es lo anunciado, no lo que habrá: un meetup se anuncia con semanas y una conferencia con meses, así que los meses cercanos siempre salen más llenos. Sólo cuentan las comunidades con agenda en abierto (OTE); la agenda completa está en Novedades.",
+      "peak": "{{label}}, el mes con más eventos anunciados ({{count}})",
+      "peakTie": "{{label}}, los meses con más eventos anunciados ({{count}} en cada uno)"
+    },
+    "insight": {
+      "selected": "{{label}}: {{count}} ({{share}})",
+      "above": "Más {{label}} que en el total: {{share}} frente a {{reference}}",
+      "below": "Menos {{label}} que en el total: {{share}} frente a {{reference}}",
+      "majority": "{{label}}: más de la mitad ({{share}})",
+      "half": "{{labels}} reúnen más de la mitad ({{share}})",
+      "top": "{{labels}} reúnen el {{share}}",
+      "tie": "{{labels}} empatan en cabeza, con el {{share}}",
+      "leader": "Lo más frecuente: {{label}} ({{share}})"
     }
   }
 }
