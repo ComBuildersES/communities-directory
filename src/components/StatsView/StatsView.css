@@ -1,5 +1,7 @@
 /* Panel de estadísticas (`?view=stats`). Comparte migas con Novedades (`.news-crumbs`). */
 .stats-view {
+  /* Alto de lo que ya está fijo arriba: la cabecera (#title) o, en móvil, el buscador. */
+  --stats-sticky-top: 57px;
   width: 100%;
   min-width: 0;
   max-width: 78rem;
@@ -109,89 +111,14 @@
   line-height: 1.5;
 }
 
-/* Cifras clave: una fila que envuelve. La primera es la única grande. */
-.stats-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: 0.75rem;
-  margin: 1.25rem 0 0.5rem;
-}
-
-.stats-tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid #e3e9f2;
-  border-radius: 10px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.stats-tile-label {
-  font-size: 0.85rem;
-  color: #5b6a80;
-}
-
-.stats-tile-value {
-  font-size: 1.6rem;
-  font-weight: 600;
-  line-height: 1.1;
-  color: #1f2a37;
-}
-
-.stats-tile-value small {
-  font-size: 0.85rem;
-  font-weight: 400;
-  color: #5b6a80;
-}
-
-.stats-tile--hero .stats-tile-value {
-  font-size: 3rem;
-}
-
-.stats-tile-action {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #2a4f8c;
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.stats-tile-action:hover:not(:disabled),
-.stats-tile-action:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.stats-tile--toggle {
-  cursor: pointer;
-}
-
-.stats-tile--toggle:hover,
-.stats-tile--toggle:focus-visible {
-  border-color: #aac3e8;
-  background: #f7faff;
-}
-
-.stats-tile--selected {
-  border-color: #3273dc;
-  box-shadow: inset 0 0 0 1px #3273dc;
-}
-
-.stats-tile--selected .fa-check {
-  color: #1d4385;
-}
-
 .stats-section {
   margin-top: 2rem;
+  /* El salto desde el índice deja el título bajo la cabecera fija, no debajo de ella. */
+  scroll-margin-top: calc(var(--stats-sticky-top) + 1rem);
+}
+
+.stats-content > .stats-section:first-child {
+  margin-top: 0.75rem;
 }
 
 .stats-section-title {
@@ -291,15 +218,39 @@
 }
 
 .stats-bar-track {
+  position: relative;
   display: block;
   height: 10px;
 }
 
-.stats-bar-fill {
+.stats-bar-fill,
+.stats-bar-ghost {
+  position: absolute;
+  inset: 0 auto 0 0;
   display: block;
-  height: 100%;
   border-radius: 0 4px 4px 0;
+  transition: width 220ms ease-out;
+}
+
+.stats-bar-fill {
   background: #3273dc;
+}
+
+/* Fantasma: la misma barra sin los filtros que no son la base. */
+.stats-bar-ghost {
+  background: #e3e9f2;
+}
+
+/* En porcentaje: la cuota de la base, como marca vertical. */
+.stats-bar-marker {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #1f2a37;
+  transition: left 220ms ease-out;
 }
 
 .stats-bar--selected .stats-bar-label {
@@ -543,29 +494,495 @@
 }
 
 @media (max-width: 480px) {
-  /* Dos por fila: una por fila gastaba la primera pantalla entera en cuatro números. */
-  .stats-summary {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem;
-  }
-
-  .stats-tile--hero {
-    grid-column: 1 / -1;
-  }
-
-  .stats-tile {
-    padding: 0.7rem 0.8rem;
-  }
-
-  .stats-tile-value {
-    font-size: 1.35rem;
-  }
-
   .stats-bar {
     grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 3rem;
   }
+}
 
-  .stats-tile--hero .stats-tile-value {
-    font-size: 2.4rem;
+/* --- Raíl, índice y barra al pie --------------------------------------------------------- */
+
+.stats-layout {
+  display: grid;
+  grid-template-columns: 15.5rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.stats-content {
+  min-width: 0;
+}
+
+.stats-rail {
+  position: sticky;
+  top: calc(var(--stats-sticky-top) + 0.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-height: calc(100vh - var(--stats-sticky-top) - 1.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 1rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.stats-rail-caption {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #6b7a90;
+}
+
+.stats-rail-total {
+  display: flex;
+  flex-direction: column;
+}
+
+.stats-rail-number {
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: #1f2a37;
+}
+
+.stats-rail-base {
+  font-size: 0.88rem;
+  color: #5b6a80;
+}
+
+.stats-rail-show {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: #3273dc;
+  color: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-rail-show:hover:not(:disabled),
+.stats-rail-show:focus-visible {
+  background: #2a5fb8;
+}
+
+.stats-rail-show:disabled {
+  background: #b5c0d0;
+  cursor: default;
+}
+
+.stats-rail-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef1f5;
+}
+
+.stats-rail-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stats-rail-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-rail-clear:hover,
+.stats-rail-clear:focus-visible {
+  text-decoration: underline;
+}
+
+.stats-rail-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #6b7a90;
+}
+
+.stats-rail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-rail-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  border-radius: 999px;
+  background: #eef4ff;
+  font-size: 0.8rem;
+  color: #1d4385;
+}
+
+.stats-rail-chip-text {
+  overflow: hidden;
+  padding: 0.2rem 0 0.2rem 0.6rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-rail-chip-category {
+  color: #5b6a80;
+}
+
+.stats-rail-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.stats-rail-chip button:hover,
+.stats-rail-chip button:focus-visible {
+  background: #d6e4fb;
+}
+
+.stats-rail-kpis {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-kpi {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.stats-kpi--toggle {
+  cursor: pointer;
+}
+
+.stats-kpi--toggle:hover,
+.stats-kpi--toggle:focus-visible {
+  background: #f0f4fb;
+}
+
+.stats-kpi--selected {
+  border-color: #3273dc;
+  background: #f7faff;
+}
+
+.stats-kpi--selected .fa-check {
+  color: #1d4385;
+}
+
+.stats-kpi-label {
+  font-size: 0.8rem;
+  line-height: 1.25;
+  color: #5b6a80;
+}
+
+.stats-kpi-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #1f2a37;
+}
+
+.stats-kpi-value small {
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #5b6a80;
+}
+
+.stats-index ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-index--rail {
+  padding-top: 0.75rem;
+  border-top: 1px solid #eef1f5;
+}
+
+.stats-index-item {
+  display: block;
+  width: 100%;
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-left: 2px solid transparent;
+  background: none;
+  color: #5b6a80;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-index-item:hover,
+.stats-index-item:focus-visible {
+  color: #1f2a37;
+  background: #f5f7fb;
+}
+
+.stats-index-item--active {
+  border-left-color: #3273dc;
+  color: #1f2a37;
+  font-weight: 600;
+}
+
+/* Sólo en móvil. */
+.stats-index--strip,
+.stats-dock {
+  display: none;
+}
+
+/* --- Barras al 100 % ----------------------------------------------------------------------- */
+
+.stats-stack-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.stats-stack-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stats-stack-label {
+  min-width: 4.5rem;
+  font-size: 0.78rem;
+  color: #6b7a90;
+}
+
+.stats-stack {
+  display: flex;
+  /* 2 px de superficie entre segmentos. */
+  gap: 2px;
+  height: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.stats-stack-row:only-child {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stats-stack-segment {
+  flex-basis: 0;
+  min-width: 3px;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: flex-grow 220ms ease-out;
+}
+
+.stats-stack-segment--selected {
+  box-shadow: inset 0 0 0 2px #1f2a37;
+}
+
+.stats-stack-legend {
+  display: flex;
+  flex-direction: column;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-stack-item {
+  display: grid;
+  grid-template-columns: 0.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 1.85rem;
+  padding: 0.1rem 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-stack-item:hover:not(:disabled),
+.stats-stack-item:focus-visible {
+  background: #f0f4fb;
+}
+
+.stats-stack-item:disabled {
+  cursor: default;
+  color: #8a97a8;
+}
+
+.stats-stack-item--selected .stats-stack-item-label {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-stack-item-label .fa-check {
+  margin-right: 0.3rem;
+  color: #1d4385;
+}
+
+.stats-stack-swatch {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+.stats-stack-item-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #1f2a37;
+}
+
+.stats-stack-item-value small {
+  color: #6b7a90;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-bar-fill,
+  .stats-bar-ghost,
+  .stats-bar-marker,
+  .stats-stack-segment {
+    transition: none;
+  }
+}
+
+/* --- Móvil y tableta: raíl arriba sin fijar, índice en franja y barra al pie ---------------- */
+
+@media (max-width: 900px) {
+  .stats-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .stats-rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+  }
+
+  .stats-rail-total,
+  .stats-rail-show {
+    grid-column: span 1;
+    align-self: center;
+  }
+
+  .stats-rail-block {
+    grid-column: 1 / -1;
+  }
+
+  .stats-index--rail {
+    display: none;
+  }
+
+  .stats-index--strip {
+    position: sticky;
+    top: var(--stats-sticky-top);
+    z-index: 20;
+    display: block;
+    margin: 0.75rem -1rem 0;
+    padding: 0.4rem 1rem;
+    overflow-x: auto;
+    background: #fff;
+    border-bottom: 1px solid #e3e9f2;
+    scrollbar-width: none;
+  }
+
+  .stats-index--strip ul {
+    display: flex;
+    gap: 0.35rem;
+    width: max-content;
+  }
+
+  .stats-index--strip .stats-index-item {
+    padding: 0.3rem 0.75rem;
+    border: 1px solid #d6dfec;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .stats-index--strip .stats-index-item--active {
+    border-color: #3273dc;
+    background: #3273dc;
+    color: #fff;
+  }
+
+  .stats-section {
+    scroll-margin-top: calc(var(--stats-sticky-top) + 3.25rem);
+  }
+
+  /* Al final del grid: una barra fija al pie tiene que estar debajo de lo que acompaña. */
+  .stats-dock {
+    order: 10;
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1rem -1rem -3rem;
+    /* A la derecha queda sitio para el botón flotante de ayuda (SupportFab). */
+    padding: 0.55rem 5rem calc(0.55rem + env(safe-area-inset-bottom)) 1rem;
+    background: #fff;
+    border-top: 1px solid #e3e9f2;
+    box-shadow: 0 -2px 8px rgba(31, 42, 55, 0.06);
+  }
+
+  .stats-dock-total {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.85rem;
+    color: #5b6a80;
+  }
+
+  .stats-dock-total strong {
+    font-size: 1.15rem;
+    color: #1f2a37;
+  }
+}
+
+@media (max-width: 700px) {
+  .stats-view {
+    --stats-sticky-top: 4rem;
   }
 }

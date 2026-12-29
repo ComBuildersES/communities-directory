@@ -125,3 +125,16 @@ describe("formatBreakLabel", () => {
     expect(formatBreakLabel({ min: 0.4, max: 1.2 }, 1, { byRate: true, locale: "en" })).toBe("0.4–1.2");
   });
 });
+
+describe("toPerCapitaRows con referencia", () => {
+  it("ordena por la tasa de referencia para que las filas no salten al filtrar", () => {
+    const population = { provinces: { a: { population: 100000 }, b: { population: 100000 } } };
+    const { rows, referenceMax } = toPerCapitaRows([
+      { value: "a", count: 3, referenceCount: 3 },
+      { value: "b", count: 1, referenceCount: 5 },
+    ], "provinces", population, { byReference: true });
+    expect(rows.map((row) => row.value)).toEqual(["b", "a"]);
+    expect(referenceMax).toBe(5);
+  });
+});
+

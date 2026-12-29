@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { searchFaceted } from "../../data/searchFaceted.js";
 import { useTranslation } from "react-i18next";
 import { bajaString } from "../../constants";
 import {
@@ -11,8 +12,11 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, isValueSelected, percentOf, STATS_METRICS } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, STATS_METRICS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
+import { useActiveSection } from "./useActiveSection.js";
+import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
 import { StatsTerritory } from "./StatsTerritory.jsx";
 import "./StatsView.css";
 
@@ -55,10 +59,16 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
     }
     return result;
   }, [data, index, filters, sections]);
-  const summary = useMemo(
-    () => buildStatsSummary(filtered, { provincesTotal: domainFor("provinces", filters).length }),
-    [filtered, filters],
+  const provincesTotal = domainFor("provinces", filters).length;
+  const summary = useMemo(() => buildStatsSummary(filtered, { provincesTotal }), [filtered, provincesTotal]);
+  // La base con la que se compara: sin más filtros que el estado (o la lista de favoritas).
+  const hasGap = hasReferenceGap(filters);
+  const referenceSummary = useMemo(
+    () => (hasGap ? buildStatsSummary(searchFaceted(data, index, referenceFilters(filters)), { provincesTotal }) : null),
+    [hasGap, data, index, filters, provincesTotal],
   );
+  const sectionIds = useMemo(() => sections.map((section) => section.id), [sections]);
+  const [activeSection, goToSection] = useActiveSection(sectionIds);
 
   const labelFor = (field, value) => resolveFilterValueLabel(field, value, {
     t, locale: i18n.resolvedLanguage, allTags, allAudience, allCommunities: data,
@@ -86,84 +96,52 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
         </div>
       </header>
 
-      <div className="stats-summary">
-        <div className="stats-tile stats-tile--hero">
-          <span className="stats-tile-label">{t("stats.summary.total")}</span>
-          <span className="stats-tile-value">{summary.total}</span>
-          <button type="button" className="stats-tile-action" onClick={onShowList} disabled={summary.total === 0}>
-            {t("stats.summary.showList", { count: summary.total })} <i className="fas fa-arrow-right" aria-hidden="true" />
-          </button>
+      <StatsSectionIndex sections={sectionIds} active={activeSection} onGo={goToSection} variant="strip" />
+
+      <div className="stats-layout">
+        <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
+          sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
+          onShowList={onShowList} onToggle={toggle} />
+
+        <div className="stats-content">
+          {sections.map((section) => (
+            <section key={section.id} id={`stats-section-${section.id}`} className="stats-section"
+              aria-labelledby={`stats-section-${section.id}-title`}>
+              <h3 id={`stats-section-${section.id}-title`} className="stats-section-title">{t(`stats.sections.${section.id}.title`)}</h3>
+              <p className="stats-section-lead">{t(`stats.sections.${section.id}.lead`)}</p>
+              {section.territory ? (
+                <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
+                  labelFor={labelFor} onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage}
+                  population={population} onShowMap={onShowMap} />
+              ) : (
+                <div className="stats-grid">
+                  {section.charts.map(({ field, limit, kind }) => {
+                    const ChartComponent = kind === "segments" ? StatsSegmentedBar : StatsBarChart;
+                    return (
+                      <ChartComponent key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor}
+                        onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage} />
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          ))}
+
+          <footer className="stats-footer">
+            <h3 className="stats-footer-title">{t("stats.method.title")}</h3>
+            <ul>
+              <li>{t("stats.method.crossfilter")}</li>
+              <li>{t("stats.method.reference")}</li>
+              <li>{t("stats.method.share")}</li>
+              <li>{t("stats.method.missing")}</li>
+              <li>{t("stats.method.locations")}</li>
+              <li>{t("stats.method.perCapita")}</li>
+              <li>{t("stats.method.ote")}</li>
+            </ul>
+          </footer>
         </div>
-        <div className="stats-tile">
-          <span className="stats-tile-label">{t("stats.summary.provinces")}</span>
-          <span className="stats-tile-value">
-            {summary.provinces} <small>{t("stats.summary.of", { total: summary.provincesTotal })}</small>
-          </span>
-        </div>
-        <SummaryToggle
-          label={t("stats.summary.withAgenda")}
-          part={summary.withAgenda}
-          total={summary.total}
-          selected={isValueSelected(filters, "eventPlatforms", "ote")}
-          onToggle={() => toggle("eventPlatforms", "ote")}
-        />
-        <SummaryToggle
-          label={t("stats.summary.withContact")}
-          part={summary.withContact}
-          total={summary.total}
-          selected={isValueSelected(filters, "directContact", "true")}
-          onToggle={() => toggle("directContact", "true")}
-        />
       </div>
-
-      {sections.map((section) => (
-        <section key={section.id} className="stats-section" aria-labelledby={`stats-section-${section.id}`}>
-          <h3 id={`stats-section-${section.id}`} className="stats-section-title">{t(`stats.sections.${section.id}.title`)}</h3>
-          <p className="stats-section-lead">{t(`stats.sections.${section.id}.lead`)}</p>
-          {section.territory ? (
-            <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
-              labelFor={labelFor} onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage}
-              population={population} onShowMap={onShowMap} />
-          ) : (
-            <div className="stats-grid">
-              {section.charts.map(({ field, limit }) => (
-                <StatsBarChart key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor} onToggle={toggle}
-                  metric={metric} locale={i18n.resolvedLanguage} />
-              ))}
-            </div>
-          )}
-        </section>
-      ))}
-
-      <footer className="stats-footer">
-        <h3 className="stats-footer-title">{t("stats.method.title")}</h3>
-        <ul>
-          <li>{t("stats.method.crossfilter")}</li>
-          <li>{t("stats.method.share")}</li>
-          <li>{t("stats.method.missing")}</li>
-          <li>{t("stats.method.locations")}</li>
-          <li>{t("stats.method.perCapita")}</li>
-          <li>{t("stats.method.ote")}</li>
-        </ul>
-      </footer>
     </section>
-  );
-}
-
-/** Cifra clave que además es un filtro: pulsarla deja sólo esas comunidades. */
-function SummaryToggle({ label, part, total, selected, onToggle }) {
-  const { t } = useTranslation();
-  return (
-    <button type="button" className={`stats-tile stats-tile--toggle${selected ? " stats-tile--selected" : ""}`}
-      aria-pressed={selected} onClick={onToggle}
-      title={t(selected ? "stats.summary.removeFilter" : "stats.summary.addFilter")}>
-      <span className="stats-tile-label">
-        {selected && <i className="fas fa-check" aria-hidden="true" />} {label}
-      </span>
-      <span className="stats-tile-value">
-        {part} <small>{t("stats.summary.percent", { percent: percentOf(part, total) })}</small>
-      </span>
-    </button>
   );
 }
 

@@ -55,11 +55,17 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
   };
 
   const rateDisplay = (field) => {
-    const { rows, max } = toPerCapitaRows(charts[field].rows, field, population);
+    const stats = charts[field];
+    const { rows, max, referenceMax } = toPerCapitaRows(stats.rows, field, population, { byReference: stats.hasReference });
+    const scale = stats.hasReference ? referenceMax : max;
+    const widthOf = (value) => (scale > 0 && value > 0 ? Math.max((value / scale) * 100, 1.5) : 0);
     return {
       rows,
-      max,
-      valueOf: (row) => row.rate,
+      geometry: (row) => ({
+        width: widthOf(row.rate),
+        reference: stats.hasReference ? widthOf(row.referenceRate) : null,
+        marker: null,
+      }),
       format: (row) => formatRate(row.rate, locale),
     };
   };

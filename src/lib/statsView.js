@@ -68,15 +68,22 @@ export const STATS_PANELS = [
         id: "what",
         charts: [
           { field: "communityType" },
-          { field: "eventFormat" },
+          { field: "eventFormat", kind: "segments" },
           { field: "tags", limit: 12 },
           { field: "targetAudience", limit: 10 },
           { field: "langs" },
         ],
       },
       { id: "how", charts: [{ field: "eventPlatforms" }, { field: "oteHosting" }, { field: "channels", limit: 10 }] },
-      { id: "open", charts: [{ field: "openTo" }, { field: "directContact" }] },
-      { id: "state", charts: [{ field: "status" }, { field: "geographicScope" }, { field: "humanValidated" }] },
+      { id: "open", charts: [{ field: "openTo" }, { field: "directContact", kind: "segments" }] },
+      {
+        id: "state",
+        charts: [
+          { field: "status", kind: "segments" },
+          { field: "geographicScope", kind: "segments" },
+          { field: "humanValidated", kind: "segments" },
+        ],
+      },
     ],
   },
 ];
@@ -135,6 +142,14 @@ export function buildChartStats({ data, index, filters, field }) {
   const base = searchFaceted(data, index, withoutFilter(filters, field));
   const stats = countDimension(base, dimension);
 
+  // Referencia (barra fantasma): la misma gráfica con sólo la base (estado, lista de favoritas).
+  // Sólo existe si hay algo más filtrado: sin eso, fantasma y barra serían la misma.
+  const hasReference = hasReferenceGap(filters, field);
+  const reference = hasReference
+    ? countDimension(searchFaceted(data, index, withoutFilter(referenceFilters(filters), field)), dimension)
+    : stats;
+  const referenceCounts = new Map(reference.buckets.map((bucket) => [normalize(bucket.value), bucket.count]));
+
   const rows = stats.buckets.map((bucket) => ({ ...bucket }));
   const seen = new Set(rows.map((row) => normalize(row.value)));
   const addZero = (value) => {
@@ -144,17 +159,135 @@ export function buildChartStats({ data, index, filters, field }) {
   };
   domainFor(field, filters).forEach(addZero);
   (filters[field] ?? []).forEach(addZero);
+  // Con referencia, una barra que se queda a cero **no desaparece**: se queda en su sitio con su
+  // fantasma. Si desapareciera, las de debajo subirían y no se vería qué ha cambiado.
+  if (hasReference) reference.buckets.forEach((bucket) => addZero(bucket.value));
 
-  // "Sin dato" (`none`) va siempre al final: no compite con los valores por el primer puesto.
-  rows.sort((a, b) => {
+  for (const row of rows) {
+    row.selected = isValueSelected(filters, field, row.value);
+    row.referenceCount = referenceCounts.get(normalize(row.value)) ?? 0;
+  }
+  sortStatRows(rows, hasReference ? "referenceCount" : "count");
+
+  return {
+    ...stats,
+    rows,
+    max: Math.max(0, ...rows.map((row) => row.count)),
+    hasReference,
+    referenceTotal: reference.total,
+    referenceMax: Math.max(0, ...rows.map((row) => row.referenceCount)),
+  };
+}
+
+/**
+ * Orden de las barras. Con más filtros que la base se ordena por la **referencia**, no por lo
+ * filtrado: al pulsar una barra de otra gráfica las filas no se reordenan, sólo cambian de
+ * largo, y eso es lo que deja ver qué ha cambiado. "Sin dato" (`none`) va siempre al final.
+ */
+export function sortStatRows(rows, key = "count") {
+  return rows.sort((a, b) => {
     const aNone = a.value === STATS_NONE;
     const bNone = b.value === STATS_NONE;
     if (aNone !== bNone) return aNone ? 1 : -1;
-    return b.count - a.count || String(a.value).localeCompare(String(b.value));
+    // El desempate es por nombre, nunca por lo filtrado: si no, dos empatadas se cruzarían al filtrar.
+    return (b[key] ?? 0) - (a[key] ?? 0) || String(a.value).localeCompare(String(b.value));
   });
-  for (const row of rows) row.selected = isValueSelected(filters, field, row.value);
+}
 
-  return { ...stats, rows, max: Math.max(0, ...rows.map((row) => row.count)) };
+/**
+ * Filtros que forman la **base** con la que se compara: el estado (por defecto, activas) y una
+ * lista de favoritas (`id`). Lo demás es "lo que se está mirando".
+ */
+export const STATS_REFERENCE_KEYS = ["status", "id"];
+
+export function referenceFilters(filters = {}) {
+  const next = {};
+  for (const key of STATS_REFERENCE_KEYS) if (filters[key]?.length) next[key] = filters[key];
+  return next;
+}
+
+/** ¿Hay, sin contar el filtro de la propia gráfica, algo filtrado más allá de la base? */
+export function hasReferenceGap(filters = {}, field) {
+  const ignored = new Set([...STATS_REFERENCE_KEYS, ...Object.values(MATCH_KEY_OF)]);
+  return Object.entries(withoutFilter(filters, field)).some(([key, values]) => !ignored.has(key) && values?.length > 0);
+}
+
+/**
+ * Geometría de una barra con su fantasma. En número, barra y fantasma comparten escala (la
+ * barra cabe siempre dentro del fantasma: es un subconjunto). En porcentaje se comparan
+ * repartos, no tamaños: la barra es la cuota de la gráfica y la marca, la cuota de referencia.
+ * Devuelve anchos en % del carril.
+ */
+export function barGeometry(row, stats, { metric = DEFAULT_STATS_METRIC } = {}) {
+  const minWidth = (value, width) => (value > 0 ? Math.max(width, 1.5) : 0);
+  if (!stats.hasReference) {
+    return { width: stats.max > 0 ? minWidth(row.count, (row.count / stats.max) * 100) : 0, reference: null, marker: null };
+  }
+  if (metric === "share") {
+    const share = stats.total > 0 ? row.count / stats.total : 0;
+    const referenceShare = stats.referenceTotal > 0 ? row.referenceCount / stats.referenceTotal : 0;
+    const scale = Math.max(...stats.rows.map((entry) => Math.max(
+      stats.total > 0 ? entry.count / stats.total : 0,
+      stats.referenceTotal > 0 ? entry.referenceCount / stats.referenceTotal : 0,
+    )), 0);
+    return {
+      width: scale > 0 ? minWidth(share, (share / scale) * 100) : 0,
+      reference: null,
+      marker: scale > 0 && referenceShare > 0 ? (referenceShare / scale) * 100 : null,
+    };
+  }
+  const scale = stats.referenceMax;
+  return {
+    width: scale > 0 ? minWidth(row.count, (row.count / scale) * 100) : 0,
+    reference: scale > 0 ? minWidth(row.referenceCount, (row.referenceCount / scale) * 100) : 0,
+    marker: null,
+  };
+}
+
+/**
+ * Barras al 100 %: dimensiones de un solo valor por comunidad y pocas categorías, donde lo que
+ * interesa es el reparto. El orden es **fijo** y el color sigue al valor, no a su puesto: con un
+ * filtro que cambia los tamaños, "online" sigue siendo del mismo color.
+ */
+export const SEGMENT_ORDERS = {
+  eventFormat: ["in-person", "hybrid", "online", "unknown"],
+  directContact: ["true", "false", STATS_NONE],
+  status: ["active", "inactive", "merged", "unknown"],
+  humanValidated: ["true", "false"],
+  geographicScope: ["local", "provincial", "regional", "national", "international", "unknown"],
+};
+
+/** Valores que son "no sabemos": se pintan en gris, nunca con un color de categoría. */
+export const SEGMENT_NEUTRAL_VALUES = new Set(["unknown", STATS_NONE]);
+
+/**
+ * Segmentos de una barra al 100 % a partir de las filas de `buildChartStats`. `key` elige qué
+ * recuento repartir: `count` (lo filtrado) o `referenceCount` (la base). `colorIndex` es la
+ * posición del valor entre los que no son neutros, para que el color no dependa de qué
+ * valores tengan comunidades en ese momento.
+ */
+export function buildSegments(rows = [], field, { key = "count" } = {}) {
+  const order = SEGMENT_ORDERS[field] ?? [];
+  const position = (value) => {
+    const found = order.indexOf(String(value));
+    return found === -1 ? order.length : found;
+  };
+  const colored = order.filter((value) => !SEGMENT_NEUTRAL_VALUES.has(value));
+  const total = rows.reduce((sum, row) => sum + (row[key] ?? 0), 0);
+  return [...rows]
+    .sort((a, b) => position(a.value) - position(b.value) || String(a.value).localeCompare(String(b.value)))
+    .map((row) => {
+      const neutral = SEGMENT_NEUTRAL_VALUES.has(String(row.value));
+      const colorIndex = neutral ? null : colored.indexOf(String(row.value));
+      return {
+        value: row.value,
+        count: row[key] ?? 0,
+        share: total > 0 ? (row[key] ?? 0) / total : 0,
+        selected: Boolean(row.selected),
+        neutral,
+        colorIndex: colorIndex === -1 ? colored.length : colorIndex,
+      };
+    });
 }
 
 /**

@@ -1909,11 +1909,16 @@
       "missing_one": "1 sin este dato: un campo vacío no significa «no»",
       "missing_other": "{{count}} sin este dato: un campo vacío no significa «no»",
       "generalists_one": "Cada barra incluye 1 comunidad generalista",
-      "generalists_other": "Cada barra incluye {{count}} comunidades generalistas"
+      "generalists_other": "Cada barra incluye {{count}} comunidades generalistas",
+      "reference": "Sin los demás filtros: {{count}} ({{share}})",
+      "referenceShort": "(base {{value}})",
+      "stackCurrent": "Lo que miras",
+      "stackReference": "Base"
     },
     "method": {
       "title": "Cómo leer estas cifras",
       "crossfilter": "Cada gráfica cuenta las comunidades que cumplen todos los filtros salvo el suyo, para que puedas ver y sumar las demás opciones. El número es el mismo que verás en el listado al filtrar.",
+      "reference": "Con filtros, cada barra lleva detrás en gris la misma barra sin ellos (en porcentaje, una marca), y las filas mantienen el orden de esa base: así se ve qué ha cambiado sin que nada salte de sitio.",
       "missing": "Muchas fichas están incompletas: la cifra de «sin dato» dice cuántas no lo han declarado, no cuántas responden que no.",
       "locations": "La provincia sale del nombre de cada sede. Una sede que nombra varias ciudades a la vez cuenta sólo en una de ellas.",
       "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad.",
@@ -1949,6 +1954,22 @@
       "populationStale": "Ya hay cifras más recientes.",
       "boundariesSource": "Límites: IGN, vía Esri España (Living Atlas).",
       "smallNumbers": "En provincias pequeñas una sola comunidad mueve mucho la tasa: Soria tiene unos 90.000 habitantes."
+    },
+    "rail": {
+      "label": "Lo que estás mirando",
+      "current": "Lo que miras",
+      "base": "comunidades en la base",
+      "ofBase": "de {{total}} · {{percent}} %",
+      "filters": "Filtros",
+      "clear": "Limpiar",
+      "noFilters": "Pulsa cualquier barra para filtrar. Este número cambia al momento.",
+      "keyFigures": "Cifras clave",
+      "basePercent": "base {{percent}} %",
+      "index": "Secciones",
+      "showShort_one": "Ver la comunidad",
+      "showShort_other": "Ver las {{count}}",
+      "clearCount_one": "Limpiar 1 filtro",
+      "clearCount_other": "Limpiar {{count}} filtros"
     }
   }
 }

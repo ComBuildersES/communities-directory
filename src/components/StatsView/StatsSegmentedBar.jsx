@@ -1,0 +1,83 @@
+import { useId } from "react";
+import { useTranslation } from "react-i18next";
+import { buildSegments, formatStatValue } from "../../lib/statsView.js";
+import { segmentColor } from "./statsMapColors.js";
+
+/**
+ * Barra al 100 %: para dimensiones de un valor por comunidad y pocas categorías (formato,
+ * estado, ámbito…), donde la pregunta es el reparto y no el ranking. Con filtros además de la
+ * base salen dos barras, lo que se mira encima de la base, para comparar repartos.
+ *
+ * Los controles son las entradas de la leyenda (etiqueta, número y color). Los segmentos
+ * también se pueden pulsar con el ratón, pero quedan fuera del orden de tabulación: serían el
+ * mismo botón dos veces.
+ */
+export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, locale }) {
+  const { t } = useTranslation();
+  const titleId = useId();
+  const hint = t(`stats.charts.${field}.hint`, { defaultValue: "" });
+  const current = buildSegments(stats.rows, field);
+  const reference = stats.hasReference ? buildSegments(stats.rows, field, { key: "referenceCount" }) : null;
+  const shareText = (count, total) => formatStatValue(count, total, { metric: "share", locale });
+  const valueText = (count, total) => formatStatValue(count, total, { metric, locale });
+
+  const renderBar = (segments, total, label, isReference = false) => (
+    <div className="stats-stack-row">
+      {label && <span className="stats-stack-label">{label}</span>}
+      <div className="stats-stack" aria-hidden="true">
+        {segments.filter((segment) => segment.count > 0).map((segment) => (
+          <button key={segment.value} type="button" tabIndex={-1}
+            className={`stats-stack-segment${segment.selected && !isReference ? " stats-stack-segment--selected" : ""}`}
+            style={{ flexGrow: segment.count, background: segmentColor(field, segment) }}
+            title={`${labelFor(field, segment.value)}: ${segment.count} (${shareText(segment.count, total)})`}
+            onClick={() => onToggle(field, segment.value, segment.selected)} />
+        ))}
+      </div>
+    </div>
+  );
+
+  return (
+    <section className="stats-chart stats-chart--stack" aria-labelledby={titleId}>
+      <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+      {hint && <p className="stats-chart-hint">{hint}</p>}
+      {stats.total === 0 && !reference ? (
+        <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
+      ) : (
+        <div className="stats-stack-bars">
+          {renderBar(current, stats.total, reference ? t("stats.chart.stackCurrent") : null)}
+          {reference && renderBar(reference, stats.referenceTotal, t("stats.chart.stackReference"), true)}
+        </div>
+      )}
+      <ul className="stats-stack-legend">
+        {current.map((segment) => {
+          const label = labelFor(field, segment.value);
+          const referenceSegment = reference?.find((entry) => entry.value === segment.value);
+          if (segment.count === 0 && !segment.selected && !referenceSegment?.count) return null;
+          return (
+            <li key={segment.value}>
+              <button type="button" aria-pressed={segment.selected}
+                className={`stats-stack-item${segment.selected ? " stats-stack-item--selected" : ""}`}
+                disabled={segment.count === 0 && !segment.selected}
+                onClick={() => onToggle(field, segment.value, segment.selected)}
+                title={t(segment.selected ? "stats.chart.remove" : "stats.chart.add", {
+                  label, count: segment.count, share: shareText(segment.count, stats.total),
+                })}>
+                <span className="stats-stack-swatch" style={{ background: segmentColor(field, segment) }} aria-hidden="true" />
+                <span className="stats-stack-item-label">
+                  {segment.selected && <i className="fas fa-check" aria-hidden="true" />}
+                  {label}
+                </span>
+                <span className="stats-stack-item-value">
+                  {valueText(segment.count, stats.total)}
+                  {referenceSegment && (
+                    <small> {t("stats.chart.referenceShort", { value: valueText(referenceSegment.count, stats.referenceTotal) })}</small>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

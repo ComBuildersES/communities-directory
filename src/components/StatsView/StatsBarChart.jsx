@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STATS_NONE } from "../../lib/directoryStats.js";
-import { formatStatValue, visibleRows } from "../../lib/statsView.js";
+import { barGeometry, formatStatValue, visibleRows } from "../../lib/statsView.js";
 
 /**
  * Barras horizontales ordenadas. Cada barra es un botón que alterna ese valor en los filtros
@@ -12,15 +12,18 @@ import { formatStatValue, visibleRows } from "../../lib/statsView.js";
  */
 /**
  * `display` cambia la lectura sin cambiar la gráfica: la sección de territorio la usa para
- * pintar comunidades por 100.000 habitantes (`{ rows, max, valueOf, format }`).
+ * pintar comunidades por 100.000 habitantes (`{ rows, geometry, format }`).
+ *
+ * Con filtros además de la base, cada barra lleva detrás su **fantasma** (la misma barra sin
+ * esos filtros) y el orden es el del fantasma: al filtrar, las filas no se mueven, sólo
+ * encogen, y se ve de un vistazo qué ha cambiado (`barGeometry`, `sortStatRows`).
  */
 export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric, locale, display = null }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
   const allRows = display?.rows ?? stats.rows;
-  const max = display?.max ?? stats.max;
-  const valueOf = display?.valueOf ?? ((row) => row.count);
+  const geometry = display?.geometry ?? ((row) => barGeometry(row, stats, { metric }));
   const format = display?.format ?? ((row) => formatStatValue(row.count, stats.total, { metric, locale }));
   const rows = visibleRows(allRows, { limit, expanded });
   const hiddenCount = allRows.length - rows.length;
@@ -36,8 +39,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
         <ul className="stats-bars">
           {rows.map((row) => {
             const label = labelFor(field, row.value);
-            const value = valueOf(row);
-            const width = max > 0 ? Math.max((value / max) * 100, value > 0 ? 1.5 : 0) : 0;
+            const { width, reference, marker } = geometry(row);
             const isNone = row.value === STATS_NONE;
             return (
               <li key={row.value}>
@@ -49,16 +51,24 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
                   onClick={() => onToggle(field, row.value, row.selected)}
                   // El título lleva siempre las dos lecturas: con el porcentaje en la barra, el
                   // número sigue a un paso.
-                  title={t(row.selected ? "stats.chart.remove" : "stats.chart.add", {
-                    label, count: row.count, share: formatStatValue(row.count, stats.total, { metric: "share", locale }),
-                  })}
+                  title={[
+                    t(row.selected ? "stats.chart.remove" : "stats.chart.add", {
+                      label, count: row.count, share: formatStatValue(row.count, stats.total, { metric: "share", locale }),
+                    }),
+                    stats.hasReference && t("stats.chart.reference", {
+                      count: row.referenceCount,
+                      share: formatStatValue(row.referenceCount, stats.referenceTotal, { metric: "share", locale }),
+                    }),
+                  ].filter(Boolean).join(" · ")}
                 >
                   <span className="stats-bar-label">
                     {row.selected && <i className="fas fa-check" aria-hidden="true" />}
                     {label}
                   </span>
                   <span className="stats-bar-track" aria-hidden="true">
+                    {reference != null && <span className="stats-bar-ghost" style={{ width: `${reference}%` }} />}
                     <span className="stats-bar-fill" style={{ width: `${width}%` }} />
+                    {marker != null && <span className="stats-bar-marker" style={{ left: `${marker}%` }} />}
                   </span>
                   <span className="stats-bar-count">{format(row)}</span>
                 </button>

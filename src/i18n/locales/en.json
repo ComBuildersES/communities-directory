@@ -1834,11 +1834,16 @@
       "missing_one": "1 without this data: an empty field doesn't mean “no”",
       "missing_other": "{{count}} without this data: an empty field doesn't mean “no”",
       "generalists_one": "Each bar includes 1 generalist community",
-      "generalists_other": "Each bar includes {{count}} generalist communities"
+      "generalists_other": "Each bar includes {{count}} generalist communities",
+      "reference": "Without the other filters: {{count}} ({{share}})",
+      "referenceShort": "(base {{value}})",
+      "stackCurrent": "Looking at",
+      "stackReference": "Base"
     },
     "method": {
       "title": "How to read these figures",
       "crossfilter": "Each chart counts the communities matching every filter except its own, so you can see and add the other options. The number is the same you'll see in the list once filtered.",
+      "reference": "With filters, each bar shows the same bar without them in grey behind it (as a percentage, a marker), and rows keep that base's order: you can see what changed without anything jumping around.",
       "missing": "Many records are incomplete: the “no data” figure says how many haven't declared it, not how many answered no.",
       "locations": "The province comes from the name of each venue. A venue naming several cities at once counts in only one of them.",
       "ote": "The events feed is “own” when its domain matches the community's website.",
@@ -1874,6 +1879,22 @@
       "populationStale": "Newer figures are available.",
       "boundariesSource": "Boundaries: IGN, via Esri Spain (Living Atlas).",
       "smallNumbers": "In small provinces a single community moves the rate a lot: Soria has about 90,000 inhabitants."
+    },
+    "rail": {
+      "label": "What you're looking at",
+      "current": "Looking at",
+      "base": "communities in the base",
+      "ofBase": "of {{total}} · {{percent}}%",
+      "filters": "Filters",
+      "clear": "Clear",
+      "noFilters": "Click any bar to filter. This number updates instantly.",
+      "keyFigures": "Key figures",
+      "basePercent": "base {{percent}}%",
+      "index": "Sections",
+      "showShort_one": "See it",
+      "showShort_other": "See {{count}}",
+      "clearCount_one": "Clear 1 filter",
+      "clearCount_other": "Clear {{count}} filters"
     }
   }
 }

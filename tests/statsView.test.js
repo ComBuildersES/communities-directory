@@ -6,8 +6,13 @@ import { parseDirectoryView } from "../src/lib/newsView.js";
 import {
   DEFAULT_STATS_PANEL,
   STATS_PANELS,
+  SEGMENT_ORDERS,
+  barGeometry,
   buildChartStats,
+  buildSegments,
   buildStatsSummary,
+  hasReferenceGap,
+  referenceFilters,
   domainFor,
   formatStatValue,
   parseStatsMetric,
@@ -164,5 +169,79 @@ describe("número o porcentaje", () => {
     expect(formatStatValue(1, 402, { metric: "share", locale: "en" })).toBe("<1%");
     expect(formatStatValue(0, 402, { metric: "share", locale: "en" })).toBe("0%");
     expect(formatStatValue(3, 0, { metric: "share", locale: "en" })).toBe("0%");
+  });
+});
+
+describe("referencia (barra fantasma) y orden estable", () => {
+  it("la base es el estado y la lista de favoritas; lo demás es lo que se mira", () => {
+    expect(referenceFilters({ status: ["active"], id: ["3"], tags: ["js"] })).toEqual({ status: ["active"], id: ["3"] });
+    expect(hasReferenceGap({ status: ["active"] }, "communityType")).toBe(false);
+    expect(hasReferenceGap({ status: ["active"], communityType: ["conference"] }, "communityType")).toBe(false);
+    expect(hasReferenceGap({ status: ["active"], communityType: ["conference"] }, "provinces")).toBe(true);
+    expect(hasReferenceGap({ status: ["active"], tags: [], tagMatch: ["all"] }, "provinces")).toBe(false);
+  });
+
+  it("sin filtros además de la base no hay fantasma", () => {
+    const chart = buildChartStats({ data, index, filters: { status: ["active"] }, field: "communityType" });
+    expect(chart.hasReference).toBe(false);
+    expect(chart.rows.every((row) => row.referenceCount === row.count)).toBe(true);
+  });
+
+  it("con un filtro de otra gráfica, la referencia es la base sin él y el orden no cambia", () => {
+    const base = buildChartStats({ data, index, filters: { status: ["active"] }, field: "communityType" });
+    const filtered = buildChartStats({ data, index, filters: { status: ["active"], provinces: ["madrid"] }, field: "communityType" });
+    expect(filtered.hasReference).toBe(true);
+    expect(filtered.referenceTotal).toBe(base.total);
+    expect(filtered.rows.map((row) => row.value)).toEqual(base.rows.map((row) => row.value));
+    // Conferencia se queda a cero con Madrid, pero no desaparece: sigue en su sitio con su fantasma.
+    expect(filtered.rows.find((row) => row.value === "conference")).toMatchObject({ count: 0, referenceCount: 2 });
+  });
+
+  it("la barra cabe en su fantasma (en número) y la marca es la cuota de referencia (en porcentaje)", () => {
+    const chart = buildChartStats({ data, index, filters: { status: ["active"], provinces: ["madrid"] }, field: "communityType" });
+    const meetup = chart.rows.find((row) => row.value === "tech-meetup");
+    const count = barGeometry(meetup, chart, { metric: "count" });
+    expect(count.reference).toBe(100);
+    expect(count.width).toBe(50);
+    const share = barGeometry(meetup, chart, { metric: "share" });
+    expect(share.width).toBe(100);
+    expect(share.marker).toBe(50);
+    const none = barGeometry(chart.rows.find((row) => row.value === "conference"), chart, { metric: "count" });
+    expect(none.width).toBe(0);
+  });
+});
+
+describe("barras al 100 %", () => {
+  it("orden fijo y color por valor, con lo desconocido en gris", () => {
+    const rows = [
+      { value: "online", count: 2 },
+      { value: "unknown", count: 1 },
+      { value: "in-person", count: 5, selected: true },
+    ];
+    const segments = buildSegments(rows, "eventFormat");
+    expect(segments.map((s) => [s.value, s.colorIndex, s.neutral])).toEqual([
+      ["in-person", 0, false],
+      ["online", 2, false],
+      ["unknown", null, true],
+    ]);
+    expect(segments[0]).toMatchObject({ share: 5 / 8, selected: true });
+  });
+
+  it("reparte la referencia si se pide", () => {
+    const segments = buildSegments([{ value: "true", count: 1, referenceCount: 3 }, { value: "false", count: 1, referenceCount: 1 }], "humanValidated", { key: "referenceCount" });
+    expect(segments.map((s) => s.share)).toEqual([0.75, 0.25]);
+  });
+
+  it("cada gráfica segmentada es de un solo valor por comunidad", () => {
+    const multi = new Set(["langs", "tags", "targetAudience", "openTo", "channels", "eventPlatforms", "provinces", "regions"]);
+    for (const panel of STATS_PANELS) {
+      for (const section of panel.sections) {
+        for (const chart of section.charts) {
+          if (chart.kind !== "segments") continue;
+          expect(multi.has(chart.field)).toBe(false);
+          expect(SEGMENT_ORDERS[chart.field]).toBeDefined();
+        }
+      }
+    }
   });
 });

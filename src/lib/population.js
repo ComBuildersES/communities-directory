@@ -65,17 +65,24 @@ export function ratePer100k(count, inhabitants) {
  * población), cada fila lleva su `rate` y se reordena por ella. Lo seleccionado se queda,
  * aunque no tenga población, para poder quitarlo.
  */
-export function toPerCapitaRows(rows = [], field, population) {
+export function toPerCapitaRows(rows = [], field, population, { byReference = false } = {}) {
   const result = [];
   for (const row of rows) {
     const inhabitants = populationOf(population, field, row.value);
     const rate = ratePer100k(row.count, inhabitants);
     if (rate == null && !row.selected) continue;
     if (row.value === STATS_NONE && !row.selected) continue;
-    result.push({ ...row, inhabitants, rate: rate ?? 0 });
+    const referenceRate = ratePer100k(row.referenceCount ?? row.count, inhabitants) ?? 0;
+    result.push({ ...row, inhabitants, rate: rate ?? 0, referenceRate });
   }
-  result.sort((a, b) => b.rate - a.rate || b.count - a.count || String(a.value).localeCompare(String(b.value)));
-  return { rows: result, max: Math.max(0, ...result.map((row) => row.rate)) };
+  // Con filtros además de la base, el orden es el de la referencia (ver `sortStatRows`).
+  const key = byReference ? "referenceRate" : "rate";
+  result.sort((a, b) => b[key] - a[key] || (byReference ? 0 : b.count - a.count) || String(a.value).localeCompare(String(b.value)));
+  return {
+    rows: result,
+    max: Math.max(0, ...result.map((row) => row.rate)),
+    referenceMax: Math.max(0, ...result.map((row) => row.referenceRate)),
+  };
 }
 
 /** Tasa con un decimal en el idioma de quien lee ("3,1"). */

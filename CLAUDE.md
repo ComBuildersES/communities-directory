@@ -606,6 +606,37 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   lo que esa gráfica reparte. Por debajo del 1 % dice "<1 %", porque un "0 %" junto a una
   barra visible se lee como un error. El `title` de la barra lleva siempre las dos lecturas.
 
+#### Ver qué ha cambiado sin volver arriba (raíl, fantasma, orden estable)
+
+El problema de partida: pulsar una barra recalculaba todo, pero el efecto quedaba cinco
+pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era más largo".
+
+- **Raíl fijo** (`StatsRail.jsx`) en vez de las cifras de cabecera: total frente a la base
+  ("87 de 402 · 22 %"), los filtros con ✕ (la `ResultsBar` se va con el scroll), las cifras
+  clave con la de la base al lado, y el índice de secciones con scrollspy
+  (`useActiveSection.js`). En ≤ 900 px el raíl va arriba sin fijar; lo fijo es el índice en
+  franja de chips (arriba) y una barra al pie (`stats-dock`, último del grid: un `sticky
+  bottom` sólo funciona si su sitio natural está debajo). La barra deja hueco al `SupportFab`.
+- **La base es `status` + `id`** (`STATS_REFERENCE_KEYS`): lo que el directorio filtra por
+  defecto, y una lista de favoritas. Lo demás es "lo que se mira". `hasReferenceGap` decide,
+  por gráfica, si hay algo que comparar (sin contar su propio filtro).
+- **Barra fantasma** (`barGeometry`): en número, la barra sin los filtros que no son la base,
+  en gris detrás y en la misma escala (la barra siempre cabe dentro: es un subconjunto). En
+  porcentaje se comparan repartos, así que es una **marca** con la cuota de la base. En tasa
+  por habitante, el fantasma es la tasa de la base. Sin filtros extra no hay fantasma.
+- **Orden estable** (`sortStatRows`): con referencia, las filas se ordenan por la base y una
+  barra que se queda a cero **no desaparece**. El desempate es por nombre, nunca por lo
+  filtrado: dos empatadas se cruzaban al filtrar. Ancho con transición, salvo con
+  `prefers-reduced-motion`.
+- **Barras al 100 %** (`kind: "segments"`, `buildSegments`, `StatsSegmentedBar.jsx`) para
+  dimensiones de un valor por comunidad y pocas categorías: formato, contacto directo, estado,
+  ámbito, revisión. Orden **fijo** (`SEGMENT_ORDERS`) y color por valor, no por puesto;
+  "desconocido"/`none` en gris. Paleta categórica de **tres** tonos validada (un cuarto pone
+  naranja y amarillo juntos); el ámbito es ordinal y usa la rampa azul. Los controles son las
+  entradas de la leyenda; los segmentos se pueden pulsar pero no están en el orden de
+  tabulación. Con filtros salen dos barras: lo que se mira y la base. `langs` es multivalor y
+  se queda en barras normales.
+
 #### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
 
 - **Población**: `public/data/population.json`, versionado (52 números al año). Sale del
