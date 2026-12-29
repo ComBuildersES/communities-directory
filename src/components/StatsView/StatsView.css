@@ -1,0 +1,349 @@
+/* Panel de estadísticas (`?view=stats`). Comparte migas con Novedades (`.news-crumbs`). */
+.stats-view {
+  width: 100%;
+  min-width: 0;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  color: #3a4656;
+}
+
+.stats-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.15rem;
+  font-size: 0.85rem;
+  color: #6b7a90;
+}
+
+.stats-crumb-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-crumb-back:hover,
+.stats-crumb-back:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stats-crumb-sep {
+  color: #b5c0d0;
+}
+
+.stats-title {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.stats-lead {
+  max-width: 44rem;
+  margin: 0.2rem 0 0;
+  line-height: 1.5;
+}
+
+/* Cifras clave: una fila que envuelve. La primera es la única grande. */
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 1.25rem 0 0.5rem;
+}
+
+.stats-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+.stats-tile-label {
+  font-size: 0.85rem;
+  color: #5b6a80;
+}
+
+.stats-tile-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #1f2a37;
+}
+
+.stats-tile-value small {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #5b6a80;
+}
+
+.stats-tile--hero .stats-tile-value {
+  font-size: 3rem;
+}
+
+.stats-tile-action {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-tile-action:hover:not(:disabled),
+.stats-tile-action:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stats-tile--toggle {
+  cursor: pointer;
+}
+
+.stats-tile--toggle:hover,
+.stats-tile--toggle:focus-visible {
+  border-color: #aac3e8;
+  background: #f7faff;
+}
+
+.stats-tile--selected {
+  border-color: #3273dc;
+  box-shadow: inset 0 0 0 1px #3273dc;
+}
+
+.stats-tile--selected .fa-check {
+  color: #1d4385;
+}
+
+.stats-section {
+  margin-top: 2rem;
+}
+
+.stats-section-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.stats-section-lead {
+  max-width: 44rem;
+  margin: 0.15rem 0 0.75rem;
+  font-size: 0.92rem;
+  color: #5b6a80;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.stats-chart {
+  padding: 0.85rem 1rem 0.75rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.stats-chart-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-chart-hint {
+  margin: 0.1rem 0 0;
+  font-size: 0.82rem;
+  color: #6b7a90;
+}
+
+.stats-chart-empty {
+  margin: 0.5rem 0 0;
+  font-size: 0.88rem;
+  color: #6b7a90;
+}
+
+.stats-bars {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+  Una fila: etiqueta | pista | número. La fila entera es el objetivo del clic (≥ 28 px), no
+  sólo la barra: una barra de 2 px de ancho no se puede pulsar.
+*/
+.stats-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 1.85rem;
+  padding: 0.1rem 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-bar:hover:not(:disabled),
+.stats-bar:focus-visible {
+  background: #f0f4fb;
+}
+
+.stats-bar:disabled {
+  cursor: default;
+  color: #8a97a8;
+}
+
+/* Envuelve en vez de recortar: "Comunidades pendientes…" no deja saber qué barra es. */
+.stats-bar-label {
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.stats-bar-label .fa-check {
+  margin-right: 0.3rem;
+  color: #1d4385;
+}
+
+.stats-bar-track {
+  display: block;
+  height: 10px;
+}
+
+.stats-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #3273dc;
+}
+
+.stats-bar--selected .stats-bar-label {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-bar--selected .stats-bar-fill {
+  background: #1d4385;
+}
+
+/* "Sin dato": gris, nunca escondido. */
+.stats-bar--none .stats-bar-fill {
+  background: #b5c0d0;
+}
+
+.stats-bar--none .stats-bar-label {
+  font-style: italic;
+}
+
+.stats-bar-count {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: #1f2a37;
+}
+
+.stats-chart-more {
+  margin-top: 0.35rem;
+  padding: 0.15rem 0.35rem;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-chart-more:hover,
+.stats-chart-more:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stats-chart-notes {
+  margin: 0.4rem 0 0;
+  padding-top: 0.4rem;
+  border-top: 1px solid #eef2f7;
+  font-size: 0.8rem;
+  color: #6b7a90;
+}
+
+.stats-footer {
+  max-width: 50rem;
+  margin-top: 2.5rem;
+  font-size: 0.88rem;
+  color: #5b6a80;
+}
+
+.stats-footer-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-footer ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+.stats-footer li + li {
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  /* Dos por fila: una por fila gastaba la primera pantalla entera en cuatro números. */
+  .stats-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .stats-tile--hero {
+    grid-column: 1 / -1;
+  }
+
+  .stats-tile {
+    padding: 0.7rem 0.8rem;
+  }
+
+  .stats-tile-value {
+    font-size: 1.35rem;
+  }
+
+  .stats-bar {
+    grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 2.5rem;
+  }
+
+  .stats-tile--hero .stats-tile-value {
+    font-size: 2.4rem;
+  }
+}

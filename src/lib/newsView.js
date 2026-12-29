@@ -142,12 +142,12 @@ export function isChangeLinkable(change) {
 }
 
 /**
- * Vista del directorio según la URL: `?view=map`, `?view=news` o la lista. La vista de
+ * Vista del directorio según la URL: `?view=map`, `?view=news`, `?view=stats` o la lista. La vista de
  * Novedades tiene que ser enlazable y compartible, igual que el mapa.
  */
 export function parseDirectoryView(search = "") {
   const view = new URLSearchParams(search).get("view");
-  return view === "map" || view === NEWS_VIEW ? view : "list";
+  return view === "map" || view === NEWS_VIEW || view === "stats" ? view : "list";
 }
 
 function normalizedEventName(event) {

@@ -1726,5 +1726,122 @@
       "yes": "With email or chat",
       "no": "No email or chat"
     }
+  },
+  "stats": {
+    "loading": "Loading statistics…",
+    "title": "Statistics",
+    "lead": "What the ecosystem of tech communities collected in the directory looks like. Click a bar to filter: the whole panel recalculates and the filter stays in the directory.",
+    "crumbsLabel": "Breadcrumb",
+    "backToDirectory": "Directory",
+    "heading": {
+      "button": "Statistics",
+      "title": "Explore the directory in numbers: territory, topics, formats and channels"
+    },
+    "summary": {
+      "total": "Communities",
+      "showList_one": "See the community",
+      "showList_other": "See the {{count}} communities",
+      "provinces": "Provinces with at least one",
+      "of": "of {{total}}",
+      "withAgenda": "Publish an open agenda (OTE)",
+      "withContact": "Have email or chat",
+      "percent": "({{percent}}%)",
+      "addFilter": "Filter by this",
+      "removeFilter": "Remove this filter"
+    },
+    "sections": {
+      "where": {
+        "title": "Where",
+        "lead": "By the province of their venues. Online communities, umbrella organisations and those without a declared venue go under “No province”."
+      },
+      "what": {
+        "title": "What about",
+        "lead": "Type, format, topics, audience and language."
+      },
+      "how": {
+        "title": "How they organise",
+        "lead": "Where they publish their events and which channels they can be found on."
+      },
+      "open": {
+        "title": "Open to",
+        "lead": "What they have said they accept, and whether there is a way to write to them."
+      },
+      "state": {
+        "title": "Status and scope",
+        "lead": "Whether they are still active, which territory they serve and whether a person has reviewed their record."
+      }
+    },
+    "charts": {
+      "regions": {
+        "title": "Regions"
+      },
+      "provinces": {
+        "title": "Provinces"
+      },
+      "communityType": {
+        "title": "Community type"
+      },
+      "eventFormat": {
+        "title": "Event format"
+      },
+      "tags": {
+        "title": "Topics",
+        "hint": "A community can have several."
+      },
+      "targetAudience": {
+        "title": "Target audience",
+        "hint": "A community can target several profiles."
+      },
+      "langs": {
+        "title": "Languages"
+      },
+      "eventPlatforms": {
+        "title": "Where they publish events",
+        "hint": "A community can use several platforms."
+      },
+      "oteHosting": {
+        "title": "Where their events feed lives",
+        "hint": "Own if it lives on their website's domain; otherwise, the site hosting it."
+      },
+      "channels": {
+        "title": "Channels",
+        "hint": "Websites, social networks and chats listed in their record."
+      },
+      "openTo": {
+        "title": "They accept",
+        "hint": "Only what the community has declared."
+      },
+      "directContact": {
+        "title": "Direct contact",
+        "hint": "Email or a conversation channel (Telegram, Discord…). Social networks don't count."
+      },
+      "status": {
+        "title": "Status"
+      },
+      "geographicScope": {
+        "title": "Geographic scope"
+      },
+      "humanValidated": {
+        "title": "Record review"
+      }
+    },
+    "chart": {
+      "empty": "Nothing to count with these filters.",
+      "add": "Filter by {{label}} ({{count}})",
+      "remove": "Remove the {{label}} filter",
+      "showAll": "Show all ({{count}})",
+      "showLess": "Show less",
+      "missing_one": "1 without this data: an empty field doesn't mean “no”",
+      "missing_other": "{{count}} without this data: an empty field doesn't mean “no”",
+      "generalists_one": "Each bar includes 1 generalist community",
+      "generalists_other": "Each bar includes {{count}} generalist communities"
+    },
+    "method": {
+      "title": "How to read these figures",
+      "crossfilter": "Each chart counts the communities matching every filter except its own, so you can see and add the other options. The number is the same you'll see in the list once filtered.",
+      "missing": "Many records are incomplete: the “no data” figure says how many haven't declared it, not how many answered no.",
+      "locations": "The province comes from the name of each venue. A venue naming several cities at once counts in only one of them.",
+      "ote": "The events feed is “own” when its domain matches the community's website."
+    }
   }
 }

@@ -1801,5 +1801,122 @@
       "yes": "Con correo o chat",
       "no": "Sin correo ni chat"
     }
+  },
+  "stats": {
+    "loading": "Cargando estadísticas…",
+    "title": "Estadísticas",
+    "lead": "Cómo es el ecosistema de comunidades tecnológicas que recoge el directorio. Pulsa una barra para filtrar: todo el panel se recalcula y el filtro se queda en el directorio.",
+    "crumbsLabel": "Ruta",
+    "backToDirectory": "Directorio",
+    "heading": {
+      "button": "Estadísticas",
+      "title": "Explora el directorio en cifras: territorio, temáticas, formatos y canales"
+    },
+    "summary": {
+      "total": "Comunidades",
+      "showList_one": "Ver la comunidad",
+      "showList_other": "Ver las {{count}} comunidades",
+      "provinces": "Provincias con alguna",
+      "of": "de {{total}}",
+      "withAgenda": "Publican su agenda en abierto (OTE)",
+      "withContact": "Tienen correo o chat",
+      "percent": "({{percent}} %)",
+      "addFilter": "Filtrar por esto",
+      "removeFilter": "Quitar este filtro"
+    },
+    "sections": {
+      "where": {
+        "title": "Dónde",
+        "lead": "Por la provincia de sus sedes. Las comunidades online, los paraguas y las que no han declarado sede van en «Sin provincia»."
+      },
+      "what": {
+        "title": "De qué",
+        "lead": "Tipo, formato, temáticas, público e idioma."
+      },
+      "how": {
+        "title": "Cómo se organizan",
+        "lead": "Dónde publican sus eventos y por qué canales se las encuentra."
+      },
+      "open": {
+        "title": "Abiertas a",
+        "lead": "Lo que han dicho que aceptan, y si hay por dónde escribirles."
+      },
+      "state": {
+        "title": "Estado y ámbito",
+        "lead": "Si siguen activas, a qué territorio dan servicio y si una persona ha revisado su ficha."
+      }
+    },
+    "charts": {
+      "regions": {
+        "title": "Comunidades autónomas"
+      },
+      "provinces": {
+        "title": "Provincias"
+      },
+      "communityType": {
+        "title": "Tipo de comunidad"
+      },
+      "eventFormat": {
+        "title": "Formato de los eventos"
+      },
+      "tags": {
+        "title": "Temáticas",
+        "hint": "Una comunidad puede tener varias."
+      },
+      "targetAudience": {
+        "title": "Público al que se dirigen",
+        "hint": "Una comunidad puede dirigirse a varios perfiles."
+      },
+      "langs": {
+        "title": "Idiomas"
+      },
+      "eventPlatforms": {
+        "title": "Dónde publican sus eventos",
+        "hint": "Una comunidad puede usar varias plataformas."
+      },
+      "oteHosting": {
+        "title": "Dónde está su feed de eventos",
+        "hint": "Propio si vive en el dominio de su web; si no, el sitio que lo aloja."
+      },
+      "channels": {
+        "title": "Canales",
+        "hint": "Webs, redes y chats que tienen en su ficha."
+      },
+      "openTo": {
+        "title": "Aceptan",
+        "hint": "Sólo lo que la comunidad ha declarado."
+      },
+      "directContact": {
+        "title": "Contacto directo",
+        "hint": "Correo o un canal de conversación (Telegram, Discord…). Las redes sociales no cuentan."
+      },
+      "status": {
+        "title": "Estado"
+      },
+      "geographicScope": {
+        "title": "Ámbito geográfico"
+      },
+      "humanValidated": {
+        "title": "Revisión de la ficha"
+      }
+    },
+    "chart": {
+      "empty": "Nada que contar con estos filtros.",
+      "add": "Filtrar por {{label}} ({{count}})",
+      "remove": "Quitar el filtro {{label}}",
+      "showAll": "Ver todas ({{count}})",
+      "showLess": "Ver menos",
+      "missing_one": "1 sin este dato: un campo vacío no significa «no»",
+      "missing_other": "{{count}} sin este dato: un campo vacío no significa «no»",
+      "generalists_one": "Cada barra incluye 1 comunidad generalista",
+      "generalists_other": "Cada barra incluye {{count}} comunidades generalistas"
+    },
+    "method": {
+      "title": "Cómo leer estas cifras",
+      "crossfilter": "Cada gráfica cuenta las comunidades que cumplen todos los filtros salvo el suyo, para que puedas ver y sumar las demás opciones. El número es el mismo que verás en el listado al filtrar.",
+      "missing": "Muchas fichas están incompletas: la cifra de «sin dato» dice cuántas no lo han declarado, no cuántas responden que no.",
+      "locations": "La provincia sale del nombre de cada sede. Una sede que nombra varias ciudades a la vez cuenta sólo en una de ellas.",
+      "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad."
+    }
   }
 }

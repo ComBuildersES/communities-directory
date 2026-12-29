@@ -185,10 +185,12 @@ body {
 /*
   Entre 1024 y 1279 px, con todos los botones a la vista (favoritas y reabrir la invitación
   aparecen según el uso), los dos que dependen del uso quedan en sólo icono, con su `title`.
+  Estadísticas también: es el último que llegó y el que menos se usa a diario.
 */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .heading-favorites-btn .heading-btn-label,
-  .heading-reopen-community-cta .heading-btn-label {
+  .heading-reopen-community-cta .heading-btn-label,
+  .heading-stats-btn .heading-btn-label {
     display: none;
   }
 }

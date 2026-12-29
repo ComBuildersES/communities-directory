@@ -54,6 +54,8 @@ export function Heading ({
   onShowList,
   onShowNews,
   isNewsView = false,
+  onShowStats,
+  isStatsView = false,
 }) {
   const { t } = useTranslation();
   const isAddCommunityCTADismissed = useAddCommunityCTAStore(state => state.isDismissed);
@@ -254,6 +256,21 @@ export function Heading ({
                 {(newsActivity.newCommunities > 0 || newsActivity.eventsThisWeek > 0) && !isNewsView && (
                   <span className="heading-news-dot" aria-hidden="true" />
                 )}
+              </button>}
+              {onShowStats && <button
+                type="button"
+                className={`heading-action-btn heading-stats-btn${isStatsView ? " heading-action-btn--active" : ""}`}
+                // Misma pestaña que Novedades: pulsarla con la vista abierta vuelve al directorio.
+                onClick={() => {
+                  if (isStatsView) onShowList?.();
+                  else onShowStats();
+                  closeMobileMenu();
+                }}
+                title={isStatsView ? t("stats.backToDirectory") : t("stats.heading.title")}
+                aria-pressed={isStatsView}
+              >
+                <i className="fas fa-chart-simple" aria-hidden="true" />
+                <span className="heading-btn-label">{t("stats.heading.button")}</span>
               </button>}
               <button
                 type="button"

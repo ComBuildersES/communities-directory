@@ -18,10 +18,8 @@ import { ExportOpmlButton } from "./ExportOpmlButton.jsx";
 import { SearchFollowButton } from "./SearchFollowButton.jsx";
 import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
-import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
-import { resolveDerivedValueLabel } from "../lib/directoryStats.js";
+import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries, resolveFilterValueLabel } from "../lib/directoryActiveFilters.js";
 
-const ENUM_FILTERS = ["status", "eventFormat", "communityType", "geographicScope"];
 
 function SortControl({ communitySort, onSortChange }) {
   const { t } = useTranslation();
@@ -133,25 +131,9 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
     key, values, category: key === "openTo" ? t("openTo.title") : t(`resultsBar.filterLabel.${key}`, { defaultValue: key }),
   }));
 
-  const labelFor = (key, value) => {
-    if (value === null) return t("resultsBar.anyStatus", { defaultValue: t("resultsBar.filterLabel.status") });
-    if (ENUM_FILTERS.includes(key)) return t(`${key}.${value}`, { defaultValue: value });
-    const derivedLabel = resolveDerivedValueLabel(key, value, { t, locale: i18n.resolvedLanguage });
-    if (derivedLabel !== null) return derivedLabel;
-    switch (key) {
-      case "tags": return allTags.find((tag) => tag.id === value)?.label ?? value;
-      case "targetAudience": return allAudience.find((audience) => audience.id === value)?.label ?? value;
-      case "openTo": return t(`openTo.labels.${value}`, { defaultValue: value });
-      case "langs": return t(`language.${value}`, { defaultValue: value.toUpperCase() });
-      case "humanValidated": return t(value === "true" ? "review.chipReviewed" : "review.chipPending");
-      case "parentId": return allCommunities.find((community) => String(community.id) === value)?.name ?? value;
-      case "cbMembers": return `@${value}`;
-      case "id": return allCommunities.find((community) => String(community.id) === value)?.name ?? `#${value}`;
-      case "tagMatch": return t("topicExplorer.all");
-      case "audienceMatch": return t("topicExplorer.audience.all");
-      default: return value;
-    }
-  };
+  const labelFor = (key, value) => resolveFilterValueLabel(key, value, {
+    t, locale: i18n.resolvedLanguage, allTags, allAudience, allCommunities,
+  });
 
   const recoverFocus = (control) => {
     const group = control.closest("details");

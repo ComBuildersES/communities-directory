@@ -38,10 +38,14 @@ import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
 import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
 import { AGENDA_KIND_PARAM, NEWS_VIEW, parseAgendaKind, parseDirectoryView } from "./lib/newsView.js";
+import { DEFAULT_STATS_PANEL, STATS_PANEL_PARAM, STATS_VIEW, parseStatsPanel } from "./lib/statsView.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
   import("./components/CommunityContribution/CommunityContribution.jsx").then((m) => ({ default: m.CommunityContribution }))
+);
+const StatsView = lazy(() =>
+  import("./components/StatsView/StatsView.jsx").then((m) => ({ default: m.StatsView }))
 );
 const NewsView = lazy(() =>
   import("./components/NewsView/NewsView.jsx").then((m) => ({ default: m.NewsView }))
@@ -86,6 +90,8 @@ function App () {
   // Filtro "Grandes eventos" de Novedades (`?tipo=grandes`): vive aquí porque es este efecto el
   // que reescribe la URL, y un parámetro que no conoce lo borraría.
   const [agendaKind, setAgendaKind] = useState(() => parseAgendaKind(window.location.search));
+  // Panel de estadísticas por persona (`?panel=`). `p` no: ya es `parentId`.
+  const [statsPanel] = useState(() => parseStatsPanel(window.location.search));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [searchReset, setSearchReset] = useState(0);
@@ -230,7 +236,7 @@ function App () {
 
   const toggleView = () => {
     setMapFocusTarget(null);
-    setView((prev) => (prev === "map" ? "list" : "map"));
+    setView((prev) => (prev === "map" || prev === STATS_VIEW ? "list" : "map"));
   };
 
   const goToMapLocation = (latLon) => {
@@ -470,6 +476,10 @@ function App () {
       extraParams.push(`view=${NEWS_VIEW}`);
       if (agendaKind) extraParams.push(`${AGENDA_KIND_PARAM}=${agendaKind}`);
     }
+    if (view === STATS_VIEW) {
+      extraParams.push(`view=${STATS_VIEW}`);
+      if (statsPanel !== DEFAULT_STATS_PANEL) extraParams.push(`${STATS_PANEL_PARAM}=${statsPanel}`);
+    }
     if (view === "map") {
       extraParams.push("view=map");
       if (mapState?.lat != null && mapState?.lon != null && mapState?.zoom != null) {
@@ -485,7 +495,7 @@ function App () {
     const hash = view === NEWS_VIEW ? window.location.hash : "";
     const fullPath = `${extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path}${hash}`;
     window.history.replaceState({}, "", fullPath);
-  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind]);
+  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind, statsPanel]);
 
   return (
     <>
@@ -508,6 +518,13 @@ function App () {
             window.scrollTo(0, 0);
           }}
           isNewsView={view === NEWS_VIEW}
+          onShowStats={() => {
+            setSelectedCommunityIdentifier(null);
+            setMapFocusTarget(null);
+            setView(STATS_VIEW);
+            window.scrollTo(0, 0);
+          }}
+          isStatsView={view === STATS_VIEW}
           onSelectMember={(handle) => {
             setSelectedCommunityIdentifier(null);
             setMapFocusTarget(null);
@@ -522,7 +539,12 @@ function App () {
           }}
         />
         {/* En Novedades el buscador no filtra nada: "Directorio" en las migas es la salida. */}
-        {!showContributionView && view !== NEWS_VIEW && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
+        {!showContributionView && view !== NEWS_VIEW && <TagSearch searchReset={searchReset} onShowResults={() => {
+          setMapFocusTarget(null);
+          // En estadísticas, buscar filtra el panel: sacar de él a quien está explorando no es
+          // lo que pide.
+          if (view !== STATS_VIEW) setView("list");
+        }} />}
         {!showContributionView && view !== NEWS_VIEW && (
           <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
             onClearSearch={() => setSearchReset((current) => current + 1)}
@@ -586,6 +608,13 @@ function App () {
           {!showContributionView && view === NEWS_VIEW && (
             <Suspense fallback={<p className="contribution-loading">{t("news.loading")}</p>}>
               <NewsView onOpenCommunity={openCommunityModal} onBack={() => { setView("list"); window.scrollTo(0, 0); }} agendaKind={agendaKind} onAgendaKindChange={setAgendaKind} />
+            </Suspense>
+          )}
+          {!showContributionView && view === STATS_VIEW && (
+            <Suspense fallback={<p className="contribution-loading">{t("stats.loading")}</p>}>
+              <StatsView panel={statsPanel}
+                onBack={() => { setView("list"); window.scrollTo(0, 0); }}
+                onShowList={() => { setView("list"); window.scrollTo(0, 0); }} />
             </Suspense>
           )}
           {!showContributionView && view === "map" && (

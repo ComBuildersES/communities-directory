@@ -580,7 +580,27 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 - **OTE propio = mismo dominio** (o subdominio) que `communityUrl` o el canal `web`; si no, el
   dominio que lo aloja. Se mira el dominio, no quién lo mantiene. Un `*.github.io` ajeno no es
   propio por compartir `github.io`.
-- El panel se elegirá con `?panel=`, no con `?p=`, que ya es `parentId`.
+- El panel se elige con `?panel=`, no con `?p=`, que ya es `parentId`.
+
+#### La vista (`src/lib/statsView.js`, `src/components/StatsView/`)
+
+- **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
+  en la `ResultsBar` (que la vista reutiliza entera) y "Ver N comunidades" sólo cambia la vista.
+  La vista no tiene más estado que el panel.
+- **Cada gráfica se cuenta con todos los filtros menos el suyo** (`buildChartStats`): si no, al
+  pulsar "Conferencia" la gráfica de tipos se quedaría con una barra. Mismo criterio que el
+  recuento del switch de revisión.
+- **Paneles por persona = configuración** (`STATS_PANELS`: secciones → gráficas). Añadir uno es
+  una entrada, no un componente.
+- Territorio enseña **los ceros** (`STATS_DOMAINS`): una provincia sin comunidades es un dato. Con
+  una comunidad autónoma filtrada, sólo sus provincias (`domainFor`), y "de N provincias" también.
+- Un valor seleccionado sale siempre, aunque cuente cero, y plegada la gráfica también se ven lo
+  seleccionado y el "sin dato" (`visibleRows`).
+- Las barras son botones con etiqueta y número en texto: la gráfica es también su tabla. Sin
+  librería de gráficas.
+- La etiqueta de un valor la da `resolveFilterValueLabel`, compartida con los chips: si dijeran
+  cosas distintas, el chip que sale al pulsar no se reconocería como esa barra.
+- En la cabecera, el botón queda en sólo icono entre 1024 y 1279 px, como Favoritas.
 
 ### Comunidades favoritas (`?ids=`)
 
