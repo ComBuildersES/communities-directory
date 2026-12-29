@@ -4,7 +4,6 @@ import { provinceLabel } from "../../lib/spainRegions.js";
 import {
   buildChoroplethBreaks,
   buildIneCodeIndex,
-  formatBreakLabel,
   formatRate,
   isPopulationStale,
   provincePopulation,
@@ -12,7 +11,6 @@ import {
   toPerCapitaRows,
 } from "../../lib/population.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
-import { CHOROPLETH_COLORS, CHOROPLETH_ZERO } from "./statsMapColors.js";
 
 
 // ArcGIS pesa: sólo se descarga cuando alguien abre el panel.
@@ -34,17 +32,14 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
   const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
 
   const provinceRows = charts.provinces.rows;
-  const mapValues = useMemo(() => {
-    const values = new Map();
-    for (const row of provinceRows) {
-      values.set(row.value, byRate ? ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0 : row.count);
-    }
-    return values;
-  }, [provinceRows, byRate, population]);
-  const breaks = useMemo(() => buildChoroplethBreaks([...mapValues.values()]), [mapValues]);
+  const counts = useMemo(() => new Map(provinceRows.map((row) => [row.value, row.count])), [provinceRows]);
+  const rates = useMemo(() => {
+    if (!population) return null;
+    return new Map(provinceRows.map((row) => [row.value, ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0]));
+  }, [provinceRows, population]);
+  const breaks = useMemo(() => buildChoroplethBreaks([...(rates?.values() ?? [])]), [rates]);
   const selected = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
 
-  const formatMapValue = (value) => (byRate ? formatRate(value, locale) : new Intl.NumberFormat(locale).format(value));
   const describe = (provinceId) => {
     const count = provinceRows.find((row) => row.value === provinceId)?.count ?? 0;
     const rate = ratePer100k(count, provincePopulation(population, provinceId));
@@ -100,24 +95,14 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
         <figure className="stats-map-figure">
           {canRate ? (
             <Suspense fallback={<div className="stats-map stats-map--loading" />}>
-              <StatsMap values={mapValues} breaks={breaks} selected={selected} ineIndex={ineIndex}
-                communities={filtered} showVenues={showVenues} describe={describe}
+              <StatsMap counts={counts} rates={rates} breaks={breaks} byRate={byRate} selected={selected}
+                ineIndex={ineIndex} communities={filtered} showVenues={showVenues} describe={describe} locale={locale}
                 onToggleProvince={(provinceId) => onToggle("provinces", provinceId)} />
             </Suspense>
           ) : (
             <div className="stats-map stats-map--loading" />
           )}
           <figcaption>
-            <ul className="stats-map-legend" aria-label={t(`stats.map.legend.${byRate ? "rate" : "count"}`)}>
-              <li className="stats-map-legend-title">{t(`stats.map.legend.${byRate ? "rate" : "count"}`)}</li>
-              <li><span className="stats-map-swatch" style={{ background: CHOROPLETH_ZERO }} />{formatMapValue(0)}</li>
-              {breaks.map((entry, index) => (
-                <li key={entry.max}>
-                  <span className="stats-map-swatch" style={{ background: CHOROPLETH_COLORS[index] }} />
-                  {formatBreakLabel(entry, index, { byRate, locale })}
-                </li>
-              ))}
-            </ul>
             <p className="stats-map-note">{t("stats.map.a11y")}</p>
             <p className="stats-map-source">
               {canRate && (

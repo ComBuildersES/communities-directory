@@ -889,7 +889,8 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   (~58 KB comprimidos) **sólo al marcar "Incluir mapa"**, y proyectados a trazados SVG con
   Canarias en su recuadro. Una captura de ArcGIS saldría a resolución de pantalla, dependería de
   que el mapa del panel estuviera cargado y no dejaría componer el recuadro. Mismos colores,
-  cortes y lectura (número o por 100.000 hab.) que el panel; las notas del mapa van en **una**
+  cortes y lectura (número o por 100.000 hab.) que el panel (pendiente: aquí el número sigue en
+  coropleta y no en círculos, hasta que la imagen pase a ArcGIS); las notas del mapa van en **una**
   línea de fuentes, porque en el apaisado cada línea es alto que el mapa pierde. Sólo se ofrece
   en los paneles con la gráfica de provincias.
 - **El QR va arriba a la derecha**, en el hueco que deja el título, no en el pie: ahí le quitaba
@@ -942,21 +943,38 @@ ficheros del modal de datos abiertos.
 - **Por 100.000 habitantes**, no por habitante a secas (todo saldría "0,0…"). Se elige en la
   sección "Dónde" y no arriba, porque sólo el territorio tiene con qué dividir. En provincias
   pequeñas una comunidad mueve mucho la tasa, y el panel lo dice.
-- **El mapa es la capa de Living Atlas que ya usa el visor** (`503ef1cb…`, IGN vía Esri
-  España): ningún tercero nuevo. **Sin mapa base**: sólo polígonos, y una petición menos.
-  Dos `MapView` sobre el mismo mapa (vista compuesta) con Canarias en recuadro; el extent
-  principal deja océano al suroeste para que el recuadro no tape Cádiz. Se reencuadra en
-  cada `resize`: una vista conserva escala, no extensión.
-- **No es un visor**: navegación bloqueada (`LOCKED_NAVIGATION`). Moverse, ver pins con
-  clusters y filtrar por extensión es cosa de la vista de mapa, a la que lleva "Ver en el
-  mapa" con los mismos filtros. El filtro por extensión **no** se trae aquí: un extent es un
-  rectángulo que se come las provincias vecinas y las cifras dejarían de cuadrar.
-- **El clic se arma con `pointer-down` + `pointer-up`**: con la navegación bloqueada,
-  `immediate-click` no llega. Ojo al probarlo en headless: con WebGL por software el `hitTest`
-  tarda segundos y parece que el clic no funciona.
-- El color sale de un `valueExpression` de Arcade que se reescribe con cada cambio (la capa
-  publicada no se toca). Clases cuantiles sobre lo **positivo** y el cero aparte, en gris; la
-  leyenda no solapa clases (`formatBreakLabel`). Rampa azul de un solo tono.
+- **ArcGIS Maps SDK 5.2 y componentes** (`<arcgis-map>`, `<arcgis-legend>`, importados de
+  `@arcgis/map-components/components/*`). La 6.0 retira los widgets y la UI programática de
+  `MapView`: nada nuevo se escribe así. Los componentes cargan su CSS solos; el `main.css` del
+  CDN de la 4.32 se quitó del visor.
+- **Capas del cliente, no la publicada.** Los contornos son los mismos simplificados de la
+  infografía (`loadProvinceGeometry`, una petición por sesión, IGN vía Esri España): ningún
+  tercero nuevo. `src/lib/statsMapLayers.js` (puro, con test) los proyecta a Web Mercator y
+  calcula anclas y atributos (`count`, `rate`, `cls`, `selected`): renderizador, etiquetas,
+  leyenda y efecto leen campos, sin reescribir Arcade en cada cambio. **Sin mapa base.**
+- **Por número, círculos; por habitante, coropleta + círculos en hueco.** Un recuento en
+  coropleta hace pesar la superficie (Badajoz parecería más que Madrid). Los círculos son de
+  **área** proporcional: la variable de tamaño interpola el diámetro, así que lleva varias
+  paradas en raíz cuadrada (`buildSizeStops`), y el mayor mide un 7 % del ancho (en un móvil,
+  38 px eran media Castilla). Números dentro sólo en las 8 mayores (`labelThreshold`). Las clases
+  de la tasa son las de siempre (`buildChoroplethBreaks`, `formatBreakLabel`).
+- **Ceuta y Melilla** son un punto a esta escala: marcador cuadrado con su clase y su nombre.
+- **Encuadre**: el contenedor toma la proporción de la extensión (`mercatorAspect`). Con otra,
+  la vista la centraba con franjas vacías y la península salía arriba a la derecha. Canarias va
+  abajo a la izquierda, donde no hay nada pintado (Portugal no está en la capa), y acaba antes de
+  Huelva (test). La franja de atribución se reserva con `padding`, no con la extensión.
+- **Lo filtrado**: contorno oscuro (otra capa con `selected = 1`) y el resto atenuado con
+  `featureEffect`.
+- **No es un visor**: navegación bloqueada en `view.navigation`. Moverse, ver pins con clusters y
+  filtrar por extensión es cosa de la vista de mapa ("Ver en el mapa"). El filtro por extensión
+  **no** se trae aquí: un extent es un rectángulo que se come las provincias vecinas.
+- **La provincia bajo el puntero se calcula sin `hitTest`** (`findProvinceAt`: primero los
+  círculos, luego punto en polígono sobre `toMap`). Con WebGL por software, y en móviles
+  modestos, el `hitTest` tardaba segundos. El clic se arma con `pointer-down` + `pointer-up`:
+  con la navegación bloqueada la vista no emite `click`.
+- Leyenda: `<arcgis-legend>` en tarjetas lado a lado. La tarjeta pinta siempre el **título de
+  la capa**, así que el texto va ahí y el de la sección queda vacío; si no, sale una franja vacía.
+- El `arcgis-map { height: 40vh }` del visor es global: el panel fija el alto por clase.
 - La capa de sedes (naranja, apagada por defecto) son las mismas de `buildMapLocations`.
 - Al desmontar, ArcGIS rechaza promesas con `AbortError`: se capturan. Lo que queda en la
   consola en desarrollo (doble montaje de StrictMode) también lo da el visor de siempre.

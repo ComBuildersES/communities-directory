@@ -41,8 +41,9 @@
     "assign-community-ids": "node scripts/assign-community-ids.js"
   },
   "dependencies": {
-    "@arcgis/core": "^4.32.10",
-    "@arcgis/map-components": "^4.32.14",
+    "@arcgis/core": "^5.2.13",
+    "@arcgis/map-components": "^5.2.13",
+    "@esri/calcite-components": "^5.2.2",
     "i18next": "^25.10.10",
     "i18next-browser-languagedetector": "^8.2.1",
     "qrcode-generator": "^2.0.4",

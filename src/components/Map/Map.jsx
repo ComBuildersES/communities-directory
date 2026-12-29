@@ -4,13 +4,14 @@ import { useTranslation } from "react-i18next";
 
 import Point from "@arcgis/core/geometry/Point";
 import Graphic from "@arcgis/core/Graphic";
+import * as reactiveUtils from "@arcgis/core/core/reactiveUtils";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer";
 import * as clusterLabelCreator from "@arcgis/core/smartMapping/labels/clusters.js";
 import * as pieChartRendererCreator from "@arcgis/core/smartMapping/renderers/pieChart.js";
 import SimpleFillSymbol from "@arcgis/core/symbols/SimpleFillSymbol";
-import "@arcgis/map-components/dist/components/arcgis-map";
-import "@arcgis/map-components/dist/components/arcgis-search";
+import "@arcgis/map-components/components/arcgis-map";
+import "@arcgis/map-components/components/arcgis-search";
 
 import {
   useCBMemberIds,
@@ -522,13 +523,16 @@ function Map({
 
     syncVisibleCommunities();
 
-    const handle = activeView.watch("stationary", (isStationary) => {
-      if (!isStationary) {
-        return;
-      }
+    const handle = reactiveUtils.watch(
+      () => activeView.stationary,
+      (isStationary) => {
+        if (!isStationary) {
+          return;
+        }
 
-      syncVisibleCommunities();
-    });
+        syncVisibleCommunities();
+      },
+    );
 
     return () => {
       handle.remove();

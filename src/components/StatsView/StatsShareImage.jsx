@@ -18,7 +18,8 @@ import {
   resolveInfographicSize,
 } from "../../lib/statsInfographic.js";
 import { assessChartSample } from "../../lib/statsView.js";
-import { MAP_ATTRIBUTION, parseProvinceGeometry, PROVINCE_GEOMETRY_URL } from "../../lib/infographicMap.js";
+import { MAP_ATTRIBUTION, parseProvinceGeometry } from "../../lib/infographicMap.js";
+import { loadProvinceGeometry } from "./provinceGeometry.js";
 import {
   buildChoroplethBreaks,
   buildIneCodeIndex,
@@ -34,14 +35,6 @@ import { CHOROPLETH_COLORS, CHOROPLETH_ZERO, segmentColor } from "./statsMapColo
  * Contornos de provincia para el mapa de la imagen: se piden la primera vez que alguien marca
  * "Incluir mapa", y se guardan para el resto de la visita (son los mismos siempre).
  */
-let geometryRequest = null;
-function loadProvinceGeometry() {
-  geometryRequest ??= fetch(PROVINCE_GEOMETRY_URL)
-    .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
-    .catch((error) => { geometryRequest = null; throw error; });
-  return geometryRequest;
-}
-
 function useProvinceGeometry(enabled, population) {
   const [state, setState] = useState({ status: "idle", provinces: null });
   useEffect(() => {
