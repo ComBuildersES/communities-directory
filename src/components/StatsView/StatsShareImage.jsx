@@ -13,7 +13,7 @@ import {
   INFOGRAPHIC_FONT,
   INFOGRAPHIC_ROW_OPTIONS,
   infographicChartOptions,
-  layoutInfographic,
+  paginateInfographic,
   moveInOrder,
   resolveInfographicSize,
 } from "../../lib/statsInfographic.js";
@@ -138,7 +138,8 @@ async function svgToPngBlob(svg, { width, height }) {
 export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
-  const svgRef = useRef(null);
+  const svgRefs = useRef([]);
+  const [current, setCurrent] = useState(0);
   const measure = useMeasure();
   const options = useMemo(() => infographicChartOptions(panel).filter((option) => charts[option.field]), [panel, charts]);
   // El mapa sólo existe en los paneles con la gráfica de provincias: sus cifras son las del mapa.
@@ -177,6 +178,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const includeMap = selected.includes("map");
   const [mapMeasure, setMapMeasure] = useState("count");
   const [includeQr, setIncludeQr] = useState(false);
+  const [numbered, setNumbered] = useState(true);
   const geometry = useProvinceGeometry(includeMap && canMap, population);
 
   useEffect(() => {
@@ -266,7 +268,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ordered.join(), charts, rows, metric, locale, mapChart, blockSettings]);
 
-  const layout = useMemo(() => layoutInfographic({
+  // Si no cabe en una imagen, se reparte en varias del mismo formato (un carrusel).
+  const paginated = useMemo(() => paginateInfographic({
     format,
     measure,
     header: {
@@ -281,33 +284,47 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     },
     footer: { source: t("stats.share.source", { date: today }), url },
     qr: qrMatrix,
+    numbered,
     charts: blocks,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [format, measure, title, blocks, summary, reference, filterDescriptions, url, qrMatrix]);
+  }), [format, measure, title, blocks, summary, reference, filterDescriptions, url, qrMatrix, numbered]);
+  const { pages, pageOf, tooBig } = paginated;
+  const layout = pages[0];
+  const shown = Math.min(current, pages.length - 1);
+  useEffect(() => { if (current > pages.length - 1) setCurrent(pages.length - 1); }, [current, pages.length]);
 
-  const fileName = `${t("stats.share.fileName")}-${new Date().toISOString().slice(0, 10)}.png`;
-  const makeFile = async () => {
-    const blob = await svgToPngBlob(svgRef.current, layout);
-    return blob ? new File([blob], fileName, { type: "image/png" }) : null;
+  const baseName = `${t("stats.share.fileName")}-${new Date().toISOString().slice(0, 10)}`;
+  const fileNameFor = (index) => (pages.length > 1 ? `${baseName}-${index + 1}-${pages.length}.png` : `${baseName}.png`);
+  const makeFile = async (index) => {
+    const blob = await svgToPngBlob(svgRefs.current[index], pages[index]);
+    return blob ? new File([blob], fileNameFor(index), { type: "image/png" }) : null;
   };
-  const download = async () => {
+  const saveFile = (file) => {
+    const href = URL.createObjectURL(file);
+    Object.assign(document.createElement("a"), { href, download: file.name }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+  };
+  // Una descarga por imagen, en orden y con un respiro: algunos navegadores bloquean varias
+  // descargas lanzadas en el mismo instante.
+  const download = async (indexes) => {
     try {
-      const file = await makeFile();
-      const href = URL.createObjectURL(file);
-      const link = Object.assign(document.createElement("a"), { href, download: fileName });
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(href), 1000);
-      setStatus("downloaded");
+      for (const [position, index] of indexes.entries()) {
+        if (position > 0) await new Promise((resolve) => setTimeout(resolve, 350));
+        saveFile(await makeFile(index));
+      }
+      setStatus(indexes.length > 1 ? "downloadedAll" : "downloaded");
     } catch {
       setStatus("error");
     }
   };
+  const allIndexes = pages.map((_, index) => index);
   const canShareFiles = typeof navigator !== "undefined" && typeof navigator.canShare === "function";
+  // Compartir manda todas: en el móvil es lo que abre el carrusel de Instagram o LinkedIn.
   const share = async () => {
     try {
-      const file = await makeFile();
-      if (!file || !navigator.canShare({ files: [file] })) return download();
-      await navigator.share({ files: [file], title: title.trim() || defaultTitle, text: url });
+      const files = (await Promise.all(allIndexes.map(makeFile))).filter(Boolean);
+      if (!files.length || !navigator.canShare({ files })) return download(allIndexes);
+      await navigator.share({ files, title: title.trim() || defaultTitle, text: url });
     } catch (error) {
       if (error?.name !== "AbortError") setStatus("error");
     }
@@ -416,7 +433,13 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                         <input type="checkbox" checked={checked} onChange={() => toggleField(id)} />{" "}
                         {id === "map" ? t("stats.share.includeMap") : name}
                         {sample.level !== "ok" && <span className={`stats-share-flag stats-share-flag--${sample.level}`}>{t(`stats.share.flag.${sample.level}`)}</span>}
-                        {checked && layout.dropped.includes(id) && <span className="stats-share-flag stats-share-flag--insufficient">{t("stats.share.flag.dropped")}</span>}
+                        {checked && tooBig.includes(id) && <span className="stats-share-flag stats-share-flag--insufficient">{t("stats.share.flag.dropped")}</span>}
+                        {checked && pages.length > 1 && pageOf[id] !== undefined && (
+                          <button type="button" className="stats-share-flag stats-share-flag--page" onClick={() => setCurrent(pageOf[id])}
+                            title={t("stats.share.goToPage", { page: pageOf[id] + 1 })}>
+                            {t("stats.share.pageBadge", { page: pageOf[id] + 1 })}
+                          </button>
+                        )}
                       </label>
                       {checked && (
                         <div className="stats-share-block-controls">
@@ -464,21 +487,64 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
           </div>
 
           <div className="stats-share-preview">
-            {/* Alto de la vista previa acotado: una historia 9:16 a todo el ancho no cabría en pantalla. */}
-            <div className="stats-share-canvas" style={{ maxWidth: `min(100%, ${Math.round(560 * (layout.width / layout.height))}px)` }}>
-              <InfographicSvg layout={layout} svgRef={svgRef} title={title} />
+            {/* Alto de la vista previa acotado: una historia 9:16 a todo el ancho no cabría en pantalla.
+                Se pintan todas las imágenes (las ocultas, para poder exportarlas) y se ve una. */}
+            <div className="stats-share-canvas" style={{ maxWidth: `min(100%, ${Math.round(560 * (layout.width / layout.height))}px)` }}
+              role="group" aria-roledescription={t("stats.share.carousel")} aria-label={t("stats.share.pageOf", { page: shown + 1, total: pages.length })}>
+              {pages.map((page, index) => (
+                <div key={index} hidden={index !== shown}>
+                  <InfographicSvg layout={page} svgRef={(node) => { svgRefs.current[index] = node; }}
+                    title={`${title} · ${t("stats.share.pageOf", { page: index + 1, total: pages.length })}`} />
+                </div>
+              ))}
             </div>
-            {layout.overflow && (
+            {pages.length > 1 && (
+              <div className="stats-share-pager">
+                <button type="button" className="stats-share-move" onClick={() => setCurrent(shown - 1)} disabled={shown === 0}
+                  aria-label={t("stats.share.previous")} title={t("stats.share.previous")}>
+                  <i className="fas fa-chevron-left" aria-hidden="true" />
+                </button>
+                <ol className="stats-share-dots">
+                  {pages.map((_, index) => (
+                    <li key={index}>
+                      <button type="button" className={`stats-share-dot${index === shown ? " stats-share-dot--active" : ""}`}
+                        aria-current={index === shown ? "true" : undefined} onClick={() => setCurrent(index)}
+                        aria-label={t("stats.share.pageOf", { page: index + 1, total: pages.length })} />
+                    </li>
+                  ))}
+                </ol>
+                <button type="button" className="stats-share-move" onClick={() => setCurrent(shown + 1)} disabled={shown === pages.length - 1}
+                  aria-label={t("stats.share.next")} title={t("stats.share.next")}>
+                  <i className="fas fa-chevron-right" aria-hidden="true" />
+                </button>
+                <span className="stats-share-pager-label" aria-live="polite">{t("stats.share.pageOf", { page: shown + 1, total: pages.length })}</span>
+              </div>
+            )}
+            {pages.length > 1 && (
+              <>
+                <p className="stats-share-help">{t("stats.share.split", { count: pages.length })}</p>
+                <label className="stats-share-check">
+                  <input type="checkbox" checked={numbered} onChange={(event) => setNumbered(event.target.checked)} />{" "}
+                  {t("stats.share.numbered", { count: pages.length })}
+                </label>
+              </>
+            )}
+            {tooBig.length > 0 && (
               <p className="stats-calendar-warning" role="alert">
-                {t("stats.share.overflow", { charts: new Intl.ListFormat(locale).format(layout.dropped.map((field) => (field === "map" ? t("stats.share.mapName") : t(`stats.charts.${field}.title`)))) })}
+                {t("stats.share.tooBig", { charts: new Intl.ListFormat(locale).format(tooBig.map((field) => (field === "map" ? t("stats.share.mapName") : t(`stats.charts.${field}.title`)))) })}
               </p>
             )}
             {nothing && <p className="stats-calendar-warning">{t("stats.share.empty")}</p>}
             <div className="stats-share-actions">
-              <button type="button" className="button is-link is-small" onClick={download} disabled={nothing}>
+              <button type="button" className="button is-link is-small" onClick={() => download(allIndexes)} disabled={nothing}>
                 <span className="icon"><i className="fas fa-download" aria-hidden="true" /></span>
-                <span>{t("stats.share.download")}</span>
+                <span>{pages.length > 1 ? t("stats.share.downloadAll", { count: pages.length }) : t("stats.share.download")}</span>
               </button>
+              {pages.length > 1 && (
+                <button type="button" className="button is-light is-small" onClick={() => download([shown])} disabled={nothing}>
+                  <span>{t("stats.share.downloadThis")}</span>
+                </button>
+              )}
               {canShareFiles && (
                 <button type="button" className="button is-light is-small" onClick={share} disabled={nothing}>
                   <span className="icon"><i className="fas fa-share-nodes" aria-hidden="true" /></span>

@@ -2160,14 +2160,13 @@
       "flag": {
         "insufficient": "muestra insuficiente",
         "low": "poco dato",
-        "dropped": "no cabe"
+        "dropped": "no cabe ni sola"
       },
       "always": "La imagen lleva siempre los filtros, el total frente a la base, la fecha, la fuente, el enlace con estos filtros y los avisos de dato que falta: circula sin la página al lado.",
       "ofBase": "de {{total}} · {{percent}} % · {{base}}",
       "anyStatus": "Cualquier estado",
       "source": "Datos del {{date}} · directory.communitybuilders.dev · CC BY 4.0",
       "fileName": "comunidades-tech",
-      "overflow": "No cabe: {{charts}}. Se ha dejado fuera de la imagen; quita alguna gráfica, baja las barras por gráfica o cambia de formato.",
       "empty": "Elige al menos una gráfica.",
       "download": "Descargar PNG",
       "share": "Compartir",
@@ -2175,7 +2174,8 @@
       "status": {
         "downloaded": "Imagen descargada.",
         "copied": "Enlace copiado.",
-        "error": "No se ha podido generar la imagen."
+        "error": "No se ha podido generar la imagen.",
+        "downloadedAll": "Imágenes descargadas."
       },
       "sample": {
         "insufficient": "Muestra insuficiente: sólo {{known}} comunidades tienen este dato.",
@@ -2230,7 +2230,18 @@
       },
       "fullWidth": "A todo el ancho",
       "unit_one": "comunidad",
-      "unit_other": "comunidades"
+      "unit_other": "comunidades",
+      "carousel": "carrusel",
+      "pageOf": "Imagen {{page}} de {{total}}",
+      "previous": "Imagen anterior",
+      "next": "Imagen siguiente",
+      "pageBadge": "imagen {{page}}",
+      "goToPage": "Ver la imagen {{page}}",
+      "split": "No cabe todo en una imagen: se reparte en {{count}}, en el orden elegido. Cada una lleva la cabecera, porque pueden circular sueltas. En Instagram y LinkedIn se publican como carrusel.",
+      "tooBig": "No cabe ni sola en este tamaño: {{charts}}. Baja las barras por gráfica, ponla en pequeño o elige un tamaño más alto.",
+      "downloadAll": "Descargar las {{count}} imágenes",
+      "downloadThis": "Descargar esta",
+      "numbered": "Numerar las imágenes (1/{{count}}, 2/{{count}}…)"
     },
     "history": {
       "loading": "Cargando…",

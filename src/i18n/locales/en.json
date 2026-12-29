@@ -2085,14 +2085,13 @@
       "flag": {
         "insufficient": "sample too small",
         "low": "little data",
-        "dropped": "doesn't fit"
+        "dropped": "doesn't fit alone"
       },
       "always": "The image always carries the filters, the total against the baseline, the date, the source, a link with these filters and the missing-data notes: it travels without the page next to it.",
       "ofBase": "of {{total}} · {{percent}}% · {{base}}",
       "anyStatus": "Any status",
       "source": "Data as of {{date}} · directory.communitybuilders.dev · CC BY 4.0",
       "fileName": "tech-communities",
-      "overflow": "Doesn't fit: {{charts}}. It has been left out of the image; remove a chart, lower the bars per chart or change the format.",
       "empty": "Pick at least one chart.",
       "download": "Download PNG",
       "share": "Share",
@@ -2100,7 +2099,8 @@
       "status": {
         "downloaded": "Image downloaded.",
         "copied": "Link copied.",
-        "error": "The image could not be generated."
+        "error": "The image could not be generated.",
+        "downloadedAll": "Images downloaded."
       },
       "sample": {
         "insufficient": "Sample too small: only {{known}} communities have this data.",
@@ -2155,7 +2155,18 @@
       },
       "fullWidth": "Full width",
       "unit_one": "community",
-      "unit_other": "communities"
+      "unit_other": "communities",
+      "carousel": "carousel",
+      "pageOf": "Image {{page}} of {{total}}",
+      "previous": "Previous image",
+      "next": "Next image",
+      "pageBadge": "image {{page}}",
+      "goToPage": "See image {{page}}",
+      "split": "It doesn't all fit in one image: it's split into {{count}}, in the chosen order. Each carries the header, since they can travel on their own. On Instagram and LinkedIn, post them as a carousel.",
+      "tooBig": "Doesn't fit even on its own at this size: {{charts}}. Lower the bars per chart, make it small or pick a taller size.",
+      "downloadAll": "Download the {{count}} images",
+      "downloadThis": "Download this one",
+      "numbered": "Number the images (1/{{count}}, 2/{{count}}…)"
     },
     "history": {
       "loading": "Loading…",

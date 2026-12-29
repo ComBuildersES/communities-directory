@@ -204,3 +204,49 @@ describe("el mapa no va a todo el ancho", async () => {
     expect(result.dropped).toEqual([]);
   });
 });
+
+describe("paginateInfographic", async () => {
+  const { paginateInfographic } = await import("../src/lib/statsInfographic.js");
+  const header = { brand: "Directorio", title: "Comunidades tech en España", subtitle: "", total: "30", totalCaption: "comunidades" };
+  const footer = { source: "Datos a 29 dic 2026", url: buildStatsShareUrl({ filters }) };
+  const many = ["communityType", "provinces", "eventFormat", "openTo"].flatMap((field, i) =>
+    buildInfographicCharts({ ...common, fields: [field] }).map((chart) => ({ ...chart, field: `${field}-${i}` })));
+  const charts = Array.from({ length: 4 }, (_, copy) => many.map((chart) => ({ ...chart, field: `${chart.field}-${copy}` }))).flat();
+
+  it("reparte todo en varias imágenes, en orden y numeradas", () => {
+    const { pages, pageOf, tooBig } = paginateInfographic({ format: "wide", header, footer, charts });
+    expect(pages.length).toBeGreaterThan(1);
+    expect(tooBig).toEqual([]);
+    const order = charts.map((chart) => pageOf[chart.field]);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    for (const page of pages) expect(page.dropped).toEqual([]);
+    expect(pages[0].elements.some((element) => element.text === `1/${pages.length}`)).toBe(true);
+  });
+
+  it("una sola imagen no lleva número, y lo que no cabe ni solo se quita y se dice", () => {
+    expect(paginateInfographic({ format: "portrait", header, footer, charts: many.slice(0, 1) }).pages[0].elements.some((e) => e.text === "1/1")).toBe(false);
+    const huge = { ...many[0], field: "huge", rows: Array.from({ length: 60 }, (_, i) => ({ label: `r${i}`, value: "1", ratio: 1 })) };
+    const result = paginateInfographic({ format: "wide", header, footer, charts: [huge, many[0]] });
+    expect(result.tooBig).toEqual(["huge"]);
+    expect(result.pages).toHaveLength(1);
+  });
+});
+
+describe("numeración opcional", async () => {
+  const { paginateInfographic } = await import("../src/lib/statsInfographic.js");
+  const header = { brand: "Directorio", title: "Comunidades tech en España", subtitle: "", total: "30", totalCaption: "comunidades" };
+  // Un pie que casi llena la línea: el número es lo que lo pasaría a dos.
+  const footer = { source: "Datos del 29 dic 2026 · directory.communitybuilders.dev · CC BY 4.0", url: "https://directory.communitybuilders.dev/es/?view=stats&metric=share&x=12345" };
+  const base = buildInfographicCharts({ ...common, fields: ["communityType", "provinces", "eventFormat"] });
+  const charts = Array.from({ length: 5 }, (_, copy) => base.map((chart) => ({ ...chart, field: `${chart.field}-${copy}` }))).flat();
+
+  for (const numbered of [true, false]) {
+    it(`${numbered ? "con" : "sin"} número: ninguna imagen pierde gráficas al pintarse`, () => {
+      const { pages } = paginateInfographic({ format: "wide", header, footer, charts, numbered });
+      expect(pages.length).toBeGreaterThan(1);
+      for (const page of pages) expect(page.dropped).toEqual([]);
+      const labelled = pages[0].elements.some((element) => element.text === `1/${pages.length}`);
+      expect(labelled).toBe(numbered);
+    });
+  }
+});

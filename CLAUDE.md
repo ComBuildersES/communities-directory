@@ -739,8 +739,16 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   falla) mueven entre lo marcado (`moveInOrder` con `among`); cada bloque es pequeño, normal o
   grande, y en dos columnas puede ir "a todo el ancho" (el mapa no: ya se dimensiona con el alto
   libre, y a lo ancho se queda pequeño y echa todo lo demás). Mover y redimensionar a mano
-  rompería lo que sí se garantiza: nada se recorta ni se solapa. Un bloque que no cabe lleva
-  "no cabe" en su propia fila, no sólo en el aviso de la vista previa.
+  rompería lo que sí se garantiza: nada se recorta ni se solapa.
+- **Si no cabe en una imagen, se reparte en varias** del mismo formato (`paginateInfographic`),
+  con vista previa en carrusel: en Instagram y LinkedIn se publican como carrusel. Se reparte **en
+  el orden elegido**: en cuanto un bloque no cabe, ese y los siguientes pasan a la siguiente;
+  rellenar huecos con uno posterior rompería el orden. Cada imagen lleva la cabecera entera,
+  porque circulan sueltas, y opcionalmente "n/N" en el pie. Al repartir se reserva ya el sitio
+  del número: medido sin él, ponerlo podía pasar el pie a dos líneas y dejar fuera la última
+  gráfica (hay test). Un bloque que no cabe ni solo en una imagen vacía se quita y se dice en su
+  fila. "Descargar" baja todas, una a una con un respiro (hay navegadores que bloquean varias a
+  la vez), y "Compartir" las manda juntas.
 
 - **Se dibuja aparte, no es una captura**: `layoutInfographic` (pura, con test) devuelve rects y
   textos que el componente pinta en un `<svg>`, y el navegador lo pasa a PNG con un canvas. Nada

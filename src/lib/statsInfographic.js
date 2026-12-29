@@ -282,7 +282,7 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  *
  * `header`: `{ brand, title, subtitle, total, totalCaption }`; `footer`: `{ source, url }`.
  */
-export function layoutInfographic({ header, charts = [], footer, qr = null, format = DEFAULT_INFOGRAPHIC_FORMAT, measure = approximateMeasure }) {
+export function layoutInfographic({ header, charts = [], footer, qr = null, format = DEFAULT_INFOGRAPHIC_FORMAT, measure = approximateMeasure, sequential = false, page = null }) {
   const { width, height } = resolveInfographicSize(format);
   const { scale: k, columns } = infographicScale({ width, height });
   const px = (value) => value * k;
@@ -328,10 +328,14 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   // Pie (se reserva antes para saber dónde acaban las gráficas). Fuente y enlace en una línea si
   // caben: dos líneas de pie son alto que pierden las gráficas.
   const footerSize = px(16);
+  // En un carrusel, cada imagen dice cuál es ("2/3") a la derecha del pie: circulan sueltas.
+  const pageLabel = page && page.total > 1 ? `${page.index + 1}/${page.total}` : null;
+  const pageWidth = pageLabel ? measure(pageLabel, footerSize * 1.15, 700) + px(20) : 0;
+  const footerWidth = inner - pageWidth;
   const oneLine = measure(`${footer.source} `, footerSize, 600) + measure(`· ${footer.url}`, footerSize, 400);
-  const footerLines = oneLine <= inner
+  const footerLines = oneLine <= footerWidth
     ? [{ text: footer.source, url: footer.url }]
-    : [{ text: footer.source }, ...wrapText(footer.url, inner, { size: footerSize, measure, maxLines: 2 }).map((line) => ({ url: line }))];
+    : [{ text: footer.source }, ...wrapText(footer.url, footerWidth, { size: footerSize, measure, maxLines: 2 }).map((line) => ({ url: line }))];
   const footerHeight = footerSize * 1.35 * footerLines.length + px(20);
   const contentBottom = height - padding - footerHeight;
 
@@ -344,7 +348,13 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
 
   // Lo que no cabe se quita entero, no se recorta ni se pinta encima del pie: una gráfica a
   // medias en una imagen que circula sola se lee como la gráfica completa.
+  // `sequential` (carrusel): en cuanto uno no cabe, ese y los siguientes van a la imagen
+  // siguiente. Rellenar el hueco con uno posterior rompería el orden que se ha elegido.
   charts.forEach((chart) => {
+    if (sequential && dropped.length) {
+      dropped.push(chart.field);
+      return;
+    }
     const start = elements.length;
     const b = INFOGRAPHIC_BLOCK_SIZES[chart.size] ?? 1;
     const titleSize = px(28) * b;
@@ -440,6 +450,43 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     }
     if (line.url) text(fx, fy, line.text ? `· ${line.url}` : line.url, footerSize, { color: COLORS.accent });
   });
+  if (pageLabel) {
+    text(width - padding, height - padding - footerHeight + px(20) + footerSize * 1.1, pageLabel, footerSize * 1.15, { weight: 700, color: COLORS.muted, anchor: "end" });
+  }
 
   return { width, height, columns, elements, overflow: dropped.length > 0, dropped, font: INFOGRAPHIC_FONT };
+}
+
+/**
+ * Varias imágenes del mismo formato cuando no cabe todo en una (un carrusel de Instagram o
+ * LinkedIn). Se reparte **en el orden elegido**: lo que no cabe, y todo lo que va detrás, pasa a
+ * la siguiente. Cada imagen lleva la cabecera entera y "n/N" en el pie, porque circulan sueltas.
+ * Un bloque que no cabe ni solo en una imagen vacía se quita (`tooBig`): repartir no lo arregla.
+ * `numbered: false` quita el "n/N" (hay quien prefiere que el carrusel no se lea como serie).
+ *
+ * Devuelve `{ pages, pageOf, tooBig }`; `pageOf[field]` es la imagen en la que va cada bloque.
+ */
+export function paginateInfographic({ charts = [], maxPages = 10, numbered = true, ...options }) {
+  const groups = [];
+  const tooBig = [];
+  let remaining = charts;
+  // Al repartir se reserva ya el sitio del número ("10/10", el más ancho): si se midiera sin él,
+  // al ponerlo el pie podría pasar a dos líneas y la última gráfica dejaría de caber.
+  const reserve = numbered ? { index: maxPages - 1, total: maxPages } : null;
+  while (remaining.length && groups.length < maxPages) {
+    const { dropped } = layoutInfographic({ ...options, charts: remaining, sequential: true, page: reserve });
+    const placed = remaining.length - dropped.length;
+    if (placed === 0) {
+      tooBig.push(remaining[0].field);
+      remaining = remaining.slice(1);
+      continue;
+    }
+    groups.push(remaining.slice(0, placed));
+    remaining = remaining.slice(placed);
+  }
+  const total = Math.max(1, groups.length);
+  const pages = (groups.length ? groups : [[]]).map((group, index) => layoutInfographic({ ...options, charts: group, page: numbered ? { index, total } : null }));
+  const pageOf = {};
+  groups.forEach((group, index) => group.forEach((chart) => { pageOf[chart.field] = index; }));
+  return { pages, pageOf, tooBig, truncated: remaining.map((chart) => chart.field) };
 }

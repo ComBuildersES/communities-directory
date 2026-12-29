@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `6123333` la infografía se reparte en un carrusel si no cabe en una imagen
 - 2026-12-29 `60696f9` infografía por destino, a medida, con orden y tamaño por bloque
 - 2026-12-29 `f6b904f` mapa de provincias y código QR en la infografía
 - 2026-12-29 `8a6fef7` cómo cambia el directorio, agenda por mes y stats.json
@@ -50,7 +51,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
-- 2026-12-29 `85a05de` cabecera y pie de la infografía más contenidos en formatos bajos
+- 2026-12-29 `e63d581` cabecera y pie de la infografía más contenidos en formatos bajos
 - 2026-12-29 `0d64489` sinónimos de agile y web-development, y devops para Grafana
 - 2026-12-29 `9069e54` pasar a estado desconocido 26 comunidades sin actividad visible
 - 2026-12-29 `0c6be59` enlaces de Wikimedia España y sus Jornadas Anuales; test del CTA estable

@@ -1740,3 +1740,59 @@
 .stats-share-block .stats-share-sub {
   margin-left: 1.3rem;
 }
+
+.stats-share-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.stats-share-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Objetivo de 24 px aunque el punto se vea de 10. */
+.stats-share-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.stats-share-dot::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #c9d3e0;
+}
+
+.stats-share-dot--active::after {
+  background: #3273dc;
+}
+
+.stats-share-pager-label {
+  color: #5b6a80;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-share-flag--page {
+  border: 0;
+  background: #eef1f5;
+  color: #1f2a37;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.stats-share-preview .stats-share-check {
+  font-size: 0.88rem;
+}
