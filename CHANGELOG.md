@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `7718b42` mapa de provincias y código QR en la infografía
+- 2026-12-29 `a740a8d` infografía por destino, a medida, con orden y tamaño por bloque
+- 2026-12-29 `f6b904f` mapa de provincias y código QR en la infografía
 - 2026-12-29 `8a6fef7` cómo cambia el directorio, agenda por mes y stats.json
 - 2026-12-29 `6f771ee` compartir estadísticas como imagen para redes
 - 2026-12-29 `768ac90` avisos de muestra pequeña y acceso a filtros desde el raíl de estadísticas

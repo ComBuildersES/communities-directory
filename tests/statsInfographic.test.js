@@ -133,3 +133,74 @@ describe("defaultInfographicSelection con filtros", () => {
     expect(picked).toContain("provinces");
   });
 });
+
+describe("formatos, destinos y bloques", async () => {
+  const lib = await import("../src/lib/statsInfographic.js");
+  const header = { brand: "Directorio", title: "Comunidades tech en España", subtitle: "", total: "30", totalCaption: "de 30" };
+  const footer = { source: "Datos a 29 dic 2026", url: buildStatsShareUrl({ filters }) };
+  const charts = (overrides = {}) => buildInfographicCharts({ ...common, fields: ["communityType"] }).map((chart) => ({ ...chart, ...overrides }));
+
+  it("cada destino propone formatos que existen; a medida no propone ninguno", () => {
+    for (const destination of lib.INFOGRAPHIC_DESTINATIONS) {
+      for (const format of destination.formats) expect(lib.INFOGRAPHIC_FORMATS[format]).toBeTruthy();
+    }
+    expect(lib.INFOGRAPHIC_DESTINATIONS.find((d) => d.id === "custom").formats).toEqual([]);
+  });
+
+  it("a medida se queda dentro de los límites, y un nombre desconocido cae al de defecto", () => {
+    expect(lib.resolveInfographicSize({ width: 100, height: 99999 })).toEqual({ width: 600, height: 4096 });
+    expect(lib.resolveInfographicSize("nope")).toEqual(lib.INFOGRAPHIC_FORMATS[lib.DEFAULT_INFOGRAPHIC_FORMAT]);
+  });
+
+  it("en todos los formatos, y en uno a medida estrecho, cabe una gráfica sin salirse", () => {
+    for (const format of [...Object.keys(lib.INFOGRAPHIC_FORMATS), { width: 600, height: 1800 }, { width: 2400, height: 800 }]) {
+      const result = layoutInfographic({ format, header, footer, charts: charts() });
+      expect(result.dropped).toEqual([]);
+      for (const element of result.elements) {
+        if (element.type !== "text") continue;
+        expect(element.y).toBeLessThanOrEqual(result.height);
+        expect(element.x).toBeLessThanOrEqual(result.width);
+      }
+    }
+  });
+
+  it("dos columnas sólo en apaisado, y un bloque a todo el ancho las ocupa las dos", () => {
+    expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.square).columns).toBe(1);
+    expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.story).columns).toBe(1);
+    expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.landscape).columns).toBe(2);
+    const half = layoutInfographic({ format: "landscape", header, footer, charts: charts() });
+    const full = layoutInfographic({ format: "landscape", header, footer, charts: charts({ fullWidth: true }) });
+    const rightmost = (layout) => Math.max(...layout.elements.filter((e) => e.anchor === "end").map((e) => e.x));
+    expect(rightmost(full)).toBeGreaterThan(rightmost(half) + 100);
+  });
+
+  it("un bloque grande ocupa más alto que uno pequeño", () => {
+    const bottom = (size) => Math.max(...layoutInfographic({ format: "portrait", header, footer, charts: charts({ size }) })
+      .elements.filter((e) => e.type === "text" && !e.text.includes("Datos a") && !e.text.includes("view=stats")).map((e) => e.y));
+    expect(bottom("large")).toBeGreaterThan(bottom("normal"));
+    expect(bottom("normal")).toBeGreaterThan(bottom("small"));
+  });
+
+  it("moveInOrder sube y baja sin salirse de la lista", () => {
+    expect(lib.moveInOrder(["a", "b", "c"], "b", -1)).toEqual(["b", "a", "c"]);
+    expect(lib.moveInOrder(["a", "b", "c"], "c", 1)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("moveInOrder entre lo marcado", async () => {
+  const { moveInOrder } = await import("../src/lib/statsInfographic.js");
+  it("salta lo que no va en la imagen", () => {
+    expect(moveInOrder(["a", "x", "b"], "b", -1, { among: new Set(["a", "b"]) })).toEqual(["b", "x", "a"]);
+    expect(moveInOrder(["a", "x", "b"], "a", -1, { among: new Set(["a", "b"]) })).toEqual(["a", "x", "b"]);
+  });
+});
+
+describe("el mapa no va a todo el ancho", async () => {
+  const { layoutInfographic: layout } = await import("../src/lib/statsInfographic.js");
+  it("se queda en su columna aunque lo pida", () => {
+    const map = { kind: "map", field: "map", title: "Mapa", provinces: [], fillOf: () => "#000", legendTitle: "L", legend: [], notes: [], fullWidth: true };
+    const other = { kind: "bars", field: "x", title: "Otra", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const result = layout({ format: "landscape", header: { brand: "", title: "T", subtitle: "", total: "1", totalCaption: "" }, footer: { source: "s", url: "u" }, charts: [map, other] });
+    expect(result.dropped).toEqual([]);
+  });
+});

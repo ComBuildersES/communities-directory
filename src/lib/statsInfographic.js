@@ -28,12 +28,77 @@ import {
 import { buildDirectoryStatePath } from "./communitySubmission.js";
 import { extentAspect, layoutSpainMap, MAP_MAIN_EXTENT, qrPath } from "./infographicMap.js";
 
-/** Tamaños de publicación: vertical (Instagram, LinkedIn) y apaisado (X, Bluesky, Mastodon). */
+/**
+ * Tamaños de publicación. Se elige **dónde se comparte** (`INFOGRAPHIC_DESTINATIONS`) y eso
+ * propone los tamaños: quien publica sabe a qué red va, no qué proporción usa cada una. Las
+ * redes cambian sus recomendaciones a menudo: esto es un punto de partida, y "A medida" cubre
+ * el resto. La letra y los márgenes salen de las medidas (`infographicScale`), no de una tabla
+ * por formato, para que un tamaño a medida funcione igual que uno de la lista.
+ */
 export const INFOGRAPHIC_FORMATS = {
-  portrait: { width: 1080, height: 1350, columns: 1, padding: 64 },
-  landscape: { width: 1200, height: 675, columns: 2, padding: 48 },
+  portrait: { width: 1080, height: 1350 },
+  square: { width: 1080, height: 1080 },
+  landscape: { width: 1600, height: 900 },
+  wide: { width: 1200, height: 628 },
+  story: { width: 1080, height: 1920 },
+  slide: { width: 1920, height: 1080 },
 };
-export const DEFAULT_INFOGRAPHIC_FORMAT = "portrait";
+export const DEFAULT_INFOGRAPHIC_FORMAT = "square";
+
+/** Destinos y sus tamaños; el primero es el recomendado. `custom`: ancho y alto a mano. */
+export const INFOGRAPHIC_DESTINATIONS = [
+  { id: "instagram", formats: ["portrait", "square", "story"] },
+  { id: "linkedin", formats: ["portrait", "square", "wide"] },
+  { id: "x", formats: ["landscape", "square"] },
+  { id: "bluesky", formats: ["landscape", "square", "portrait"] },
+  { id: "mastodon", formats: ["landscape", "square"] },
+  { id: "facebook", formats: ["portrait", "square", "wide"] },
+  { id: "messaging", formats: ["square", "portrait", "story"] },
+  { id: "slides", formats: ["slide"] },
+  { id: "custom", formats: [] },
+];
+export const DEFAULT_INFOGRAPHIC_DESTINATION = "instagram";
+export const CUSTOM_SIZE_LIMITS = { min: 600, max: 4096 };
+
+/** Medidas de un formato con nombre o de `{ width, height }` a mano, dentro de los límites. */
+export function resolveInfographicSize(format) {
+  const raw = typeof format === "string" || !format
+    ? INFOGRAPHIC_FORMATS[format] ?? INFOGRAPHIC_FORMATS[DEFAULT_INFOGRAPHIC_FORMAT]
+    : format;
+  const clamp = (value) => Math.round(Math.min(CUSTOM_SIZE_LIMITS.max, Math.max(CUSTOM_SIZE_LIMITS.min, Number(value) || CUSTOM_SIZE_LIMITS.min)));
+  return { width: clamp(raw.width), height: clamp(raw.height) };
+}
+
+/**
+ * Escala de la letra respecto al vertical de 1080×1350: la raíz del área, para que un formato
+ * con la mitad de alto no se quede con letra de la mitad. Dos columnas a partir de 1,2:1.
+ */
+export function infographicScale({ width, height }) {
+  return {
+    scale: Math.sqrt(width * height) / Math.sqrt(1080 * 1350),
+    columns: width / height >= 1.2 ? 2 : 1,
+  };
+}
+
+/** Tamaño de cada bloque: un multiplicador de su letra y de su alto de fila. */
+export const INFOGRAPHIC_BLOCK_SIZES = { small: 0.8, normal: 1, large: 1.3 };
+
+/**
+ * Mueve `id` un puesto (`-1` arriba, `1` abajo) en `order`. Con `among`, salta sobre lo que no
+ * está en ese conjunto: en el diálogo se reordena lo que va en la imagen, y una gráfica sin
+ * marcar en medio haría que el botón pareciera no hacer nada.
+ */
+export function moveInOrder(order = [], id, direction, { among = null } = {}) {
+  const from = order.indexOf(id);
+  if (from < 0) return order;
+  let to = from + direction;
+  while (to >= 0 && to < order.length && among && !among.has(order[to])) to += direction;
+  if (to < 0 || to >= order.length) return order;
+  const next = [...order];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+}
+
 export const INFOGRAPHIC_ROW_OPTIONS = [3, 5, 8];
 export const DEFAULT_INFOGRAPHIC_ROWS = 5;
 export const INFOGRAPHIC_FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
@@ -217,9 +282,10 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  * `header`: `{ brand, title, subtitle, total, totalCaption }`; `footer`: `{ source, url }`.
  */
 export function layoutInfographic({ header, charts = [], footer, qr = null, format = DEFAULT_INFOGRAPHIC_FORMAT, measure = approximateMeasure }) {
-  const spec = INFOGRAPHIC_FORMATS[format] ?? INFOGRAPHIC_FORMATS[DEFAULT_INFOGRAPHIC_FORMAT];
-  const { width, height, padding, columns } = spec;
-  const compact = format === "landscape";
+  const { width, height } = resolveInfographicSize(format);
+  const { scale: k, columns } = infographicScale({ width, height });
+  const px = (value) => value * k;
+  const padding = Math.round(px(64));
   const elements = [];
   const inner = width - padding * 2;
   const text = (x, y, value, size, { weight = 400, color = COLORS.text, anchor = "start" } = {}) =>
@@ -234,122 +300,130 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   // Cabecera. El QR va en su esquina superior derecha, que el título casi nunca ocupa: en el
   // pie quitaba a las gráficas el alto que en el apaisado no sobra.
   let y = padding;
-  const qrSize = qr ? qrPath(qr, { x: 0, y: 0, size: compact ? 150 : 200 }).size : 0;
-  const headerWidth = qr ? inner - qrSize - 24 : inner;
-  if (qr) elements.push({ type: "path", d: qrPath(qr, { x: width - padding - qrSize, y: padding - 8, size: qrSize }).d, color: COLORS.text, crisp: true });
-  rect(padding, y - 8, 56, 6, COLORS.accent, 3);
-  y += 26;
-  text(padding, y, wrapText(header.brand, headerWidth, { size: compact ? 18 : 22, weight: 600, measure, maxLines: 1 })[0], compact ? 18 : 22, { color: COLORS.muted, weight: 600 });
-  y += compact ? 40 : 56;
-  y += lines(padding, y, header.title, compact ? 38 : 52, headerWidth, { weight: 700, maxLines: 2 }) - (compact ? 6 : 8);
+  const qrSize = qr ? qrPath(qr, { x: 0, y: 0, size: px(200) }).size : 0;
+  const headerWidth = qr ? inner - qrSize - px(24) : inner;
+  if (qr) elements.push({ type: "path", d: qrPath(qr, { x: width - padding - qrSize, y: padding - px(8), size: px(200) }).d, color: COLORS.text, crisp: true });
+  rect(padding, y - px(8), px(56), px(6), COLORS.accent, px(3));
+  y += px(26);
+  text(padding, y, wrapText(header.brand, headerWidth, { size: px(22), weight: 600, measure, maxLines: 1 })[0], px(22), { color: COLORS.muted, weight: 600 });
+  y += px(56);
+  y += lines(padding, y, header.title, px(52), headerWidth, { weight: 700, maxLines: 2 }) - px(8);
   if (header.subtitle) {
-    y += 8;
-    y += lines(padding, y, header.subtitle, compact ? 20 : 26, headerWidth, { color: COLORS.muted, maxLines: 2 });
+    y += px(8);
+    y += lines(padding, y, header.subtitle, px(26), headerWidth, { color: COLORS.muted, maxLines: 2 });
   }
-  y += compact ? 30 : 48;
-  text(padding, y, header.total, compact ? 48 : 72, { weight: 700 });
-  const totalWidth = measure(header.total, compact ? 48 : 72, 700);
-  const caption = wrapText(header.totalCaption, headerWidth - totalWidth - 16, { size: compact ? 20 : 26, measure, maxLines: 1 })[0];
-  text(padding + totalWidth + 16, y, caption, compact ? 20 : 26, { color: COLORS.muted });
-  y += compact ? 28 : 40;
-  y = Math.max(y, padding - 8 + qrSize + 12);
-  rect(padding, y, inner, 2, COLORS.rule);
-  y += compact ? 32 : 48;
+  y += px(48);
+  text(padding, y, header.total, px(72), { weight: 700 });
+  const totalWidth = measure(header.total, px(72), 700);
+  const caption = wrapText(header.totalCaption, headerWidth - totalWidth - px(16), { size: px(26), measure, maxLines: 1 })[0];
+  text(padding + totalWidth + px(16), y, caption, px(26), { color: COLORS.muted });
+  y += px(40);
+  y = Math.max(y, padding - px(8) + qrSize + px(12));
+  rect(padding, y, inner, Math.max(1, px(2)), COLORS.rule);
+  y += px(44);
 
   // Pie (se reserva antes para saber dónde acaban las gráficas)
-  const footerSize = compact ? 15 : 18;
+  const footerSize = px(18);
   const urlLines = wrapText(footer.url, inner, { size: footerSize, measure, maxLines: 2 });
-  const footerHeight = footerSize * 1.3 * (1 + urlLines.length) + (compact ? 16 : 24);
+  const footerHeight = footerSize * 1.3 * (1 + urlLines.length) + px(24);
   const contentBottom = height - padding - footerHeight;
 
-  // Gráficas, en `columns` columnas, cada una debajo de la anterior de su columna
-  const gap = compact ? 32 : 40;
+  // Gráficas, en `columns` columnas, cada una debajo de la anterior de su columna. Un bloque
+  // `fullWidth` ocupa todas, por debajo de la más baja.
+  const gap = px(40);
   const columnWidth = (inner - gap * (columns - 1)) / columns;
   const cursors = Array.from({ length: columns }, () => y);
-  const titleSize = compact ? 20 : 28;
-  const rowSize = compact ? 15 : 22;
-  const rowHeight = compact ? 24 : 38;
-  const noteSize = compact ? 13 : 18;
   const dropped = [];
 
   // Lo que no cabe se quita entero, no se recorta ni se pinta encima del pie: una gráfica a
   // medias en una imagen que circula sola se lee como la gráfica completa.
   charts.forEach((chart) => {
     const start = elements.length;
-    const column = columns === 1 ? 0 : cursors.indexOf(Math.min(...cursors));
+    const b = INFOGRAPHIC_BLOCK_SIZES[chart.size] ?? 1;
+    const titleSize = px(28) * b;
+    const rowSize = px(22) * b;
+    const rowHeight = px(38) * b;
+    const noteSize = px(18) * Math.min(b, 1.1);
+    // El mapa no va a todo el ancho: ya se dimensiona con el alto libre, y a lo ancho se queda
+    // pequeño y echa de la imagen todo lo demás.
+    const full = columns > 1 && chart.fullWidth && chart.kind !== "map";
+    const column = full || columns === 1 ? 0 : cursors.indexOf(Math.min(...cursors));
+    const blockWidth = full ? inner : columnWidth;
     const x = padding + column * (columnWidth + gap);
-    let cy = cursors[column];
+    let cy = full ? Math.max(...cursors) : cursors[column];
     cy += titleSize;
-    cy += lines(x, cy, chart.title, titleSize, columnWidth, { weight: 700, maxLines: 1 }) - titleSize + (compact ? 12 : 18);
+    cy += lines(x, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1 }) - titleSize + px(18) * b;
 
-    const labelWidth = columnWidth * 0.4;
-    const valueWidth = compact ? 56 : 84;
-    const barX = x + labelWidth + 12;
-    const barWidth = columnWidth - labelWidth - valueWidth - 24;
+    const labelWidth = blockWidth * 0.4;
+    const valueWidth = px(84) * b;
+    const barX = x + labelWidth + px(12);
+    const barWidth = blockWidth - labelWidth - valueWidth - px(24);
 
     if (chart.kind === "map") {
-      // El mapa no puede comerse la imagen: como mucho, algo más de la mitad del alto libre.
-      // Se descuenta antes lo que ocupan sus notas (atribución, fuente de población), medidas
-      // igual que se pintan abajo: en una columna estrecha parten en dos líneas.
+      // El mapa no puede comerse la imagen: en una columna, como mucho algo más de la mitad del
+      // alto libre (el resto es para las gráficas); en dos, todo el de su columna. Se descuenta
+      // antes lo que ocupan sus notas, medidas igual que se pintan abajo.
       const notesHeight = chart.notes.reduce((sum, note) => sum + noteSize * 0.6
-        + wrapText(note.text, columnWidth, { size: noteSize, measure, maxLines: 3 }).length * noteSize * 1.25, noteSize);
-      const free = contentBottom - cy - notesHeight - (compact ? 4 : 8);
+        + wrapText(note.text, blockWidth, { size: noteSize, measure, maxLines: 3 }).length * noteSize * 1.25, noteSize);
+      const free = contentBottom - cy - notesHeight - px(8);
       const aspect = extentAspect(MAP_MAIN_EXTENT);
-      const legendWidth = compact ? 150 : 220;
-      const mapWidth = Math.max(0, Math.min(columnWidth - legendWidth - 16, free * (compact ? 1 : 0.55) * aspect));
+      const legendWidth = px(220) * b;
+      const share = columns > 1 && !full ? 1 : 0.55 * b;
+      const mapWidth = Math.max(0, Math.min(blockWidth - legendWidth - px(16), free * Math.min(1, share) * aspect));
       const map = layoutSpainMap({ provinces: chart.provinces, x, y: cy, width: mapWidth, fillOf: chart.fillOf, isSelected: chart.isSelected });
       elements.push(...map.elements);
       // Leyenda a la derecha del mapa: un cuadrado y su etiqueta por clase.
-      const lx = x + mapWidth + 20;
+      const lx = x + mapWidth + px(20);
       let ly = cy + rowSize;
-      ly += lines(lx, ly, chart.legendTitle, noteSize, columnWidth - mapWidth - 20, { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
+      ly += lines(lx, ly, chart.legendTitle, noteSize, blockWidth - mapWidth - px(20), { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
       for (const entry of chart.legend) {
         ly += rowHeight * 0.8;
-        rect(lx, ly - rowSize * 0.75, rowSize * 0.8, rowSize * 0.8, entry.color, 2);
+        rect(lx, ly - rowSize * 0.75, rowSize * 0.8, rowSize * 0.8, entry.color, px(2));
         text(lx + rowSize * 1.15, ly, entry.label, rowSize * 0.9);
       }
-      cy += Math.max(map.height, ly - cy) + (compact ? 4 : 8);
+      cy += Math.max(map.height, ly - cy) + px(8);
     } else if (chart.kind === "segments") {
-      const barHeight = compact ? 16 : 26;
-      cy += compact ? 12 : 18;
+      const barHeight = px(26) * b;
+      cy += px(18) * b;
       let sx = x;
       chart.segments.forEach((segment, position) => {
-        const w = columnWidth * segment.share - (position < chart.segments.length - 1 ? 2 : 0);
-        rect(sx, cy - barHeight + 6, w, barHeight, segment.color, 3);
-        sx += columnWidth * segment.share;
+        const w = blockWidth * segment.share - (position < chart.segments.length - 1 ? 2 : 0);
+        rect(sx, cy - barHeight + px(6), w, barHeight, segment.color, px(3));
+        sx += blockWidth * segment.share;
       });
-      cy += compact ? 18 : 28;
+      cy += px(28) * b;
       for (const segment of chart.segments) {
         cy += rowHeight * 0.8;
-        rect(x, cy - rowSize * 0.75, rowSize * 0.7, rowSize * 0.7, segment.color, 2);
-        text(x + rowSize, cy, wrapText(segment.label, columnWidth - valueWidth - rowSize - 12, { size: rowSize, measure, maxLines: 1 })[0], rowSize);
-        text(x + columnWidth, cy, segment.value, rowSize, { weight: 600, anchor: "end" });
+        rect(x, cy - rowSize * 0.75, rowSize * 0.7, rowSize * 0.7, segment.color, px(2));
+        text(x + rowSize, cy, wrapText(segment.label, blockWidth - valueWidth - rowSize - px(12), { size: rowSize, measure, maxLines: 1 })[0], rowSize);
+        text(x + blockWidth, cy, segment.value, rowSize, { weight: 600, anchor: "end" });
       }
     } else {
       for (const row of chart.rows) {
         cy += rowHeight;
         const label = wrapText(row.label, labelWidth, { size: rowSize, measure, maxLines: 1 })[0];
         text(x, cy, label, rowSize, { color: row.none ? COLORS.muted : COLORS.text, weight: row.selected ? 700 : 400 });
-        rect(barX, cy - rowSize * 0.62, barWidth, rowSize * 0.55, COLORS.ghost, 3);
-        rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? 4 : 0, barWidth * row.ratio), rowSize * 0.55, row.none ? COLORS.none : COLORS.bar, 3);
-        text(x + columnWidth, cy, row.value, rowSize, { weight: 600, anchor: "end" });
+        rect(barX, cy - rowSize * 0.62, barWidth, rowSize * 0.55, COLORS.ghost, px(3));
+        rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? px(4) : 0, barWidth * row.ratio), rowSize * 0.55, row.none ? COLORS.none : COLORS.bar, px(3));
+        text(x + blockWidth, cy, row.value, rowSize, { weight: 600, anchor: "end" });
       }
     }
     for (const note of chart.notes) {
       cy += noteSize * 0.6;
-      cy += lines(x, cy + noteSize, note.text, noteSize, columnWidth, { color: note.warning ? COLORS.warning : COLORS.muted, maxLines: 3 });
+      cy += lines(x, cy + noteSize, note.text, noteSize, blockWidth, { color: note.warning ? COLORS.warning : COLORS.muted, maxLines: 3 });
     }
     if (cy > contentBottom) {
       elements.splice(start);
       dropped.push(chart.field);
       return;
     }
-    cursors[column] = cy + gap;
+    if (full) cursors.fill(cy + gap);
+    else cursors[column] = cy + gap;
   });
 
   // Pie
-  let fy = height - padding - footerHeight + (compact ? 16 : 24);
-  rect(padding, fy - (compact ? 10 : 16), inner, 2, COLORS.rule);
+  let fy = height - padding - footerHeight + px(24);
+  rect(padding, fy - px(16), inner, Math.max(1, px(2)), COLORS.rule);
   fy += footerSize;
   text(padding, fy, footer.source, footerSize, { color: COLORS.muted, weight: 600 });
   for (const line of urlLines) {
@@ -357,5 +431,5 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     text(padding, fy, line, footerSize, { color: COLORS.accent });
   }
 
-  return { width, height, elements, overflow: dropped.length > 0, dropped, font: INFOGRAPHIC_FONT };
+  return { width, height, columns, elements, overflow: dropped.length > 0, dropped, font: INFOGRAPHIC_FONT };
 }

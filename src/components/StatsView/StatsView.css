@@ -1463,10 +1463,6 @@
   background: #fff;
 }
 
-.stats-share-canvas--portrait {
-  max-width: 460px;
-}
-
 .stats-share-canvas svg {
   display: block;
   width: 100%;
@@ -1663,4 +1659,84 @@
 
 .stats-share-field label {
   cursor: pointer;
+}
+
+.stats-share-formats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-share-formats label {
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-share-flag--ok {
+  background: #e8f1fd;
+  color: #1d4385;
+}
+
+.stats-share-size {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.stats-share-size label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 7rem;
+}
+
+.stats-share-block {
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+}
+
+.stats-share-block--on {
+  background: #f5f8fd;
+}
+
+.stats-share-block-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0.3rem 0 0 1.3rem;
+}
+
+.stats-share-move {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid #c9d3e0;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2a37;
+  cursor: pointer;
+}
+
+.stats-share-move:hover:not(:disabled),
+.stats-share-move:focus-visible {
+  border-color: #3273dc;
+  color: #2a5fb8;
+}
+
+.stats-share-move:disabled {
+  color: #b5c0d0;
+  cursor: default;
+}
+
+.stats-share-full {
+  font-size: 0.82rem;
+}
+
+.stats-share-block .stats-share-sub {
+  margin-left: 1.3rem;
 }

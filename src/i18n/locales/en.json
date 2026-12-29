@@ -2071,16 +2071,21 @@
       "titleAll": "Tech communities in Spain",
       "titleZone": "Tech communities in {{zone}}",
       "titleLabel": "Title",
-      "formatLabel": "Format",
+      "formatLabel": "Size",
       "format": {
         "portrait": "Portrait 4:5",
-        "landscape": "Landscape 16:9"
+        "square": "Square 1:1",
+        "landscape": "Landscape 16:9",
+        "wide": "Link 1.91:1",
+        "story": "Story 9:16",
+        "slide": "Slide 16:9"
       },
       "rowsLabel": "Bars per chart",
       "chartsLabel": "Charts",
       "flag": {
         "insufficient": "sample too small",
-        "low": "little data"
+        "low": "little data",
+        "dropped": "doesn't fit"
       },
       "always": "The image always carries the filters, the total against the baseline, the date, the source, a link with these filters and the missing-data notes: it travels without the page next to it.",
       "ofBase": "of {{total}} · {{percent}}% · {{base}}",
@@ -2103,7 +2108,7 @@
         "low_count": "Small sample ({{known}} communities): take it as a rough guide."
       },
       "crossNote": "Counted without its own filter, for comparison: the selection is in bold.",
-      "includeMap": "Include province map",
+      "includeMap": "Province map",
       "mapMeasure": {
         "count": "Number",
         "rate": "Per 100,000 people"
@@ -2119,7 +2124,36 @@
       "mapPopulation": "Population: INE ({{year}}); in small provinces one community moves the rate a lot.",
       "mapCrossNote": "Without the province filter, for comparison; the selection has a dark outline.",
       "includeQr": "Include QR code",
-      "qrHelp": "Opens the panel with these same filters. Handy on slides, posters or print; less so on a phone."
+      "qrHelp": "Opens the panel with these same filters. Handy on slides, posters or print; less so on a phone.",
+      "destinationLabel": "Where you'll share it",
+      "destination": {
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "bluesky": "Bluesky",
+        "mastodon": "Mastodon",
+        "facebook": "Facebook",
+        "messaging": "WhatsApp or Telegram",
+        "slides": "Slides or screen",
+        "custom": "Custom"
+      },
+      "formatOption": "{{name}} · {{width}}×{{height}}",
+      "recommended": "recommended",
+      "formatsChange": "Networks change their recommended sizes now and then; if one doesn't fit, use “Custom”.",
+      "customLabel": "Size in pixels",
+      "width": "Width",
+      "height": "Height",
+      "customHelp": "Between {{min}} and {{max}} px per side. {{width}}×{{height}} will be used.",
+      "blocksHelp": "Tick what you want in the image. Change the order with the arrows and the size of each block.",
+      "moveUp": "Move “{{name}}” up",
+      "moveDown": "Move “{{name}}” down",
+      "sizeLabel": "Size of “{{name}}”",
+      "size": {
+        "small": "Small",
+        "normal": "Normal",
+        "large": "Large"
+      },
+      "fullWidth": "Full width"
     },
     "history": {
       "loading": "Loading…",

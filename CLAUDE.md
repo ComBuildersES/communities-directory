@@ -720,9 +720,24 @@ la propia gráfica.
 
 #### Compartir como imagen (`src/lib/statsInfographic.js`, `StatsShareImage.jsx`)
 
-Botón en el raíl. Un diálogo para elegir gráficas, barras por gráfica (3/5/8), título y formato
-(vertical 1080×1350, apaisado 1200×675), con vista previa en vivo, PNG, compartir (Web Share
+Botón en el raíl. Un diálogo para elegir gráficas (orden y tamaño de cada una), barras por
+gráfica (3/5/8), título, mapa, QR y tamaño, con vista previa en vivo, PNG, compartir (Web Share
 con fichero, sólo si el navegador lo admite) y copiar enlace.
+
+- **Se elige dónde se comparte, no la proporción** (`INFOGRAPHIC_DESTINATIONS`): quien publica
+  sabe a qué red va, no qué tamaño usa cada una. Cada destino propone sus tamaños, el primero
+  marcado como recomendado, y "A medida" (600–4096 px por lado) cubre lo demás. Las redes cambian
+  sus recomendaciones a menudo y el diálogo lo dice: la tabla es un punto de partida.
+- **La letra y los márgenes salen de las medidas** (`infographicScale`: raíz del área frente al
+  1080×1350), no de una tabla por formato, para que uno a medida funcione igual que uno de la
+  lista. Dos columnas a partir de 1,2:1. Hay test de que en todos los formatos, y en dos a medida
+  extremos, cabe una gráfica sin salirse.
+- **Orden y tamaño por bloque, no un editor libre.** ↑ ↓ (no arrastrar: en táctil y con teclado
+  falla) mueven entre lo marcado (`moveInOrder` con `among`); cada bloque es pequeño, normal o
+  grande, y en dos columnas puede ir "a todo el ancho" (el mapa no: ya se dimensiona con el alto
+  libre, y a lo ancho se queda pequeño y echa todo lo demás). Mover y redimensionar a mano
+  rompería lo que sí se garantiza: nada se recorta ni se solapa. Un bloque que no cabe lleva
+  "no cabe" en su propia fila, no sólo en el aviso de la vista previa.
 
 - **Se dibuja aparte, no es una captura**: `layoutInfographic` (pura, con test) devuelve rects y
   textos que el componente pinta en un `<svg>`, y el navegador lo pasa a PNG con un canvas. Nada

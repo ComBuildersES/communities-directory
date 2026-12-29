@@ -2146,16 +2146,21 @@
       "titleAll": "Comunidades tech en España",
       "titleZone": "Comunidades tech en {{zone}}",
       "titleLabel": "Título",
-      "formatLabel": "Formato",
+      "formatLabel": "Tamaño",
       "format": {
         "portrait": "Vertical 4:5",
-        "landscape": "Apaisado 16:9"
+        "square": "Cuadrado 1:1",
+        "landscape": "Apaisado 16:9",
+        "wide": "Enlace 1,91:1",
+        "story": "Historia 9:16",
+        "slide": "Diapositiva 16:9"
       },
       "rowsLabel": "Barras por gráfica",
       "chartsLabel": "Gráficas",
       "flag": {
         "insufficient": "muestra insuficiente",
-        "low": "poco dato"
+        "low": "poco dato",
+        "dropped": "no cabe"
       },
       "always": "La imagen lleva siempre los filtros, el total frente a la base, la fecha, la fuente, el enlace con estos filtros y los avisos de dato que falta: circula sin la página al lado.",
       "ofBase": "de {{total}} · {{percent}} % · {{base}}",
@@ -2178,7 +2183,7 @@
         "low_count": "Muestra pequeña ({{known}} comunidades): orientativo."
       },
       "crossNote": "Contada sin su propio filtro, para comparar: lo seleccionado va en negrita.",
-      "includeMap": "Incluir mapa de provincias",
+      "includeMap": "Mapa de provincias",
       "mapMeasure": {
         "count": "Número",
         "rate": "Por 100.000 hab."
@@ -2194,7 +2199,36 @@
       "mapPopulation": "Población: INE ({{year}}); en provincias pequeñas una comunidad mueve mucho la tasa.",
       "mapCrossNote": "Sin el filtro de provincia, para comparar; lo seleccionado, con borde oscuro.",
       "includeQr": "Incluir código QR",
-      "qrHelp": "Abre el panel con estos mismos filtros. Útil en diapositivas, carteles o impreso; en el móvil sirve menos."
+      "qrHelp": "Abre el panel con estos mismos filtros. Útil en diapositivas, carteles o impreso; en el móvil sirve menos.",
+      "destinationLabel": "Dónde lo compartes",
+      "destination": {
+        "instagram": "Instagram",
+        "linkedin": "LinkedIn",
+        "x": "X (Twitter)",
+        "bluesky": "Bluesky",
+        "mastodon": "Mastodon",
+        "facebook": "Facebook",
+        "messaging": "WhatsApp o Telegram",
+        "slides": "Presentación o pantalla",
+        "custom": "A medida"
+      },
+      "formatOption": "{{name}} · {{width}}×{{height}}",
+      "recommended": "recomendado",
+      "formatsChange": "Las redes cambian sus tamaños recomendados de vez en cuando; si alguno no encaja, usa «A medida».",
+      "customLabel": "Tamaño en píxeles",
+      "width": "Ancho",
+      "height": "Alto",
+      "customHelp": "Entre {{min}} y {{max}} px por lado. Se usará {{width}}×{{height}}.",
+      "blocksHelp": "Marca lo que quieres en la imagen. Cambia el orden con las flechas y el tamaño de cada bloque.",
+      "moveUp": "Subir «{{name}}»",
+      "moveDown": "Bajar «{{name}}»",
+      "sizeLabel": "Tamaño de «{{name}}»",
+      "size": {
+        "small": "Pequeño",
+        "normal": "Normal",
+        "large": "Grande"
+      },
+      "fullWidth": "A todo el ancho"
     },
     "history": {
       "loading": "Cargando…",
