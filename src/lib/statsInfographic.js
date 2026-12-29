@@ -71,13 +71,14 @@ export function resolveInfographicSize(format) {
 
 /**
  * Escala de la letra respecto al vertical de 1080×1350: la raíz del área, para que un formato
- * con la mitad de alto no se quede con letra de la mitad. Dos columnas a partir de 1,2:1.
+ * con la mitad de alto no se quede con letra de la mitad. En los apaisados se reduce un poco más
+ * (por la raíz cuarta de alto/ancho): el alto es lo que escasea, y con sólo el área un 1200×628
+ * salía con letra de cartel y sin sitio para las gráficas. Dos columnas a partir de 1,2:1.
  */
 export function infographicScale({ width, height }) {
-  return {
-    scale: Math.sqrt(width * height) / Math.sqrt(1080 * 1350),
-    columns: width / height >= 1.2 ? 2 : 1,
-  };
+  const area = Math.sqrt(width * height) / Math.sqrt(1080 * 1350);
+  const flat = width > height ? (height / width) ** 0.25 : 1;
+  return { scale: area * flat, columns: width / height >= 1.2 ? 2 : 1 };
 }
 
 /** Tamaño de cada bloque: un multiplicador de su letra y de su alto de fila. */
@@ -298,34 +299,40 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   };
 
   // Cabecera. El QR va en su esquina superior derecha, que el título casi nunca ocupa: en el
-  // pie quitaba a las gráficas el alto que en el apaisado no sobra.
+  // pie quitaba a las gráficas el alto que en el apaisado no sobra. El título y la cifra van
+  // contenidos: son el contexto de las gráficas, no el cartel. Con ellos a 52 y 72 px, un
+  // apaisado se quedaba con media imagen de cabecera.
   let y = padding;
-  const qrSize = qr ? qrPath(qr, { x: 0, y: 0, size: px(200) }).size : 0;
+  const qrSize = qr ? qrPath(qr, { x: 0, y: 0, size: px(170) }).size : 0;
   const headerWidth = qr ? inner - qrSize - px(24) : inner;
-  if (qr) elements.push({ type: "path", d: qrPath(qr, { x: width - padding - qrSize, y: padding - px(8), size: px(200) }).d, color: COLORS.text, crisp: true });
-  rect(padding, y - px(8), px(56), px(6), COLORS.accent, px(3));
-  y += px(26);
-  text(padding, y, wrapText(header.brand, headerWidth, { size: px(22), weight: 600, measure, maxLines: 1 })[0], px(22), { color: COLORS.muted, weight: 600 });
-  y += px(56);
-  y += lines(padding, y, header.title, px(52), headerWidth, { weight: 700, maxLines: 2 }) - px(8);
-  if (header.subtitle) {
-    y += px(8);
-    y += lines(padding, y, header.subtitle, px(26), headerWidth, { color: COLORS.muted, maxLines: 2 });
-  }
+  if (qr) elements.push({ type: "path", d: qrPath(qr, { x: width - padding - qrSize, y: padding - px(8), size: px(170) }).d, color: COLORS.text, crisp: true });
+  rect(padding, y - px(8), px(48), px(5), COLORS.accent, px(2.5));
+  y += px(22);
+  text(padding, y, wrapText(header.brand, headerWidth, { size: px(19), weight: 600, measure, maxLines: 1 })[0], px(19), { color: COLORS.muted, weight: 600 });
   y += px(48);
-  text(padding, y, header.total, px(72), { weight: 700 });
-  const totalWidth = measure(header.total, px(72), 700);
-  const caption = wrapText(header.totalCaption, headerWidth - totalWidth - px(16), { size: px(26), measure, maxLines: 1 })[0];
-  text(padding + totalWidth + px(16), y, caption, px(26), { color: COLORS.muted });
-  y += px(40);
-  y = Math.max(y, padding - px(8) + qrSize + px(12));
+  y += lines(padding, y, header.title, px(42), headerWidth, { weight: 700, maxLines: 2 }) - px(42) * 1.25;
+  if (header.subtitle) {
+    y += px(34);
+    y += lines(padding, y, header.subtitle, px(22), headerWidth, { color: COLORS.muted, maxLines: 2 }) - px(22) * 1.25;
+  }
+  y += px(72);
+  text(padding, y, header.total, px(54), { weight: 700 });
+  const totalWidth = measure(header.total, px(54), 700);
+  const caption = wrapText(header.totalCaption, headerWidth - totalWidth - px(14), { size: px(22), measure, maxLines: 1 })[0];
+  text(padding + totalWidth + px(14), y, caption, px(22), { color: COLORS.muted });
+  y += px(26);
+  y = Math.max(y, padding - px(8) + qrSize + px(10));
   rect(padding, y, inner, Math.max(1, px(2)), COLORS.rule);
-  y += px(44);
+  y += px(34);
 
-  // Pie (se reserva antes para saber dónde acaban las gráficas)
-  const footerSize = px(18);
-  const urlLines = wrapText(footer.url, inner, { size: footerSize, measure, maxLines: 2 });
-  const footerHeight = footerSize * 1.3 * (1 + urlLines.length) + px(24);
+  // Pie (se reserva antes para saber dónde acaban las gráficas). Fuente y enlace en una línea si
+  // caben: dos líneas de pie son alto que pierden las gráficas.
+  const footerSize = px(16);
+  const oneLine = measure(`${footer.source} `, footerSize, 600) + measure(`· ${footer.url}`, footerSize, 400);
+  const footerLines = oneLine <= inner
+    ? [{ text: footer.source, url: footer.url }]
+    : [{ text: footer.source }, ...wrapText(footer.url, inner, { size: footerSize, measure, maxLines: 2 }).map((line) => ({ url: line }))];
+  const footerHeight = footerSize * 1.35 * footerLines.length + px(20);
   const contentBottom = height - padding - footerHeight;
 
   // Gráficas, en `columns` columnas, cada una debajo de la anterior de su columna. Un bloque
@@ -422,14 +429,17 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   });
 
   // Pie
-  let fy = height - padding - footerHeight + px(24);
-  rect(padding, fy - px(16), inner, Math.max(1, px(2)), COLORS.rule);
-  fy += footerSize;
-  text(padding, fy, footer.source, footerSize, { color: COLORS.muted, weight: 600 });
-  for (const line of urlLines) {
-    fy += footerSize * 1.3;
-    text(padding, fy, line, footerSize, { color: COLORS.accent });
-  }
+  let fy = height - padding - footerHeight + px(20);
+  rect(padding, fy - px(12), inner, Math.max(1, px(2)), COLORS.rule);
+  footerLines.forEach((line, index) => {
+    fy += footerSize * (index === 0 ? 1 : 1.35);
+    let fx = padding;
+    if (line.text) {
+      text(fx, fy, line.text, footerSize, { color: COLORS.muted, weight: 600 });
+      fx += measure(`${line.text} `, footerSize, 600);
+    }
+    if (line.url) text(fx, fy, line.text ? `· ${line.url}` : line.url, footerSize, { color: COLORS.accent });
+  });
 
   return { width, height, columns, elements, overflow: dropped.length > 0, dropped, font: INFOGRAPHIC_FONT };
 }

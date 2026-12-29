@@ -729,8 +729,11 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   marcado como recomendado, y "A medida" (600–4096 px por lado) cubre lo demás. Las redes cambian
   sus recomendaciones a menudo y el diálogo lo dice: la tabla es un punto de partida.
 - **La letra y los márgenes salen de las medidas** (`infographicScale`: raíz del área frente al
-  1080×1350), no de una tabla por formato, para que uno a medida funcione igual que uno de la
-  lista. Dos columnas a partir de 1,2:1. Hay test de que en todos los formatos, y en dos a medida
+  1080×1350, y en los apaisados un poco menos: el alto es lo que escasea), no de una tabla por
+  formato, para que uno a medida funcione igual que uno de la lista. Dos columnas a partir de
+  1,2:1. **Título y cifra van contenidos** y el pie va en una línea si cabe: son el contexto de
+  las gráficas, no el cartel; a 52 y 72 px, un 1200×628 se quedaba con media imagen de cabecera
+  y sitio para dos gráficas. Hay test de que en todos los formatos, y en dos a medida
   extremos, cabe una gráfica sin salirse.
 - **Orden y tamaño por bloque, no un editor libre.** ↑ ↓ (no arrastrar: en táctil y con teclado
   falla) mueven entre lo marcado (`moveInOrder` con `among`); cada bloque es pequeño, normal o

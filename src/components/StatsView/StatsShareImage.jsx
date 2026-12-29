@@ -274,9 +274,10 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       title: title.trim() || defaultTitle,
       subtitle: filterDescriptions.others,
       total: new Intl.NumberFormat(locale).format(summary.total),
-      totalCaption: reference
+      // La unidad delante: "402 Estado: Activa" no dice qué cuenta el número.
+      totalCaption: `${t("stats.share.unit", { count: summary.total })} · ${reference
         ? t("stats.share.ofBase", { total: new Intl.NumberFormat(locale).format(reference.total), percent: Math.round((summary.total / Math.max(1, reference.total)) * 100), base: filterDescriptions.base })
-        : filterDescriptions.base,
+        : filterDescriptions.base}`,
     },
     footer: { source: t("stats.share.source", { date: today }), url },
     qr: qrMatrix,

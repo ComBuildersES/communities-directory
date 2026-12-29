@@ -2228,7 +2228,9 @@
         "normal": "Normal",
         "large": "Grande"
       },
-      "fullWidth": "A todo el ancho"
+      "fullWidth": "A todo el ancho",
+      "unit_one": "comunidad",
+      "unit_other": "comunidades"
     },
     "history": {
       "loading": "Cargando…",

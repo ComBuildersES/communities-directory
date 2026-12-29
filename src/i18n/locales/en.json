@@ -2153,7 +2153,9 @@
         "normal": "Normal",
         "large": "Large"
       },
-      "fullWidth": "Full width"
+      "fullWidth": "Full width",
+      "unit_one": "community",
+      "unit_other": "communities"
     },
     "history": {
       "loading": "Loading…",
