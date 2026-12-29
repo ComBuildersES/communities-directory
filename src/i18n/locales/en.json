@@ -150,7 +150,13 @@
       "humanValidated": "Review",
       "cbMembers": "Person",
       "nameQuery": "Name",
-      "id": "List"
+      "id": "List",
+      "provinces": "Province",
+      "regions": "Region",
+      "channels": "Channel",
+      "eventPlatforms": "Event platform",
+      "oteHosting": "Events feed",
+      "directContact": "Direct contact"
     },
     "groupLabel": {
       "id": "List"
@@ -1704,6 +1710,21 @@
     "event": {
       "openFicha": "See {{community}} in the directory, at this event",
       "web": "Event website"
+    }
+  },
+  "directoryStats": {
+    "none": {
+      "provinces": "No province",
+      "regions": "No region",
+      "channels": "No channels",
+      "eventPlatforms": "No event platform",
+      "oteHosting": "No events feed",
+      "directContact": "No direct contact"
+    },
+    "oteOwn": "On its own domain",
+    "directContact": {
+      "yes": "With email or chat",
+      "no": "No email or chat"
     }
   }
 }

@@ -71,7 +71,7 @@ const CHANNEL_KIND_ORDER = ['cfp', 'collaborate'];
  * cuando no hay nada mejor, no una puerta que la comunidad haya abierto a propósito; contarlo
  * como contacto haría que el aviso no saltara nunca y el hueco seguiría invisible.
  */
-const DIRECT_CONTACT_KINDS = ['telegram', 'discord', 'whatsapp', 'slack', 'forum', 'mailingList'];
+export const DIRECT_CONTACT_KINDS = ['telegram', 'discord', 'whatsapp', 'slack', 'forum', 'mailingList'];
 
 /**
  * Los `kind` presentes en `urls`, venga como venga.

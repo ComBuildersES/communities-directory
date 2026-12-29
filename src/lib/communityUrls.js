@@ -215,7 +215,7 @@ const DOMAIN_KINDS = [
   // que los identifica es que alguien lo haya dicho.
 ];
 
-function hostnameOf(url) {
+export function hostnameOf(url) {
   if (typeof url !== "string") return null;
   const trimmed = url.trim();
   if (!trimmed) return null;

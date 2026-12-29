@@ -559,6 +559,29 @@ desplegable con avatar y recuento, y al elegir se filtra el directorio. Toda la 
 - La coincidencia es por **subcadena, no fuzzy**: un handle no tiene sinónimos ni acentos, y
   tolerar erratas devuelve a otra persona.
 
+### Estadísticas: cada barra es un filtro (`src/lib/directoryStats.js`)
+
+El panel de estadísticas (`?view=stats`, en construcción por fases) **no tiene motor propio**:
+una cifra es el recuento de lo que devolvería el filtro equivalente del directorio, y pulsarla
+lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
+`tests/directoryStats.test.js` lo comprueba barra a barra sobre el dataset entero.
+
+- Lo que el registro no trae se **deriva al cargar los datos** (`deriveStatsFields`), igual que
+  `cbMembers`: `provinces` (`pr`), `regions` (`rg`), `channels` (`ch`), `eventPlatforms` (`ev`),
+  `oteHosting` (`oh`) y `directContact` (`dc`). No existen en `data/communities/` ni viajan en
+  una propuesta (`buildCommunityPayload` enumera sus campos). No confundir `provinces` con el
+  `provinceIds` del payload, que decide a quién se asigna el issue.
+- **"Sin dato" es el valor `none`**, no una ausencia: sin él, "sin provincia" o "sin
+  plataforma de eventos" no se podrían filtrar, y son justo las barras que más dicen. En los
+  campos no derivados (`openTo`, `tags`…) lo que falta se devuelve como `missing`: un campo
+  vacío no significa "no".
+- Las **generalistas** (`matchesAllTags`/`matchesAllAudience`) suman en cada barra de su
+  dimensión, porque el filtro las incluye; se informan aparte en `generalists`.
+- **OTE propio = mismo dominio** (o subdominio) que `communityUrl` o el canal `web`; si no, el
+  dominio que lo aloja. Se mira el dominio, no quién lo mantiene. Un `*.github.io` ajeno no es
+  propio por compartir `github.io`.
+- El panel se elegirá con `?panel=`, no con `?p=`, que ya es `parentId`.
+
 ### Comunidades favoritas (`?ids=`)
 
 Quien explora guarda comunidades para contactarlas o seguirlas (issue #602). Lógica pura en

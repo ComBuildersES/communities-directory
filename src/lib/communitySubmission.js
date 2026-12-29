@@ -92,6 +92,14 @@ const DIRECTORY_FILTER_KEYS = [
   "humanValidated",
   "cbMembers",
   "id",
+  // Derivados al cargar los datos (src/lib/directoryStats.js): son los filtros a los que
+  // lleva cada barra del panel de estadísticas, y también se pueden usar en el directorio.
+  "provinces",
+  "regions",
+  "channels",
+  "eventPlatforms",
+  "oteHosting",
+  "directContact",
 ];
 const FILTER_KEY_SHORT = {
   status: "s",
@@ -116,6 +124,12 @@ const FILTER_KEY_SHORT = {
   // `ids=33,145` = una lista concreta de comunidades: las favoritas de alguien
   // (src/lib/favoriteCommunities.js). El enlace es la copia de seguridad de la lista.
   id: "ids",
+  provinces: "pr",
+  regions: "rg",
+  channels: "ch",
+  eventPlatforms: "ev",
+  oteHosting: "oh",
+  directContact: "dc",
 };
 
 function getTodayDate() {

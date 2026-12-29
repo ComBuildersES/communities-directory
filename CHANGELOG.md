@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `6f3151a` fechas clave, calendario primero y fuentes por comunidad en Novedades (#605)
+- 2026-12-29 `0b262b4` motor de estadísticas y filtros derivados (provincia, canales, feed OTE)
+- 2026-12-29 `8a35962` fechas clave, calendario primero y fuentes por comunidad en Novedades (#605)
 - 2026-12-29 `e23d22e` vista de Novedades con lo último del directorio y la agenda de las comunidades (#605)
 - 2026-12-29 `f18885c` "Seguir esta búsqueda" en la barra de resultados (#350)
 - 2026-12-29 `5b87b14` botón "Seguir" en la ficha de cada comunidad (#350)

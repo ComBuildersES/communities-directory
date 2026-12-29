@@ -13,6 +13,7 @@ import { buildOrganizedByMap } from "../lib/organizedCommunities.js";
 import { buildCbMemberIndex, memberHandlesForCommunity } from "../lib/cbMembers.js";
 import { getNameSearchRecovery } from "../lib/nameSearchRecovery.js";
 import { DEFAULT_DIRECTORY_FILTERS } from "../lib/directoryActiveFilters.js";
+import { deriveStatsFields } from "../lib/directoryStats.js";
 
 const TAGS_URL = `${import.meta.env.BASE_URL}data/tags.json`;
 const AUDIENCE_URL = `${import.meta.env.BASE_URL}data/audience.json`;
@@ -127,6 +128,9 @@ const useCommunityStore = create(
               // Quién del programa mantiene la ficha vive fuera del registro: se deriva aquí
               // para que el índice invertido lo indexe como un array más (src/lib/cbMembers.js).
               cbMembers: memberHandlesForCommunity(cbMembersMap, c.id),
+              // Provincia, canales, dónde vive el feed…: derivados para que cada barra del
+              // panel de estadísticas sea un filtro del directorio (src/lib/directoryStats.js).
+              ...deriveStatsFields(c),
               thumbnailUrl: normalizedThumbnailUrl,
             };
           });

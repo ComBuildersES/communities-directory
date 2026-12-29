@@ -167,7 +167,13 @@
       "parentId": "",
       "humanValidated": "Revisión",
       "cbMembers": "Persona",
-      "id": "Lista"
+      "id": "Lista",
+      "provinces": "Provincia",
+      "regions": "Comunidad autónoma",
+      "channels": "Canal",
+      "eventPlatforms": "Plataforma de eventos",
+      "oteHosting": "Feed de eventos",
+      "directContact": "Contacto directo"
     }
   },
   "mobileFilters": {
@@ -1779,6 +1785,21 @@
     "event": {
       "openFicha": "Ver {{community}} en el directorio, en este evento",
       "web": "Web del evento"
+    }
+  },
+  "directoryStats": {
+    "none": {
+      "provinces": "Sin provincia",
+      "regions": "Sin comunidad autónoma",
+      "channels": "Sin canales",
+      "eventPlatforms": "Sin plataforma de eventos",
+      "oteHosting": "Sin feed de eventos",
+      "directContact": "Sin contacto directo"
+    },
+    "oteOwn": "En su propio dominio",
+    "directContact": {
+      "yes": "Con correo o chat",
+      "no": "Sin correo ni chat"
     }
   }
 }

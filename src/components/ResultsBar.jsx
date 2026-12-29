@@ -19,6 +19,7 @@ import { SearchFollowButton } from "./SearchFollowButton.jsx";
 import { MobileFilterPanel } from "./MobileFilterPanel.jsx";
 import { COMMUNITY_SORT } from "../lib/communityCardQuality.js";
 import { DEFAULT_DIRECTORY_FILTERS, FILTER_MATCH_KEYS, getActiveFilterEntries } from "../lib/directoryActiveFilters.js";
+import { resolveDerivedValueLabel } from "../lib/directoryStats.js";
 
 const ENUM_FILTERS = ["status", "eventFormat", "communityType", "geographicScope"];
 
@@ -117,7 +118,7 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
 }
 
 export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch, mapProvinceIds = null }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const filters = useFilters();
   const allCommunities = useAllCommunities();
   const count = useNumberOfCommunities();
@@ -135,6 +136,8 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
   const labelFor = (key, value) => {
     if (value === null) return t("resultsBar.anyStatus", { defaultValue: t("resultsBar.filterLabel.status") });
     if (ENUM_FILTERS.includes(key)) return t(`${key}.${value}`, { defaultValue: value });
+    const derivedLabel = resolveDerivedValueLabel(key, value, { t, locale: i18n.resolvedLanguage });
+    if (derivedLabel !== null) return derivedLabel;
     switch (key) {
       case "tags": return allTags.find((tag) => tag.id === value)?.label ?? value;
       case "targetAudience": return allAudience.find((audience) => audience.id === value)?.label ?? value;
