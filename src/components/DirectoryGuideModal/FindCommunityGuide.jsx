@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FindCommunityAiGuide } from "./FindCommunityAiGuide.jsx";
+import { FeedPicker } from "./FeedPicker.jsx";
 
 export function GuideScreenshot({ name, locale, alt, width, height }) {
   const { t } = useTranslation();
@@ -100,6 +101,11 @@ export function FindCommunityGuide({ onSearch, onFilters, onMap, onContribute })
               <p>{t("directoryGuide.find.map")}</p>
               <p className="opendata-note">{t("directoryGuide.find.mapNote")}</p>
               <button className="opendata-footer-btn" type="button" onClick={onMap}>{t("directoryGuide.actions.map")}</button>
+            </GuideSection>
+            <GuideSection {...sectionProps("follow", "fa-rss")}>
+              <p>{t("directoryGuide.find.follow")}</p>
+              <FeedPicker />
+              <p className="opendata-note">{t("directoryGuide.find.followNote")}</p>
             </GuideSection>
           </div>
         ) : (

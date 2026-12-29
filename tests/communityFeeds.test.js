@@ -16,7 +16,7 @@ import {
 } from "../scripts/generate-feeds.js";
 import es from "../src/i18n/locales/es.json";
 import { PROVINCE_IDS } from "../src/lib/provinceNormalization.js";
-import { SPAIN_REGIONS, regionIdForProvince, regionIdsForProvinces } from "../src/lib/spainRegions.js";
+import { SPAIN_REGIONS, regionFeedUrl, regionIdForProvince, regionIdsForProvinces } from "../src/lib/spainRegions.js";
 
 const P = (slug) => `data/communities/${slug}.json`;
 const D = (slug) => `data/deleted-communities/${slug}.json`;
@@ -44,6 +44,12 @@ describe("spainRegions", () => {
   it("agrupa sin repetir y en orden", () => {
     expect(regionIdForProvince("sevilla")).toBe("andalucia");
     expect(regionIdsForProvinces(["sevilla", "malaga", "madrid"])).toEqual(["andalucia", "madrid"]);
+  });
+
+  it("la URL del feed coincide con la que escribe el generador", () => {
+    expect(regionFeedUrl("es", "andalucia")).toBe("https://directory.communitybuilders.dev/feeds/es/region/andalucia.xml");
+    expect(regionFeedUrl("en")).toBe("https://directory.communitybuilders.dev/feeds/en/all.xml");
+    expect(regionFeedUrl("es", "atlantida")).toBe("https://directory.communitybuilders.dev/feeds/es/all.xml");
   });
 
   it("deduce la zona de todas las sedes", () => {

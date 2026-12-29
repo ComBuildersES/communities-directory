@@ -54,3 +54,16 @@ export function regionLabel(regionId, locale = "es") {
   if (!region) return regionId;
   return region[locale] ?? region.es;
 }
+
+/*
+  URL de producción, no la del despliegue: se pega en un lector de feeds, que no puede entrar
+  en tu `localhost` (y `npm run dev` ni siquiera genera los feeds).
+*/
+const FEEDS_SITE_URL = "https://directory.communitybuilders.dev";
+
+/** URL del feed de novedades de una zona, o del directorio entero sin zona (#350). */
+export function regionFeedUrl(locale, regionId = null) {
+  return regionId && SPAIN_REGIONS.some((region) => region.id === regionId)
+    ? `${FEEDS_SITE_URL}/feeds/${locale}/region/${regionId}.xml`
+    : `${FEEDS_SITE_URL}/feeds/${locale}/all.xml`;
+}

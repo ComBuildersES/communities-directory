@@ -1004,6 +1004,12 @@ gitignorados. La clasificación es pura, en `scripts/lib/community-events.js`, c
 - Textos en `feeds.*` de los locales; el pie enlaza el del locale (`footer.feedPath`) e
   `index.html` declara los dos con `<link rel="alternate">` estático, porque un lector que
   autodescubre no ejecuta JS.
+- Para personas, el sitio es "Qué puedes hacer aquí" → Descubrir comunidades → "Entérate de
+  las novedades" (`FeedPicker`): zona + URL + copiar, **sin enlace para abrir**, porque un
+  feed en el navegador es XML en crudo. La URL es la de producción (`regionFeedUrl`): se pega
+  en un lector que no entra en tu `localhost`. El pie está oculto en móvil, así que no basta.
+  Para quien construye, el chip "Novedades" de `DataFiles`.
+- Pendiente: canal de Telegram alimentado por el feed (fase 2 de #350, issue aparte).
 
 ### Transparencia: cuánto de esto lo ha mirado una persona
 

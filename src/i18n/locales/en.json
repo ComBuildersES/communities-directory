@@ -1121,7 +1121,14 @@
         "communitiesJson": "Communities (JSON)",
         "communitiesCsv": "Communities (CSV)",
         "communitiesGeojson": "Communities (GeoJSON)"
-      }
+      },
+      "followTitle": "Keep up with what's new",
+      "followHint": "New communities in your area, in your feed reader",
+      "follow": "Copy the feed URL into your reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and you'll get every community that joins the directory, goes inactive, merges or leaves it.",
+      "followZone": "Area",
+      "followAll": "The whole directory",
+      "followUrl": "Feed URL",
+      "followNote": "Each autonomous community includes the communities that meet there; online-only ones are in the whole-directory feed. Corrections to existing entries are not published."
     }
   },
   "openData": {
@@ -1153,7 +1160,9 @@
       "llmsFull": "llms-full.txt — the whole directory as Markdown",
       "llmsFullShort": "llms-full.txt",
       "audience": "audience.json — audience profiles, in Spanish and English (same ids)",
-      "audienceShort": "Audiences"
+      "audienceShort": "Audiences",
+      "feed": "Atom feed of what's new: communities joining, leaving, merging or going inactive",
+      "feedShort": "What's new"
     },
     "code": {
       "lead": "The files are static and allow CORS for queries from scripts, notebooks or applications. They are regenerated on each deployment; review dates and coverage vary by community.",

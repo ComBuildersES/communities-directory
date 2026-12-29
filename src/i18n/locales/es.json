@@ -1180,7 +1180,14 @@
         "communitiesJson": "Comunidades (JSON)",
         "communitiesCsv": "Comunidades (CSV)",
         "communitiesGeojson": "Comunidades (GeoJSON)"
-      }
+      },
+      "followTitle": "Entérate de las novedades",
+      "followHint": "Comunidades nuevas en tu zona, en tu lector de feeds",
+      "follow": "Copia la URL del feed en tu lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) y te llegará cada comunidad que se sume al directorio, deje de estar activa, se fusione o salga de él.",
+      "followZone": "Zona",
+      "followAll": "Todo el directorio",
+      "followUrl": "URL del feed",
+      "followNote": "Cada comunidad autónoma incluye las comunidades con sede allí; las que solo funcionan online están en el feed de todo el directorio. Las correcciones de fichas no se publican."
     },
     "build": {
       "title": "Construir con los datos",
@@ -1228,7 +1235,9 @@
       "llmsFull": "llms-full.txt — el directorio entero en Markdown",
       "llmsFullShort": "llms-full.txt",
       "audience": "audience.json — perfiles de público objetivo, en español e inglés (mismos IDs)",
-      "audienceShort": "Públicos"
+      "audienceShort": "Públicos",
+      "feed": "Feed Atom de novedades: altas, bajas, fusiones y comunidades que dejan de estar activas",
+      "feedShort": "Novedades"
     },
     "code": {
       "lead": "Los ficheros son estáticos y tienen CORS abierto para consultarlos desde scripts, notebooks o aplicaciones. Se regeneran en cada despliegue; la fecha de revisión y la cobertura varían por comunidad.",

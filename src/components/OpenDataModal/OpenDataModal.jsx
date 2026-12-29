@@ -62,6 +62,16 @@ const DATA_FILES = [
     ],
   },
   { key: "llmsFull", path: "llms-full.txt", icon: "fa-file-lines" },
+  // Feed Atom de novedades (#350); los de cada comunidad autónoma, en la guía "Descubrir
+  // comunidades" y en llms.txt.
+  {
+    key: "feed",
+    icon: "fa-rss",
+    variants: [
+      { lang: "es", path: "feeds/es/all.xml" },
+      { lang: "en", path: "feeds/en/all.xml" },
+    ],
+  },
 ];
 
 /**
