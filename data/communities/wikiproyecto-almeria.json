@@ -2,9 +2,9 @@
   "id": 470,
   "name": "Wikiproyecto Almería",
   "status": "active",
-  "lastReviewed": "06/04/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "collaborative-group",
-  "eventFormat": "in-person",
+  "eventFormat": "hybrid",
   "locations": [
     {
       "name": "Almería",
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "geographicScope": "provincial",
   "parentId": 469,
   "shortDescription": "Colectivo que tiene como objetivo crear, mejorar y organizar todos los artículos relacionados con la provincia de Almería, en España, prestando especial atención a los más representativos, como las localidades, los monumentos, espacios naturales y las personalidades de Almería.",
   "shortDescriptionI18n": {
@@ -25,17 +26,23 @@
   ],
   "tags": [],
   "targetAudience": [],
+  "openTo": [
+    "co-organisers",
+    "mentors",
+    "volunteers",
+    "collaborations"
+  ],
   "matchesAllTags": true,
   "matchesAllAudience": true,
-  "contactInfo": "",
+  "contactInfo": "https://es.wikipedia.org/wiki/Wikiproyecto_discusi%C3%B3n:Almer%C3%ADa",
   "communityUrl": "https://es.wikipedia.org/wiki/Wikiproyecto:Almer%C3%ADa/",
   "urls": [
     {
       "url": "https://t.me/WP_Almeria"
     },
     {
-      "kind": "eventsUrl",
-      "url": "https://es.wikipedia.org/wiki/Wikiproyecto:Almer%C3%ADa/Actividades"
+      "url": "https://es.wikipedia.org/wiki/Wikiproyecto:Almer%C3%ADa/Actividades",
+      "kind": "eventsUrl"
     }
   ],
   "thumbnailUrl": "images/wikiproyecto-almera.webp",
