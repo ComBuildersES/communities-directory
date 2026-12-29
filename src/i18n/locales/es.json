@@ -2333,12 +2333,7 @@
       "bars": "Barras",
       "lollipop": "Piruleta",
       "segments": "Barra al 100 %",
-      "waffle": "Cuadrícula de 100",
-      "map": "Mapa",
-      "tiles": "Teselas: una celda igual por provincia"
-    },
-    "tiles": {
-      "note": "Una celda del mismo tamaño por provincia: aquí no pesa la superficie. Pulsa una para filtrar; el número es el de la gráfica de provincias."
+      "waffle": "Cuadrícula de 100"
     }
   },
   "tagFamilies": {

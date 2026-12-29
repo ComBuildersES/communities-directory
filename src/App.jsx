@@ -99,7 +99,7 @@ function App () {
   const [statsMetric, setStatsMetric] = useState(() => parseStatsMetric(window.location.search));
   // Comparar grupos (`?split=pr:malaga,sevilla`), con las mismas claves cortas que los filtros.
   const [statsSplit, setStatsSplit] = useState(() => parseStatsSplit(window.location.search, { shortKeys: FILTER_KEY_SHORT }));
-  // «Ver como» de cada gráfica (`?as=s:waffle,map:tiles`), sólo lo que no es la forma de siempre.
+  // «Ver como» de cada gráfica (`?as=s:waffle,tf:lollipop`), sólo lo que no es la forma de siempre.
   const [statsViews, setStatsViews] = useState(() => parseChartViews(window.location.search, { shortKeys: FILTER_KEY_SHORT }));
   const changeStatsView = useCallback((field, view, kind) => setStatsViews((current) => setChartView(current, field, view, kind)), []);
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);

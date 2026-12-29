@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `8b08bea` «Ver como» en el panel: cuadrícula de 100, piruleta y teselas
+- 2026-12-29 `04fe49b` «Ver como» en el panel: cuadrícula de 100, piruleta y teselas
 - 2026-12-29 `14c3860` «Dónde publican sus eventos» se parte en inscripción y agenda que se sigue
 - 2026-12-29 `61537cf` comparar grupos en el panel y familias de temática
 - 2026-12-29 `9fd8fda` cada gráfica dice su conclusión, con énfasis y columnas para el tiempo
@@ -97,6 +97,10 @@ Se organiza por mes y por tipo de cambio.
 ### Maintenance
 
 - 2026-12-03 `cb833f1` actualizar perfiles de LinkedIn de siete comunidades
+
+### Reverts
+
+- 2026-12-30 `ba78e29` el panel deja las teselas de provincias
 
 ### Other
 

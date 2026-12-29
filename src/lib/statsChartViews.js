@@ -7,8 +7,6 @@
  *   cada 100» se cuenta sin saber leer porcentajes. No en el ámbito: es ordinal (local →
  *   internacional) y la barra ya lo enseña en orden.
  * - **Piruleta** en las barras: se lee igual, pesa menos en listas largas.
- * - **Teselas** en el mapa de territorio: una celda igual por provincia. En el coroplético
- *   Badajoz pesa más que Madrid y Ceuta y Melilla no se ven; aquí todas pesan lo mismo.
  *
  * Nunca tarta, treemap ni cuadrícula en campos **multivalor** (temáticas, público, canales…):
  * ahí las partes suman más del 100 % y esas formas afirman que son partes de un todo.
@@ -18,21 +16,16 @@
 
 export const STATS_VIEW_PARAM = "as";
 
-/** Pseudo-campo de la vista del mapa de la sección de territorio (`?as=map:tiles`). */
-export const MAP_VIEW_KEY = "map";
-
 /** Dimensiones de barra al 100 % con orden natural: ni cuadrícula ni nada que lo desordene. */
 export const ORDINAL_SEGMENT_FIELDS = new Set(["geographicScope"]);
 
 export const CHART_VIEWS = {
   bars: ["bars", "lollipop"],
   segments: ["segments", "waffle"],
-  map: ["map", "tiles"],
 };
 
 /** Formas posibles de una gráfica; la primera es la de siempre. `[]` = no hay qué elegir. */
 export function chartViewsFor(field, kind = null) {
-  if (field === MAP_VIEW_KEY) return CHART_VIEWS.map;
   if (kind === "segments") return ORDINAL_SEGMENT_FIELDS.has(field) ? [] : CHART_VIEWS.segments;
   return CHART_VIEWS.bars;
 }
@@ -48,7 +41,7 @@ export function resolveChartView(views = {}, field, kind = null) {
 const NON_DEFAULT_VIEWS = new Set(Object.values(CHART_VIEWS).flatMap((options) => options.slice(1)));
 
 /**
- * `?as=status:waffle,tags:lollipop,map:tiles`. Se guarda **por campo**, no por gráfica: la misma
+ * `?as=status:waffle,tags:lollipop`. Se guarda **por campo**, no por gráfica: la misma
  * gráfica en otra pestaña se ve igual. Con las claves cortas de los filtros (`pr`, `tf`…), como
  * `?split=`. Lo desconocido se descarta: un enlace viejo no puede romper el panel.
  */
@@ -110,34 +103,3 @@ export function buildWaffleCells(segments = [], { cells = 100 } = {}) {
   }
   return present.map((segment, index) => ({ ...segment, cells: counts[index] }));
 }
-
-/**
- * Rejilla de teselas: `[columna, fila]` por provincia, con la Península en 10 × 8 y los códigos
- * de matrícula como etiqueta corta (los nombres completos van en el botón). Canarias va en su
- * recuadro, abajo a la izquierda, como en el mapa; Ceuta y Melilla, al sur. Una tesela no es un
- * mapa: los vecinos se respetan en lo posible, no las distancias.
- */
-export const PROVINCE_TILES = {
-  "a-coruna": [0, 0, "C"], lugo: [1, 0, "LU"], asturias: [2, 0, "O"], cantabria: [3, 0, "S"],
-  bizkaia: [4, 0, "BI"], gipuzkoa: [5, 0, "SS"], navarra: [6, 0, "NA"], huesca: [7, 0, "HU"],
-  lleida: [8, 0, "L"], girona: [9, 0, "GI"],
-  pontevedra: [0, 1, "PO"], ourense: [1, 1, "OU"], leon: [2, 1, "LE"], palencia: [3, 1, "P"],
-  burgos: [4, 1, "BU"], araba: [5, 1, "VI"], "la-rioja": [6, 1, "LO"], zaragoza: [7, 1, "Z"],
-  tarragona: [8, 1, "T"], barcelona: [9, 1, "B"],
-  zamora: [1, 2, "ZA"], valladolid: [2, 2, "VA"], segovia: [3, 2, "SG"], soria: [4, 2, "SO"],
-  guadalajara: [5, 2, "GU"], teruel: [6, 2, "TE"], castellon: [7, 2, "CS"],
-  salamanca: [2, 3, "SA"], avila: [3, 3, "AV"], madrid: [4, 3, "M"], cuenca: [5, 3, "CU"],
-  valencia: [6, 3, "V"], balears: [9, 3, "PM"],
-  caceres: [3, 4, "CC"], toledo: [4, 4, "TO"], albacete: [5, 4, "AB"], alicante: [6, 4, "A"],
-  badajoz: [3, 5, "BA"], "ciudad-real": [4, 5, "CR"], jaen: [5, 5, "J"], murcia: [6, 5, "MU"],
-  huelva: [2, 6, "H"], sevilla: [3, 6, "SE"], cordoba: [4, 6, "CO"], granada: [5, 6, "GR"],
-  almeria: [6, 6, "AL"],
-  cadiz: [3, 7, "CA"], malaga: [4, 7, "MA"],
-  ceuta: [4, 8, "CE"], melilla: [6, 8, "ML"],
-  "santa-cruz-de-tenerife": [0, 8, "TF"], "las-palmas": [1, 8, "GC"],
-};
-
-/** Provincias del recuadro de Canarias: van separadas del resto por un borde. */
-export const CANARY_TILE_IDS = new Set(["santa-cruz-de-tenerife", "las-palmas"]);
-
-export const PROVINCE_TILE_GRID = { columns: 10, rows: 9 };

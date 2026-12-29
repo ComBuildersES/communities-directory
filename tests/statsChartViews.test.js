@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PROVINCE_LABEL_IDS } from "../src/lib/spainRegions.js";
 import { FILTER_KEY_SHORT } from "../src/lib/communitySubmission.js";
 import { STATS_PANELS } from "../src/lib/statsView.js";
 import {
   buildWaffleCells,
   chartViewsFor,
   formatChartViews,
-  MAP_VIEW_KEY,
   parseChartViews,
-  PROVINCE_TILE_GRID,
-  PROVINCE_TILES,
   resolveChartView,
   setChartView,
 } from "../src/lib/statsChartViews.js";
@@ -19,7 +15,6 @@ describe("formas válidas por gráfica", () => {
     expect(chartViewsFor("status", "segments")).toEqual(["segments", "waffle"]);
     expect(chartViewsFor("geographicScope", "segments")).toEqual([]);
     expect(chartViewsFor("tags")).toEqual(["bars", "lollipop"]);
-    expect(chartViewsFor(MAP_VIEW_KEY)).toEqual(["map", "tiles"]);
   });
 
   it("ninguna gráfica multivalor ofrece cuadrícula (las partes suman más del 100 %)", () => {
@@ -42,9 +37,9 @@ describe("formas válidas por gráfica", () => {
 
 describe("?as= en la URL", () => {
   it("ida y vuelta con claves cortas, y la forma de siempre no se escribe", () => {
-    const views = { status: "waffle", provinces: "lollipop", map: "tiles" };
+    const views = { status: "waffle", provinces: "lollipop" };
     const text = formatChartViews(views, { shortKeys: FILTER_KEY_SHORT });
-    expect(text).toBe("map:tiles,pr:lollipop,s:waffle");
+    expect(text).toBe("pr:lollipop,s:waffle");
     expect(parseChartViews(`?as=${text}`, { shortKeys: FILTER_KEY_SHORT })).toEqual(views);
     expect(formatChartViews({ status: "segments" })).toBe("");
   });
@@ -74,20 +69,5 @@ describe("buildWaffleCells", () => {
 
   it("sin nada, sin celdas", () => {
     expect(buildWaffleCells([seg("a", 0)])).toEqual([]);
-  });
-});
-
-describe("rejilla de teselas", () => {
-  it("tiene las 52 provincias, sin dos en la misma celda y dentro de la rejilla", () => {
-    expect(Object.keys(PROVINCE_TILES).sort()).toEqual([...PROVINCE_LABEL_IDS].sort());
-    const seen = new Set();
-    for (const [id, [col, row, code]] of Object.entries(PROVINCE_TILES)) {
-      const cell = `${col},${row}`;
-      expect([id, seen.has(cell)]).toEqual([id, false]);
-      seen.add(cell);
-      expect(col).toBeLessThan(PROVINCE_TILE_GRID.columns);
-      expect(row).toBeLessThan(PROVINCE_TILE_GRID.rows);
-      expect(code).toMatch(/^[A-Z]{1,2}$/);
-    }
   });
 });

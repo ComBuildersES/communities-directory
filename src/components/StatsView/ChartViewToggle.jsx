@@ -9,8 +9,6 @@ const VIEW_ICONS = {
   lollipop: "fa-ellipsis",
   segments: "fa-grip-lines",
   waffle: "fa-table-cells",
-  map: "fa-map",
-  tiles: "fa-border-all",
 };
 
 /**

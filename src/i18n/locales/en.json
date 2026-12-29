@@ -2258,12 +2258,7 @@
       "bars": "Bars",
       "lollipop": "Lollipop",
       "segments": "100% bar",
-      "waffle": "Grid of 100",
-      "map": "Map",
-      "tiles": "Tiles: one equal cell per province"
-    },
-    "tiles": {
-      "note": "One equal-sized cell per province: area does not count here. Click one to filter; the number is the one in the provinces chart."
+      "waffle": "Grid of 100"
     }
   },
   "tagFamilies": {

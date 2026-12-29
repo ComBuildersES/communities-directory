@@ -707,10 +707,9 @@ catálogo libre: cambiar de forma por variar empeora la lectura. Lo que se ofrec
   si no, la leyenda diría «<1 %» de algo que no se ve (`buildWaffleCells`).
 - **Piruleta** en las barras: misma lectura, menos tinta en listas largas. El fantasma va en
   hueco.
-- **Teselas** en el mapa de territorio (`map:tiles`, `PROVINCE_TILES`, códigos de matrícula):
-  una celda igual por provincia, mismos colores y cortes que el mapa. En el coroplético la
-  superficie pesa y Ceuta y Melilla no se ven. Sin sedes (no hay dónde ponerlas) y sin cargar
-  ArcGIS. Un test exige las 52, sin dos en la misma celda.
+- **Sin teselas.** Se probó una rejilla de una celda por provincia y se retiró: se veía
+  pobre, y lo que intentaba resolver (que la superficie no pese) lo hace mejor ArcGIS sobre la
+  geografía real (círculos proporcionales sobre la tasa).
 - **Nunca** tarta, treemap ni cuadrícula en multivalor (temáticas, público, canales…): las
   partes suman más del 100 % y esas formas afirman que son partes de un todo (hay test).
   Tampoco donut: junto a la barra al 100 % no añade nada; queda para la infografía.
