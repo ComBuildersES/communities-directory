@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STATS_NONE } from "../../lib/directoryStats.js";
-import { barGeometry, formatStatValue, visibleRows } from "../../lib/statsView.js";
+import { assessChartSample, barGeometry, formatStatValue, visibleRows } from "../../lib/statsView.js";
+import { SampleGuard } from "./SampleGuard.jsx";
 
 /**
  * Barras horizontales ordenadas. Cada barra es un botón que alterna ese valor en los filtros
@@ -33,6 +34,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
     <section className="stats-chart" aria-labelledby={titleId}>
       <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
       {hint && <p className="stats-chart-hint">{hint}</p>}
+      <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {allRows.length === 0 ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
       ) : (
@@ -83,6 +85,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
           {expanded ? t("stats.chart.showLess") : t("stats.chart.showAll", { count: allRows.length })}
         </button>
       )}
+      </SampleGuard>
       <ChartNotes stats={stats} />
     </section>
   );

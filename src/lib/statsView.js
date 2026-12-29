@@ -447,6 +447,8 @@ export function buildTopicGaps({ data, index, filters = {}, minExpected = 1, lim
     zoneTotal: zone.length,
     nationalTotal: nation.length,
     generalists: zone.filter((community) => community.matchesAllTags).length,
+    // Con temáticas declaradas (dedicadas): es la muestra sobre la que se buscan huecos.
+    zoneTagged: zone.filter((community) => !community.matchesAllTags && community.tags?.length).length,
     max: Math.max(0, ...visible.map((row) => Math.max(row.expected, row.count))),
   };
 }
@@ -519,4 +521,43 @@ export function buildCoverageByZone({ data, index, filters = {}, coverageId = "r
   }).filter((row) => row.total > 0 || row.selected);
   sortStatRows(rows, "missingCount");
   return { coverageId: entry.id, rows };
+}
+
+/**
+ * ¿Da la muestra para leer la gráfica? Dos problemas distintos, con el mismo aviso:
+ *
+ * - **Pocas**: con menos de 10 comunidades con dato, una sola mueve el reparto más de un 10 %:
+ *   la gráfica se pliega y hay que pedirla (`insufficient`). Por debajo de 30, se avisa (`low`).
+ * - **Poco declarado**: si menos de la mitad lo ha rellenado, el reparto es el de quien lo
+ *   rellenó, no el del directorio (`low` con `reason: "coverage"`). Es justo lo que enseña el
+ *   potencial del dato y a la vez crea una expectativa falsa, así que se dice las dos cosas.
+ *
+ * "Con dato" descuenta los vacíos (`missing`) y los valores que significan "no sabemos"
+ * (`SAMPLE_UNKNOWN_VALUES`). `none` en los derivados **no** es desconocido: "sin plataforma de
+ * eventos" es una respuesta.
+ */
+export const SAMPLE_THRESHOLDS = { insufficient: 10, low: 30, coverage: 0.5 };
+
+export const SAMPLE_UNKNOWN_VALUES = {
+  geographicScope: ["unknown"],
+  eventFormat: ["unknown"],
+  status: ["unknown"],
+};
+
+export function assessSample({ known, total }, thresholds = SAMPLE_THRESHOLDS) {
+  const coverage = total > 0 ? known / total : 0;
+  let level = "ok";
+  let reason = null;
+  if (known < thresholds.insufficient) [level, reason] = ["insufficient", "count"];
+  else if (coverage < thresholds.coverage) [level, reason] = ["low", "coverage"];
+  else if (known < thresholds.low) [level, reason] = ["low", "count"];
+  return { level, reason, known, total, coverage };
+}
+
+/** `assessSample` para una gráfica de `buildChartStats`. */
+export function assessChartSample(stats, field) {
+  const unknownValues = new Set(SAMPLE_UNKNOWN_VALUES[field] ?? []);
+  const unknown = (stats.rows ?? []).filter((row) => unknownValues.has(String(row.value))).reduce((sum, row) => sum + row.count, 0);
+  const total = stats.total ?? 0;
+  return assessSample({ known: Math.max(0, total - (stats.missing ?? 0) - unknown), total });
 }

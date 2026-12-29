@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { searchFaceted } from "../../data/searchFaceted.js";
 import { useTranslation } from "react-i18next";
 import { bajaString } from "../../constants";
@@ -12,8 +12,9 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, STATS_METRICS, STATS_PANELS } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { StatsContext } from "./statsContext.js";
 import { StatsConferenceCalendar } from "./StatsConferenceCalendar.jsx";
 import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
 import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
@@ -81,6 +82,17 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
   };
 
   const locale = i18n.resolvedLanguage;
+  // Desde un aviso de "poco declarado": a la pestaña que dice qué falta y dónde, con los mismos
+  // filtros.
+  const onCompleteData = useCallback(() => {
+    onPanelChange("maintain");
+    document.getElementById("stats-view-title")?.scrollIntoView({ block: "start" });
+  }, [onPanelChange]);
+  const smallSelection = summary.total < SAMPLE_THRESHOLDS.insufficient;
+  const statsContext = useMemo(
+    () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection }),
+    [panel, onCompleteData, smallSelection],
+  );
   const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
   const renderSection = (section) => {
     switch (section.kind) {
@@ -110,6 +122,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
   };
 
   return (
+    <StatsContext.Provider value={statsContext}>
     <section className="stats-view" aria-labelledby="stats-view-title">
       <header className="stats-header">
         <nav className="stats-crumbs" aria-label={t("stats.crumbsLabel")}>
@@ -139,6 +152,19 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
           onShowList={onShowList} onToggle={toggle} />
 
         <div className="stats-content">
+          {smallSelection && (
+            <p className="stats-sample stats-sample--insufficient stats-sample--banner">
+              <i className="fas fa-circle-exclamation" aria-hidden="true" />
+              <span>
+                {summary.total === 0 ? t("stats.sample.emptySelection") : t("stats.sample.smallSelection", { count: summary.total })}{" "}
+                {summary.total > 0 && (
+                  <button type="button" className="stats-sample-action" onClick={onShowList}>
+                    {t("stats.summary.showList", { count: summary.total })}
+                  </button>
+                )}
+              </span>
+            </p>
+          )}
           {sections.map((section) => (
             <section key={section.id} id={`stats-section-${section.id}`} className="stats-section"
               aria-labelledby={`stats-section-${section.id}-title`}>
@@ -163,6 +189,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
         </div>
       </div>
     </section>
+    </StatsContext.Provider>
   );
 }
 

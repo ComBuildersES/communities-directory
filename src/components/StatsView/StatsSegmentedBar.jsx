@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { buildSegments, formatStatValue } from "../../lib/statsView.js";
+import { assessChartSample, buildSegments, formatStatValue } from "../../lib/statsView.js";
+import { SampleGuard } from "./SampleGuard.jsx";
 import { segmentColor } from "./statsMapColors.js";
 
 /**
@@ -40,6 +41,7 @@ export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, lo
     <section className="stats-chart stats-chart--stack" aria-labelledby={titleId}>
       <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
       {hint && <p className="stats-chart-hint">{hint}</p>}
+      <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {stats.total === 0 && !reference ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
       ) : (
@@ -78,6 +80,7 @@ export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, lo
           );
         })}
       </ul>
+      </SampleGuard>
     </section>
   );
 }

@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `16a6100` ¿cuándo organizo mi conferencia? en estadísticas
+- 2026-12-29 `73645a5` avisos de muestra pequeña y acceso a filtros desde el raíl de estadísticas
+- 2026-12-29 `6ec1979` ¿cuándo organizo mi conferencia? en estadísticas
 - 2026-12-29 `ee5e83d` pestañas por persona en estadísticas (Organizo, Patrocino, Mantengo)
 - 2026-12-29 `bb4f1f9` raíl fijo, barra fantasma y barras al 100 % en estadísticas
 - 2026-12-29 `b294798` mapa de provincias y lectura por habitante en estadísticas

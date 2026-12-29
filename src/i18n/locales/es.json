@@ -2010,14 +2010,16 @@
       "ofBase": "de {{total}} · {{percent}} %",
       "filters": "Filtros",
       "clear": "Limpiar",
-      "noFilters": "Pulsa cualquier barra para filtrar. Este número cambia al momento.",
+      "noFilters": "O pulsa cualquier barra. Este número cambia al momento.",
       "keyFigures": "Cifras clave",
       "basePercent": "base {{percent}} %",
       "index": "Secciones",
       "showShort_one": "Ver la comunidad",
       "showShort_other": "Ver las {{count}}",
       "clearCount_one": "Limpiar 1 filtro",
-      "clearCount_other": "Limpiar {{count}} filtros"
+      "clearCount_other": "Limpiar {{count}} filtros",
+      "moreFilters": "Más filtros: tipo, temática, provincia…",
+      "ofBaseShort": "de {{total}}"
     },
     "panels": {
       "label": "Para quién",
@@ -2115,6 +2117,16 @@
       "holidaysScopeZone": "Nacionales y de tu zona.",
       "holidaysScopeAll": "Nacionales y de todas las comunidades autónomas.",
       "holidaysNoLocal": "No incluye festivos locales (de cada municipio). Fuente:"
+    },
+    "sample": {
+      "insufficient": "Muestra demasiado pequeña: sólo {{known}} comunidades tienen este dato con estos filtros. Con tan pocas, una sola mueve mucho el reparto.",
+      "low_coverage": "Sólo {{known}} de {{total}} ({{percent}}) lo han declarado: es el reparto de quien lo rellenó, no del directorio. Enseña lo que podría decir con los datos completos.",
+      "low_count": "Muestra pequeña ({{known}} comunidades): tómalo como orientación.",
+      "reveal": "Mostrar igualmente",
+      "complete": "Ayuda a completarlo",
+      "smallSelection_one": "Con estos filtros sólo hay 1 comunidad: las gráficas describen esa comunidad, no un reparto. Para conocerla, mejor su ficha.",
+      "smallSelection_other": "Con estos filtros sólo hay {{count}} comunidades: las gráficas describen esas comunidades, no un reparto. Para conocerlas, mejor sus fichas.",
+      "emptySelection": "No hay ninguna comunidad con estos filtros. Prueba a quitar alguno."
     }
   }
 }

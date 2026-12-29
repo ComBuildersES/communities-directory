@@ -971,6 +971,7 @@
   .stats-dock-total {
     flex: 1;
     min-width: 0;
+    white-space: nowrap;
     font-size: 0.85rem;
     color: #5b6a80;
   }
@@ -1246,4 +1247,80 @@
   .stats-date-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* --- Más filtros y avisos de muestra ------------------------------------------------------- */
+
+.stats-rail-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 1px dashed #9db6dc;
+  border-radius: 6px;
+  background: #f7faff;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-rail-filters:hover,
+.stats-rail-filters:focus-visible {
+  border-style: solid;
+  border-color: #3273dc;
+  background: #eef4ff;
+}
+
+.stats-sample {
+  display: flex;
+  gap: 0.45rem;
+  margin: 0.5rem 0 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.stats-sample .fas {
+  margin-top: 0.15rem;
+}
+
+.stats-sample--low {
+  background: #f5f7fb;
+  color: #3a4656;
+}
+
+.stats-sample--low .fas {
+  color: #5b6a80;
+}
+
+.stats-sample--insufficient {
+  background: #fff6e5;
+  color: #5c3b00;
+}
+
+.stats-sample--insufficient .fas {
+  color: #a86400;
+}
+
+.stats-sample-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.stats-sample--banner {
+  margin: 0.75rem 0 0;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.88rem;
 }

@@ -1935,14 +1935,16 @@
       "ofBase": "of {{total}} · {{percent}}%",
       "filters": "Filters",
       "clear": "Clear",
-      "noFilters": "Click any bar to filter. This number updates instantly.",
+      "noFilters": "Or click any bar. This number updates instantly.",
       "keyFigures": "Key figures",
       "basePercent": "base {{percent}}%",
       "index": "Sections",
       "showShort_one": "See it",
       "showShort_other": "See {{count}}",
       "clearCount_one": "Clear 1 filter",
-      "clearCount_other": "Clear {{count}} filters"
+      "clearCount_other": "Clear {{count}} filters",
+      "moreFilters": "More filters: type, topic, province…",
+      "ofBaseShort": "of {{total}}"
     },
     "panels": {
       "label": "Who for",
@@ -2040,6 +2042,16 @@
       "holidaysScopeZone": "National and your area's.",
       "holidaysScopeAll": "National and every region's.",
       "holidaysNoLocal": "Local (municipal) holidays not included. Source:"
+    },
+    "sample": {
+      "insufficient": "Sample too small: only {{known}} communities have this data with these filters. With so few, a single one moves the split a lot.",
+      "low_coverage": "Only {{known}} of {{total}} ({{percent}}) have declared it: this is the split of those who filled it in, not of the directory. It shows what it could say with complete data.",
+      "low_count": "Small sample ({{known}} communities): take it as a rough guide.",
+      "reveal": "Show anyway",
+      "complete": "Help complete it",
+      "smallSelection_one": "Only 1 community with these filters: the charts describe that community, not a distribution. Its record tells you more.",
+      "smallSelection_other": "Only {{count}} communities with these filters: the charts describe them, not a distribution. Their records tell you more.",
+      "emptySelection": "No communities match these filters. Try removing one."
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { buildTopicGaps } from "../../lib/statsView.js";
+import { assessSample, buildTopicGaps } from "../../lib/statsView.js";
+import { SampleGuard } from "./SampleGuard.jsx";
 
 /**
  * Huecos de temática en la zona filtrada (`buildTopicGaps`). Cada fila: la barra es lo que hay,
@@ -22,6 +23,7 @@ export function StatsTopicGaps({ data, index, filters, labelFor, onToggle, local
       <p className="stats-chart-hint">
         {t("stats.gaps.hint", { zone: number(gaps.zoneTotal), national: number(gaps.nationalTotal) })}
       </p>
+      <SampleGuard assessment={assessSample({ known: gaps.zoneTagged, total: gaps.zoneTotal })} hasSelection={gaps.rows.some((row) => row.selected)}>
       {gaps.rows.length === 0 ? (
         <p className="stats-chart-empty">{t("stats.gaps.none")}</p>
       ) : (
@@ -52,6 +54,7 @@ export function StatsTopicGaps({ data, index, filters, labelFor, onToggle, local
           })}
         </ul>
       )}
+      </SampleGuard>
       <p className="stats-chart-notes">
         {[
           gaps.total > gaps.rows.length && t("stats.gaps.more", { count: gaps.total - gaps.rows.length }),

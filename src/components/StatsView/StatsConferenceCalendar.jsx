@@ -9,7 +9,8 @@ import {
   nextMidMonth,
 } from "../../lib/conferenceCalendar.js";
 import { provinceLabel, regionIdForProvince } from "../../lib/spainRegions.js";
-import { hasReferenceGap } from "../../lib/statsView.js";
+import { assessSample, hasReferenceGap } from "../../lib/statsView.js";
+import { SampleGuard } from "./SampleGuard.jsx";
 
 const CALENDAR_URL = `${import.meta.env.BASE_URL}${CONFERENCE_CALENDAR_PATH}`;
 const WINDOWS = [7, 14];
@@ -70,7 +71,8 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
   const formatDay = (value) => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
   const scale = Math.max(1, ...months.map((row) => Math.max(row.count, row.referenceCount)));
   const cfpScale = Math.max(1, ...months.map((row) => row.cfpCloses));
-  const withCfp = editions.filter((edition) => edition.cfp?.closes && edition.communityIds.some((id) => ids.has(id))).length;
+  const mine = editions.filter((edition) => edition.communityIds.some((id) => ids.has(id)));
+  const withCfp = mine.filter((edition) => edition.cfp?.closes).length;
   const { coverage = {} } = calendar;
   const pick = (month) => setDay(nextMidMonth(month, today));
   const currentMonth = Number(day.slice(5, 7));
@@ -119,7 +121,9 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
         <section className="stats-chart" aria-labelledby="stats-calendar-months">
           <h4 id="stats-calendar-months" className="stats-chart-title">{t("stats.calendar.monthsTitle")}</h4>
           <p className="stats-chart-hint">{t("stats.calendar.monthsHint")}</p>
-          {monthRows((row) => row.count, scale, { ghost: true })}
+          <SampleGuard assessment={assessSample({ known: mine.length, total: mine.length })}>
+            {monthRows((row) => row.count, scale, { ghost: true })}
+          </SampleGuard>
           <p className="stats-chart-notes">
             {t("stats.calendar.coverage", { loaded: coverage.loaded ?? 0, conferences: coverage.conferences ?? 0, from: formatDay(calendar.window.from) })}
           </p>
@@ -127,7 +131,9 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
         <section className="stats-chart" aria-labelledby="stats-calendar-cfp">
           <h4 id="stats-calendar-cfp" className="stats-chart-title">{t("stats.calendar.cfpTitle")}</h4>
           <p className="stats-chart-hint">{t("stats.calendar.cfpHint")}</p>
-          {monthRows((row) => row.cfpCloses, cfpScale)}
+          <SampleGuard assessment={assessSample({ known: withCfp, total: mine.length })}>
+            {monthRows((row) => row.cfpCloses, cfpScale)}
+          </SampleGuard>
           <p className="stats-chart-notes">{t("stats.calendar.cfpCoverage", { count: withCfp })}</p>
         </section>
       </div>

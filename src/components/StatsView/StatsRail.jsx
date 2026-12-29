@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { bajaString } from "../../constants";
 import { useCommunityActions } from "../../stores/community.store.js";
+import { useSidebarActions } from "../../stores/sidebar.store.js";
 import { DEFAULT_DIRECTORY_FILTERS, getActiveFilterEntries } from "../../lib/directoryActiveFilters.js";
 import { isValueSelected, percentOf } from "../../lib/statsView.js";
 
@@ -54,6 +55,24 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
     else filterComunities(key, bajaString + value);
   };
   const clear = () => setFilters(DEFAULT_DIRECTORY_FILTERS);
+  const { setSidebarVisibility } = useSidebarActions();
+  // Los filtros del directorio viven en la barra de arriba, y desde abajo del panel no se ven:
+  // el botón abre ese mismo panel y, en escritorio, sube hasta él (en móvil es un diálogo).
+  const openFilters = () => {
+    setSidebarVisibility(true);
+    if (window.matchMedia?.("(max-width: 700px)").matches) return;
+    requestAnimationFrame(() => {
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      // El panel se abre bajo la barra de resultados, arriba del todo.
+      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      document.getElementById("directory-filters")?.focus({ preventScroll: true });
+    });
+  };
+  const filtersButton = () => (
+    <button type="button" className="stats-rail-filters" onClick={openFilters} aria-controls="directory-filters">
+      <i className="fas fa-sliders" aria-hidden="true" /> {t("stats.rail.moreFilters")}
+    </button>
+  );
   const ofBase = reference
     ? t("stats.rail.ofBase", { total: reference.total, percent: percentOf(summary.total, reference.total) })
     : t("stats.rail.base");
@@ -81,6 +100,7 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
               <button type="button" className="stats-rail-clear" onClick={clear}>{t("stats.rail.clear")}</button>
             )}
           </div>
+          {filtersButton()}
           {chips.length === 0 ? (
             <p className="stats-rail-empty">{t("stats.rail.noFilters")}</p>
           ) : (
@@ -125,7 +145,9 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
 
       <div className="stats-dock">
         <span className="stats-dock-total">
-          <strong>{summary.total}</strong> <span>{reference ? ofBase : t("stats.rail.base")}</span>
+          <strong>{summary.total}</strong>{" "}
+          {/* En móvil el botón "Filtros" ya está fijo arriba, en el buscador: aquí sólo cabe la cifra. */}
+          <span>{reference ? t("stats.rail.ofBaseShort", { total: reference.total }) : t("stats.rail.base")}</span>
         </span>
         {chips.length > 0 && (
           <button type="button" className="stats-rail-clear" onClick={clear}>

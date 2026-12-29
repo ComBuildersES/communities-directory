@@ -7,6 +7,8 @@ import {
   DEFAULT_STATS_PANEL,
   STATS_PANELS,
   SEGMENT_ORDERS,
+  assessChartSample,
+  assessSample,
   STATS_COVERAGE_FIELDS,
   buildCoverageByZone,
   buildCoverageRows,
@@ -340,5 +342,21 @@ describe("cobertura de datos", () => {
     expect(andalucia).toMatchObject({ total: 2, filled: 1, missingCount: 1 });
     const listed = searchFaceted(data, index, { status: ["active"], regions: ["andalucia"] }).length;
     expect(listed).toBe(andalucia.total);
+  });
+});
+
+describe("assessSample: cuándo la muestra no da para leer la gráfica", () => {
+  it("menos de 10 con dato: insuficiente; menos de la mitad declarado: baja por cobertura; menos de 30: baja", () => {
+    expect(assessSample({ known: 9, total: 400 })).toMatchObject({ level: "insufficient", reason: "count" });
+    expect(assessSample({ known: 40, total: 400 })).toMatchObject({ level: "low", reason: "coverage" });
+    expect(assessSample({ known: 20, total: 25 })).toMatchObject({ level: "low", reason: "count" });
+    expect(assessSample({ known: 300, total: 400 })).toMatchObject({ level: "ok", reason: null });
+  });
+
+  it("descuenta vacíos y «desconocido», pero no el «sin dato» de los derivados", () => {
+    const scope = { total: 40, missing: 0, rows: [{ value: "unknown", count: 35 }, { value: "local", count: 5 }] };
+    expect(assessChartSample(scope, "geographicScope")).toMatchObject({ known: 5, level: "insufficient" });
+    const platforms = { total: 40, missing: 0, rows: [{ value: STATS_NONE, count: 30 }, { value: "meetup", count: 10 }] };
+    expect(assessChartSample(platforms, "eventPlatforms")).toMatchObject({ known: 40, level: "ok" });
   });
 });

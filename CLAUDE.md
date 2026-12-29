@@ -637,6 +637,30 @@ pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era
   tabulación. Con filtros salen dos barras: lo que se mira y la base. `langs` es multivalor y
   se queda en barras normales.
 
+#### Muestras pequeñas: la gráfica que promete lo que el dato no da (`assessSample`, `SampleGuard.jsx`)
+
+Algunas gráficas (público, «aceptan», ámbito) enseñan el potencial del dato con un 7-14 %
+declarado: útiles para ver lo que se podrá hacer, y a la vez una expectativa falsa. Por eso:
+
+- **Insuficiente** (< 10 comunidades con dato): la gráfica se **pliega** con el aviso y "Mostrar
+  igualmente" (con 10, una sola mueve el reparto un 10 %). No se pliega si tiene algo
+  seleccionado: el filtro activo se quedaría sin barra desde la que quitarlo.
+- **Poco declarado** (< 50 % con dato): aviso de que es el reparto de quien lo rellenó, no del
+  directorio, con "Ayuda a completarlo" → pestaña Mantengo con los mismos filtros. Primero va
+  la cobertura y luego el tamaño: con 40 de 400, el problema no es el número.
+- **Baja** (< 30): aviso de orientación, sin plegar.
+- "Con dato" descuenta `missing` y los valores "no sabemos" (`SAMPLE_UNKNOWN_VALUES`:
+  `unknown` de ámbito, formato y estado). El `none` de los derivados **no**: "sin plataforma de
+  eventos" es una respuesta.
+- Si **toda la selección** está por debajo de 10, sale **un aviso arriba** y las gráficas no
+  repiten el suyo ni se pliegan (serían catorce avisos iguales, y con dos comunidades lo que se
+  ve es qué hay, no un reparto). Con cero, otro texto.
+
+**Los filtros, también desde el raíl.** Viven en la barra superior y desde dentro del panel no
+se ven (lo dijo quien lo probó). El raíl lleva "Más filtros: tipo, temática, provincia…", que
+abre ese mismo panel y sube hasta él. En móvil no hace falta: el botón "Filtros" ya está fijo
+arriba, en el buscador.
+
 #### Pestañas por persona (`?panel=explore|organize|support|maintain`)
 
 Mismo motor, otras preguntas: cada pestaña es una entrada de `STATS_PANELS`. Las secciones
