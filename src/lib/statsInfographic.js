@@ -282,6 +282,36 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  *
  * `header`: `{ brand, title, subtitle, total, totalCaption }`; `footer`: `{ source, url }`.
  */
+/**
+ * Reparte el alto que sobra entre los bloques, a partes iguales antes, entre y después de ellos
+ * (como `space-evenly`), para que la imagen no se quede con todo arriba y un hueco abajo. Cada
+ * columna con lo suyo; si hay algún bloque a todo el ancho, todos como una sola secuencia, por su
+ * posición. El hueco extra por tramo tiene tope (`maxExtra`): con un solo bloque y media imagen
+ * libre, separarlo tanto lo deja flotando; lo que pasa del tope se queda abajo.
+ *
+ * Un bloque nunca baja más que el siguiente de su columna, y el último no pasa de `contentBottom`:
+ * con n bloques el desplazamiento máximo es n/(n+1) del hueco.
+ */
+function distributeVertically(elements, placed, { contentBottom, maxExtra }) {
+  if (!placed.length) return;
+  const sequences = placed.some((block) => block.full)
+    ? [[...placed].sort((a, b) => a.top - b.top)]
+    : [...new Set(placed.map((block) => block.column))].map((column) => placed.filter((block) => block.column === column));
+  for (const sequence of sequences) {
+    const bottom = Math.max(...sequence.map((block) => block.bottom));
+    const extra = Math.min(maxExtra, Math.max(0, contentBottom - bottom) / (sequence.length + 1));
+    if (extra <= 0) continue;
+    sequence.forEach((block, rank) => {
+      const dy = extra * (rank + 1);
+      for (let index = block.start; index < block.end; index += 1) {
+        const element = elements[index];
+        if (element.type === "path") element.dy = (element.dy ?? 0) + dy;
+        else element.y += dy;
+      }
+    });
+  }
+}
+
 export function layoutInfographic({ header, charts = [], footer, qr = null, format = DEFAULT_INFOGRAPHIC_FORMAT, measure = approximateMeasure, sequential = false, page = null }) {
   const { width, height } = resolveInfographicSize(format);
   const { scale: k, columns } = infographicScale({ width, height });
@@ -345,6 +375,7 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   const columnWidth = (inner - gap * (columns - 1)) / columns;
   const cursors = Array.from({ length: columns }, () => y);
   const dropped = [];
+  const placed = [];
 
   // Lo que no cabe se quita entero, no se recorta ni se pinta encima del pie: una gráfica a
   // medias en una imagen que circula sola se lee como la gráfica completa.
@@ -363,11 +394,15 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     const noteSize = px(18) * Math.min(b, 1.1);
     // El mapa no va a todo el ancho: ya se dimensiona con el alto libre, y a lo ancho se queda
     // pequeño y echa de la imagen todo lo demás.
-    const full = columns > 1 && chart.fullWidth && chart.kind !== "map";
+    // Solo en una imagen de dos columnas, un bloque va a todo el ancho: media imagen vacía al
+    // lado se lee como algo que falta (pasa en la última de un carrusel).
+    const alone = charts.length === 1 && !sequential;
+    const full = columns > 1 && (chart.fullWidth || alone) && chart.kind !== "map";
     const column = full || columns === 1 ? 0 : cursors.indexOf(Math.min(...cursors));
     const blockWidth = full ? inner : columnWidth;
     const x = padding + column * (columnWidth + gap);
     let cy = full ? Math.max(...cursors) : cursors[column];
+    const blockTop = cy;
     cy += titleSize;
     cy += lines(x, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1 }) - titleSize + px(18) * b;
 
@@ -434,9 +469,12 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       dropped.push(chart.field);
       return;
     }
+    placed.push({ start, end: elements.length, column, full, top: blockTop, bottom: cy });
     if (full) cursors.fill(cy + gap);
     else cursors[column] = cy + gap;
   });
+
+  distributeVertically(elements, placed, { contentBottom, maxExtra: px(90) });
 
   // Pie
   let fy = height - padding - footerHeight + px(20);

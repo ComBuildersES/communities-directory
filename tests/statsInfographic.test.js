@@ -164,14 +164,34 @@ describe("formatos, destinos y bloques", async () => {
     }
   });
 
-  it("dos columnas sólo en apaisado, y un bloque a todo el ancho las ocupa las dos", () => {
+  it("dos columnas sólo en apaisado; a todo el ancho ocupa las dos, y una gráfica sola también", () => {
     expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.square).columns).toBe(1);
     expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.story).columns).toBe(1);
     expect(lib.infographicScale(lib.INFOGRAPHIC_FORMATS.landscape).columns).toBe(2);
-    const half = layoutInfographic({ format: "landscape", header, footer, charts: charts() });
-    const full = layoutInfographic({ format: "landscape", header, footer, charts: charts({ fullWidth: true }) });
-    const rightmost = (layout) => Math.max(...layout.elements.filter((e) => e.anchor === "end").map((e) => e.x));
-    expect(rightmost(full)).toBeGreaterThan(rightmost(half) + 100);
+    const two = (first) => [...charts(first), ...charts().map((chart) => ({ ...chart, field: "other" }))];
+    // Primer número alineado a la derecha: dónde acaba el primer bloque.
+    const firstRight = (layout) => layout.elements.find((e) => e.anchor === "end").x;
+    const half = layoutInfographic({ format: "landscape", header, footer, charts: two({}) });
+    const full = layoutInfographic({ format: "landscape", header, footer, charts: two({ fullWidth: true }) });
+    expect(firstRight(full)).toBeGreaterThan(firstRight(half) + 100);
+    const alone = layoutInfographic({ format: "landscape", header, footer, charts: charts() });
+    expect(firstRight(alone)).toBe(firstRight(full));
+  });
+
+  it("reparte el alto sobrante entre los bloques sin salirse del área", () => {
+    const blocks = [...charts(), ...charts().map((chart) => ({ ...chart, field: "other" }))];
+    const titlesY = (layout) => layout.elements.filter((e) => e.text === "communityType:".slice(0, 0) + blocks[0].title).map((e) => e.y);
+    const tall = layoutInfographic({ format: "story", header, footer, charts: blocks });
+    const [first, second] = titlesY(tall);
+    // Hay hueco antes del primero y entre los dos (no todo pegado arriba)…
+    const ruleY = tall.elements.find((e) => e.type === "rect" && e.width > 500 && e.height <= 3).y;
+    // Sin reparto, el título queda a ~74 px de la línea (62 px × escala 1,19 de la historia).
+    expect(first - ruleY).toBeGreaterThan(120);
+    expect(second).toBeGreaterThan(first);
+    // …y el último texto de gráfica sigue por encima del pie.
+    const footerY = Math.min(...tall.elements.filter((e) => e.text?.startsWith("Datos a")).map((e) => e.y));
+    const chartBottom = Math.max(...tall.elements.filter((e) => e.type === "text" && e.y < footerY - 1).map((e) => e.y));
+    expect(chartBottom).toBeLessThan(footerY - 20);
   });
 
   it("un bloque grande ocupa más alto que uno pequeño", () => {

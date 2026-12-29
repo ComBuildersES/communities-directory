@@ -749,6 +749,12 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   gráfica (hay test). Un bloque que no cabe ni solo en una imagen vacía se quita y se dice en su
   fila. "Descargar" baja todas, una a una con un respiro (hay navegadores que bloquean varias a
   la vez), y "Compartir" las manda juntas.
+- **El alto que sobra se reparte entre las gráficas** (`distributeVertically`): huecos iguales
+  arriba, entre bloques y abajo, por columna (o como una sola secuencia si hay un bloque a todo
+  el ancho). Con **tope por hueco**: en la última imagen de un carrusel, con una gráfica sola,
+  estirarla por media imagen la despega de la cabecera; el resto queda abajo. Los trazados del
+  mapa se mueven con `dy` (un `translate`), no reescribiendo el `d`. Una gráfica sola en una
+  imagen de dos columnas va a todo el ancho: en media imagen dejaba la otra mitad vacía.
 
 - **Se dibuja aparte, no es una captura**: `layoutInfographic` (pura, con test) devuelve rects y
   textos que el componente pinta en un `<svg>`, y el navegador lo pasa a PNG con un canvas. Nada

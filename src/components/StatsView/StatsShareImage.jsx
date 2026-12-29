@@ -98,7 +98,7 @@ function InfographicSvg({ layout, svgRef, title }) {
         <rect key={index} x={element.x} y={element.y} width={element.width} height={element.height}
           rx={element.radius} fill={element.color} />
       ) : element.type === "path" ? (
-        <path key={index} d={element.d} fill={element.color} fillRule="evenodd"
+        <path key={index} d={element.d} transform={element.dy ? `translate(0 ${element.dy})` : undefined} fill={element.color} fillRule="evenodd"
           stroke={element.stroke ?? "none"} strokeWidth={element.strokeWidth} strokeLinejoin="round"
           shapeRendering={element.crisp ? "crispEdges" : undefined} />
       ) : (
