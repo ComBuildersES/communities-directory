@@ -158,6 +158,41 @@ body {
   overflow-wrap: anywhere;
 }
 
+/*
+  Con los botones en línea (≥1024 px), la marca va en una línea y recorta con elipsis: cuantos
+  más botones (favoritas, reabrir la invitación, Novedades), más alta se hacía la cabecera fija.
+*/
+@media (min-width: 1024px) {
+  .heading-brand-button > div:last-child {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .heading-title,
+  .heading-subtitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* La elipsis no puede llegar a comerse la marca ("Co…"): lo que cede es la botonera. */
+  .heading-brand {
+    flex: 1 1 auto;
+    min-width: 15.5rem;
+  }
+}
+
+/*
+  Entre 1024 y 1279 px, con todos los botones a la vista (favoritas y reabrir la invitación
+  aparecen según el uso), los dos que dependen del uso quedan en sólo icono, con su `title`.
+*/
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .heading-favorites-btn .heading-btn-label,
+  .heading-reopen-community-cta .heading-btn-label {
+    display: none;
+  }
+}
+
 .heading-actions {
   display: flex;
   align-items: center;
@@ -208,6 +243,52 @@ body {
   cursor: pointer;
   white-space: nowrap;
   transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+/*
+  Novedades (#605): la actividad en pequeño, junto a la etiqueta, sólo con sitio de sobra.
+  Entre 1024 y ~1440 px (botones en línea, sin hamburguesa) empujaba título y subtítulo a dos
+  líneas; ahí queda un punto si hay novedades esta semana, y en el menú móvil sí cabe el texto.
+*/
+.heading-news-btn {
+  position: relative;
+}
+
+.heading-news-activity {
+  display: none;
+  margin-left: 0.4rem;
+  font-size: 0.74rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.heading-news-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #d97706;
+}
+
+@media (min-width: 1440px) {
+  .heading-news-activity { display: inline; }
+  .heading-news-dot { display: none; }
+}
+
+@media (max-width: 1023px) {
+  .heading-actions-inner .heading-news-activity { display: inline; }
+  .heading-news-dot { display: none; }
+}
+
+.heading-news-btn .fa-bolt {
+  color: #d97706;
+}
+
+.heading-news-btn.heading-action-btn--active .fa-bolt {
+  color: #fff;
 }
 
 .heading-action-btn:hover {

@@ -22,7 +22,7 @@ Directorio interactivo de comunidades tecnológicas españolas. Permite a usuari
 
 ```
 src/
-  App.jsx              # Componente raíz, orquesta vista lista/mapa
+  App.jsx              # Componente raíz, orquesta vista lista/mapa/novedades
   main.jsx             # Entry point, monta en #search_app
   constants.js         # Constantes de configuración
   components/
@@ -37,6 +37,7 @@ src/
     AddCommunityCTA/   # CTA para añadir comunidad vía GitHub issue
     CommunityModal/    # Ficha de comunidad; OteEvents.jsx + oteEvents.js leen el feed OTE
     CommunityContribution/ # Formulario de alta/edición/baja
+    NewsView/          # Vista de Novedades (?view=news): directorio, agenda agregada y canales
   stores/
     community.store.js # Estado central: datos, filtros, búsqueda
     sidebar.store.js   # Visibilidad del sidebar (responsive)
@@ -659,6 +660,8 @@ contaba quién la estaba mirando— a cambio de un rectángulo gris.
 El sustituto cubre además el caso que faltaba: una imagen **renombrada o borrada** salía como
 icono roto, porque sólo se caía al relleno si el campo venía vacío.
 
+El sustituto vive en `src/components/CommunityLogo.jsx` (iniciales en `src/lib/communityInitials.js`), compartido con la vista de Novedades.
+
 `src/components/Card.jsx` no lo importa nadie y conserva dos hotlinks más a `bulma.io`; si se
 borra, se van con él.
 
@@ -1059,6 +1062,54 @@ Generados en `npm run build`, gitignorados. La clasificación es pura, en
 - **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
   barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
   agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.
+
+### Vista de Novedades (`?view=news`, issue #605)
+
+Lo que cambia, en un sitio: el directorio (`feeds/events.json`), las agendas de las
+comunidades (`feeds/agenda.json`) y los canales para enterarse. Lógica pura en
+`src/lib/newsView.js`, datos en `src/stores/news.store.js`, vista en `src/components/NewsView/`.
+
+- **"Novedades", no "Eventos"**: una pestaña de eventos se lee como un calendario, y el
+  directorio no da de alta eventos. La agenda es una agregación y lo dice en su primera línea.
+- **La fuente pesa lo mismo que el nombre** del evento ("Vía la agenda de X · dominio"), y su
+  acción es "Seguir fuente" (RSS y calendario vía el conversor de OTE, sólo al pulsar). La
+  agenda agregada va al final, en segundo plano: llega con hasta un día de retraso.
+- `agenda.json` es una foto del build diario: la vista **vuelve a filtrar** lo terminado y los
+  CFP vencidos con `isUpcomingEvent`, que vive en `oteEvents.js` y es la misma que usa el
+  build (test). `formatEventWhen/Where` también viven allí; por eso `agenda.json` conserva la
+  forma OTE de `location`.
+- "Quién tiene su agenda en abierto" no dice "quién la publica": un feed puede mantenerlo
+  eventos.wiki por su cuenta (mismo criterio que el selector de fuentes de la ficha).
+- La línea de actividad (`ActivityLine`, compartida con el botón de la cabecera) **no enuncia
+  ceros**: "0 comunidades nuevas" hace que la web parezca parada. "Esta semana" son altas de
+  los últimos 7 días y eventos que **empiezan** en los próximos 7: la fecha de aparición en la
+  agenda depende de cuándo se leyó el feed, no de la comunidad.
+- La cabecera pide los dos JSON en `requestIdleCallback`, para no competir con el listado.
+- **La cabecera fija no puede crecer.** El "hace X" junto a "Novedades" sólo se ve desde
+  1440 px (y en el menú móvil); entre 1024 y 1440, con los botones en línea, pasaba el título
+  a dos líneas. Por debajo hay un punto si hay novedades esta semana. Título y subtítulo van
+  en una línea con elipsis, con un ancho mínimo para que la elipsis no se coma la marca, y
+  entre 1024 y 1279 px "Mis favoritas" y "Mejorar el directorio" quedan en sólo icono.
+- **Salida a la vista**: "Volver al directorio" encabeza la vista, y el botón "Novedades"
+  activo (`aria-pressed`) también vuelve. El buscador sigue arriba, pero no dice que lleve
+  al listado.
+- Telegram (#603) y WhatsApp (#604) salen como "Próximamente" hasta que existan.
+- **Diseño**: arriba la tira horizontal de "Lo último" (con logos: es lo que hace notar
+  movimiento); debajo, la agenda en la columna ancha y una lateral con fuentes, agendas en
+  abierto y canales. Son **dos bloques flex independientes**, no filas de un grid: con
+  `grid-row: span`, la altura de una columna dejaba huecos en la otra.
+- **"Seguir" se ofrece una vez por fuente**, en el bloque "Fuentes" (`groupAgendaSources`). En
+  cada evento queda sólo un icono de RSS como atajo; un botón con texto en cada fila dejaba
+  de parecer la acción principal. El panel del icono se ancla a la línea de la fuente, no al
+  icono, o se sale de la pantalla en móvil. "Fuentes" va plegado en móvil.
+- **Recurrentes en una fila** (`collapseRecurringEvents`): mismo nombre **exacto** y misma
+  fuente ("También 29 ene, 23 feb y 3 más"). Exacto a propósito: "BilboStack 2027" y
+  "Bilbostack 2027 — La Previa" son dos eventos.
+- El bloque de fecha tiene **ancho fijo**: con "27–29" crecía y cada fila empezaba en otro sitio.
+  Un rango que cruza de mes se dice en la línea ("hasta el 2 mar").
+- Los logos se buscan en el store por `id` (los JSON no los llevan) y los pinta
+  `CommunityLogo`, el mismo componente que usa la tarjeta: iniciales si no hay imagen o no carga.
+  `.news-view` lleva `min-width: 0`: es hijo de un flex y la tira lo estiraba a 1.200 px en móvil.
 
 ### Transparencia: cuánto de esto lo ha mirado una persona
 

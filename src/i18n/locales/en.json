@@ -1572,5 +1572,104 @@
       "typeHint": "New, removed and status changes for this type of community.",
       "broader": "Feeds don't filter by topic, audience or format: you'll get everything for that area or type, not just what matches your filters."
     }
+  },
+  "news": {
+    "title": "What's new",
+    "lead": "What moves in the directory: communities joining, pausing, merging or coming back, and the upcoming events the communities themselves publish in their agendas.",
+    "loading": "Loading what's new…",
+    "more": "Show more",
+    "follow": "Follow",
+    "heading": {
+      "button": "What's new",
+      "title": "What changes in the directory and the communities' upcoming events"
+    },
+    "activity": {
+      "updated": "Updated {{when}}",
+      "week": "{{items}} this week",
+      "newCommunities_one": "{{count}} new community",
+      "newCommunities_other": "{{count}} new communities",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events"
+    },
+    "changes": {
+      "title": "Latest in the directory",
+      "lead": "Communities joining, going inactive, merging, coming back or leaving. Corrections to a record don't count as news.",
+      "empty": "Nothing new to tell yet.",
+      "unavailable": "The directory's latest changes could not be loaded.",
+      "reason": "Reason: {{reason}}",
+      "feed": "Directory news",
+      "feedHint": "All of Spain. Pick your area under \"Ways to stay informed\".",
+      "followAria": "Follow the directory's news",
+      "followTitle": "Follow the directory's news",
+      "showAll": "Show all ({{count}})",
+      "mergedInto": "Continues as {{target}}",
+      "tag": {
+        "added": "New",
+        "inactive": "Inactive",
+        "merged": "Merged",
+        "reactivated": "Back",
+        "deleted": "Left"
+      }
+    },
+    "agenda": {
+      "title": "Upcoming community events",
+      "lead": "Events are not submitted here: they are collected every day from the communities' agendas in Open Tech Events format. The most reliable way not to miss anything is to follow each source directly.",
+      "where": "Area",
+      "everywhere": "All of Spain ({{count}})",
+      "empty": "There are no upcoming events in the agendas we know of right now.",
+      "emptyRegion": "No upcoming events in this area. Try all of Spain: online events are listed there.",
+      "unavailable": "The agenda could not be loaded. Each community still has its own on its page.",
+      "online": "Online",
+      "via": "From the agenda of",
+      "cfpOpen": "Call for papers open until {{date}}",
+      "cfpOpens": "Call for papers opens on {{date}}",
+      "cfpUndated": "Call for papers open",
+      "aggregatedLead": "Prefer everything together? We also publish the aggregated agenda, though it may lag a day behind each source.",
+      "aggregatedButton": "Aggregated agenda",
+      "aggregatedTitle": "Follow the aggregated agenda",
+      "aggregated": "Upcoming events across Spain",
+      "aggregatedRegion": "Upcoming events in {{region}}",
+      "aggregatedHint": "Events from every agenda, checked daily.",
+      "aggregatedCfp": "Open calls for papers",
+      "aggregatedCfpHint": "CFPs still open, closing soonest first.",
+      "until": "until {{date}}",
+      "also": "Also {{dates}}",
+      "andMore": "and {{count}} more"
+    },
+    "source": {
+      "followAria": "Follow the agenda of {{source}}",
+      "followTitle": "Follow this agenda directly, without going through the directory",
+      "panelTitle": "Follow the agenda of {{source}}",
+      "rss": "In your feed reader",
+      "rssHint": "Its agenda on {{domain}}, converted to RSS by Open Tech Events.",
+      "calendar": "Or subscribe from your calendar:",
+      "webcal": "Apple / Outlook",
+      "reader": "View in OTE reader"
+    },
+    "publishers": {
+      "title": "Who keeps an open agenda",
+      "lead_one": "{{count}} community has its agenda in an Open Tech Events feed, maintained by itself or by a directory such as eventos.wiki. That is how its events reach this page, your calendar and any other site without anyone copying them by hand.",
+      "lead_other": "{{count}} communities have their agenda in an Open Tech Events feed, maintained by themselves or by a directory such as eventos.wiki. That is how their events reach this page, your calendar and any other site without anyone copying them by hand.",
+      "adopters": "Who else uses OTE",
+      "yours": "Do you run a community that isn't listed? Edit its record: the \"Your event schedule\" card explains how to publish it.",
+      "all": "Show all {{count}}",
+      "less": "Show fewer"
+    },
+    "channels": {
+      "title": "Ways to stay informed",
+      "lead": "Every way to follow the directory, in one place.",
+      "rss": "RSS / Atom feeds",
+      "soonTitle": "Coming soon",
+      "soon": "A Telegram channel and a WhatsApp digest with the same news. Until then, the feed is the way not to miss anything."
+    },
+    "showLess": "Show less",
+    "sources": {
+      "title": "Sources",
+      "lead": "Each agenda, to follow directly in your feed reader or calendar. The most reliable way not to miss anything.",
+      "events_one": "{{count}} event",
+      "events_other": "{{count}} events",
+      "all": "Show all {{count}}"
+    },
+    "backToDirectory": "Back to the directory"
   }
 }

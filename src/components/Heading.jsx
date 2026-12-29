@@ -6,6 +6,9 @@ import { LanguageSwitcher } from "./LanguageSwitcher.jsx";
 import { buildShareLinks } from "../lib/shareLinks.js";
 import { openSupportFab } from "../lib/supportFab.js";
 import { DataTransparency } from "./DataTransparency/DataTransparency.jsx";
+import { ActivityLine } from "./NewsView/ActivityLine.jsx";
+import { useNewsStore } from "../stores/news.store.js";
+import { summarizeActivity } from "../lib/newsView.js";
 
 const DirectoryGuideModal = lazy(() =>
   import("./DirectoryGuideModal/DirectoryGuideModal.jsx").then((m) => ({ default: m.DirectoryGuideModal }))
@@ -49,6 +52,8 @@ export function Heading ({
   onShowFavorites,
   onShowMap,
   onShowList,
+  onShowNews,
+  isNewsView = false,
 }) {
   const { t } = useTranslation();
   const isAddCommunityCTADismissed = useAddCommunityCTAStore(state => state.isDismissed);
@@ -136,10 +141,32 @@ export function Heading ({
 
   const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
+  /*
+    La actividad en pequeño (#605): "hace 3 h" junto a "Novedades" es lo que hace notar que el
+    directorio se mueve. Se pide cuando el navegador está libre, para no competir con la carga
+    del listado; son dos ficheros del propio sitio.
+  */
+  const newsStatus = useNewsStore(state => state.status);
+  const newsDirectory = useNewsStore(state => state.directory);
+  const newsAgenda = useNewsStore(state => state.agenda);
+  const fetchNews = useNewsStore(state => state.fetchNews);
+  useEffect(() => {
+    if (isContributionView) return undefined;
+    const schedule = window.requestIdleCallback ?? ((callback) => setTimeout(callback, 1500));
+    const cancel = window.cancelIdleCallback ?? clearTimeout;
+    const handle = schedule(() => fetchNews());
+    return () => cancel(handle);
+  }, [fetchNews, isContributionView]);
+  const newsNow = useMemo(() => new Date(), [newsStatus]); // eslint-disable-line react-hooks/exhaustive-deps
+  const newsActivity = useMemo(
+    () => summarizeActivity({ directory: newsDirectory, agenda: newsAgenda, now: newsNow }),
+    [newsDirectory, newsAgenda, newsNow]
+  );
+
   return (
     <header id="title">
       <div className="heading-brand">
-        <button type="button" className="heading-brand-button" onClick={goToHome}>
+        <button type="button" className="heading-brand-button" onClick={goToHome} title={t("heading.title")}>
           <div className="heading-icon">
             <i className="fas fa-people-group"></i>
           </div>
@@ -189,6 +216,7 @@ export function Heading ({
               {isAddCommunityCTADismissed && <button
                 type="button"
                 className="heading-action-btn heading-reopen-community-cta"
+                title={t("addCommunityCTA.reopen")}
                 onClick={() => {
                   setAddCommunityCTADismissed(false);
                   onShowList?.();
@@ -202,6 +230,30 @@ export function Heading ({
               >
                 <i className="fas fa-people-group" aria-hidden="true" />
                 <span className="heading-btn-label">{t("addCommunityCTA.reopen")}</span>
+              </button>}
+              {onShowNews && <button
+                type="button"
+                className={`heading-action-btn heading-news-btn${isNewsView ? " heading-action-btn--active" : ""}`}
+                // Pulsarlo con la vista abierta vuelve al directorio: es una pestaña, y una
+                // pestaña activa que no hace nada deja sin salida a quien entró por aquí.
+                onClick={() => {
+                  if (isNewsView) onShowList?.();
+                  else onShowNews();
+                  closeMobileMenu();
+                }}
+                title={isNewsView ? t("news.backToDirectory") : t("news.heading.title")}
+                aria-pressed={isNewsView}
+              >
+                <i className="fas fa-bolt" aria-hidden="true" />
+                <span className="heading-btn-label">
+                  {t("news.heading.button")}
+                  {/* "hace X" sólo con sitio de sobra (CSS): entre 1024 y 1440 px empujaba
+                      el título a dos líneas. Por debajo queda el punto, si hay novedades. */}
+                  <ActivityLine activity={newsActivity} now={newsNow} compact className="heading-news-activity" />
+                </span>
+                {(newsActivity.newCommunities > 0 || newsActivity.eventsThisWeek > 0) && !isNewsView && (
+                  <span className="heading-news-dot" aria-hidden="true" />
+                )}
               </button>}
               <button
                 type="button"

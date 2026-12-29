@@ -325,6 +325,84 @@ export function buildEventsJson(events, { byId, bySlug }) {
   };
 }
 
+export const AGENDA_JSON_PATH = 'feeds/agenda.json';
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return null;
+  }
+}
+
+/** Sólo lo que la vista pinta del evento OTE: el resto está en el feed de la fuente. */
+function pickOteEvent(event) {
+  const translations = {};
+  for (const [tag, value] of Object.entries(event?.translations ?? {})) {
+    const name = typeof value?.name === 'string' && value.name.trim() ? value.name.trim() : null;
+    if (name) translations[tag] = { name };
+  }
+  const address = event?.location?.address ?? {};
+  const field = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+  // Misma forma que OTE, para que la vista use las funciones de la ficha (`formatEventWhere`).
+  const location = {
+    venue: field(event?.location?.venue),
+    address: { locality: field(address.locality), region: field(address.region), country: field(address.country) },
+  };
+  return {
+    name: cleanName(event.name),
+    textLanguage: typeof event.textLanguage === 'string' ? event.textLanguage : null,
+    ...(Object.keys(translations).length > 0 ? { translations } : {}),
+    startDate: event.startDate ?? null,
+    endDate: event.endDate ?? null,
+    status: typeof event.status === 'string' ? event.status : null,
+    attendanceMode: typeof event.attendanceMode === 'string' ? event.attendanceMode : null,
+    location,
+    url: typeof event.url === 'string' && event.url.trim() ? event.url.trim() : null,
+  };
+}
+
+/**
+ * La agenda agregada en JSON (#605), para la vista de Novedades: el Atom ya lleva el texto
+ * redactado en un idioma, y la vista necesita los datos para pintarlos y, sobre todo, la
+ * **fuente** de cada evento (feed, dominio y comunidad), que se enseña con el mismo peso que
+ * el nombre. Qué está por venir y qué CFP sigue abierto ya lo decidió `collectAgendaEvents`
+ * con las funciones de la ficha: la vista no vuelve a decidirlo.
+ *
+ * `generatedAt` es cuándo se leyeron los feeds (el build diario), que es lo que dice "hace 3 h"
+ * en la cabecera de actividad. `published` es la misma fecha de aparición que el Atom.
+ */
+export function buildAgendaJson(agendaItems = [], { previous = new Map(), now = new Date() } = {}) {
+  const events = agendaItems.map((item) => {
+    const id = agendaEntryId(item);
+    const { published } = resolveAgendaDates(id, item, { previous, now });
+    return {
+      id,
+      published,
+      ...pickOteEvent(item.event),
+      source: {
+        feedUrl: item.feedUrl,
+        domain: hostOf(item.feedUrl),
+        communities: item.communities.map((community) => {
+          const name = cleanName(community.name);
+          return { id: Number.isInteger(community.id) ? community.id : null, slug: slugifyCommunityName(name), name };
+        }),
+      },
+      provinceIds: item.provinceIds,
+      regionIds: regionsOfProvinces(item.provinceIds),
+      cfp: item.cfp ? { url: item.cfp.url, state: item.cfp.state, at: item.cfp.at ? item.cfp.at.toISOString() : null } : null,
+    };
+  });
+  return {
+    version: 1,
+    license: 'CC BY 4.0',
+    generatedAt: now.toISOString(),
+    description:
+      'Upcoming events published by the communities themselves in their Open Tech Events feeds, read once a day. The directory does not store events: each one names its source feed, which is the place to follow it. Same events as the Atom feeds under /feeds/<es|en>/agenda/.',
+    events,
+  };
+}
+
 function formatDay(date, locale) {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: DIRECTORY_TIME_ZONE }).format(date);
 }
@@ -638,6 +716,10 @@ export function buildFeeds(events, { communities = [], localeMessages = {}, tagL
   }
 
   outputs[EVENTS_JSON_PATH] = `${JSON.stringify(buildEventsJson(events, { byId, bySlug }), null, 2)}\n`;
+  // Mismo criterio que el Atom: sin feeds leídos no se publica una agenda vacía.
+  if (Array.isArray(agendaItems)) {
+    outputs[AGENDA_JSON_PATH] = `${JSON.stringify(buildAgendaJson(agendaItems, { previous: previousAgendaDates, now }), null, 2)}\n`;
+  }
 
   return outputs;
 }

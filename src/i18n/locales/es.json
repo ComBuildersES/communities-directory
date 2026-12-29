@@ -1647,5 +1647,104 @@
       "typeHint": "Altas, bajas y cambios de estado de este tipo de comunidad.",
       "broader": "Los feeds no filtran por temáticas, público ni formato: recibirás todo lo de esa zona o ese tipo, no solo lo que coincide con tus filtros."
     }
+  },
+  "news": {
+    "title": "Novedades",
+    "lead": "Lo que se mueve en el directorio: comunidades que llegan, se paran, se fusionan o vuelven, y los próximos eventos que publican las propias comunidades en sus agendas.",
+    "loading": "Cargando novedades…",
+    "more": "Ver más",
+    "follow": "Seguir",
+    "heading": {
+      "button": "Novedades",
+      "title": "Lo que cambia en el directorio y los próximos eventos de las comunidades"
+    },
+    "activity": {
+      "updated": "Actualizado {{when}}",
+      "week": "{{items}} esta semana",
+      "newCommunities_one": "{{count}} comunidad nueva",
+      "newCommunities_other": "{{count}} comunidades nuevas",
+      "events_one": "{{count}} evento",
+      "events_other": "{{count}} eventos"
+    },
+    "changes": {
+      "title": "Lo último en el directorio",
+      "lead": "Altas, comunidades que dejan de estar activas, fusiones, vueltas y bajas. Las correcciones de una ficha no cuentan como novedad.",
+      "empty": "Todavía no hay novedades que contar.",
+      "unavailable": "No se han podido cargar las novedades del directorio.",
+      "reason": "Motivo: {{reason}}",
+      "feed": "Novedades del directorio",
+      "feedHint": "Toda España. En «Canales para enterarse» puedes elegir tu zona.",
+      "followAria": "Seguir las novedades del directorio",
+      "followTitle": "Seguir las novedades del directorio",
+      "showAll": "Ver todo ({{count}})",
+      "mergedInto": "Continúa en {{target}}",
+      "tag": {
+        "added": "Nueva",
+        "inactive": "Inactiva",
+        "merged": "Fusionada",
+        "reactivated": "Vuelve",
+        "deleted": "Baja"
+      }
+    },
+    "agenda": {
+      "title": "Próximos eventos de las comunidades",
+      "lead": "Aquí no se dan de alta eventos: se recogen cada día de las agendas en formato Open Tech Events que tienen las comunidades. Lo más fiable para no perderte nada es seguir cada fuente directamente.",
+      "where": "Zona",
+      "everywhere": "Toda España ({{count}})",
+      "empty": "Ahora mismo no hay eventos por venir en las agendas que conocemos.",
+      "emptyRegion": "No hay eventos por venir en esta zona. Prueba con toda España: los online salen ahí.",
+      "unavailable": "No se ha podido cargar la agenda. Cada comunidad sigue teniendo la suya en su ficha.",
+      "online": "Online",
+      "via": "Vía la agenda de",
+      "cfpOpen": "Convocatoria de charlas abierta hasta el {{date}}",
+      "cfpOpens": "La convocatoria de charlas abre el {{date}}",
+      "cfpUndated": "Convocatoria de charlas abierta",
+      "aggregatedLead": "¿Prefieres todo junto? También publicamos la agenda agregada, aunque puede llegar con un día de retraso respecto a cada fuente.",
+      "aggregatedButton": "Agenda agregada",
+      "aggregatedTitle": "Seguir la agenda agregada",
+      "aggregated": "Próximos eventos de toda España",
+      "aggregatedRegion": "Próximos eventos en {{region}}",
+      "aggregatedHint": "Los eventos de todas las agendas, revisados cada día.",
+      "aggregatedCfp": "Convocatorias de charlas abiertas",
+      "aggregatedCfpHint": "Los CFP que siguen abiertos, el que cierra antes primero.",
+      "until": "hasta el {{date}}",
+      "also": "También {{dates}}",
+      "andMore": "y {{count}} más"
+    },
+    "source": {
+      "followAria": "Seguir la agenda de {{source}}",
+      "followTitle": "Seguir esta agenda directamente, sin pasar por el directorio",
+      "panelTitle": "Seguir la agenda de {{source}}",
+      "rss": "En tu lector de feeds",
+      "rssHint": "Su agenda en {{domain}}, convertida a RSS por Open Tech Events.",
+      "calendar": "O suscríbete desde tu calendario:",
+      "webcal": "Apple / Outlook",
+      "reader": "Ver en OTE reader"
+    },
+    "publishers": {
+      "title": "Quién tiene su agenda en abierto",
+      "lead_one": "{{count}} comunidad tiene su agenda en un feed Open Tech Events, mantenido por ella o por un directorio como eventos.wiki. Gracias a eso sus eventos llegan aquí, a tu calendario y a cualquier otra web sin que nadie los copie a mano.",
+      "lead_other": "{{count}} comunidades tienen su agenda en un feed Open Tech Events, mantenido por ellas o por un directorio como eventos.wiki. Gracias a eso sus eventos llegan aquí, a tu calendario y a cualquier otra web sin que nadie los copie a mano.",
+      "adopters": "Quién más usa OTE",
+      "yours": "¿Organizas una comunidad y no está en la lista? Edita su ficha: en la tarjeta «Vuestra agenda de eventos» se explica cómo publicarla.",
+      "all": "Ver las {{count}}",
+      "less": "Ver menos"
+    },
+    "channels": {
+      "title": "Canales para enterarse",
+      "lead": "Todas las formas de seguir el directorio, en un solo sitio.",
+      "rss": "Feeds RSS / Atom",
+      "soonTitle": "Próximamente",
+      "soon": "Un canal de Telegram y un resumen por WhatsApp con las mismas novedades. Mientras tanto, el feed es la forma de no perderte nada."
+    },
+    "showLess": "Ver menos",
+    "sources": {
+      "title": "Fuentes",
+      "lead": "Cada agenda, para seguirla directamente en tu lector o tu calendario. Es la forma más fiable de no perderte nada.",
+      "events_one": "{{count}} evento",
+      "events_other": "{{count}} eventos",
+      "all": "Ver las {{count}}"
+    },
+    "backToDirectory": "Volver al directorio"
   }
 }

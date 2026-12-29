@@ -11,29 +11,16 @@
  * que la agenda y la ficha no se contradigan.
  */
 
-import { parseOteDate, resolveCfpState } from '../../src/components/CommunityModal/oteEvents.js';
+import { eventDay, formatEventWhen, formatEventWhere, isUpcomingEvent, parseOteDate, resolveCfpState } from '../../src/components/CommunityModal/oteEvents.js';
 import { inferProvinceIdFromText } from '../../src/lib/provinceNormalization.js';
 
 function text(value) {
   return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
-/** Día local del evento (`2026-04-13`), sin pasar por zonas horarias. */
-export function eventDay(value) {
-  const match = typeof value === 'string' ? value.match(/^(\d{4}-\d{2}-\d{2})/) : null;
-  return match ? match[1] : null;
-}
-
-/**
- * Sigue en la agenda si aún no ha terminado: un congreso de tres días que empezó ayer es
- * justo el que alguien quiere ver hoy. Se compara por **día local del evento**, la precisión
- * que declaran los feeds; `today` llega como `YYYY-MM-DD` en la zona del directorio.
- */
-export function isUpcomingEvent(event, today) {
-  if (!event || event.status === 'cancelled' || !text(event.name)) return false;
-  const last = eventDay(event.endDate) ?? eventDay(event.startDate);
-  return Boolean(last) && last >= today;
-}
+// Viven en `oteEvents.js` para que la agenda del build, la vista de Novedades y la ficha
+// decidan lo mismo sobre qué está por venir.
+export { eventDay, formatEventWhen, formatEventWhere, isUpcomingEvent };
 
 /** Claves con las que el mismo evento aparece en dos feeds (eventos.wiki y el de la conferencia). */
 export function eventKeys(event) {
@@ -166,31 +153,4 @@ export function parsePublishedDates(xml = '') {
     dates.set(id, match[2]);
   }
   return dates;
-}
-
-/**
- * "13 abr 2026" o "13–15 abr 2026", con la hora si el feed la da. Se formatea a partir de
- * los componentes del texto en UTC: las horas OTE son locales al evento, y pasarlas por la
- * zona del servidor del build las movería.
- */
-export function formatEventWhen(event, locale) {
-  const start = eventDay(event?.startDate);
-  if (!start) return '';
-  const end = eventDay(event?.endDate);
-  const toDate = (day) => new Date(`${day}T00:00:00Z`);
-  const format = (day) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(toDate(day));
-  let when = format(start);
-  if (end && end !== start) {
-    when = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).formatRange(toDate(start), toDate(end));
-  }
-  const time = typeof event.startDate === 'string' ? event.startDate.match(/T(\d{2}:\d{2})/) : null;
-  return time ? `${when}, ${time[1]}` : when;
-}
-
-/** Dónde: sede, si no la localidad, si no "online". */
-export function formatEventWhere(event, { onlineLabel = 'Online' } = {}) {
-  const address = event?.location?.address ?? {};
-  const place = text(event?.location?.venue) ?? text(address.locality) ?? text(address.region);
-  if (place) return place;
-  return event?.attendanceMode === 'online' ? onlineLabel : '';
 }

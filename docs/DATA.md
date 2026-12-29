@@ -43,6 +43,12 @@ Los mismos hechos están en JSON en
 [`feeds/events.json`](https://directory.communitybuilders.dev/feeds/events.json), con la zona,
 el tipo y las temáticas de cada comunidad para poder filtrarlos.
 
+La agenda agregada también está en JSON en
+[`feeds/agenda.json`](https://directory.communitybuilders.dev/feeds/agenda.json): cada evento
+lleva su **fuente** (`source.feedUrl`, `source.domain` y las comunidades que lo anuncian), que
+es el sitio donde seguirlo. `generatedAt` es cuándo se leyeron los feeds. Es lo que pinta la
+vista de Novedades (`?view=news`).
+
 Las correcciones de fichas no se publican ahí a propósito: los lotes de etiquetado tocan
 cientos de fichas y ahogarían lo que de verdad es novedad. Una comunidad sin sede física (online,
 paraguas) solo sale en el feed general y en el de su tipo.

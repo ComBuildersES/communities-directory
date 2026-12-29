@@ -37,10 +37,14 @@ import { builderFilters } from "./lib/communityBuilders.js";
 import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
 import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
+import { NEWS_VIEW, parseDirectoryView } from "./lib/newsView.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
   import("./components/CommunityContribution/CommunityContribution.jsx").then((m) => ({ default: m.CommunityContribution }))
+);
+const NewsView = lazy(() =>
+  import("./components/NewsView/NewsView.jsx").then((m) => ({ default: m.NewsView }))
 );
 const CommunityModal = lazy(() =>
   import("./components/CommunityModal/CommunityModal.jsx").then((m) => ({ default: m.CommunityModal }))
@@ -78,10 +82,7 @@ function dismissActiveInput() {
 
 function App () {
   const { t, i18n } = useTranslation();
-  const [view, setView] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get("view") === "map" ? "map" : "list";
-  });
+  const [view, setView] = useState(() => parseDirectoryView(window.location.search));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [searchReset, setSearchReset] = useState(0);
@@ -212,7 +213,7 @@ function App () {
       setRoute(nextRoute);
       if (nextRoute.mode === "directory") setCommunitySort(getPreferredDirectorySort());
       setSelectedCommunityIdentifier(parseSelectedCommunityIdentifier());
-      setView(new URLSearchParams(window.location.search).get("view") === "map" ? "map" : "list");
+      setView(parseDirectoryView(window.location.search));
       setMapState(parseMapState());
     };
 
@@ -457,6 +458,7 @@ function App () {
       sortOrder: communitySort,
     });
     const extraParams = [];
+    if (view === NEWS_VIEW) extraParams.push(`view=${NEWS_VIEW}`);
     if (view === "map") {
       extraParams.push("view=map");
       if (mapState?.lat != null && mapState?.lon != null && mapState?.zoom != null) {
@@ -485,6 +487,13 @@ function App () {
             setMapFocusTarget(null);
             setView("map");
           }}
+          onShowNews={() => {
+            setSelectedCommunityIdentifier(null);
+            setMapFocusTarget(null);
+            setView(NEWS_VIEW);
+            window.scrollTo(0, 0);
+          }}
+          isNewsView={view === NEWS_VIEW}
           onSelectMember={(handle) => {
             setSelectedCommunityIdentifier(null);
             setMapFocusTarget(null);
@@ -499,12 +508,12 @@ function App () {
           }}
         />
         {!showContributionView && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
-        {!showContributionView && (
+        {!showContributionView && view !== NEWS_VIEW && (
           <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
             onClearSearch={() => setSearchReset((current) => current + 1)}
             mapProvinceIds={view === "map" ? mapProvinceIds : null} />
         )}
-        {!showContributionView && <ParentFilterBanner />}
+        {!showContributionView && view !== NEWS_VIEW && <ParentFilterBanner />}
         <div className="main">
           {showContributionView && !isLoading && !shouldBlockCommunityEdit && (
             <Suspense fallback={<p className="contribution-loading">{t("app.loadingForm")}</p>}>
@@ -558,6 +567,11 @@ function App () {
           )}
           {!showContributionView && view === "list" && (
             <CommunitiesList onOpenCommunity={openCommunityModal} sortOrder={communitySort} />
+          )}
+          {!showContributionView && view === NEWS_VIEW && (
+            <Suspense fallback={<p className="contribution-loading">{t("news.loading")}</p>}>
+              <NewsView onOpenCommunity={openCommunityModal} onBack={() => { setView("list"); window.scrollTo(0, 0); }} />
+            </Suspense>
           )}
           {!showContributionView && view === "map" && (
             <Suspense fallback={<div className="map-loading-skeleton" aria-label="Cargando mapa…" />}>

@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { resolveShortDescription } from "../lib/localizedText.js";
 import {
@@ -9,12 +9,8 @@ import {
 import { InfoTooltip } from "./OpenToOptions.jsx";
 import { useFavoritesStore } from "../stores/favorites.store.js";
 import { isFavorite } from "../lib/favoriteCommunities.js";
+import { CommunityLogo } from "./CommunityLogo.jsx";
 
-/**
- * Iniciales con las que se rellena el hueco cuando una comunidad no tiene logo. Una o dos,
- * saltándose los artículos y conectores, que no identifican nada.
- */
-const PALABRAS_VACIAS = new Set(["de", "del", "la", "las", "el", "los", "y", "the", "of", "for", "-"]);
 const REVIEW_ICONS = {
   current: "fas fa-check",
   validated: "fas fa-shield",
@@ -25,19 +21,6 @@ const REVIEW_TITLES = {
   validated: "communityCard.quality.validatedTitle",
   expired: "communityCard.quality.expiredTitle",
 };
-
-export function communityInitials(name = "") {
-  const palabras = String(name)
-    .split(/[\s/_-]+/)
-    .map((palabra) => palabra.replace(/[^\p{L}\p{N}]/gu, ""))
-    .filter((palabra) => palabra && !PALABRAS_VACIAS.has(palabra.toLowerCase()));
-
-  if (palabras.length === 0) return "?";
-  return palabras
-    .slice(0, 2)
-    .map((palabra) => palabra[0].toUpperCase())
-    .join("");
-}
 
 export function CommunityCard({
   community,
@@ -69,10 +52,6 @@ export function CommunityCard({
   const knownReviewDate = communityDateTimestamp(reviewDate) !== null;
   const openModal = () => onOpen?.(community.id);
   const isSaved = useFavoritesStore((state) => isFavorite(state.favoriteIds, community.id));
-  // Una imagen que no carga (fichero renombrado o borrado) salía como icono roto: el `src`
-  // solo caía al sustituto cuando `thumbnailUrl` venía vacío, no cuando daba 404.
-  const [imagenFallida, setImagenFallida] = useState(false);
-  const sinLogo = !miniatura || imagenFallida;
 
   const cardClassName = [
     "card",
@@ -102,17 +81,10 @@ export function CommunityCard({
         title={t("communityCard.viewDetails", { name: comunidad })}
       >
         <figure className="image is-1by1 community-card-media">
-          {sinLogo ? (
-            // Sustituto local, no una imagen de relleno traída de bulma.io: hacer que la
-            // cuadrícula dependa de un tercero para pintarse —y de paso contarle quién la
-            // mira— es mucho a cambio de un rectángulo gris. Las iniciales al menos
-            // distinguen una comunidad de otra.
-            <div className="community-card-placeholder" aria-label={comunidad} role="img">
-              <span>{communityInitials(comunidad)}</span>
-            </div>
-          ) : (
-            <img src={miniatura} alt={comunidad} onError={() => setImagenFallida(true)} />
-          )}
+          {/* Sustituto local, no una imagen de relleno traída de bulma.io: hacer que la
+              cuadrícula dependa de un tercero para pintarse —y de paso contarle quién la
+              mira— es mucho a cambio de un rectángulo gris. Ver `CommunityLogo`. */}
+          <CommunityLogo name={comunidad} src={miniatura} placeholderClassName="community-card-placeholder" />
           <figcaption className="community-card-overlay">
             <div className="community-card-overlay-content">
               <span className="community-card-name">{comunidad}</span>

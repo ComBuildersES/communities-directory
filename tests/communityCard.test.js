@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { communityInitials } from "../src/components/CommunityCard.jsx";
+import { communityInitials } from "../src/lib/communityInitials.js";
 
 /**
  * Una comunidad sin logo ya no tira de una imagen de relleno alojada en bulma.io: se pinta su

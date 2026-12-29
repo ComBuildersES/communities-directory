@@ -1,0 +1,697 @@
+/* Vista de Novedades (#605). */
+.news-view {
+  /* Hijo de un contenedor flex: sin esto, la tira horizontal estira la vista entera. */
+  width: 100%;
+  min-width: 0;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+  color: #3a4656;
+}
+
+.news-header {
+  margin-bottom: 1rem;
+}
+
+.news-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.55rem;
+  border: 1px solid #dde6f5;
+  border-radius: 8px;
+  background: #fff;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.news-back:hover,
+.news-back:focus-visible {
+  background: #f0f4fb;
+  border-color: #aac3e8;
+}
+
+.news-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.news-lead {
+  max-width: 52rem;
+  margin: 0 0 0.6rem;
+  line-height: 1.5;
+}
+
+.news-activity {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #244a85;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.news-activity a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Bloques */
+.news-section {
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 1px solid #dce5f2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.news-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+
+.news-section-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Los enlaces de la línea de actividad saltan aquí; la cabecera del sitio es fija. */
+.news-section-title {
+  scroll-margin-top: 6rem;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.news-section-lead {
+  margin: 0.3rem 0 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.news-section-note,
+.news-muted {
+  margin: 0.6rem 0 0;
+  font-size: 0.85rem;
+  color: #5b6675;
+}
+
+.news-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.3rem;
+  margin-left: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: #eef2f8;
+  color: #425778;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.news-more {
+  margin-top: 0.6rem;
+}
+
+.news-follow-btn {
+  gap: 0.35rem;
+}
+
+.news-follow-btn .fa-rss,
+.news-follow-icon .fa-rss {
+  color: #c2410c;
+}
+
+.news-follow-btn.is-open {
+  background: #e7edf5;
+}
+
+/* Atajo de seguir en cada evento: sólo el icono, el texto lo lleva el bloque de fuentes. */
+.news-follow-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.news-follow-icon:hover,
+.news-follow-icon:focus-visible,
+.news-follow-icon.is-open {
+  border-color: #f3c6a6;
+  background: #fff4ec;
+}
+
+.news-community-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2160c4;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.news-community-link:hover,
+.news-community-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Logos */
+.news-logo {
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.06);
+}
+
+img.news-logo {
+  border: 1px solid #e6ecf5;
+}
+
+.news-logo--xs { width: 1.35rem; height: 1.35rem; border-radius: 5px; }
+.news-logo--sm { width: 2rem; height: 2rem; }
+.news-logo--md { width: 2.5rem; height: 2.5rem; }
+.news-logo--lg { width: 2.75rem; height: 2.75rem; }
+
+.news-logo--initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #f7f9fc 0%, #e8eef7 100%);
+  color: #8a97ab;
+  font-weight: 700;
+  user-select: none;
+}
+
+.news-logo--xs.news-logo--initials { font-size: 0.55rem; }
+.news-logo--sm.news-logo--initials { font-size: 0.72rem; }
+.news-logo--md.news-logo--initials { font-size: 0.85rem; }
+.news-logo--lg.news-logo--initials { font-size: 0.9rem; }
+
+/* Lo último en el directorio: tira horizontal */
+.news-strip {
+  margin-bottom: 1.25rem;
+}
+
+.news-strip .news-section-lead {
+  margin-bottom: 0;
+}
+
+.news-changes {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+  padding: 0.1rem 0 0.6rem;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.news-changes--all {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  overflow: visible;
+}
+
+.news-change-card {
+  flex: 0 0 14rem;
+  scroll-snap-align: start;
+}
+
+.news-change-button {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #e6ecf5;
+  border-radius: 10px;
+  background: #fbfcfe;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+button.news-change-button:hover,
+button.news-change-button:focus-visible {
+  border-color: #aac3e8;
+  background: #f3f7fd;
+}
+
+.news-change-button--static {
+  cursor: default;
+}
+
+.news-change-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.news-change-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7a90;
+}
+
+.news-change-tag--added { color: #15803d; }
+.news-change-tag--reactivated { color: #0e7490; }
+.news-change-tag--merged { color: #7c3aed; }
+.news-change-tag--deleted { color: #b91c1c; }
+
+.news-change-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1f2a37;
+}
+
+.news-change-detail {
+  font-size: 0.78rem;
+  color: #5b6675;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-change-date {
+  font-size: 0.76rem;
+  color: #6b7a90;
+}
+
+/* Dos columnas independientes: ninguna deja huecos por la altura de la otra. */
+.news-columns {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.news-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .news-columns {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .news-agenda {
+    flex: 1 1 0;
+  }
+
+  .news-aside {
+    flex: 0 0 22rem;
+  }
+}
+
+/* Agenda */
+.news-agenda-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: #425778;
+}
+
+.news-agenda-filter select {
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #ccd9ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #20304c;
+  font-size: 0.85rem;
+}
+
+.news-month + .news-month {
+  margin-top: 0.75rem;
+}
+
+.news-month-title {
+  margin: 0 -1.1rem;
+  padding: 0.35rem 1.1rem;
+  background: #f7faff;
+  border-top: 1px solid #eef2f8;
+  border-bottom: 1px solid #eef2f8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #425778;
+}
+
+.news-events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-event {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.news-event:last-child {
+  border-bottom: 0;
+}
+
+/* Bloque de fecha, como en un calendario: se lee el día sin leer texto. */
+.news-event-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* Ancho fijo: con "27–29" el bloque crecía y el texto de cada fila empezaba en otro sitio. */
+  flex: 0 0 3.5rem;
+  width: 3.5rem;
+  min-height: 3.25rem;
+  border: 1px solid #dce5f2;
+  border-radius: 8px;
+  background: #fff;
+  line-height: 1;
+}
+
+.news-event-day {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f2a37;
+  white-space: nowrap;
+}
+
+.news-event-day--range {
+  font-size: 0.85rem;
+  letter-spacing: -0.02em;
+}
+
+.news-event-day:not(:only-child) {
+  margin-bottom: 0.2rem;
+}
+
+.news-event-month {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #c2410c;
+}
+
+.news-event-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.news-event-name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #1f2a37;
+}
+
+.news-event-facts,
+.news-event-cfp {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
+  color: #5b6675;
+}
+
+.news-event-repeats {
+  display: inline-block;
+  margin-left: 0.15rem;
+  color: #425778;
+}
+
+.news-event-facts:empty {
+  display: none;
+}
+
+.news-event-note {
+  color: #b45309;
+}
+
+.news-event-cfp .fa-microphone {
+  color: #7c3aed;
+}
+
+.news-event-source {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.3rem;
+}
+
+.news-event-source-text {
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.news-event-domain {
+  color: #6b7a90;
+  font-size: 0.82rem;
+}
+
+.news-source-calendar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.9rem;
+  margin: 0.35rem 0 0;
+}
+
+/*
+  El panel del atajo se ancla a la línea de la fuente, no al icono: el icono va al final de la
+  línea y, en móvil, un panel de 22rem colgado de él se salía por la derecha.
+*/
+.news-event-source {
+  position: relative;
+}
+
+.news-event-source .news-source-follow.follow-panel-wrap {
+  position: static;
+}
+
+.news-event-source .follow-panel {
+  right: auto;
+  left: 0;
+  max-width: 100%;
+}
+
+.news-aggregated {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #dce5f2;
+  font-size: 0.85rem;
+  color: #5b6675;
+}
+
+.news-aggregated p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.news-aggregated .follow-panel,
+.news-strip .follow-panel {
+  left: auto;
+  right: 0;
+}
+
+/* Fuentes */
+.news-sources summary {
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.news-sources[open] summary {
+  margin-bottom: 0.1rem;
+}
+
+.news-source-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.news-source {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid #eef2f8;
+}
+
+.news-source:last-child {
+  border-bottom: 0;
+}
+
+.news-source-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.88rem;
+}
+
+.news-source-text .news-community-link {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.news-source-meta {
+  font-size: 0.78rem;
+  color: #6b7a90;
+}
+
+.news-source .follow-panel {
+  left: auto;
+  right: 0;
+}
+
+/* Agendas en abierto: mosaico de logos */
+.news-mosaic {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-mosaic li {
+  display: flex;
+  justify-content: center;
+}
+
+.news-mosaic-item {
+  position: relative;
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+}
+
+.news-mosaic-item:hover .news-logo,
+.news-mosaic-item:focus-visible .news-logo {
+  box-shadow: 0 0 0 2px #3273dc;
+}
+
+.news-mosaic-tooltip {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 50%;
+  z-index: 5;
+  display: none;
+  max-width: 14rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: #1f2a37;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.news-mosaic-item:hover .news-mosaic-tooltip,
+.news-mosaic-item:focus-visible .news-mosaic-tooltip {
+  display: block;
+}
+
+/* Canales */
+.news-channel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.news-channel-title .fa-rss {
+  color: #c2410c;
+}
+
+@media (max-width: 640px) {
+  .news-view {
+    padding: 0.75rem 0.6rem 2.5rem;
+  }
+
+  .news-section {
+    padding: 0.85rem 0.85rem;
+  }
+
+  .news-month-title {
+    margin: 0 -0.85rem;
+    padding-left: 0.85rem;
+  }
+
+  .news-change-card {
+    flex-basis: 12.5rem;
+  }
+
+  .news-event-date {
+    flex-basis: 3.1rem;
+    width: 3.1rem;
+    min-height: 2.9rem;
+  }
+}
