@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `ca67e13` cómo cambia el directorio, agenda por mes y stats.json
+- 2026-12-29 `7718b42` mapa de provincias y código QR en la infografía
+- 2026-12-29 `8a6fef7` cómo cambia el directorio, agenda por mes y stats.json
 - 2026-12-29 `6f771ee` compartir estadísticas como imagen para redes
 - 2026-12-29 `768ac90` avisos de muestra pequeña y acceso a filtros desde el raíl de estadísticas
 - 2026-12-29 `6ec1979` ¿cuándo organizo mi conferencia? en estadísticas

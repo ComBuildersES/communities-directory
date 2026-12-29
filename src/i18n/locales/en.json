@@ -2102,7 +2102,24 @@
         "low_coverage": "Only {{known}} of {{total}} ({{percent}}) declared it: this is how those who filled it in split.",
         "low_count": "Small sample ({{known}} communities): take it as a rough guide."
       },
-      "crossNote": "Counted without its own filter, for comparison: the selection is in bold."
+      "crossNote": "Counted without its own filter, for comparison: the selection is in bold.",
+      "includeMap": "Include province map",
+      "mapMeasure": {
+        "count": "Number",
+        "rate": "Per 100,000 people"
+      },
+      "mapLoading": "Loading the provinces…",
+      "mapError": "The provinces could not be loaded. Try again later.",
+      "mapName": "the map",
+      "mapTitle": {
+        "count": "Communities per province",
+        "rate": "Communities per 100,000 people"
+      },
+      "mapSource": "Map: {{attribution}}; Canary Islands in the inset.",
+      "mapPopulation": "Population: INE ({{year}}); in small provinces one community moves the rate a lot.",
+      "mapCrossNote": "Without the province filter, for comparison; the selection has a dark outline.",
+      "includeQr": "Include QR code",
+      "qrHelp": "Opens the panel with these same filters. Handy on slides, posters or print; less so on a phone."
     },
     "history": {
       "loading": "Loading…",

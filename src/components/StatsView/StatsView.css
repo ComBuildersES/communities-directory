@@ -1651,3 +1651,16 @@
     font-size: 0.8rem;
   }
 }
+
+.stats-share-sub {
+  margin-top: 0.35rem;
+  align-self: flex-start;
+}
+
+.stats-share-check {
+  cursor: pointer;
+}
+
+.stats-share-field label {
+  cursor: pointer;
+}

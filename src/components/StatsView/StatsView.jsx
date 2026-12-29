@@ -194,7 +194,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
-        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} />
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} />
     </section>
     </StatsContext.Provider>
   );

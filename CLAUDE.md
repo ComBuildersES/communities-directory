@@ -727,7 +727,7 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
 - **Se dibuja aparte, no es una captura**: `layoutInfographic` (pura, con test) devuelve rects y
   textos que el componente pinta en un `<svg>`, y el navegador lo pasa a PNG con un canvas. Nada
   sale del navegador. El SVG no lleva imágenes externas: un canvas "manchado" no exporta (por eso
-  no hay logos). Sin mapa ni QR en esta versión.
+  no hay logos).
 - **La imagen circula sin la página al lado**, así que lleva siempre: los filtros en palabras
   (`describeInfographicFilters`: la zona al título, el resto al subtítulo, la base junto al total),
   "N de M en la base", fecha, fuente y licencia, la URL con esos filtros (`buildStatsShareUrl`,
@@ -742,6 +742,19 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   recortada en una imagen que circula sola se lee como la gráfica completa.
 - El texto se parte midiendo con un canvas en la misma fuente (`INFOGRAPHIC_FONT`); en los tests,
   con una aproximación.
+- **El mapa se pinta en la imagen, no se captura** (`src/lib/infographicMap.js`): contornos de la
+  misma capa del panel (IGN vía Esri España), pedidos a su servicio REST simplificados a 0,02°
+  (~58 KB comprimidos) **sólo al marcar "Incluir mapa"**, y proyectados a trazados SVG con
+  Canarias en su recuadro. Una captura de ArcGIS saldría a resolución de pantalla, dependería de
+  que el mapa del panel estuviera cargado y no dejaría componer el recuadro. Mismos colores,
+  cortes y lectura (número o por 100.000 hab.) que el panel; las notas del mapa van en **una**
+  línea de fuentes, porque en el apaisado cada línea es alto que el mapa pierde. Sólo se ofrece
+  en los paneles con la gráfica de provincias.
+- **El QR va arriba a la derecha**, en el hueco que deja el título, no en el pie: ahí le quitaba
+  al apaisado el alto que necesita el mapa. Lleva la misma URL que el pie. `qrcode-generator`
+  se carga sólo al marcar la casilla (chunk propio, ~8 KB), y el módulo es un número entero de
+  píxeles: con decimales, el antialias raya el código. Comprobado leyendo el PNG exportado con un
+  decodificador: un QR que "parece bien" y no se lee es peor que no ponerlo.
 
 #### Cómo cambia y lo anunciado (`src/lib/directoryHistory.js`, `StatsActivity.jsx`)
 

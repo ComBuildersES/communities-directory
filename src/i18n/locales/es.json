@@ -2177,7 +2177,24 @@
         "low_coverage": "Sólo {{known}} de {{total}} ({{percent}}) lo han declarado: es el reparto de quien lo rellenó.",
         "low_count": "Muestra pequeña ({{known}} comunidades): orientativo."
       },
-      "crossNote": "Contada sin su propio filtro, para comparar: lo seleccionado va en negrita."
+      "crossNote": "Contada sin su propio filtro, para comparar: lo seleccionado va en negrita.",
+      "includeMap": "Incluir mapa de provincias",
+      "mapMeasure": {
+        "count": "Número",
+        "rate": "Por 100.000 hab."
+      },
+      "mapLoading": "Cargando las provincias…",
+      "mapError": "No se han podido cargar las provincias. Prueba de nuevo más tarde.",
+      "mapName": "el mapa",
+      "mapTitle": {
+        "count": "Comunidades por provincia",
+        "rate": "Comunidades por 100.000 habitantes"
+      },
+      "mapSource": "Mapa: {{attribution}}; Canarias en el recuadro.",
+      "mapPopulation": "Población: INE ({{year}}); en provincias pequeñas una comunidad mueve mucho la tasa.",
+      "mapCrossNote": "Sin el filtro de provincia, para comparar; lo seleccionado, con borde oscuro.",
+      "includeQr": "Incluir código QR",
+      "qrHelp": "Abre el panel con estos mismos filtros. Útil en diapositivas, carteles o impreso; en el móvil sirve menos."
     },
     "history": {
       "loading": "Cargando…",
