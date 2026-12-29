@@ -1259,7 +1259,9 @@
       "feed": "Feed Atom de novedades: altas, bajas, fusiones y comunidades que dejan de estar activas",
       "feedShort": "Novedades",
       "agenda": "Feed Atom de próximos eventos que publican las comunidades (Open Tech Events), actualizado cada día",
-      "agendaShort": "Próximos eventos"
+      "agendaShort": "Próximos eventos",
+      "stats": "stats.json — los recuentos del panel de estadísticas: cada cifra es lo que lista el directorio con ese filtro",
+      "statsShort": "Estadísticas"
     },
     "code": {
       "lead": "Los ficheros son estáticos y tienen CORS abierto para consultarlos desde scripts, notebooks o aplicaciones. Se regeneran en cada despliegue; la fecha de revisión y la cobertura varían por comunidad.",
@@ -1892,6 +1894,14 @@
       "when": {
         "title": "¿Cuándo?",
         "lead": "Si organizas una conferencia o un hackathon: qué meses están más llenos, cuándo cierran sus CFP y qué cae cerca de tu fecha. Se cuentan conferencias y hackathones con los filtros que tengas (temática, zona…)."
+      },
+      "changes": {
+        "title": "Cómo cambia",
+        "lead": "Comunidades que entran en el directorio y las que dejan de estar activas, semana a semana, con los filtros que tengas."
+      },
+      "agenda": {
+        "title": "Lo anunciado",
+        "lead": "Eventos que las comunidades publican en su agenda en abierto (OTE), mes a mes."
       }
     },
     "charts": {
@@ -2168,6 +2178,31 @@
         "low_count": "Muestra pequeña ({{known}} comunidades): orientativo."
       },
       "crossNote": "Contada sin su propio filtro, para comparar: lo seleccionado va en negrita."
+    },
+    "history": {
+      "loading": "Cargando…",
+      "unavailable": "El historial no está disponible en esta versión (lo genera el build).",
+      "title_week": "Altas y salidas por semana",
+      "title_month": "Altas y salidas por mes",
+      "since": "Desde el {{date}}: antes no hay historia por comunidad (el directorio era un único fichero y no se distingue un alta de una corrección).",
+      "in": "Entran: {{added}} altas · {{reactivated}} vuelven a activa",
+      "out": "Salen: {{inactive}} pasan a inactiva · {{merged}} fusionadas · {{deleted}} bajas",
+      "net": "Neto {{net}}",
+      "week": "sem. {{day}}",
+      "periodTitle": "{{period}}: {{added}} altas, {{reactivated}} vuelven a activa · {{inactive}} a inactiva, {{merged}} fusionadas, {{deleted}} bajas",
+      "showAdded_one": "Ver la comunidad dada de alta",
+      "showAdded_other": "Ver las {{count}} comunidades dadas de alta",
+      "note": "Cada hecho es la fecha en que llegó al directorio, no cuándo nació o se paró la comunidad. Los filtros se aplican sin el de estado: un alta que luego pasó a inactiva sigue contando como alta.",
+      "deletedExcluded_one": "Con filtros no cuenta 1 baja: ya no está en el directorio y no hay con qué cruzarla.",
+      "deletedExcluded_other": "Con filtros no cuentan {{count}} bajas: ya no están en el directorio y no hay con qué cruzarlas."
+    },
+    "agendaMonths": {
+      "unavailable": "La agenda no está disponible en esta versión (la genera el build diario).",
+      "title": "Eventos anunciados por mes",
+      "hint_one": "1 evento anunciado en los próximos 12 meses por las comunidades que cumplen tus filtros.",
+      "hint_other": "{{count}} eventos anunciados en los próximos 12 meses por las comunidades que cumplen tus filtros.",
+      "monthTitle": "{{month}}: {{count}} eventos ({{online}} online) · base: {{reference}}",
+      "note": "Es lo anunciado, no lo que habrá: un meetup se anuncia con semanas y una conferencia con meses, así que los meses cercanos siempre salen más llenos. Sólo cuentan las comunidades con agenda en abierto (OTE); la agenda completa está en Novedades."
     }
   }
 }

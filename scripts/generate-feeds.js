@@ -53,6 +53,7 @@ import {
   holidayYears,
 } from './lib/conference-calendar.js';
 import { SITE_URL } from './generate-llm-artifacts.js';
+import { resolveHistorySince } from '../src/lib/directoryHistory.js';
 
 export const FEEDS_DIR = 'public/feeds';
 export const FEED_LOCALES = ['es', 'en'];
@@ -294,7 +295,7 @@ export function buildEntry(event, { locale, messages, tagLabels, byId, bySlug })
  * los que hacen falta para **filtrar** (zona, tipo, temáticas), no la ficha entera, que ya
  * está en `communities.json`.
  */
-export function buildEventsJson(events, { byId, bySlug }) {
+export function buildEventsJson(events, { byId, bySlug, now = new Date() }) {
   const sorted = sortEventsNewestFirst(events);
   const items = sorted.map((event) => {
     const community = resolveEventCommunity(event, { byId, bySlug }) ?? {};
@@ -327,6 +328,9 @@ export function buildEventsJson(events, { byId, bySlug }) {
     version: 1,
     license: 'CC BY 4.0',
     updated: items[0]?.date ?? EMPTY_FEED_UPDATED,
+    // Desde cuándo están todos los hechos: antes del corte (#437) no hay historia por
+    // comunidad. Sin esto, quien lea el fichero toma el primer hecho por el principio.
+    historySince: resolveHistorySince(now),
     description:
       'What changed in the directory: communities joining (added), going inactive, merging, becoming active again (reactivated) or leaving it (deleted). Corrections to existing records are not included. Same facts as the Atom feeds under /feeds/.',
     events: items,
@@ -770,7 +774,7 @@ export function buildFeeds(events, { communities = [], localeMessages = {}, tagL
     }
   }
 
-  outputs[EVENTS_JSON_PATH] = `${JSON.stringify(buildEventsJson(events, { byId, bySlug }), null, 2)}\n`;
+  outputs[EVENTS_JSON_PATH] = `${JSON.stringify(buildEventsJson(events, { byId, bySlug, now }), null, 2)}\n`;
   // Mismo criterio que el Atom: sin feeds leídos no se publica una agenda vacía.
   if (Array.isArray(agendaItems)) {
     outputs[AGENDA_JSON_PATH] = `${JSON.stringify(buildAgendaJson(agendaItems, { previous: previousAgendaDates, now }), null, 2)}\n`;

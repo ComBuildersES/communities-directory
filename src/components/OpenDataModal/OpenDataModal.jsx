@@ -43,6 +43,7 @@ const DATA_FILES = [
   { key: "csv", path: "data/communities.csv", icon: "fa-table" },
   { key: "geojson", path: "data/communities.geojson", icon: "fa-map-location-dot" },
   { key: "schema", path: "data/schema.json", icon: "fa-list-check" },
+  { key: "stats", path: "data/stats.json", icon: "fa-chart-simple" },
   // Las taxonomías se publican en los dos idiomas, con los mismos IDs: el chip ofrece
   // ambas en vez de esconder la versión inglesa en una nota al pie.
   {

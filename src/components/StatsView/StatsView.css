@@ -1517,3 +1517,137 @@
 .stats-share-field > .select {
   align-self: flex-start;
 }
+
+/* --- Cómo cambia y lo anunciado (fase 5) --------------------------------------------------- */
+
+.stats-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stats-grid--single .stats-chart {
+  max-width: 48rem;
+}
+
+.stats-bar--static {
+  cursor: default;
+}
+
+.stats-bar--static:hover {
+  background: none;
+}
+
+.stats-history-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.86rem;
+}
+
+/* La leyenda lleva texto y número: el color sólo acompaña (naranja y azul, paleta validada). */
+.stats-history-key::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+  vertical-align: -0.05rem;
+}
+
+.stats-history-key--in::before {
+  background: #3273dc;
+}
+
+.stats-history-key--out::before {
+  background: #f47230;
+}
+
+.stats-history-net {
+  font-weight: 600;
+}
+
+.stats-history {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* etiqueta | salidas (crecen hacia la izquierda) | entradas (hacia la derecha); cada número
+   va pegado al final de su barra. */
+.stats-history-row {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.4rem;
+  min-height: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+
+.stats-history-row:hover {
+  background: #f0f4fb;
+}
+
+.stats-history-label {
+  white-space: nowrap;
+  color: #5b6a80;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-history-count {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.stats-history-track {
+  position: relative;
+  display: block;
+  height: 10px;
+}
+
+/* Eje central: una línea fina entre salidas y entradas. */
+.stats-history-track--out {
+  border-right: 1px solid #b5c0d0;
+}
+
+.stats-history-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+  transition: width 220ms ease-out;
+}
+
+.stats-history-fill--in {
+  left: 0;
+  margin-left: 2px;
+  border-radius: 0 4px 4px 0;
+  background: #3273dc;
+}
+
+.stats-history-fill--out {
+  right: 0;
+  margin-right: 2px;
+  border-radius: 4px 0 0 4px;
+  background: #f47230;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-history-fill {
+    transition: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-history-row {
+    grid-template-columns: 4.75rem minmax(0, 1fr) minmax(0, 1fr);
+    font-size: 0.8rem;
+  }
+}

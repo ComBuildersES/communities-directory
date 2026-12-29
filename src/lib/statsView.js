@@ -85,6 +85,10 @@ export const STATS_PANELS = [
           { field: "humanValidated", kind: "segments" },
         ],
       },
+      // `history`: altas y salidas desde el corte (#437), de `feeds/events.json`.
+      { id: "changes", kind: "history", charts: [] },
+      // `agenda`: eventos anunciados por mes, de `feeds/agenda.json` (src/lib/directoryHistory.js).
+      { id: "agenda", kind: "agenda", charts: [] },
     ],
   },
   {
@@ -144,6 +148,7 @@ export const STATS_PANELS = [
           { field: "geographicScope", kind: "segments" },
         ],
       },
+      { id: "changes", kind: "history", charts: [] },
     ],
   },
 ];

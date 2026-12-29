@@ -20,6 +20,7 @@ import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
 import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
 import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
 import { StatsShareImage } from "./StatsShareImage.jsx";
+import { StatsAgenda, StatsHistory } from "./StatsActivity.jsx";
 import { useActiveSection } from "./useActiveSection.js";
 import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
 import { StatsTerritory } from "./StatsTerritory.jsx";
@@ -92,8 +93,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
   }, [onPanelChange]);
   const smallSelection = summary.total < SAMPLE_THRESHOLDS.insufficient;
   const statsContext = useMemo(
-    () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection }),
-    [panel, onCompleteData, smallSelection],
+    () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection, onShowList }),
+    [panel, onCompleteData, smallSelection, onShowList],
   );
   const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
   const renderSection = (section) => {
@@ -107,6 +108,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
       case "gaps": return <StatsTopicGaps {...shared} />;
       case "calendar": return <StatsConferenceCalendar {...shared} />;
       case "coverage": return <StatsCoverage {...shared} />;
+      case "history": return <StatsHistory {...shared} />;
+      case "agenda": return <StatsAgenda {...shared} />;
       case "coverageByZone": return <StatsCoverageByZone {...shared} />;
       default:
         return (

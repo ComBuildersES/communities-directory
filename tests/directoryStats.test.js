@@ -199,3 +199,33 @@ describe("cobertura del panel «Mantengo datos» (dataset real)", () => {
     expect(rows.description).toBe(coverage.active.withDescription);
   });
 });
+
+// stats.json es el panel sin filtros: cada recuento tiene que ser lo que lista el directorio.
+describe("stats.json cuadra con el directorio (dataset real)", async () => {
+  const { buildStatsJson, prepareStatsRecord } = await import("../src/lib/directoryStats.js");
+  const { publishableCommunities } = await import("../scripts/generate-llm-artifacts.js");
+  const published = publishableCommunities(readCommunities());
+  const json = buildStatsJson(published);
+  const data = published.map(prepareStatsRecord);
+  const index = buildInverseIndex(data);
+
+  it("total y estados", () => {
+    expect(json.total).toBe(searchFaceted(data, index, { status: ["active"] }).length);
+    for (const [status, count] of Object.entries(json.byStatus)) {
+      expect(searchFaceted(data, index, { status: [status] }).length).toBe(count);
+    }
+  });
+
+  it("cada cubo es su filtro", () => {
+    for (const [field, { buckets }] of Object.entries(json.dimensions)) {
+      for (const { value, count } of buckets) {
+        expect({ field, value, count: searchFaceted(data, index, { status: ["active"], [field]: [value] }).length }).toEqual({ field, value, count });
+      }
+    }
+  });
+
+  it("es ASCII en su descripción y no lleva fecha (no cambia si no cambian los datos)", () => {
+    expect(/^[\x20-\x7e]*$/.test(json.description)).toBe(true);
+    expect(JSON.stringify(json)).not.toMatch(/generatedAt|updated/);
+  });
+});

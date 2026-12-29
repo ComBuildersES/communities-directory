@@ -14,6 +14,7 @@
  */
 
 import { DIRECT_CONTACT_KINDS } from "./communityOpenTo.js";
+import { normalizeCommunityLangs } from "./communityLanguages.js";
 import { inferProvinceIdsFromLocations } from "./communityLocations.js";
 import { hostnameOf, inferKindFromUrl, toUrlEntries, URL_KIND_BY_KEY } from "./communityUrls.js";
 import { provinceLabel, regionIdsForProvinces, regionLabel } from "./spainRegions.js";
@@ -193,6 +194,45 @@ export function countDimension(communities = [], dimension) {
 /** Todas las dimensiones de `STATS_DIMENSIONS` sobre la misma lista. */
 export function buildDirectoryStats(communities = [], dimensions = STATS_DIMENSIONS) {
   return Object.fromEntries(dimensions.map((dimension) => [dimension.field, countDimension(communities, dimension)]));
+}
+
+/**
+ * El registro tal como lo cuenta el panel: idiomas normalizados, "desconocido" en el ámbito que
+ * falta y los derivados. Lo usan el store al cargar y el build para `stats.json`: con dos
+ * preparaciones distintas, el fichero y el panel acabarían dando cifras distintas.
+ */
+export function prepareStatsRecord(community = {}) {
+  return {
+    ...community,
+    langs: normalizeCommunityLangs(community.langs),
+    geographicScope: community.geographicScope || "unknown",
+    ...deriveStatsFields(community),
+  };
+}
+
+export const STATS_JSON_PATH = "data/stats.json";
+
+/**
+ * `stats.json`: los recuentos del panel sin filtros (las activas), para quien los quiera sin
+ * abrir la web. Mismo motor que el panel (`buildDirectoryStats`); sin fecha, para que el
+ * fichero sólo cambie si cambian los datos.
+ */
+export function buildStatsJson(communities = []) {
+  const all = communities.map(prepareStatsRecord);
+  const active = all.filter((community) => community.status === "active");
+  const dimensions = buildDirectoryStats(active, STATS_DIMENSIONS.filter(({ field }) => field !== "status"));
+  return {
+    version: 1,
+    license: "CC BY 4.0",
+    description:
+      "Counts behind the directory's statistics panel (?view=stats), over active communities. Each bucket is the number of communities the directory lists with that filter. Array fields count a community once per value, so buckets can add up to more than total. 'none' is a real value for derived fields (no province, no event platform...). 'missing' counts records with nothing in a non-derived field: an empty field means unknown, not no. Generalists (matchesAllTags / matchesAllAudience) count in every bucket of their dimension and are reported apart.",
+    total: active.length,
+    byStatus: Object.fromEntries(countDimension(all, "status").buckets.map(({ value, count }) => [value, count])),
+    dimensions: Object.fromEntries(Object.entries(dimensions).map(([field, { buckets, missing, generalists }]) => [
+      field,
+      { buckets, missing, ...(generalists ? { generalists } : {}) },
+    ])),
+  };
 }
 
 /**

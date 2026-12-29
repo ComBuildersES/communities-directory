@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `125d3cc` compartir estadísticas como imagen para redes
+- 2026-12-29 `ca67e13` cómo cambia el directorio, agenda por mes y stats.json
+- 2026-12-29 `6f771ee` compartir estadísticas como imagen para redes
 - 2026-12-29 `768ac90` avisos de muestra pequeña y acceso a filtros desde el raíl de estadísticas
 - 2026-12-29 `6ec1979` ¿cuándo organizo mi conferencia? en estadísticas
 - 2026-12-29 `ee5e83d` pestañas por persona en estadísticas (Organizo, Patrocino, Mantengo)

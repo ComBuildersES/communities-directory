@@ -18,6 +18,7 @@ Los ficheros publicados se sirven desde la propia app, listos para consumir:
 | [`communities.csv`](https://directory.communitybuilders.dev/data/communities.csv) | Las comunidades como tabla plana, una fila por comunidad (arrays separados por `\|`) |
 | [`schema.json`](https://directory.communitybuilders.dev/data/schema.json) | Diccionario de datos: JSON Schema con qué significa cada campo y cada valor de enum |
 | [`coverage.json`](https://directory.communitybuilders.dev/data/coverage.json) | Qué parte del dataset ha revisado una persona, y cuántas fichas traen cada campo poco relleno |
+| [`stats.json`](https://directory.communitybuilders.dev/data/stats.json) | Los recuentos del panel de estadísticas sobre las activas (tipo, formato, temáticas, provincia, canales…): cada cifra es lo que lista el directorio con ese filtro. El panel, con filtros: `?view=stats` |
 
 ### Seguir las novedades
 

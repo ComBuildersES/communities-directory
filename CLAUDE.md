@@ -743,6 +743,38 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
 - El texto se parte midiendo con un canvas en la misma fuente (`INFOGRAPHIC_FONT`); en los tests,
   con una aproximación.
 
+#### Cómo cambia y lo anunciado (`src/lib/directoryHistory.js`, `StatsActivity.jsx`)
+
+Dos secciones al final de Explorar ("Cómo cambia" también en Mantengo). **Sin cálculo nuevo en
+el build**: leen `feeds/events.json` y `feeds/agenda.json` con el store de Novedades.
+
+- **El historial empieza en el corte** (`DIRECTORY_HISTORY_START`, la migración #437), y la
+  gráfica lo dice: antes todo vivía en un único JSON y no se distingue un alta de una
+  corrección. `events.json` publica `historySince` (`resolveHistorySince`: el corte, o el inicio
+  de la ventana de 18 meses del build cuando lo pase, al día 1 para no cambiar el fichero a
+  diario). Quien lea el fichero, si no, toma el primer hecho por el principio.
+- **Barras divergentes**: entran (altas, vueltas a activa) a la derecha en azul, salen
+  (inactiva, fusión, baja) a la izquierda en naranja, con las semanas vacías. Por semana; con
+  más de 26, por mes. La fecha es cuando llegó al directorio: el −26 de una semana es un lote
+  de revisión, no 26 comunidades que cerraron esa semana, y la nota lo dice.
+- **Filtros sin el de estado**, por `id`: un alta que luego pasó a inactiva sigue siendo un alta.
+  Con filtros, **las bajas no cuentan** (ya no están en el directorio para cruzarlas) y se dice
+  cuántas. "Ver las N dadas de alta" abre la lista por `id` y sin estado, como las favoritas.
+- **Agenda por mes** (`buildAgendaByMonth`): eventos anunciados en los 12 meses siguientes por
+  comunidades que cumplen los filtros (alguna de las de su fuente), con fantasma de la base. No
+  es un filtro: el directorio no filtra por fecha. Es **lo anunciado**, no lo que habrá, y lo
+  cercano siempre sale más lleno: la nota lo dice.
+
+#### `stats.json` (`buildStatsJson`)
+
+`public/data/stats.json`, generado por `generate-llm-artifacts.js` y gitignorado: el panel sin
+filtros, sobre las activas. Mismo motor (`buildDirectoryStats`) y **la misma preparación del
+registro** que el store (`prepareStatsRecord`: idiomas normalizados, ámbito `unknown`,
+derivados); con dos preparaciones, fichero y panel acabarían dando cifras distintas. Un test
+comprueba cubo a cubo sobre el dataset real que cada cifra es lo que lista su filtro. Sin fecha,
+para que sólo cambie si cambian los datos. Enlazado en `llms.txt`, `docs/DATA.md` y los chips de
+ficheros del modal de datos abiertos.
+
 #### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
 
 - **Población**: `public/data/population.json`, versionado (52 números al año). Sale del

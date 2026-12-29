@@ -26,6 +26,7 @@ import {
   slugifyCommunityName,
 } from './lib/communities-store.js';
 import { buildCoverage } from '../src/lib/dataCoverage.js';
+import { buildStatsJson, STATS_JSON_PATH } from '../src/lib/directoryStats.js';
 import { SPAIN_REGIONS } from '../src/lib/spainRegions.js';
 import { formatLocationNames, getDisplayLocationNames } from '../src/lib/communityLocations.js';
 import { COLLABORATE_PURPOSES, URL_KINDS, resolveUrlEntry, toLegacyUrlMap, toUrlEntries } from '../src/lib/communityUrls.js';
@@ -39,6 +40,7 @@ export const CSV_PATH = 'public/data/communities.csv';
 export const SCHEMA_PATH = 'public/data/schema.json';
 export const SITEMAP_PATH = 'public/sitemap.xml';
 export const COVERAGE_PATH = 'public/data/coverage.json';
+export const STATS_PATH = `public/${STATS_JSON_PATH}`;
 
 const LOCALES = ['es', 'en'];
 
@@ -580,6 +582,7 @@ regenerated on every deploy.
 - [audience.json](${SITE_URL}/data/audience.json): ${audience.length} audience profiles, same shape. English: [audience.en.json](${SITE_URL}/data/audience.en.json).
 - [deleted-communities.json](${SITE_URL}/data/deleted-communities.json): ${deleted.length} record${deleted.length === 1 ? '' : 's'} removed from the directory, with the reason why.
 - [coverage.json](${SITE_URL}/data/coverage.json): how much of the dataset a person has reviewed, and how many records carry each sparsely-filled field. Regenerated on every deploy.
+- [stats.json](${SITE_URL}/data/stats.json): the counts behind the statistics panel, over active communities: how many per type, format, topic, audience, language, province, region, channel, event platform and so on. Each count is what the directory lists with that filter. Regenerated on every deploy. The panel itself, with filters and drill-downs: [${SITE_URL}/en/?view=stats](${SITE_URL}/en/?view=stats).
 - [llms-full.txt](${SITE_URL}/llms-full.txt): the whole directory as Markdown, one section per community, for when you want prose rather than JSON.
 - [feeds/en/all.xml](${SITE_URL}/feeds/en/all.xml): Atom feed of what changes in the directory: communities joining, going inactive, merging, coming back or leaving. Corrections to existing records are deliberately left out. Spanish: [feeds/es/all.xml](${SITE_URL}/feeds/es/all.xml). Narrower feeds, by venue or type: \`feeds/<es|en>/region/<id>.xml\` (ids: ${SPAIN_REGIONS.map((region) => region.id).join(', ')}), \`feeds/<es|en>/province/<id>.xml\`, \`feeds/<es|en>/type/<communityType>.xml\` and \`feeds/<es|en>/community/<id>.xml\`. The same facts as JSON, with the fields needed to filter them: [feeds/events.json](${SITE_URL}/feeds/events.json). Upcoming community events as JSON, each naming its source OTE feed and community: [feeds/agenda.json](${SITE_URL}/feeds/agenda.json) (read daily; the source feed is the place to follow an event).
 - [feeds/en/agenda/all.xml](${SITE_URL}/feeds/en/agenda/all.xml): upcoming events published by the communities in their Open Tech Events feeds, rebuilt daily (also \`agenda/region/<id>.xml\` and \`agenda/province/<id>.xml\`). Open calls for papers: [feeds/en/cfp/all.xml](${SITE_URL}/feeds/en/cfp/all.xml) (and \`cfp/region/<id>.xml\`). A snapshot read at build time: for anything you rely on, check the community's own feed.
@@ -664,6 +667,7 @@ export function generateAll() {
     [SCHEMA_PATH]: `${JSON.stringify(buildSchema({ tags, audience }), null, 2)}\n`,
     [SITEMAP_PATH]: buildSitemap(communities),
     [COVERAGE_PATH]: `${JSON.stringify(buildCoverage(publishableCommunities(communities)), null, 2)}\n`,
+    [STATS_PATH]: `${JSON.stringify(buildStatsJson(publishableCommunities(communities)), null, 2)}\n`,
   };
 
   Object.entries(outputs).forEach(([filePath, contents]) => {

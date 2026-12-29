@@ -51,6 +51,7 @@ public/llms-full.txt
 public/data/communities.csv
 public/data/schema.json
 public/data/coverage.json
+public/data/stats.json
 public/sitemap.xml
 
 # Feeds de novedades (ver scripts/generate-feeds.js)
