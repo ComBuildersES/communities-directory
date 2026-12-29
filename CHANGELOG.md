@@ -7,8 +7,9 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `e3f4716` agenda de próximos eventos y CFP abiertos, con rebuild diario (#350)
-- 2026-12-29 `968d3b6` feeds por provincia, tipo y comunidad, events.json y favoritas en OPML (#350)
+- 2026-12-29 `488e1fd` autodescubrimiento de feeds según lo que se mira (#350)
+- 2026-12-29 `21561ab` agenda de próximos eventos y CFP abiertos, con rebuild diario (#350)
+- 2026-12-29 `c0ed518` feeds por provincia, tipo y comunidad, events.json y favoritas en OPML (#350)
 - 2026-12-29 `2aceec4` suscribirse a las novedades desde la guía y los datos abiertos (#350)
 - 2026-12-29 `5f6662c` feeds Atom de novedades del directorio (#350)
 - 2026-12-29 `e3b6c2d` guardar comunidades como favoritas (#602)

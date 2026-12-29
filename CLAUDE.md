@@ -1033,6 +1033,15 @@ Generados en `npm run build`, gitignorados. La clasificación es pura, en
     lector vería toda la agenda "nueva" cada mañana. Lo que no estaba se fecha con el build.
   - La zona de un evento es la de su dirección; sin dirección (online), la de las sedes de la
     comunidad; presencial fuera de España, ninguna.
+- **Autodescubrimiento contextual** (`src/lib/feedAutodiscovery.js`, `useFeedAutodiscovery`):
+  `index.html` declara estáticos los generales es/en (para lo que lee el HTML sin JS), y en el
+  navegador se sustituyen por los del idioma que se lee + la ficha abierta (su feed, su
+  provincia principal, la agenda de su zona) + el tipo si hay uno solo filtrado. Con sólo los
+  dos estáticos, una extensión ofrecía "Novedades" y "What's new" y ningún otro feed.
+  - La extensión **RSS Subscription de Google** dice "El feed no es válido" en cuanto la SPA
+    cambia la URL (`?view=map`, filtros, `/` → `/es/`): guarda la URL al cargar y el popup la
+    compara con la actual. No es el feed; no tiene arreglo desde la página. Feedly y similares
+    leen el `head` en vivo.
 - **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
   barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
   agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.

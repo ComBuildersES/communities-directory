@@ -36,6 +36,7 @@ import { shouldRevalidateFreshData } from "./lib/freshness.js";
 import { builderFilters } from "./lib/communityBuilders.js";
 import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
+import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
@@ -310,6 +311,7 @@ function App () {
   const shouldBlockCommunityEdit = route.mode === "edit" && isStale;
   const freshDataFailed = isOnline && !isRefreshingFreshData && !hasFreshData;
   const isCommunityModalOpen = !showContributionView && Boolean(selectedCommunity);
+  useFeedAutodiscovery({ filters, community: isCommunityModalOpen ? selectedCommunity : null });
   const effectiveModalScrollLockY = isCommunityModalOpen ? modalScrollLockY : null;
   const appShellClassName = [
     "app-shell",
