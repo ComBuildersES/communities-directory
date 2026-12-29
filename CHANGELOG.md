@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `4fafc32` descripción breve para 127 comunidades del lote sin etiquetar
+- 2026-12-29 `9eba427` descripción breve para 127 comunidades del lote sin etiquetar
 - 2026-12-29 `4a5d287` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
 - 2026-12-29 `483932f` etiquetar 5 fichas activas sin tags (collaborative-group)
 - 2026-12-28 `e8db462` etiquetar 6 fichas activas sin tags (hacklab)
@@ -60,6 +60,10 @@ Se organiza por mes y por tipo de cambio.
 - 2026-12-01 `c337d1c` [Actualizada MorterueloCon](https://directory.communitybuilders.dev/?community=350) ([PR #551](https://github.com/ComBuildersES/communities-directory/pull/551))
 - 2026-12-01 `4fa7a44` [Actualizada CESINF X](https://directory.communitybuilders.dev/?community=76) ([PR #549](https://github.com/ComBuildersES/communities-directory/pull/549))
 - 2026-12-01 `ad54274` [Añadida Talent Arena](https://directory.communitybuilders.dev/?community=674) ([PR #547](https://github.com/ComBuildersES/communities-directory/pull/547))
+
+### Docs
+
+- 2026-12-29 `347cca9` informe del etiquetado de comunidades activas sin tags
 
 ### Maintenance
 
