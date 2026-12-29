@@ -2,7 +2,7 @@
   "id": 465,
   "name": "Wasm I/O",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Conferencia de dos días y un solo track en Barcelona dedicada al ecosistema WebAssembly.",
   "topics": "",
   "langs": [
     "es"

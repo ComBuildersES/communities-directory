@@ -2,7 +2,7 @@
   "id": 297,
   "name": "Intellias Spain Tech Talks",
   "status": "active",
-  "lastReviewed": "25/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Grupo de charlas técnicas de la empresa de software Intellias en España, abierto a personas que desarrollan y a cualquier apasionado de la tecnología, con sede en Málaga.",
   "topics": "",
   "langs": [
     "es"

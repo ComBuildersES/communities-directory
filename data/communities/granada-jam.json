@@ -2,7 +2,7 @@
   "id": 224,
   "name": "Granada Jam",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Asociación de desarrolladores de videojuegos de Granada. Organiza game jams, PlayDays, charlas sobre el making of de juegos y jornadas sobre la mujer en el mundo del videojuego.",
   "topics": "",
   "langs": [
     "es"

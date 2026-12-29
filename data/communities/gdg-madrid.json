@@ -2,7 +2,7 @@
   "id": 202,
   "name": "GDG Madrid",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 207,
+  "shortDescription": "Google Developer Group de Madrid: grupo abierto y gratuito para aprender y compartir sobre tecnologías de Google, como Android, Flutter, machine learning, Google Cloud y desarrollo web, y sobre cualquier otra.",
   "topics": "",
   "langs": [
     "es"

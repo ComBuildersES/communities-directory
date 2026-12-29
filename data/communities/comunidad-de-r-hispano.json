@@ -2,10 +2,11 @@
   "id": 103,
   "name": "Comunidad de R Hispano",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Asociación de usuarios de R de España. Coordina los grupos locales, organiza unas jornadas anuales y difunde formación, empleo y novedades del ecosistema R en un blog.",
   "topics": "",
   "langs": [
     "es"

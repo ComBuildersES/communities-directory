@@ -2,7 +2,7 @@
   "id": 571,
   "name": "Programamos",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Proyecto sin ánimo de lucro de Sevilla que fomenta el pensamiento computacional desde edades tempranas, con recursos y proyectos de programación de videojuegos y apps.",
   "topics": "",
   "langs": [
     "es"

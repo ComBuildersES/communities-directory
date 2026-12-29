@@ -2,10 +2,11 @@
   "id": 412,
   "name": "Red Hat User Group Community",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Programa de grupos de usuarios de Red Hat, donde desarrolladores y entusiastas del código abierto se reúnen de forma informal para compartir experiencias y aprender sobre las soluciones de Red Hat.",
   "topics": "",
   "langs": [
     "es"

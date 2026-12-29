@@ -2,7 +2,7 @@
   "id": 460,
   "name": "Vigo Tech Alliance",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "meta-community",
   "eventFormat": "unknown",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Federación de las comunidades técnicas de Vigo y Galicia: más de 18 grupos de tecnología, hackers e innovadores que se unen para dar visibilidad al movimiento local.",
   "topics": "",
   "langs": [
     "es"

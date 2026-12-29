@@ -2,10 +2,11 @@
   "id": 79,
   "name": "Cloud Native",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Programa de grupos comunitarios de la Cloud Native Computing Foundation (CNCF), que reúne a comunidades locales en torno a Kubernetes, los contenedores y el ecosistema cloud native de código abierto.",
   "topics": "",
   "langs": [
     "es"

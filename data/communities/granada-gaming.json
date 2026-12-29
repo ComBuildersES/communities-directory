@@ -2,7 +2,7 @@
   "id": 222,
   "name": "Granada Gaming",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Festival de videojuegos de Granada con torneos, competición, zona retro, juegos indie y zona de juego libre. Lo organiza la asociación CrossOver.",
   "topics": "",
   "langs": [
     "es"

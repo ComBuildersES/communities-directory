@@ -2,7 +2,7 @@
   "id": 203,
   "name": "GDG Málaga",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 207,
+  "shortDescription": "Google Developer Group de Málaga. Difunde las tecnologías de Google y cualquier actividad relacionada con la informática, organiza eventos de desarrollo y el festival BiznagaFest.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 390,
   "name": "Pica Pica HackLab",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Hacklab de Oviedo dedicado a la informática libre, con artículos, preguntas frecuentes y actividades en torno al software libre y la ética tecnológica.",
   "topics": "",
   "langs": [
     "es"

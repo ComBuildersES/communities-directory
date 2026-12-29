@@ -2,7 +2,7 @@
   "id": 33,
   "name": "Asociación Atlantics",
   "status": "active",
-  "lastReviewed": "22/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Asociación de madres y padres de A Coruña que ayuda a otras familias a usar internet y las redes sociales de forma segura en la crianza, con cursos, talleres y un blog.",
   "topics": "",
   "langs": [
     "es"

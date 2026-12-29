@@ -2,7 +2,7 @@
   "id": 543,
   "name": "GDG Menorca",
   "status": "active",
-  "lastReviewed": "17/02/2025",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 207,
+  "shortDescription": "Google Developer Group de Menorca, formado por personas interesadas en las tecnologías de Google y en cualquier otra.",
   "topics": "",
   "langs": [
     "es"

@@ -2,10 +2,11 @@
   "id": 249,
   "name": "IBM Groups",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Programa de grupos de usuarios de IBM, que reúne a la comunidad en torno a sus productos y tecnologías para compartir conocimiento, resolver dudas y contactar con especialistas.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 131,
   "name": "Databeers Sevilla",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Encuentros periódicos en Sevilla de charlas cortas y amenas sobre datos y tecnología, con cerveza, para personas que programan, trabajan con datos o sienten curiosidad por las tendencias tecnológicas.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 93,
   "name": "Codebar Barcelona",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 92,
+  "shortDescription": "Capítulo en Barcelona de codebar, que organiza talleres gratuitos de programación para colectivos infrarrepresentados en tecnología, con coaches voluntarios, en un ambiente seguro y colaborativo.",
   "topics": "",
   "langs": [
     "es"

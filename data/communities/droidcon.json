@@ -2,10 +2,11 @@
   "id": 148,
   "name": "Droidcon",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Red internacional de conferencias para quienes desarrollan en Android, en marcha desde 2009, con ediciones en distintas ciudades, vídeos de charlas pasadas y artículos técnicos diarios en ProAndroidDev.",
   "topics": "",
   "langs": [
     "es"

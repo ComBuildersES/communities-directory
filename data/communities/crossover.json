@@ -2,7 +2,7 @@
   "id": 117,
   "name": "CrossOver",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Asociación cultural y juvenil de Granada dedicada a la difusión cultural por medio del ocio. Organiza eventos como FicZone, Granada Gaming y Japón en Granada.",
   "topics": "",
   "langs": [
     "es"

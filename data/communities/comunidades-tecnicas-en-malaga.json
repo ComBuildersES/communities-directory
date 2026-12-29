@@ -2,7 +2,7 @@
   "id": 72,
   "name": "Comunidades técnicas en Málaga",
   "status": "active",
-  "lastReviewed": "29/11/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "meta-community",
   "eventFormat": "unknown",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Web que reúne a las comunidades técnicas de Málaga con un calendario común de eventos, para que cualquiera pueda descubrirlas, aprender y compartir sobre tecnología.",
   "topics": "",
   "langs": [
     "es"

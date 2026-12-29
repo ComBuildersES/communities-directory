@@ -2,7 +2,7 @@
   "id": 587,
   "name": "GDG Alicante",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 207,
+  "shortDescription": "Google Developer Group de Alicante: grupo sin ánimo de lucro que crea comunidad local en torno a las tecnologías de Google (Android, Flutter, ML, Google Cloud, desarrollo web) y cualquier otra. Organiza el DevFest Alicante.",
   "topics": "ciencia, tecnología, comunidad, aprendizaje, conocimiento compartido, desarrollo personal, desarrollo profesional, metodologías de aprendizaje, innovación, formación, networking, colaboración, multidisciplinar, educación, divulgación científica, asociación sin ánimo de lucro",
   "langs": [
     "es"

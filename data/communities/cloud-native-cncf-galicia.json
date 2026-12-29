@@ -2,7 +2,7 @@
   "id": 82,
   "name": "Cloud Native (CNCF) Galicia",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 79,
+  "shortDescription": "Grupo comunitario de la CNCF que construye una comunidad de desarrollo abierta y diversa en torno a la plataforma y las tecnologías cloud native en Galicia.",
   "topics": "",
   "langs": [
     "es"

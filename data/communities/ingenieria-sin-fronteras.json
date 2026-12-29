@@ -2,7 +2,7 @@
   "id": 252,
   "name": "Ingeniería Sin Fronteras",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Federación de asociaciones sin ánimo de lucro que trabajan por la tecnología para el desarrollo humano, con organizaciones en varias comunidades autónomas.",
   "topics": "",
   "langs": [
     "es"

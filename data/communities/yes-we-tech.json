@@ -2,7 +2,7 @@
   "id": 535,
   "name": "Yes we tech",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Asociación feminista de tecnología de Málaga que desde 2015 impulsa a mujeres y niñas en STEM con charlas, talleres, becas de ciberseguridad y comunidad.",
   "topics": "",
   "langs": [
     "es"

@@ -2,10 +2,11 @@
   "id": 92,
   "name": "Codebar",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Organización benéfica que hace el sector tecnológico más diverso y acogedor con talleres gratuitos y regulares de programación para colectivos infrarrepresentados, con capítulos en varias ciudades.",
   "topics": "",
   "langs": [
     "es"

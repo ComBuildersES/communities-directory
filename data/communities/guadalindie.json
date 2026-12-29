@@ -2,7 +2,7 @@
   "id": 236,
   "name": "Guadalindie",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -17,6 +17,7 @@
   "organizedBy": [
     343
   ],
+  "shortDescription": "Feria anual de desarrollo de videojuegos independientes de Andalucía, celebrada en Málaga, con stands, artistas y charlas. La organiza MálagaJam.",
   "topics": "",
   "langs": [
     "es"

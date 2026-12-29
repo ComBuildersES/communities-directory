@@ -2,7 +2,7 @@
   "id": 585,
   "name": "HackBcn",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Congreso de hacking y ciberseguridad en Barcelona, con charlas técnicas, ponentes expertos y networking.",
   "topics": "",
   "langs": [
     "es"

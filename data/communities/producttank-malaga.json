@@ -2,7 +2,7 @@
   "id": 394,
   "name": "ProductTank Málaga",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Capítulo en Málaga de ProductTank, donde profesionales de producto intercambian ideas y experiencias sobre diseño, desarrollo y gestión de producto, modelos de negocio, métricas y experiencia de usuario.",
   "topics": "",
   "langs": [
     "es"

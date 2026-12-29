@@ -2,7 +2,7 @@
   "id": 68,
   "name": "BSides Barcelona",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Conferencia de ciberseguridad de la red internacional BSides celebrada en Barcelona: un evento organizado por la comunidad, con charlas técnicas y networking.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 593,
   "name": "DisiTech",
   "status": "active",
-  "lastReviewed": "26/08/2025",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Comunidad de Madrid de tecnología crítica y disidente que cruza tecnología, arte y diseño experimental para crear espacios seguros e inclusivos con perspectiva humana.",
   "topics": "disidencia, creatividad, tecnología crítica, diversidad, inclusión, comunidad tech, arte y tecnología, diseño experimental, inteligencia artificial, automatización, soft skills, narrativa, performance, innovación, innovación no normativa, enfoques híbridos, espacios seguros, colaboración, sensibilidad, identidades diversas, crítica cultural, tech con perspectiva humana",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 531,
   "name": "XantarDev",
   "status": "active",
-  "lastReviewed": "02/07/2025",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Comunidad tecnológica de Santiago de Compostela que desde 2016 reúne a la comunidad para compartir conocimiento, experiencias y encuentros.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 237,
   "name": "Guarandinga Tech",
   "status": "active",
-  "lastReviewed": "18/12/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Grupo de apasionados de la informática de Tenerife que comparte conocimiento con eventos, streamings y vídeos sobre tecnologías de programación, arquitectura y desarrollo.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 398,
   "name": "PyCon España",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Conferencia anual e itinerante de la comunidad Python en España, con charlas, talleres y sprints para personas de todos los niveles.",
   "topics": "",
   "langs": [
     "es"

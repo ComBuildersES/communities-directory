@@ -2,7 +2,7 @@
   "id": 574,
   "name": "Salesforce Developer Group, Sevilla",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Grupo de desarrolladores de Salesforce en Sevilla, dentro de la Trailblazer Community, para aprender y compartir sobre el desarrollo en el ecosistema Salesforce.",
   "topics": "",
   "langs": [
     "es"

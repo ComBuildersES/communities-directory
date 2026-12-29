@@ -2,7 +2,7 @@
   "id": 229,
   "name": "Grupo de Usuarios de Joomla de Vigo",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Grupo de usuarios de Joomla de Vigo que pone en contacto a quienes usan Joomla y a desarrolladores web de la zona para compartir conocimientos, experiencias y proyectos.",
   "topics": "",
   "langs": [
     "es"

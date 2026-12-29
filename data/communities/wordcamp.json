@@ -2,10 +2,11 @@
   "id": 483,
   "name": "Wordcamp",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Programa de conferencias organizadas por la comunidad de WordPress en todo el mundo, sobre todo lo relacionado con WordPress.",
   "topics": "",
   "langs": [
     "es"

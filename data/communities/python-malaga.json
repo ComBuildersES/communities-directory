@@ -2,7 +2,7 @@
   "id": 407,
   "name": "Python Málaga",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 404,
+  "shortDescription": "Comunidad que fomenta el uso de Python en la provincia de Málaga con charlas, talleres y eventos de networking. Forma parte de la red de grupos de la Python Software Foundation.",
   "topics": "",
   "langs": [
     "es"

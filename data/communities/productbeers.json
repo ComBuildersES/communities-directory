@@ -2,7 +2,7 @@
   "id": 590,
   "name": "Productbeers",
   "status": "active",
-  "lastReviewed": "14/06/2025",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Encuentros en Valencia de profesionales de producto (product managers, product designers y product owners) para compartir experiencias con cerveza de por medio.",
   "topics": "Product Manager, product designer, Product owner",
   "langs": [
     "es"

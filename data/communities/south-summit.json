@@ -2,7 +2,7 @@
   "id": 429,
   "name": "South Summit",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Gran encuentro anual de emprendimiento en Madrid que conecta startups, inversores y grandes empresas, con competición de startups y varios tracks de contenido sobre innovación y crecimiento.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 487,
   "name": "Wordcamp Sevilla",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 483,
+  "shortDescription": "Conferencia de la comunidad de WordPress en Sevilla, del programa internacional WordCamp, con charlas y talleres sobre WordPress.",
   "topics": "",
   "langs": [
     "es"

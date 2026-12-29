@@ -2,10 +2,11 @@
   "id": 345,
   "name": "Mermelada.tech",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "online",
   "locations": [],
+  "shortDescription": "Comunidad de mujeres en tecnología con mentorías individuales, proyectos de código y un espacio seguro para aprender, crecer y conectar. Reúne a más de 1.200 mujeres en Discord.",
   "topics": "",
   "langs": [
     "es"

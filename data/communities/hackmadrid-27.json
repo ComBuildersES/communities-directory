@@ -2,7 +2,7 @@
   "id": 245,
   "name": "HackMadrid %27",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Comunidad madrileña de cultura hacking que reúne tanto a quienes quieren iniciarse como a hackers con años de experiencia, con encuentros sobre ciberseguridad y hacking ético.",
   "topics": "",
   "langs": [
     "es"

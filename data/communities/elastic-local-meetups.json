@@ -2,10 +2,11 @@
   "id": 174,
   "name": "Elastic Local Meetups",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "unknown",
   "locations": [],
+  "shortDescription": "Programa de meetups locales de la comunidad de Elastic, en torno a Elasticsearch y su ecosistema (búsqueda, observabilidad y seguridad), con una guía para quienes los organizan.",
   "topics": "",
   "langs": [
     "es"

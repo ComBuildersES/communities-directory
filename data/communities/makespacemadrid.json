@@ -2,7 +2,7 @@
   "id": 337,
   "name": "MakespaceMadrid",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Espacio colaborativo de fabricación digital en Madrid para makers, hackers y creativos tecnológicos, con herramientas para desarrollar prototipos y proyectos. Abre al público los martes por la tarde.",
   "topics": "",
   "langs": [
     "es"

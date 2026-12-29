@@ -2,7 +2,7 @@
   "id": 431,
   "name": "Startup Oasis",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Grupo de Málaga, en inglés y español, para quienes trabajan en tecnología o en startups, o quieren crear una, y aprender de la experiencia de otras personas: fundadores, nómadas digitales, desarrollo, diseño y producto.",
   "topics": "",
   "langs": [
     "es"

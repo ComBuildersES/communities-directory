@@ -2,7 +2,7 @@
   "id": 599,
   "name": "Upscale Conf",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Eventos para personas que trabajan con inteligencia artificial en el ámbito creativo (publicidad, cine, arte y diseño), con charlas, talleres y meetups en varias ciudades, entre ellas Málaga.",
   "topics": "inteligencia artificial,diseño, tecnologías emergentes",
   "langs": [
     "es"

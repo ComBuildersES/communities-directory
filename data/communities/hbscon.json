@@ -2,7 +2,7 @@
   "id": 246,
   "name": "HBSCON",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Congreso de ciberseguridad y hacking en Madrid organizado por Hack by Security, con varias ediciones desde 2021.",
   "topics": "",
   "langs": [
     "es"

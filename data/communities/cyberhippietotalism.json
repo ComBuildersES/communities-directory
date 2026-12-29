@@ -2,7 +2,7 @@
   "id": 121,
   "name": "Cyberhippietotalism",
   "status": "active",
-  "lastReviewed": "18/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "hacklab",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Hackbase y proyecto de infraestructura que investiga y practica tecnologías, teoría y artes de transición hacia el poscapitalismo. Funcionó desde 2011 en Canarias (Lanzarote y después Fuerteventura).",
   "topics": "",
   "langs": [
     "es"

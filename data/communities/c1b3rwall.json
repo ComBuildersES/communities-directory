@@ -2,7 +2,7 @@
   "id": 69,
   "name": "C1b3rWall",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Congreso anual en Ávila sobre capacitación digital y ciberseguridad, impulsado por la Policía Nacional y el Ayuntamiento de Ávila, que se completa con formación online en C1b3rwall Academy.",
   "topics": "",
   "langs": [
     "es"

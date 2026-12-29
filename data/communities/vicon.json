@@ -2,7 +2,7 @@
   "id": 458,
   "name": "viCON",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Congreso de ciberseguridad en Vigo, heredero de los encuentros Hack&Beers que empezaron en la ciudad en 2017, con charlas, ponentes y retos.",
   "topics": "",
   "langs": [
     "es"

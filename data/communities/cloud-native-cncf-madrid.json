@@ -2,7 +2,7 @@
   "id": 84,
   "name": "Cloud Native (CNCF) Madrid",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 79,
+  "shortDescription": "Grupo oficial de la CNCF en Madrid para construir una comunidad de desarrollo abierta y diversa en torno a las tecnologías cloud native: contenedores, Kubernetes, PaaS y monitorización.",
   "topics": "",
   "langs": [
     "es"

@@ -2,7 +2,7 @@
   "id": 177,
   "name": "Extremadura Digital Day",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Evento anual en Cáceres sobre tecnología, innovación y desarrollo digital en Extremadura, creado desde la comunidad para reunir talento y comunidad en una sola jornada.",
   "topics": "",
   "langs": [
     "es"

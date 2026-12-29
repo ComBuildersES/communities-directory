@@ -2,7 +2,7 @@
   "id": 205,
   "name": "GDG Ponferrada",
   "status": "active",
-  "lastReviewed": "11/12/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 207,
+  "shortDescription": "Google Developer Group de Ponferrada, que organiza encuentros con charlas y el DevFest anual en El Bierzo.",
   "topics": "",
   "langs": [
     "es"

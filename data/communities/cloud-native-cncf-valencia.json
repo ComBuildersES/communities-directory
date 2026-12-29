@@ -2,7 +2,7 @@
   "id": 89,
   "name": "Cloud Native (CNCF) Valencia",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -15,6 +15,7 @@
     }
   ],
   "parentId": 79,
+  "shortDescription": "Comunidad cloud native de Valencia vinculada a la CNCF, con formación sobre Kubernetes, laboratorios prácticos y contenido técnico, además de eventos abiertos a propuestas de charlas.",
   "topics": "",
   "langs": [
     "es"

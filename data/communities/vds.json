@@ -2,7 +2,7 @@
   "id": 457,
   "name": "VDS",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -14,6 +14,7 @@
       }
     }
   ],
+  "shortDescription": "Evento tecnológico anual en Valencia que reúne a startups, grandes empresas e inversores, con varios escenarios de ponencias, zona de exposición y encuentros de inversión.",
   "topics": "",
   "langs": [
     "es"
