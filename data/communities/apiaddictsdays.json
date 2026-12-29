@@ -2,7 +2,7 @@
   "id": 30,
   "name": "APIAddictsDays",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "apis"
+  ],
   "targetAudience": [],
   "contactInfo": "contacta@apiaddicts.org",
   "communityUrl": "https://www.apiaddicts.org/apiaddictsdays/",

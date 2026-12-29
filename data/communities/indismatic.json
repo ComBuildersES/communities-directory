@@ -2,7 +2,7 @@
   "id": 251,
   "name": "Indismatic",
   "status": "active",
-  "lastReviewed": "27/11/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "mutual-aid",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "robotics"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.indismatic.es/",

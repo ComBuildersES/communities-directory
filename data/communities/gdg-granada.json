@@ -2,7 +2,7 @@
   "id": 198,
   "name": "GDG Granada",
   "status": "active",
-  "lastReviewed": "24/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,11 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "cloud",
+    "artificial-intelligence",
+    "web-development"
+  ],
   "targetAudience": [
     "frontend-developer",
     "backend-developer"

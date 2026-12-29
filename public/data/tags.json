@@ -420,6 +420,23 @@
     ]
   },
   {
+    "id": "apis",
+    "label": "APIs e integración",
+    "description": "Diseño, gestión y gobierno de APIs e integración entre sistemas: REST, GraphQL, API management y plataformas de integración.",
+    "category": "Arquitectura y Paradigmas",
+    "synonyms": [
+      "api",
+      "api management",
+      "api first",
+      "rest",
+      "graphql",
+      "openapi",
+      "integración",
+      "ipaas",
+      "mulesoft"
+    ]
+  },
+  {
     "id": "bdd",
     "label": "Behavior-Driven Development",
     "description": "Metodología de desarrollo que define el comportamiento del sistema usando ejemplos comprensibles por el negocio.",
@@ -439,6 +456,37 @@
     "synonyms": [
       "test driven development",
       "red green refactor"
+    ]
+  },
+  {
+    "id": "agile",
+    "label": "Agile",
+    "description": "Metodologías y cultura ágil para equipos de desarrollo: Scrum, Kanban, Lean, mejora continua y facilitación.",
+    "category": "Arquitectura y Paradigmas",
+    "synonyms": [
+      "agilidad",
+      "metodologías ágiles",
+      "scrum",
+      "kanban",
+      "lean",
+      "agile coaching",
+      "scrum master",
+      "open space"
+    ]
+  },
+  {
+    "id": "testing",
+    "label": "Testing y QA",
+    "description": "Calidad del software: pruebas manuales y automatizadas, estrategia de testing y aseguramiento de la calidad.",
+    "category": "Arquitectura y Paradigmas",
+    "synonyms": [
+      "qa",
+      "quality assurance",
+      "calidad del software",
+      "pruebas de software",
+      "test automation",
+      "automatización de pruebas",
+      "tester"
     ]
   },
   {
@@ -506,6 +554,20 @@
       "distributed computing",
       "sistemas distribuidos",
       "escalabilidad"
+    ]
+  },
+  {
+    "id": "cloud",
+    "label": "Cloud computing",
+    "description": "Computación en la nube en general: servicios cloud, cloud native, multicloud y migración, sin ceñirse a un proveedor concreto.",
+    "category": "DevOps, Cloud e Infraestructura",
+    "synonyms": [
+      "cloud",
+      "nube",
+      "cloud native",
+      "computación en la nube",
+      "multicloud",
+      "serverless"
     ]
   },
   {
@@ -578,6 +640,20 @@
       "infrastructure as code",
       "infraestructura como código",
       "hashicorp"
+    ]
+  },
+  {
+    "id": "devops",
+    "label": "DevOps",
+    "description": "Cultura y prácticas DevOps: automatización, entrega continua, observabilidad y colaboración entre desarrollo y operaciones.",
+    "category": "DevOps, Cloud e Infraestructura",
+    "synonyms": [
+      "devops",
+      "sre",
+      "site reliability engineering",
+      "platform engineering",
+      "observabilidad",
+      "observability"
     ]
   },
   {
@@ -866,6 +942,18 @@
       "grafana",
       "d3.js",
       "dashboards"
+    ]
+  },
+  {
+    "id": "artificial-intelligence",
+    "label": "Inteligencia artificial",
+    "description": "Inteligencia artificial en general: aplicaciones, divulgación e impacto de la IA, sin ceñirse a una técnica concreta.",
+    "category": "Datos, IA y Analítica",
+    "synonyms": [
+      "ia",
+      "ai",
+      "inteligencia artificial",
+      "artificial intelligence"
     ]
   },
   {
@@ -1752,6 +1840,20 @@
       "htmx library",
       "hypermedia",
       "html over the wire"
+    ]
+  },
+  {
+    "id": "web-development",
+    "label": "Desarrollo web",
+    "description": "Desarrollo web en general, de frontend a backend, sin ceñirse a un lenguaje o framework concreto.",
+    "category": "Web y Frontend",
+    "synonyms": [
+      "web",
+      "desarrollo web",
+      "web development",
+      "frontend",
+      "front-end",
+      "diseño web"
     ]
   },
   {

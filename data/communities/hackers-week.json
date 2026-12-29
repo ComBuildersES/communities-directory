@@ -2,7 +2,7 @@
   "id": 243,
   "name": "Hackers Week",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,11 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "cybersecurity",
+    "game-development",
+    "artificial-intelligence"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://hackersweek.es/",

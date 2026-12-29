@@ -2,7 +2,7 @@
   "id": 368,
   "name": "nosday",
   "status": "active",
-  "lastReviewed": "21/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "startups"
+  ],
   "targetAudience": [],
   "contactInfo": "nosday23@gmail.com",
   "communityUrl": "https://nosday.com/",

@@ -2,7 +2,7 @@
   "id": 214,
   "name": "Global AI Community",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "hybrid",
   "locations": [],
@@ -11,7 +11,7 @@
     "es"
   ],
   "tags": [
-    "machine-learning",
+    "artificial-intelligence",
     "generative-ai"
   ],
   "targetAudience": [],

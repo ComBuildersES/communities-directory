@@ -2,7 +2,7 @@
   "id": 441,
   "name": "TAI Granada",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,7 @@
     "es"
   ],
   "tags": [
-    "machine-learning"
+    "artificial-intelligence"
   ],
   "targetAudience": [],
   "contactInfo": "info@taigranada.com",

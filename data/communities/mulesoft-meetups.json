@@ -2,7 +2,7 @@
   "id": 355,
   "name": "MuleSoft Meetups",
   "status": "active",
-  "lastReviewed": "15/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "hybrid",
   "locations": [],
@@ -10,7 +10,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "apis"
+  ],
   "targetAudience": [],
   "contactInfo": "info@mulesoft.com",
   "communityUrl": "https://meetups.mulesoft.com/",

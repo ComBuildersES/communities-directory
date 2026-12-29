@@ -7,17 +7,14 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `5d34cd5` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
+- 2026-12-29 `483932f` etiquetar 5 fichas activas sin tags (collaborative-group)
+- 2026-12-28 `e8db462` etiquetar 6 fichas activas sin tags (hacklab)
+- 2026-12-28 `408d0cb` etiquetar 10 fichas activas sin tags (umbrella-org)
+- 2026-12-28 `c63748a` etiquetar 18 fichas activas sin tags (conference)
+- 2026-12-28 `7978bd5` etiquetar 36 fichas activas sin tags (tech-meetup)
 - 2026-12-29 `66a122c` preguntar las casillas de "cualquier temática/público" desde quien filtra
 - 2026-12-29 `f55d796` etiqueta de conocimiento abierto y perfil sin perfil técnico
-- 2026-12-28 `c44a338` etiquetar 36 fichas activas sin tags (tech-meetup)
-- 2026-12-28 `b1ff8d5` etiquetar 18 fichas activas sin tags (conference)
-- 2026-12-28 `70c4652` etiquetar 10 fichas activas sin tags (umbrella-org)
-- 2026-12-28 `50cef4a` etiquetar 6 fichas activas sin tags (hacklab)
-- 2026-12-29 `8674f1c` etiquetar 5 fichas activas sin tags (collaborative-group)
-- 2026-12-28 `8b1127e` etiquetar 6 fichas activas sin tags (hacklab)
-- 2026-12-28 `f898cbe` etiquetar 10 fichas activas sin tags (umbrella-org)
-- 2026-12-28 `3a8c81f` etiquetar 18 fichas activas sin tags (conference)
-- 2026-12-28 `cf981d0` etiquetar 36 fichas activas sin tags (tech-meetup)
 - 2026-12-21 `836b40c` añadir Kernel Panic! al directorio
 - 2026-12-21 `836b1db` añadir feeds OTE de confs.rauljimenez.info a 16 conferencias
 - 2026-12-21 `c272824` conservar enlaces y búsquedas por nombres históricos de comunidades

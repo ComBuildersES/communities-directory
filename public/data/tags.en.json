@@ -322,6 +322,13 @@
     "synonyms": ["microservices architecture", "distributed services"]
   },
   {
+    "id": "apis",
+    "label": "APIs & Integration",
+    "description": "Design, management and governance of APIs and system integration: REST, GraphQL, API management and integration platforms.",
+    "category": "Architecture & Paradigms",
+    "synonyms": ["api", "api management", "api first", "rest", "graphql", "openapi", "integration", "ipaas", "mulesoft"]
+  },
+  {
     "id": "bdd",
     "label": "Behavior-Driven Development",
     "description": "Development methodology that defines system behavior using business-understandable examples.",
@@ -334,6 +341,20 @@
     "description": "Practice of writing tests before production code to guide design and prevent regressions.",
     "category": "Architecture & Paradigms",
     "synonyms": ["test driven development", "red green refactor"]
+  },
+  {
+    "id": "agile",
+    "label": "Agile",
+    "description": "Agile methods and culture for development teams: Scrum, Kanban, Lean, continuous improvement and facilitation.",
+    "category": "Architecture & Paradigms",
+    "synonyms": ["agility", "agile methodologies", "scrum", "kanban", "lean", "agile coaching", "scrum master", "open space"]
+  },
+  {
+    "id": "testing",
+    "label": "Testing & QA",
+    "description": "Software quality: manual and automated testing, test strategy and quality assurance.",
+    "category": "Architecture & Paradigms",
+    "synonyms": ["qa", "quality assurance", "software quality", "software testing", "test automation", "tester"]
   },
   {
     "id": "software-craftsmanship",
@@ -385,6 +406,13 @@
     "synonyms": ["low-code", "no-code", "nocode", "lowcode", "visual programming", "bubble", "webflow", "airtable", "zapier", "make"]
   },
   {
+    "id": "cloud",
+    "label": "Cloud Computing",
+    "description": "Cloud computing in general: cloud services, cloud native, multicloud and migration, without focusing on a specific provider.",
+    "category": "DevOps, Cloud & Infrastructure",
+    "synonyms": ["cloud", "cloud native", "multicloud", "serverless"]
+  },
+  {
     "id": "aws",
     "label": "AWS",
     "description": "Amazon Web Services. Amazon's cloud services platform.",
@@ -425,6 +453,13 @@
     "description": "Infrastructure-as-code tool for managing cloud resources declaratively.",
     "category": "DevOps, Cloud & Infrastructure",
     "synonyms": ["iac", "infrastructure as code", "hashicorp"]
+  },
+  {
+    "id": "devops",
+    "label": "DevOps",
+    "description": "DevOps culture and practices: automation, continuous delivery, observability and collaboration between development and operations.",
+    "category": "DevOps, Cloud & Infrastructure",
+    "synonyms": ["devops", "sre", "site reliability engineering", "platform engineering", "observability"]
   },
   {
     "id": "ci-cd",
@@ -607,6 +642,13 @@
     "description": "Visual representation of information to communicate insights clearly and effectively.",
     "category": "Data, AI & Analytics",
     "synonyms": ["dataviz", "tableau", "power bi", "grafana", "d3.js", "dashboards"]
+  },
+  {
+    "id": "artificial-intelligence",
+    "label": "Artificial Intelligence",
+    "description": "Artificial intelligence in general: applications, outreach and impact of AI, without focusing on a specific technique.",
+    "category": "Data, AI & Analytics",
+    "synonyms": ["ai", "ia", "artificial intelligence"]
   },
   {
     "id": "machine-learning",
@@ -1104,6 +1146,13 @@
     "description": "Ecosystem of decentralized technologies based on blockchain that allows creating applications, identities and services without intermediaries.",
     "category": "Decentralized Technologies",
     "synonyms": ["decentralized web", "dapps", "defi", "nft", "web 3"]
+  },
+  {
+    "id": "web-development",
+    "label": "Web Development",
+    "description": "Web development in general, from frontend to backend, without focusing on a specific language or framework.",
+    "category": "Web & Frontend",
+    "synonyms": ["web", "web development", "frontend", "front-end", "web design"]
   },
   {
     "id": "html",

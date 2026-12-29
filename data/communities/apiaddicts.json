@@ -2,7 +2,7 @@
   "id": 29,
   "name": "APIAddicts",
   "status": "active",
-  "lastReviewed": "31/05/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "apis"
+  ],
   "targetAudience": [],
   "contactInfo": "contacta@apiaddicts.org",
   "communityUrl": "https://www.meetup.com/es-ES/apiaddicts/",

@@ -2,7 +2,7 @@
   "id": 62,
   "name": "BiznagaFest",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -21,7 +21,12 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "devops",
+    "web-development",
+    "artificial-intelligence",
+    "blockchain"
+  ],
   "targetAudience": [],
   "contactInfo": "biznagafest@gmail.com",
   "communityUrl": "https://www.biznagafest.com/",

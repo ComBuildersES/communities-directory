@@ -2,7 +2,7 @@
   "id": 354,
   "name": "Mulesoft Madrid",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -19,7 +19,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "apis"
+  ],
   "targetAudience": [],
   "contactInfo": "info@mulesoft.com",
   "communityUrl": "https://meetups.mulesoft.com/madrid",

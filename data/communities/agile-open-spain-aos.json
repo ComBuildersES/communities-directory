@@ -2,7 +2,7 @@
   "id": 13,
   "name": "Agile Open Spain (AOS)",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "agile"
+  ],
   "targetAudience": [
     "agile-practitioner"
   ],

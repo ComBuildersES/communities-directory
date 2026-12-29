@@ -2,7 +2,7 @@
   "id": 586,
   "name": "#VLCTesting",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "testing"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://vlctesting.es/",

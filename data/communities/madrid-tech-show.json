@@ -2,7 +2,7 @@
   "id": 328,
   "name": "Madrid Tech Show",
   "status": "active",
-  "lastReviewed": "17/10/2024",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,12 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "artificial-intelligence",
+    "cloud",
+    "cybersecurity",
+    "big-data"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.madridtechshow.es/",
