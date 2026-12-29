@@ -38,7 +38,7 @@ import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
 import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
 import { AGENDA_KIND_PARAM, NEWS_VIEW, parseAgendaKind, parseDirectoryView } from "./lib/newsView.js";
-import { DEFAULT_STATS_PANEL, STATS_PANEL_PARAM, STATS_VIEW, parseStatsPanel } from "./lib/statsView.js";
+import { DEFAULT_STATS_METRIC, DEFAULT_STATS_PANEL, STATS_METRIC_PARAM, STATS_PANEL_PARAM, STATS_VIEW, parseStatsMetric, parseStatsPanel } from "./lib/statsView.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
@@ -92,6 +92,8 @@ function App () {
   const [agendaKind, setAgendaKind] = useState(() => parseAgendaKind(window.location.search));
   // Panel de estadísticas por persona (`?panel=`). `p` no: ya es `parentId`.
   const [statsPanel] = useState(() => parseStatsPanel(window.location.search));
+  // Número o porcentaje en las barras (`?metric=share`).
+  const [statsMetric, setStatsMetric] = useState(() => parseStatsMetric(window.location.search));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [searchReset, setSearchReset] = useState(0);
@@ -479,6 +481,7 @@ function App () {
     if (view === STATS_VIEW) {
       extraParams.push(`view=${STATS_VIEW}`);
       if (statsPanel !== DEFAULT_STATS_PANEL) extraParams.push(`${STATS_PANEL_PARAM}=${statsPanel}`);
+      if (statsMetric !== DEFAULT_STATS_METRIC) extraParams.push(`${STATS_METRIC_PARAM}=${statsMetric}`);
     }
     if (view === "map") {
       extraParams.push("view=map");
@@ -495,7 +498,7 @@ function App () {
     const hash = view === NEWS_VIEW ? window.location.hash : "";
     const fullPath = `${extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path}${hash}`;
     window.history.replaceState({}, "", fullPath);
-  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind, statsPanel]);
+  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind, statsPanel, statsMetric]);
 
   return (
     <>
@@ -612,7 +615,7 @@ function App () {
           )}
           {!showContributionView && view === STATS_VIEW && (
             <Suspense fallback={<p className="contribution-loading">{t("stats.loading")}</p>}>
-              <StatsView panel={statsPanel}
+              <StatsView panel={statsPanel} metric={statsMetric} onMetricChange={setStatsMetric}
                 onBack={() => { setView("list"); window.scrollTo(0, 0); }}
                 onShowList={() => { setView("list"); window.scrollTo(0, 0); }} />
             </Suspense>

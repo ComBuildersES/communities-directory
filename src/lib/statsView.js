@@ -18,6 +18,33 @@ export const STATS_VIEW = "stats";
 export const STATS_PANEL_PARAM = "panel";
 
 /**
+ * Cómo se leen las barras: número de comunidades (`count`, por defecto) o porcentaje
+ * (`share`). Va en la URL (`?metric=share`) para que un enlace compartido diga lo mismo que vio
+ * quien lo compartió.
+ */
+export const STATS_METRIC_PARAM = "metric";
+export const STATS_METRICS = ["count", "share"];
+export const DEFAULT_STATS_METRIC = "count";
+
+export function parseStatsMetric(search = "") {
+  const metric = new URLSearchParams(search).get(STATS_METRIC_PARAM);
+  return STATS_METRICS.includes(metric) ? metric : DEFAULT_STATS_METRIC;
+}
+
+/**
+ * Texto del valor de una barra. El porcentaje es sobre la **base de la gráfica**: las
+ * comunidades que cumplen los demás filtros, que es lo que esa gráfica reparte. Por debajo del
+ * 1 % se dice "<1 %": un "0 %" junto a una barra que existe se lee como un error.
+ */
+export function formatStatValue(count, total, { metric = DEFAULT_STATS_METRIC, locale = "es" } = {}) {
+  if (metric !== "share") return new Intl.NumberFormat(locale).format(count);
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  if (!total || count === 0) return percent.format(0);
+  const share = count / total;
+  return share < 0.01 ? `<${percent.format(0.01)}` : percent.format(share);
+}
+
+/**
  * Valores que se enseñan **aunque cuenten cero**. Sólo en territorio: una provincia sin
  * comunidades es un dato ("desiertos"), mientras que un tipo de comunidad a cero sólo es ruido.
  */

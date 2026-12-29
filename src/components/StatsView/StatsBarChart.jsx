@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STATS_NONE } from "../../lib/directoryStats.js";
-import { visibleRows } from "../../lib/statsView.js";
+import { formatStatValue, visibleRows } from "../../lib/statsView.js";
 
 /**
  * Barras horizontales ordenadas. Cada barra es un botón que alterna ese valor en los filtros
@@ -10,7 +10,7 @@ import { visibleRows } from "../../lib/statsView.js";
  * Es a la vez la gráfica y su tabla: cada fila lleva su etiqueta y su número en texto, así
  * que ningún valor depende del color ni de un tooltip para leerse.
  */
-export function StatsBarChart({ field, stats, limit, labelFor, onToggle }) {
+export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric, locale }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
@@ -38,7 +38,11 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle }) {
                   aria-pressed={row.selected}
                   disabled={row.count === 0 && !row.selected}
                   onClick={() => onToggle(field, row.value, row.selected)}
-                  title={t(row.selected ? "stats.chart.remove" : "stats.chart.add", { label, count: row.count })}
+                  // El título lleva siempre las dos lecturas: con el porcentaje en la barra, el
+                  // número sigue a un paso.
+                  title={t(row.selected ? "stats.chart.remove" : "stats.chart.add", {
+                    label, count: row.count, share: formatStatValue(row.count, stats.total, { metric: "share", locale }),
+                  })}
                 >
                   <span className="stats-bar-label">
                     {row.selected && <i className="fas fa-check" aria-hidden="true" />}
@@ -47,7 +51,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle }) {
                   <span className="stats-bar-track" aria-hidden="true">
                     <span className="stats-bar-fill" style={{ width: `${width}%` }} />
                   </span>
-                  <span className="stats-bar-count">{row.count}</span>
+                  <span className="stats-bar-count">{formatStatValue(row.count, stats.total, { metric, locale })}</span>
                 </button>
               </li>
             );

@@ -11,7 +11,7 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, isValueSelected, percentOf } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, isValueSelected, percentOf, STATS_METRICS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
 import "./StatsView.css";
 
@@ -19,7 +19,7 @@ import "./StatsView.css";
  * Panel de estadísticas (`?view=stats`). Sin motor ni estado propios: mira los filtros del
  * directorio y cuenta lo que devuelven (src/lib/statsView.js).
  */
-export function StatsView({ panel, onBack, onShowList }) {
+export function StatsView({ panel, metric, onMetricChange, onBack, onShowList }) {
   const { t, i18n } = useTranslation();
   const data = useAllCommunities();
   const index = useInvertedIndex();
@@ -59,8 +59,13 @@ export function StatsView({ panel, onBack, onShowList }) {
           <span className="stats-crumb-sep" aria-hidden="true">/</span>
           <span>{t("stats.title")}</span>
         </nav>
-        <h2 id="stats-view-title" className="stats-title">{t("stats.title")}</h2>
-        <p className="stats-lead">{t("stats.lead")}</p>
+        <div className="stats-header-row">
+          <div className="stats-header-main">
+            <h2 id="stats-view-title" className="stats-title">{t("stats.title")}</h2>
+            <p className="stats-lead">{t("stats.lead")}</p>
+          </div>
+          <MetricToggle metric={metric} onChange={onMetricChange} />
+        </div>
       </header>
 
       <div className="stats-summary">
@@ -99,7 +104,8 @@ export function StatsView({ panel, onBack, onShowList }) {
           <p className="stats-section-lead">{t(`stats.sections.${section.id}.lead`)}</p>
           <div className="stats-grid">
             {section.charts.map(({ field, limit }) => (
-              <StatsBarChart key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor} onToggle={toggle} />
+              <StatsBarChart key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor} onToggle={toggle}
+                metric={metric} locale={i18n.resolvedLanguage} />
             ))}
           </div>
         </section>
@@ -109,6 +115,7 @@ export function StatsView({ panel, onBack, onShowList }) {
         <h3 className="stats-footer-title">{t("stats.method.title")}</h3>
         <ul>
           <li>{t("stats.method.crossfilter")}</li>
+          <li>{t("stats.method.share")}</li>
           <li>{t("stats.method.missing")}</li>
           <li>{t("stats.method.locations")}</li>
           <li>{t("stats.method.ote")}</li>
@@ -132,5 +139,25 @@ function SummaryToggle({ label, part, total, selected, onToggle }) {
         {part} <small>{t("stats.summary.percent", { percent: percentOf(part, total) })}</small>
       </span>
     </button>
+  );
+}
+
+/**
+ * Número o porcentaje. Un grupo de dos botones con `aria-pressed`, no un switch: las dos
+ * opciones tienen nombre propio y ninguna es "apagado".
+ */
+function MetricToggle({ metric, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div className="stats-metric" role="group" aria-label={t("stats.metric.label")}>
+      <span className="stats-metric-label" aria-hidden="true">{t("stats.metric.label")}</span>
+      {STATS_METRICS.map((option) => (
+        <button key={option} type="button" aria-pressed={metric === option}
+          className={`stats-metric-option${metric === option ? " stats-metric-option--active" : ""}`}
+          onClick={() => onChange(option)}>
+          {t(`stats.metric.${option}`)}
+        </button>
+      ))}
+    </div>
   );
 }

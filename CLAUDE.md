@@ -601,6 +601,10 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 - La etiqueta de un valor la da `resolveFilterValueLabel`, compartida con los chips: si dijeran
   cosas distintas, el chip que sale al pulsar no se reconocería como esa barra.
 - En la cabecera, el botón queda en sólo icono entre 1024 y 1279 px, como Favoritas.
+- **Número o porcentaje** (`?metric=share`, `formatStatValue`). El porcentaje es sobre la
+  **base de la gráfica** (lo que cumple los demás filtros), no sobre el directorio entero: es
+  lo que esa gráfica reparte. Por debajo del 1 % dice "<1 %", porque un "0 %" junto a una
+  barra visible se lee como un error. El `title` de la barra lleva siempre las dos lecturas.
 
 ### Comunidades favoritas (`?ids=`)
 

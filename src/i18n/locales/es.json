@@ -1902,7 +1902,7 @@
     },
     "chart": {
       "empty": "Nada que contar con estos filtros.",
-      "add": "Filtrar por {{label}} ({{count}})",
+      "add": "Filtrar por {{label}} ({{count}} · {{share}})",
       "remove": "Quitar el filtro {{label}}",
       "showAll": "Ver todas ({{count}})",
       "showLess": "Ver menos",
@@ -1916,7 +1916,13 @@
       "crossfilter": "Cada gráfica cuenta las comunidades que cumplen todos los filtros salvo el suyo, para que puedas ver y sumar las demás opciones. El número es el mismo que verás en el listado al filtrar.",
       "missing": "Muchas fichas están incompletas: la cifra de «sin dato» dice cuántas no lo han declarado, no cuántas responden que no.",
       "locations": "La provincia sale del nombre de cada sede. Una sede que nombra varias ciudades a la vez cuenta sólo en una de ellas.",
-      "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad."
+      "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad.",
+      "share": "En porcentaje, cada barra es la parte de las comunidades que cuenta esa gráfica. Donde una comunidad puede tener varios valores (temáticas, canales…), los porcentajes suman más de 100 %."
+    },
+    "metric": {
+      "label": "Mostrar",
+      "count": "Número",
+      "share": "%"
     }
   }
 }

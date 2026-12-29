@@ -9,6 +9,8 @@ import {
   buildChartStats,
   buildStatsSummary,
   domainFor,
+  formatStatValue,
+  parseStatsMetric,
   parseStatsPanel,
   percentOf,
   visibleRows,
@@ -142,5 +144,25 @@ describe("buildStatsSummary", () => {
   it("percentOf no divide por cero", () => {
     expect(percentOf(1, 0)).toBe(0);
     expect(percentOf(1, 3)).toBe(33);
+  });
+});
+
+describe("número o porcentaje", () => {
+  it("lee la métrica de la URL y cae a número", () => {
+    expect(parseStatsMetric("?metric=share")).toBe("share");
+    expect(parseStatsMetric("?metric=otra")).toBe("count");
+    expect(parseStatsMetric("")).toBe("count");
+  });
+
+  it("formatea número y porcentaje sobre la base de la gráfica", () => {
+    expect(formatStatValue(1234, 2000, { metric: "count" })).toBe("1234");
+    expect(formatStatValue(88, 402, { metric: "share", locale: "en" })).toBe("22%");
+    expect(formatStatValue(88, 402, { metric: "share", locale: "es" }).replace(/\s/g, " ")).toBe("22 %");
+  });
+
+  it("por debajo del 1 % dice «<1 %», y sin base no divide por cero", () => {
+    expect(formatStatValue(1, 402, { metric: "share", locale: "en" })).toBe("<1%");
+    expect(formatStatValue(0, 402, { metric: "share", locale: "en" })).toBe("0%");
+    expect(formatStatValue(3, 0, { metric: "share", locale: "en" })).toBe("0%");
   });
 });

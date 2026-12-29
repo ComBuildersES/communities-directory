@@ -1827,7 +1827,7 @@
     },
     "chart": {
       "empty": "Nothing to count with these filters.",
-      "add": "Filter by {{label}} ({{count}})",
+      "add": "Filter by {{label}} ({{count}} · {{share}})",
       "remove": "Remove the {{label}} filter",
       "showAll": "Show all ({{count}})",
       "showLess": "Show less",
@@ -1841,7 +1841,13 @@
       "crossfilter": "Each chart counts the communities matching every filter except its own, so you can see and add the other options. The number is the same you'll see in the list once filtered.",
       "missing": "Many records are incomplete: the “no data” figure says how many haven't declared it, not how many answered no.",
       "locations": "The province comes from the name of each venue. A venue naming several cities at once counts in only one of them.",
-      "ote": "The events feed is “own” when its domain matches the community's website."
+      "ote": "The events feed is “own” when its domain matches the community's website.",
+      "share": "As a percentage, each bar is the share of the communities that chart counts. Where a community can have several values (topics, channels…), percentages add up to more than 100%."
+    },
+    "metric": {
+      "label": "Show",
+      "count": "Number",
+      "share": "%"
     }
   }
 }
