@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `a4ee44b` cada gráfica dice su conclusión, con énfasis y columnas para el tiempo
+- 2026-12-29 `9fd8fda` cada gráfica dice su conclusión, con énfasis y columnas para el tiempo
 - 2026-12-29 `5e73188` la infografía reparte el alto sobrante entre las gráficas
 - 2026-12-29 `9d2aa59` la infografía se reparte en un carrusel si no cabe en una imagen
 - 2026-12-29 `60696f9` infografía por destino, a medida, con orden y tamaño por bloque
@@ -53,6 +53,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-29 `139d48d` «Canales» deja fuera las plataformas de eventos y el feed
 - 2026-12-29 `e63d581` cabecera y pie de la infografía más contenidos en formatos bajos
 - 2026-12-29 `0d64489` sinónimos de agile y web-development, y devops para Grafana
 - 2026-12-29 `9069e54` pasar a estado desconocido 26 comunidades sin actividad visible

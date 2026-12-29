@@ -40,9 +40,16 @@ describe("deriveStatsFields", () => {
         { url: "https://example.org/feed.json", kind: "ote" },
       ],
     });
-    expect(fields.channels).toEqual(expect.arrayContaining(["meetup", "telegram", "ote"]));
+    expect(fields.channels).toEqual(["telegram"]);
     expect(fields.eventPlatforms).toEqual(["meetup", "ote"]);
     expect(fields.directContact).toBe(true);
+  });
+
+  it("las plataformas de eventos no se repiten como canal", () => {
+    const fields = deriveStatsFields({ urls: [{ url: "https://www.meetup.com/foo/" }] });
+    expect(fields.channels).toEqual([STATS_NONE]);
+    expect(fields.eventPlatforms).toEqual(["meetup"]);
+    expect(fields.directContact).toBe(false);
   });
 
   it("acepta el formato antiguo de `urls` (objeto por clave)", () => {

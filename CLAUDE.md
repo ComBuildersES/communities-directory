@@ -571,6 +571,10 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   `oteHosting` (`oh`) y `directContact` (`dc`). No existen en `data/communities/` ni viajan en
   una propuesta (`buildCommunityPayload` enumera sus campos). No confundir `provinces` con el
   `provinceIds` del payload, que decide a quién se asigna el issue.
+- **`channels` no incluye las plataformas de eventos ni el feed** (`EVENT_PLATFORM_KINDS`): ésas
+  son `eventPlatforms`. Con todos los enlaces, Meetup salía en las dos gráficas, y «Meetup» como
+  canal no dice que avisen por Meetup, sólo que hay un enlace. Cada gráfica responde una pregunta:
+  dónde publican eventos / dónde se les sigue y se les escribe. `directContact` sí mira todos.
 - **"Sin dato" es el valor `none`**, no una ausencia: sin él, "sin provincia" o "sin
   plataforma de eventos" no se podrían filtrar, y son justo las barras que más dicen. En los
   campos no derivados (`openTo`, `tags`…) lo que falta se devuelve como `missing`: un campo

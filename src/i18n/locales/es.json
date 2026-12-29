@@ -1793,7 +1793,7 @@
     "none": {
       "provinces": "Sin provincia",
       "regions": "Sin comunidad autónoma",
-      "channels": "Sin canales",
+      "channels": "Sin web, redes ni chat",
       "eventPlatforms": "Sin plataforma de eventos",
       "oteHosting": "Sin feed de eventos",
       "directContact": "Sin contacto directo"
@@ -1937,8 +1937,8 @@
         "hint": "Propio si vive en el dominio de su web; si no, el sitio que lo aloja."
       },
       "channels": {
-        "title": "Canales",
-        "hint": "Webs, redes y chats que tienen en su ficha."
+        "title": "Dónde se les sigue y se les escribe",
+        "hint": "Web, redes, chats y repositorios de su ficha. Las plataformas de eventos van en su propia gráfica."
       },
       "openTo": {
         "title": "Aceptan",

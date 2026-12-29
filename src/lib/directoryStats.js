@@ -99,7 +99,11 @@ export function deriveStatsFields(community = {}) {
   return {
     provinces: orNone(provinceIds),
     regions: orNone(regionIdsForProvinces(provinceIds)),
-    channels: orNone(channels),
+    // Sin las plataformas de eventos ni el feed: ésas ya son su propia gráfica, y repetidas aquí
+    // la misma barra salía dos veces («Meetup» como canal no dice que avisen por Meetup, sólo que
+    // hay un enlace). Cada gráfica, una pregunta: dónde publican eventos / dónde se les sigue y
+    // se les escribe. `directContact` sí mira todos los enlaces.
+    channels: orNone(channels.filter((kind) => !EVENT_PLATFORM_KINDS.includes(kind))),
     eventPlatforms: orNone(EVENT_PLATFORM_KINDS.filter((kind) => channels.includes(kind))),
     oteHosting: resolveOteHosting(community),
     directContact: hasDirectContact(community, channels),

@@ -1718,7 +1718,7 @@
     "none": {
       "provinces": "No province",
       "regions": "No region",
-      "channels": "No channels",
+      "channels": "No website, social or chat",
       "eventPlatforms": "No event platform",
       "oteHosting": "No events feed",
       "directContact": "No direct contact"
@@ -1862,8 +1862,8 @@
         "hint": "Own if it lives on their website's domain; otherwise, the site hosting it."
       },
       "channels": {
-        "title": "Channels",
-        "hint": "Websites, social networks and chats listed in their record."
+        "title": "Where to follow and reach them",
+        "hint": "Website, social networks, chats and repositories in their record. Event platforms have their own chart."
       },
       "openTo": {
         "title": "They accept",
