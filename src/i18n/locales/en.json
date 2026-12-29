@@ -2052,6 +2052,47 @@
       "smallSelection_one": "Only 1 community with these filters: the charts describe that community, not a distribution. Its record tells you more.",
       "smallSelection_other": "Only {{count}} communities with these filters: the charts describe them, not a distribution. Their records tell you more.",
       "emptySelection": "No communities match these filters. Try removing one."
+    },
+    "share": {
+      "open": "Share as image",
+      "title": "Share as image",
+      "close": "Close",
+      "brand": "Community Builders · Tech communities directory",
+      "titleAll": "Tech communities in Spain",
+      "titleZone": "Tech communities in {{zone}}",
+      "titleLabel": "Title",
+      "formatLabel": "Format",
+      "format": {
+        "portrait": "Portrait 4:5",
+        "landscape": "Landscape 16:9"
+      },
+      "rowsLabel": "Bars per chart",
+      "chartsLabel": "Charts",
+      "flag": {
+        "insufficient": "sample too small",
+        "low": "little data"
+      },
+      "always": "The image always carries the filters, the total against the baseline, the date, the source, a link with these filters and the missing-data notes: it travels without the page next to it.",
+      "ofBase": "of {{total}} · {{percent}}% · {{base}}",
+      "anyStatus": "Any status",
+      "source": "Data as of {{date}} · directory.communitybuilders.dev · CC BY 4.0",
+      "fileName": "tech-communities",
+      "overflow": "Doesn't fit: {{charts}}. It has been left out of the image; remove a chart, lower the bars per chart or change the format.",
+      "empty": "Pick at least one chart.",
+      "download": "Download PNG",
+      "share": "Share",
+      "copyLink": "Copy link",
+      "status": {
+        "downloaded": "Image downloaded.",
+        "copied": "Link copied.",
+        "error": "The image could not be generated."
+      },
+      "sample": {
+        "insufficient": "Sample too small: only {{known}} communities have this data.",
+        "low_coverage": "Only {{known}} of {{total}} ({{percent}}) declared it: this is how those who filled it in split.",
+        "low_count": "Small sample ({{known}} communities): take it as a rough guide."
+      },
+      "crossNote": "Counted without its own filter, for comparison: the selection is in bold."
     }
   }
 }

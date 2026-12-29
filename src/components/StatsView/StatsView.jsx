@@ -19,6 +19,7 @@ import { StatsConferenceCalendar } from "./StatsConferenceCalendar.jsx";
 import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
 import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
 import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
+import { StatsShareImage } from "./StatsShareImage.jsx";
 import { useActiveSection } from "./useActiveSection.js";
 import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
 import { StatsTerritory } from "./StatsTerritory.jsx";
@@ -82,6 +83,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
   };
 
   const locale = i18n.resolvedLanguage;
+  const [shareOpen, setShareOpen] = useState(false);
   // Desde un aviso de "poco declarado": a la pestaña que dice qué falta y dónde, con los mismos
   // filtros.
   const onCompleteData = useCallback(() => {
@@ -149,7 +151,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} onToggle={toggle} />
+          onShowList={onShowList} onToggle={toggle} onShareImage={() => setShareOpen(true)} />
 
         <div className="stats-content">
           {smallSelection && (
@@ -188,6 +190,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
           </footer>
         </div>
       </div>
+      <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} />
     </section>
     </StatsContext.Provider>
   );

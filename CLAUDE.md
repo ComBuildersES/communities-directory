@@ -718,6 +718,31 @@ la propia gráfica.
   log del deploy, porque un año sin datos no es un año sin festivos). **Nunca incluye los
   locales**, y el panel lo dice. Con zona filtrada, nacionales + los de su comunidad autónoma.
 
+#### Compartir como imagen (`src/lib/statsInfographic.js`, `StatsShareImage.jsx`)
+
+Botón en el raíl. Un diálogo para elegir gráficas, barras por gráfica (3/5/8), título y formato
+(vertical 1080×1350, apaisado 1200×675), con vista previa en vivo, PNG, compartir (Web Share
+con fichero, sólo si el navegador lo admite) y copiar enlace.
+
+- **Se dibuja aparte, no es una captura**: `layoutInfographic` (pura, con test) devuelve rects y
+  textos que el componente pinta en un `<svg>`, y el navegador lo pasa a PNG con un canvas. Nada
+  sale del navegador. El SVG no lleva imágenes externas: un canvas "manchado" no exporta (por eso
+  no hay logos). Sin mapa ni QR en esta versión.
+- **La imagen circula sin la página al lado**, así que lleva siempre: los filtros en palabras
+  (`describeInfographicFilters`: la zona al título, el resto al subtítulo, la base junto al total),
+  "N de M en la base", fecha, fuente y licencia, la URL con esos filtros (`buildStatsShareUrl`,
+  dominio de producción) y las notas de cada gráfica: sin dato, generalistas y muestra.
+- **Las N primeras son las del valor filtrado**, no el orden estable del panel: allí el orden de
+  la base sirve para comparar con el fantasma, y en la imagen no hay fantasma.
+- **De entrada no se propone** (`defaultInfographicSelection`): una gráfica con muestra
+  insuficiente, la del propio filtro (con Málaga filtrada, "Provincias" se cuenta sin ese filtro
+  y enseña toda España: en una imagen titulada "en Málaga" desorienta) ni una de una sola barra.
+  Si alguien la marca a mano, la del propio filtro lleva una nota que lo dice.
+- **Lo que no cabe se quita entero** y el diálogo nombra qué ha quedado fuera. Una gráfica
+  recortada en una imagen que circula sola se lee como la gráfica completa.
+- El texto se parte midiendo con un canvas en la misma fuente (`INFOGRAPHIC_FONT`); en los tests,
+  con una aproximación.
+
 #### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
 
 - **Población**: `public/data/population.json`, versionado (52 números al año). Sale del

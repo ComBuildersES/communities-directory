@@ -2127,6 +2127,47 @@
       "smallSelection_one": "Con estos filtros sólo hay 1 comunidad: las gráficas describen esa comunidad, no un reparto. Para conocerla, mejor su ficha.",
       "smallSelection_other": "Con estos filtros sólo hay {{count}} comunidades: las gráficas describen esas comunidades, no un reparto. Para conocerlas, mejor sus fichas.",
       "emptySelection": "No hay ninguna comunidad con estos filtros. Prueba a quitar alguno."
+    },
+    "share": {
+      "open": "Compartir como imagen",
+      "title": "Compartir como imagen",
+      "close": "Cerrar",
+      "brand": "Community Builders · Directorio de comunidades tech",
+      "titleAll": "Comunidades tech en España",
+      "titleZone": "Comunidades tech en {{zone}}",
+      "titleLabel": "Título",
+      "formatLabel": "Formato",
+      "format": {
+        "portrait": "Vertical 4:5",
+        "landscape": "Apaisado 16:9"
+      },
+      "rowsLabel": "Barras por gráfica",
+      "chartsLabel": "Gráficas",
+      "flag": {
+        "insufficient": "muestra insuficiente",
+        "low": "poco dato"
+      },
+      "always": "La imagen lleva siempre los filtros, el total frente a la base, la fecha, la fuente, el enlace con estos filtros y los avisos de dato que falta: circula sin la página al lado.",
+      "ofBase": "de {{total}} · {{percent}} % · {{base}}",
+      "anyStatus": "Cualquier estado",
+      "source": "Datos del {{date}} · directory.communitybuilders.dev · CC BY 4.0",
+      "fileName": "comunidades-tech",
+      "overflow": "No cabe: {{charts}}. Se ha dejado fuera de la imagen; quita alguna gráfica, baja las barras por gráfica o cambia de formato.",
+      "empty": "Elige al menos una gráfica.",
+      "download": "Descargar PNG",
+      "share": "Compartir",
+      "copyLink": "Copiar enlace",
+      "status": {
+        "downloaded": "Imagen descargada.",
+        "copied": "Enlace copiado.",
+        "error": "No se ha podido generar la imagen."
+      },
+      "sample": {
+        "insufficient": "Muestra insuficiente: sólo {{known}} comunidades tienen este dato.",
+        "low_coverage": "Sólo {{known}} de {{total}} ({{percent}}) lo han declarado: es el reparto de quien lo rellenó.",
+        "low_count": "Muestra pequeña ({{known}} comunidades): orientativo."
+      },
+      "crossNote": "Contada sin su propio filtro, para comparar: lo seleccionado va en negrita."
     }
   }
 }
