@@ -637,6 +637,33 @@ pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era
   tabulación. Con filtros salen dos barras: lo que se mira y la base. `langs` es multivalor y
   se queda en barras normales.
 
+#### Pestañas por persona (`?panel=explore|organize|support|maintain`)
+
+Mismo motor, otras preguntas: cada pestaña es una entrada de `STATS_PANELS`. Las secciones
+con `kind` se pintan con su propio componente (`territory`, `gaps`, `coverage`,
+`coverageByZone`); sin `kind`, rejilla de gráficas. **Los filtros se conservan al cambiar de
+pestaña**: quien mira su provincia como organizadora sigue en ella en "Mantengo datos".
+
+- **Huecos de temática** (`buildTopicGaps`, Organizo): temáticas por debajo de lo esperable en
+  la zona filtrada. Esperadas = las de esa temática en España × (zona / España), con los
+  demás filtros; sólo entran las que esperarían **al menos una** (si no, en una zona de tres
+  comunidades todo sería hueco). Se cuentan las **dedicadas**: una generalista acepta
+  cualquier tema, pero no es "la comunidad de Kubernetes de Soria". El listado al pulsar sí
+  las incluye (es lo que hace el filtro), y la gráfica lo dice. Sin zona filtrada no se
+  calcula nada. Pulsar una temática la filtra y el mapa —que no se cuenta con su propio
+  filtro— enseña dónde sí la hay.
+- **Masa crítica** (Patrocino) no es una matriz temática × territorio: es el mapa + las
+  gráficas de temática y público, cruzadas. Una matriz de 17 zonas no cabe en un móvil y el
+  cruce ya responde lo mismo.
+- **Cobertura** (`buildCoverageRows`, `STATS_COVERAGE_FIELDS`, Mantengo): las comprobaciones
+  de descripción, temáticas, público, ámbito y feed son las de `dataCoverage.js`
+  (`COVERAGE_CHECKS`); un test sobre el dataset real exige que den lo mismo que
+  `coverage.json`/`llms.txt`. Cada campo con filtro de "falta" lista exactamente esas
+  comunidades (otro test). Con una zona filtrada, la fila de provincia **no se cruza**: quitar
+  el filtro de provincia para contarla daría la cifra de toda España.
+- **Por comunidad autónoma** (`buildCoverageByZone`): ordenado por lo que **falta**, no por el
+  porcentaje, porque a quien reparte el trabajo le importa dónde hay más por hacer.
+
 #### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
 
 - **Población**: `public/data/population.json`, versionado (52 números al año). Sale del

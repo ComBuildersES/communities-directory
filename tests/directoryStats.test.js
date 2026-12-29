@@ -3,6 +3,8 @@ import { readCommunities } from "../scripts/lib/communities-store.js";
 import { buildInverseIndex } from "../src/data/invertedindex.js";
 import { searchFaceted } from "../src/data/searchFaceted.js";
 import { buildDirectoryStatePath, parseDirectoryFilters } from "../src/lib/communitySubmission.js";
+import { buildCoverage } from "../src/lib/dataCoverage.js";
+import { buildCoverageRows } from "../src/lib/statsView.js";
 import {
   DERIVED_STATS_KEYS,
   OTE_OWN_HOST,
@@ -170,4 +172,30 @@ describe("cada barra cuenta lo mismo que devuelve su filtro (dataset real)", () 
       }
     });
   }
+});
+
+describe("cobertura del panel «Mantengo datos» (dataset real)", () => {
+  const data = readCommunities()
+    .filter((c) => c.id != null && c.hidden !== true)
+    .map((c) => ({ ...c, geographicScope: c.geographicScope || "unknown", ...deriveStatsFields(c) }));
+  const index = buildInverseIndex(data);
+  const filters = { status: ["active"] };
+
+  it("cada «falta» es lo que lista su filtro", () => {
+    for (const row of buildCoverageRows({ data, index, filters })) {
+      if (!row.missing) continue;
+      const listed = searchFaceted(data, index, { ...filters, [row.missing.field]: [row.missing.value] }).length;
+      expect({ id: row.id, listed }).toEqual({ id: row.id, listed: row.missingCount });
+    }
+  });
+
+  it("dice lo mismo que la cobertura que publica llms.txt", () => {
+    const coverage = buildCoverage(data.filter((c) => !c.pendingId));
+    const rows = Object.fromEntries(buildCoverageRows({ data, index, filters }).map((row) => [row.id, row.filled]));
+    expect(rows.reviewed).toBe(coverage.active.reviewed);
+    expect(rows.tags).toBe(coverage.active.withTags);
+    expect(rows.scope).toBe(coverage.active.withScope);
+    expect(rows.ote).toBe(coverage.active.withOte);
+    expect(rows.description).toBe(coverage.active.withDescription);
+  });
 });

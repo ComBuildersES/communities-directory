@@ -30,5 +30,6 @@ export function useActiveSection(ids) {
     setActive(id);
   }, []);
 
-  return [active, goTo];
+  // Al cambiar de pestaña cambian las secciones: la activa vuelve a la primera de las nuevas.
+  return [ids.includes(active) ? active : ids[0], goTo];
 }

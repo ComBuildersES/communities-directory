@@ -91,7 +91,7 @@ function App () {
   // que reescribe la URL, y un parámetro que no conoce lo borraría.
   const [agendaKind, setAgendaKind] = useState(() => parseAgendaKind(window.location.search));
   // Panel de estadísticas por persona (`?panel=`). `p` no: ya es `parentId`.
-  const [statsPanel] = useState(() => parseStatsPanel(window.location.search));
+  const [statsPanel, setStatsPanel] = useState(() => parseStatsPanel(window.location.search));
   // Número o porcentaje en las barras (`?metric=share`).
   const [statsMetric, setStatsMetric] = useState(() => parseStatsMetric(window.location.search));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
@@ -615,7 +615,7 @@ function App () {
           )}
           {!showContributionView && view === STATS_VIEW && (
             <Suspense fallback={<p className="contribution-loading">{t("stats.loading")}</p>}>
-              <StatsView panel={statsPanel} metric={statsMetric} onMetricChange={setStatsMetric}
+              <StatsView panel={statsPanel} onPanelChange={setStatsPanel} metric={statsMetric} onMetricChange={setStatsMetric}
                 onBack={() => { setView("list"); window.scrollTo(0, 0); }}
                 onShowList={() => { setView("list"); window.scrollTo(0, 0); }}
                 onShowMap={() => { setMapFocusTarget(null); setView("map"); window.scrollTo(0, 0); }} />

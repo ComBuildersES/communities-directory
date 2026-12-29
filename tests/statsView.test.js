@@ -7,6 +7,10 @@ import {
   DEFAULT_STATS_PANEL,
   STATS_PANELS,
   SEGMENT_ORDERS,
+  STATS_COVERAGE_FIELDS,
+  buildCoverageByZone,
+  buildCoverageRows,
+  buildTopicGaps,
   barGeometry,
   buildChartStats,
   buildSegments,
@@ -29,6 +33,9 @@ const community = (id, overrides = {}) => ({
   eventFormat: "in-person",
   tags: [],
   targetAudience: [],
+  humanValidated: false,
+  // El store rellena `unknown` al cargar (CLAUDE.md, «Ámbito geográfico»).
+  geographicScope: "unknown",
   ...overrides,
 });
 
@@ -243,5 +250,89 @@ describe("barras al 100 %", () => {
         }
       }
     }
+  });
+});
+
+describe("paneles por persona", () => {
+  it("hay cuatro, con ids únicos, y cada sección sabe pintarse", () => {
+    expect(STATS_PANELS.map((panel) => panel.id)).toEqual(["explore", "organize", "support", "maintain"]);
+    expect(parseStatsPanel("?panel=maintain")).toBe("maintain");
+    const kinds = new Set([undefined, "territory", "gaps", "coverage", "coverageByZone"]);
+    for (const panel of STATS_PANELS) {
+      const ids = panel.sections.map((section) => section.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const section of panel.sections) expect(kinds.has(section.kind)).toBe(true);
+    }
+  });
+});
+
+describe("buildTopicGaps", () => {
+  const tagged = [
+    ...[1, 2, 3, 4, 5, 6].map((id) => community(100 + id, { locations: [{ name: "Madrid" }], tags: ["python", "kubernetes"] })),
+    ...[1, 2, 3, 4].map((id) => community(200 + id, { locations: [{ name: "Madrid" }], tags: ["python"] })),
+    community(301, { locations: [{ name: "Sevilla" }], tags: ["python"] }),
+    community(302, { locations: [{ name: "Sevilla" }], tags: ["javascript"] }),
+    community(303, { locations: [{ name: "Sevilla" }], matchesAllTags: true }),
+  ];
+  const tData = tagged.map((c) => ({ ...c, ...deriveStatsFields(c) }));
+  const tIndex = buildInverseIndex(tData);
+
+  it("sin zona filtrada no calcula nada", () => {
+    expect(buildTopicGaps({ data: tData, index: tIndex, filters: { status: ["active"] } })).toMatchObject({ needsZone: true });
+  });
+
+  it("enseña lo que la zona tendría por tamaño y no tiene, sin contar generalistas", () => {
+    const gaps = buildTopicGaps({ data: tData, index: tIndex, filters: { status: ["active"], provinces: ["sevilla"] } });
+    // Sevilla: 3 de 13. Python: 11 en España → ~2,5 esperadas, 1 dedicada (hueco 1,5).
+    // Kubernetes: 6 → ~1,4 esperadas, 0 dedicadas (hueco 1,4). Va por tamaño del hueco.
+    expect(gaps.rows.map((row) => row.value)).toEqual(["python", "kubernetes"]);
+    const kubernetes = gaps.rows.find((row) => row.value === "kubernetes");
+    expect(kubernetes).toMatchObject({ count: 0, national: 6 });
+    expect(kubernetes.expected).toBeCloseTo(6 * 3 / 13);
+    expect(gaps.generalists).toBe(1);
+  });
+
+  it("no cuenta como hueco lo que la zona ya tiene de sobra ni lo que no llega a una esperada", () => {
+    const gaps = buildTopicGaps({ data: tData, index: tIndex, filters: { status: ["active"], provinces: ["madrid"] } });
+    expect(gaps.rows.map((row) => row.value)).not.toContain("python");
+    expect(gaps.rows.map((row) => row.value)).not.toContain("javascript");
+  });
+
+  it("filtrar una temática no cambia la lista de huecos", () => {
+    const before = buildTopicGaps({ data: tData, index: tIndex, filters: { status: ["active"], provinces: ["sevilla"] } });
+    const after = buildTopicGaps({ data: tData, index: tIndex, filters: { status: ["active"], provinces: ["sevilla"], tags: ["kubernetes"] } });
+    expect(after.rows.map((row) => row.value)).toEqual(before.rows.map((row) => row.value));
+    expect(after.rows.find((row) => row.value === "kubernetes").selected).toBe(true);
+  });
+});
+
+describe("cobertura de datos", () => {
+  it("lo que falta en cada campo es lo que lista su filtro", () => {
+    const filters = { status: ["active"] };
+    for (const row of buildCoverageRows({ data, index, filters })) {
+      expect(row.filled + row.missingCount).toBe(row.total);
+      if (!row.missing) continue;
+      const listed = searchFaceted(data, index, { ...filters, [row.missing.field]: [row.missing.value] }).length;
+      expect([row.id, listed]).toEqual([row.id, row.missingCount]);
+    }
+  });
+
+  it("con una provincia filtrada, la provincia no se cruza (sería la cifra de toda España)", () => {
+    const rows = buildCoverageRows({ data, index, filters: { status: ["active"], provinces: ["malaga"] } });
+    expect(rows.find((row) => row.id === "location")).toMatchObject({ total: 1, filled: 1, missing: null });
+  });
+
+  it("cada campo con filtro de «falta» usa una dimensión del panel", () => {
+    const fields = new Set(STATS_DIMENSIONS.map((d) => d.field));
+    for (const entry of STATS_COVERAGE_FIELDS) if (entry.missing) expect(fields.has(entry.missing.field)).toBe(true);
+  });
+
+  it("por comunidad autónoma, ordenado por lo que falta y con «sin comunidad autónoma» al final", () => {
+    const { rows } = buildCoverageByZone({ data, index, filters: { status: ["active"] }, coverageId: "contact" });
+    expect(rows.at(-1).value).toBe(STATS_NONE);
+    const andalucia = rows.find((row) => row.value === "andalucia");
+    expect(andalucia).toMatchObject({ total: 2, filled: 1, missingCount: 1 });
+    const listed = searchFaceted(data, index, { status: ["active"], regions: ["andalucia"] }).length;
+    expect(listed).toBe(andalucia.total);
   });
 });

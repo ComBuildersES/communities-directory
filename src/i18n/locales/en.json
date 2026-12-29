@@ -1769,6 +1769,50 @@
       "state": {
         "title": "Status and scope",
         "lead": "Whether they are still active, which territory they serve and whether a person has reviewed their record."
+      },
+      "myZone": {
+        "title": "Your area",
+        "lead": "Click your province or region. The rest of the panel is counted on it."
+      },
+      "gaps": {
+        "title": "Topic gaps",
+        "lead": "Topics that, given the area's size and their weight in the rest of Spain, you'd expect to see more of."
+      },
+      "peers": {
+        "title": "What your peers use",
+        "lead": "Filter by your community type or topics to see where similar communities publish events and which channels they use."
+      },
+      "openness": {
+        "title": "Openness and CFP",
+        "lead": "What communities here accept, and whether there's a way to write to them."
+      },
+      "mass": {
+        "title": "Critical mass",
+        "lead": "Where communities are. Pick a topic or audience below and the map shows where they cluster."
+      },
+      "audience": {
+        "title": "Topics and audience",
+        "lead": "What they're about and who they're for. Click to cross with territory."
+      },
+      "doors": {
+        "title": "How to get in",
+        "lead": "Who has said they accept sponsorship, venues or collaboration, whether there's a way to write to them and how far they reach."
+      },
+      "coverage": {
+        "title": "Data coverage",
+        "lead": "How many of the communities you're looking at have each piece of data. An empty field doesn't mean “no”: it means nobody filled it in."
+      },
+      "byZone": {
+        "title": "By region",
+        "lead": "Where there's most to do. Click an area to keep it."
+      },
+      "reach": {
+        "title": "Contact",
+        "lead": "Without email or chat, all that's left is a social network."
+      },
+      "review": {
+        "title": "Review and status",
+        "lead": "What a person has reviewed and what's still pending."
       }
     },
     "charts": {
@@ -1895,6 +1939,68 @@
       "showShort_other": "See {{count}}",
       "clearCount_one": "Clear 1 filter",
       "clearCount_other": "Clear {{count}} filters"
+    },
+    "panels": {
+      "label": "Who for",
+      "explore": {
+        "title": "Explore",
+        "lead": "The whole ecosystem at a glance."
+      },
+      "organize": {
+        "title": "I organize",
+        "lead": "For people who run or want to start a community: what's in your area, which topics are missing and what similar communities use. Pick your province on the map."
+      },
+      "support": {
+        "title": "I sponsor or support",
+        "lead": "For companies and institutions that want to sponsor, offer a venue or support: where a topic has critical mass and how to get in. Pick a topic and look at the map."
+      },
+      "maintain": {
+        "title": "I maintain data",
+        "lead": "For people who look after the directory: which data is missing, where, and the list of communities to review. Every “missing” is clickable."
+      }
+    },
+    "gaps": {
+      "title": "Topics below what you'd expect",
+      "hint": "{{zone}} communities here, out of {{national}} in Spain with the same filters. The bar is what there is; the marker, what you'd expect for its size.",
+      "needsZone": "Pick a province or region (on the map above or in the chart) to see which topics are missing there.",
+      "none": "No topic falls below what you'd expect. Or the area is too small to expect anything specific.",
+      "value": "{{count}} of ~{{expected}}",
+      "rowTitle": "{{label}}: {{count}} here; ~{{expected}} expected ({{national}} in Spain). Click to filter and see where there are some.",
+      "more_one": "1 more topic with a gap",
+      "more_other": "{{count}} more topics with a gap",
+      "generalists_one": "1 generalist community in the area accepts any topic and doesn't count here (the list does include it)",
+      "generalists_other": "{{count}} generalist communities in the area accept any topic and don't count here (the list does include them)",
+      "caveat": "Many records don't have topics yet: a gap may be missing data"
+    },
+    "coverage": {
+      "title": "What the records have",
+      "hint": "On what you're looking at. Same criteria as the coverage the directory publishes.",
+      "value": "{{filled}} of {{total}} · {{percent}}%",
+      "showMissing_one": "See the missing one",
+      "showMissing_other": "See the {{count}} missing",
+      "missingOnly_one": "Missing in 1",
+      "missingOnly_other": "Missing in {{count}}",
+      "note": "Rows without a button don't have a directory filter yet.",
+      "fields": {
+        "reviewed": "Reviewed by a person",
+        "description": "Description",
+        "englishDescription": "English description",
+        "tags": "Topics",
+        "audience": "Audience",
+        "scope": "Geographic scope",
+        "location": "Province (from venues)",
+        "contact": "Email or chat",
+        "eventPlatforms": "Event platform",
+        "ote": "Open agenda (OTE)",
+        "logo": "Logo"
+      }
+    },
+    "byZone": {
+      "title": "What's missing, by region",
+      "fieldLabel": "Data",
+      "hint": "Bar length is the area's communities; the filled part, those that have the data.",
+      "value": "{{missing}} of {{total}} missing",
+      "rowTitle": "{{label}}: {{filled}} of {{total}} ({{missing}} missing). Click to filter."
     }
   }
 }

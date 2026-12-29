@@ -12,8 +12,10 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, STATS_METRICS } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, STATS_METRICS, STATS_PANELS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
+import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
 import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
 import { useActiveSection } from "./useActiveSection.js";
 import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
@@ -40,7 +42,7 @@ function usePopulation() {
   return population;
 }
 
-export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, onShowMap }) {
+export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack, onShowList, onShowMap }) {
   const { t, i18n } = useTranslation();
   const data = useAllCommunities();
   const index = useInvertedIndex();
@@ -77,6 +79,34 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
     filterComunities(field, selected ? `${bajaString}${(filters[field] ?? []).find((v) => String(v).toLowerCase() === String(value).toLowerCase())}` : String(value));
   };
 
+  const locale = i18n.resolvedLanguage;
+  const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
+  const renderSection = (section) => {
+    switch (section.kind) {
+      case "territory":
+        return (
+          <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
+            labelFor={labelFor} onToggle={toggle} metric={metric} locale={locale}
+            population={population} onShowMap={onShowMap} />
+        );
+      case "gaps": return <StatsTopicGaps {...shared} />;
+      case "coverage": return <StatsCoverage {...shared} />;
+      case "coverageByZone": return <StatsCoverageByZone {...shared} />;
+      default:
+        return (
+          <div className="stats-grid">
+            {section.charts.map(({ field, limit, kind }) => {
+              const ChartComponent = kind === "segments" ? StatsSegmentedBar : StatsBarChart;
+              return (
+                <ChartComponent key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor}
+                  onToggle={toggle} metric={metric} locale={locale} />
+              );
+            })}
+          </div>
+        );
+    }
+  };
+
   return (
     <section className="stats-view" aria-labelledby="stats-view-title">
       <header className="stats-header">
@@ -96,6 +126,9 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
         </div>
       </header>
 
+      <PanelTabs panel={panel} onChange={onPanelChange} />
+      <p className="stats-panel-lead">{t(`stats.panels.${getStatsPanel(panel).id}.lead`)}</p>
+
       <StatsSectionIndex sections={sectionIds} active={activeSection} onGo={goToSection} variant="strip" />
 
       <div className="stats-layout">
@@ -109,21 +142,7 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
               aria-labelledby={`stats-section-${section.id}-title`}>
               <h3 id={`stats-section-${section.id}-title`} className="stats-section-title">{t(`stats.sections.${section.id}.title`)}</h3>
               <p className="stats-section-lead">{t(`stats.sections.${section.id}.lead`)}</p>
-              {section.territory ? (
-                <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
-                  labelFor={labelFor} onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage}
-                  population={population} onShowMap={onShowMap} />
-              ) : (
-                <div className="stats-grid">
-                  {section.charts.map(({ field, limit, kind }) => {
-                    const ChartComponent = kind === "segments" ? StatsSegmentedBar : StatsBarChart;
-                    return (
-                      <ChartComponent key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor}
-                        onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage} />
-                    );
-                  })}
-                </div>
-              )}
+              {renderSection(section)}
             </section>
           ))}
 
@@ -144,6 +163,33 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, o
     </section>
   );
 }
+
+/**
+ * Pestañas por persona (`?panel=`). Son el mismo motor con otras preguntas: los filtros se
+ * conservan al cambiar, porque quien mira su provincia como organizadora quiere seguir en ella
+ * al pasar a "Mantengo datos".
+ */
+function PanelTabs({ panel, onChange }) {
+  const { t } = useTranslation();
+  return (
+    <div className="stats-tabs" role="tablist" aria-label={t("stats.panels.label")}>
+      {STATS_PANELS.map(({ id }) => (
+        <button key={id} type="button" role="tab" aria-selected={panel === id}
+          className={`stats-tab${panel === id ? " stats-tab--active" : ""}`}
+          onClick={() => onChange(id)}>
+          <i className={`fas ${PANEL_ICONS[id]}`} aria-hidden="true" /> {t(`stats.panels.${id}.title`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const PANEL_ICONS = {
+  explore: "fa-compass",
+  organize: "fa-people-group",
+  support: "fa-handshake",
+  maintain: "fa-screwdriver-wrench",
+};
 
 /**
  * Número o porcentaje. Un grupo de dos botones con `aria-pressed`, no un switch: las dos

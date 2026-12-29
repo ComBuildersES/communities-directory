@@ -32,6 +32,19 @@ const hasDescription = (community) => Boolean(community.shortDescription?.trim()
 const hasEnglishDescription = (community) =>
   Boolean(normalizeDescriptionTranslations(community[DESCRIPTION_I18N_KEY]).en);
 
+/**
+ * Las comprobaciones por campo, para el panel de estadísticas ("Mantengo datos"): si la web y
+ * `llms.txt` dicen "N con temáticas", el panel tiene que decir el mismo N.
+ */
+export const COVERAGE_CHECKS = {
+  description: hasDescription,
+  englishDescription: hasEnglishDescription,
+  tags: hasTags,
+  audience: hasAudience,
+  scope: hasScope,
+  ote: hasOte,
+};
+
 /** Porcentaje entero, redondeado hacia abajo: 89 de 657 es un 13%, no un 14%. */
 export const percentage = (part, whole) => (whole > 0 ? Math.floor((part / whole) * 100) : 0);
 

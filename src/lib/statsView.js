@@ -12,6 +12,7 @@
 
 import { searchFaceted } from "../data/searchFaceted.js";
 import { countDimension, STATS_DIMENSIONS, STATS_NONE } from "./directoryStats.js";
+import { COVERAGE_CHECKS } from "./dataCoverage.js";
 import { PROVINCE_LABEL_IDS, SPAIN_REGIONS } from "./spainRegions.js";
 
 export const STATS_VIEW = "stats";
@@ -63,7 +64,7 @@ export const STATS_PANELS = [
     id: "explore",
     sections: [
       // `territory`: lleva el mapa y la lectura por habitante (src/lib/population.js).
-      { id: "where", territory: true, charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
+      { id: "where", kind: "territory", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
       {
         id: "what",
         charts: [
@@ -82,6 +83,62 @@ export const STATS_PANELS = [
           { field: "status", kind: "segments" },
           { field: "geographicScope", kind: "segments" },
           { field: "humanValidated", kind: "segments" },
+        ],
+      },
+    ],
+  },
+  {
+    // Quien organiza (o quiere montar) una comunidad: qué hay en su zona, qué falta y qué usan
+    // las parecidas a la suya.
+    id: "organize",
+    sections: [
+      { id: "myZone", kind: "territory", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
+      // `gaps`: temáticas por debajo de lo esperable en la zona (`buildTopicGaps`).
+      { id: "gaps", kind: "gaps", charts: [] },
+      {
+        id: "peers",
+        charts: [
+          { field: "eventPlatforms" },
+          { field: "channels", limit: 10 },
+          { field: "oteHosting" },
+          { field: "eventFormat", kind: "segments" },
+        ],
+      },
+      { id: "openness", charts: [{ field: "openTo" }, { field: "directContact", kind: "segments" }] },
+    ],
+  },
+  {
+    // Quien patrocina, cede sede o apoya: dónde hay masa crítica de un tema y por dónde entrar.
+    id: "support",
+    sections: [
+      { id: "mass", kind: "territory", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
+      { id: "audience", charts: [{ field: "tags", limit: 12 }, { field: "targetAudience", limit: 10 }, { field: "communityType" }] },
+      {
+        id: "doors",
+        charts: [
+          { field: "openTo" },
+          { field: "directContact", kind: "segments" },
+          { field: "geographicScope", kind: "segments" },
+          { field: "eventFormat", kind: "segments" },
+        ],
+      },
+    ],
+  },
+  {
+    // Quien mantiene los datos (responsables provinciales): qué falta y dónde.
+    id: "maintain",
+    sections: [
+      // `coverage`: cuántas tienen cada campo (`buildCoverageRows`, mismos criterios que `llms.txt`).
+      { id: "coverage", kind: "coverage", charts: [] },
+      // `coverageByZone`: lo mismo por comunidad autónoma (`buildCoverageByZone`).
+      { id: "byZone", kind: "coverageByZone", charts: [] },
+      { id: "reach", charts: [{ field: "directContact", kind: "segments" }, { field: "channels", limit: 10 }] },
+      {
+        id: "review",
+        charts: [
+          { field: "humanValidated", kind: "segments" },
+          { field: "status", kind: "segments" },
+          { field: "geographicScope", kind: "segments" },
         ],
       },
     ],
@@ -327,4 +384,133 @@ export function buildStatsSummary(communities = [], { provincesTotal = PROVINCE_
 /** Porcentaje entero, sin dividir por cero. */
 export function percentOf(part, total) {
   return total > 0 ? Math.round((part / total) * 100) : 0;
+}
+
+const TERRITORY_FIELDS = ["regions", "provinces"];
+
+/** Los filtros sin los de territorio: "en toda España", con lo demás igual. */
+function withoutTerritory(filters) {
+  return TERRITORY_FIELDS.reduce((next, field) => withoutFilter(next, field), filters);
+}
+
+/**
+ * Huecos de temática en una zona: temáticas que, por el tamaño de la zona y lo que pesan en
+ * toda España (con los demás filtros), tocaría ver al menos una vez y se ven menos.
+ *
+ * - **Esperadas** = comunidades de esa temática en España × (comunidades de la zona / de España).
+ *   Sólo entran las que esperarían **al menos una**: en una zona con tres comunidades, todo
+ *   sería un hueco y la lista no diría nada.
+ * - Se cuentan las comunidades **dedicadas**, no las generalistas: una generalista acepta
+ *   cualquier tema, pero quien busca "Kubernetes en Soria" no la encuentra como tal. Las
+ *   generalistas de la zona se dicen aparte, y el listado al pulsar sí las incluye (es lo que
+ *   hace el filtro).
+ * - Sin zona filtrada no hay huecos que calcular (`needsZone`).
+ */
+export function buildTopicGaps({ data, index, filters = {}, minExpected = 1, limit = 15 }) {
+  if (!TERRITORY_FIELDS.some((field) => filters[field]?.length)) return { needsZone: true, rows: [] };
+  const withoutTags = withoutFilter(filters, "tags");
+  const zone = searchFaceted(data, index, withoutTags);
+  const nation = searchFaceted(data, index, withoutTerritory(withoutTags));
+  const countTags = (list) => {
+    const counts = new Map();
+    for (const community of list) {
+      if (community.matchesAllTags) continue;
+      for (const tag of new Set(community.tags ?? [])) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+    return counts;
+  };
+  const zoneCounts = countTags(zone);
+  const nationCounts = countTags(nation);
+  const ratio = nation.length > 0 ? zone.length / nation.length : 0;
+
+  const rows = [];
+  for (const [tag, national] of nationCounts) {
+    const expected = national * ratio;
+    const count = zoneCounts.get(tag) ?? 0;
+    const selected = isValueSelected(filters, "tags", tag);
+    if ((expected >= minExpected && count < expected) || selected) {
+      rows.push({ value: tag, count, expected, national, selected });
+    }
+  }
+  rows.sort((a, b) => (b.expected - b.count) - (a.expected - a.count) || b.national - a.national || a.value.localeCompare(b.value));
+  const visible = rows.filter((row, position) => position < limit || row.selected);
+  return {
+    needsZone: false,
+    rows: visible,
+    total: rows.length,
+    zoneTotal: zone.length,
+    nationalTotal: nation.length,
+    generalists: zone.filter((community) => community.matchesAllTags).length,
+    max: Math.max(0, ...visible.map((row) => Math.max(row.expected, row.count))),
+  };
+}
+
+/**
+ * Campos que se miden en "Mantengo datos". `missing` es el filtro que lista lo que falta, si
+ * existe: pulsar la fila deja exactamente esas comunidades, que es la lista de trabajo.
+ * Las comprobaciones de descripción, temáticas, público, ámbito y feed son las de
+ * `dataCoverage.js` (las mismas que publica `llms.txt`).
+ */
+export const STATS_COVERAGE_FIELDS = [
+  { id: "reviewed", has: (c) => Boolean(c.humanValidated), missing: { field: "humanValidated", value: "false" } },
+  { id: "description", has: COVERAGE_CHECKS.description },
+  { id: "englishDescription", has: COVERAGE_CHECKS.englishDescription },
+  { id: "tags", has: COVERAGE_CHECKS.tags },
+  { id: "audience", has: COVERAGE_CHECKS.audience },
+  { id: "scope", has: COVERAGE_CHECKS.scope, missing: { field: "geographicScope", value: "unknown" } },
+  {
+    id: "location",
+    has: (c) => (c.provinces ?? []).some((province) => province !== STATS_NONE),
+    missing: { field: "provinces", value: STATS_NONE },
+  },
+  { id: "contact", has: (c) => c.directContact === true, missing: { field: "directContact", value: "false" } },
+  {
+    id: "eventPlatforms",
+    has: (c) => !(c.eventPlatforms ?? [STATS_NONE]).includes(STATS_NONE),
+    missing: { field: "eventPlatforms", value: STATS_NONE },
+  },
+  { id: "ote", has: (c) => !(c.oteHosting ?? [STATS_NONE]).includes(STATS_NONE), missing: { field: "oteHosting", value: STATS_NONE } },
+  { id: "logo", has: (c) => Boolean(c.thumbnailUrl) },
+];
+
+/**
+ * Cobertura por campo sobre lo que se está mirando. Cada fila con filtro se cuenta sin su
+ * propio filtro (mismo cruce que las gráficas): con "sin ámbito" pulsado, la fila de ámbito
+ * no se queda en un 0 % que no dice nada.
+ */
+export function buildCoverageRows({ data, index, filters = {} }) {
+  const current = searchFaceted(data, index, filters);
+  // Con una zona filtrada, "sin provincia" no se puede cruzar: quitar el filtro de provincia
+  // para contarla sacaría la cifra de toda España, y sumarle `none` ampliaría la zona.
+  const zoneSelected = TERRITORY_FIELDS.some((field) => (filters[field] ?? []).some((value) => value !== STATS_NONE));
+  return STATS_COVERAGE_FIELDS.map((entry) => {
+    const crossable = entry.missing && !(zoneSelected && TERRITORY_FIELDS.includes(entry.missing.field));
+    const base = crossable ? searchFaceted(data, index, withoutFilter(filters, entry.missing.field)) : current;
+    const filled = base.filter(entry.has).length;
+    return {
+      id: entry.id,
+      total: base.length,
+      filled,
+      missingCount: base.length - filled,
+      missing: crossable ? entry.missing : null,
+      selected: crossable ? isValueSelected(filters, entry.missing.field, entry.missing.value) : false,
+    };
+  });
+}
+
+/**
+ * Un campo por comunidad autónoma: cuántas lo tienen de cuántas. Ordenado por lo que **falta**,
+ * no por el porcentaje: a quien reparte el trabajo le importa dónde hay más por hacer. Las que
+ * no tienen sede van en "sin comunidad autónoma", al final.
+ */
+export function buildCoverageByZone({ data, index, filters = {}, coverageId = "reviewed" }) {
+  const entry = STATS_COVERAGE_FIELDS.find((field) => field.id === coverageId) ?? STATS_COVERAGE_FIELDS[0];
+  const base = searchFaceted(data, index, withoutFilter(filters, "regions"));
+  const rows = [...SPAIN_REGIONS.map((region) => region.id), STATS_NONE].map((value) => {
+    const list = base.filter((community) => (community.regions ?? [STATS_NONE]).includes(value));
+    const filled = list.filter(entry.has).length;
+    return { value, total: list.length, filled, missingCount: list.length - filled, selected: isValueSelected(filters, "regions", value) };
+  }).filter((row) => row.total > 0 || row.selected);
+  sortStatRows(rows, "missingCount");
+  return { coverageId: entry.id, rows };
 }
