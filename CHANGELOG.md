@@ -7,13 +7,13 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `9eba427` descripción breve para 127 comunidades del lote sin etiquetar
-- 2026-12-29 `4a5d287` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
-- 2026-12-29 `483932f` etiquetar 5 fichas activas sin tags (collaborative-group)
-- 2026-12-28 `e8db462` etiquetar 6 fichas activas sin tags (hacklab)
-- 2026-12-28 `408d0cb` etiquetar 10 fichas activas sin tags (umbrella-org)
-- 2026-12-28 `c63748a` etiquetar 18 fichas activas sin tags (conference)
-- 2026-12-28 `7978bd5` etiquetar 36 fichas activas sin tags (tech-meetup)
+- 2026-12-29 `6008743` descripción breve para 127 comunidades del lote sin etiquetar
+- 2026-12-29 `d87fb75` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
+- 2026-12-29 `ef0cf1a` etiquetar 5 fichas activas sin tags (collaborative-group)
+- 2026-12-28 `75386c0` etiquetar 6 fichas activas sin tags (hacklab)
+- 2026-12-28 `0591da5` etiquetar 10 fichas activas sin tags (umbrella-org)
+- 2026-12-28 `f98cdf1` etiquetar 18 fichas activas sin tags (conference)
+- 2026-12-28 `dc8f635` etiquetar 36 fichas activas sin tags (tech-meetup)
 - 2026-12-29 `66a122c` preguntar las casillas de "cualquier temática/público" desde quien filtra
 - 2026-12-29 `f55d796` etiqueta de conocimiento abierto y perfil sin perfil técnico
 - 2026-12-21 `836b40c` añadir Kernel Panic! al directorio
@@ -28,11 +28,9 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-29 `0d64489` sinónimos de agile y web-development, y devops para Grafana
+- 2026-12-29 `9069e54` pasar a estado desconocido 26 comunidades sin actividad visible
 - 2026-12-29 `0c6be59` enlaces de Wikimedia España y sus Jornadas Anuales; test del CTA estable
-- 2026-12-29 `e32ca27` pasar a estado desconocido 26 comunidades sin actividad visible
-- 2026-12-29 `17a7b18` sinónimos de agile y web-development, y devops para Grafana
-- 2026-12-29 `61c43ce` sinónimos de agile y web-development, y devops para Grafana
-- 2026-12-29 `8e85462` pasar a estado desconocido 26 comunidades sin actividad visible
 - 2026-12-01 `9dcd4da` corregir canales cruzados y capítulos CNCF
 
 ### Data
@@ -63,7 +61,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Docs
 
-- 2026-12-29 `347cca9` informe del etiquetado de comunidades activas sin tags
+- 2026-12-29 `211118f` informe del etiquetado de comunidades activas sin tags
 
 ### Maintenance
 
