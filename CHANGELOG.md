@@ -29,6 +29,8 @@ Se organiza por mes y por tipo de cambio.
 
 - 2026-12-29 `0c6be59` enlaces de Wikimedia España y sus Jornadas Anuales; test del CTA estable
 - 2026-12-29 `e32ca27` pasar a estado desconocido 26 comunidades sin actividad visible
+- 2026-12-29 `17a7b18` sinónimos de agile y web-development, y devops para Grafana
+- 2026-12-29 `8e85462` pasar a estado desconocido 26 comunidades sin actividad visible
 - 2026-12-01 `9dcd4da` corregir canales cruzados y capítulos CNCF
 
 ### Data

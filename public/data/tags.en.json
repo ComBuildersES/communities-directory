@@ -347,7 +347,7 @@
     "label": "Agile",
     "description": "Agile methods and culture for development teams: Scrum, Kanban, Lean, continuous improvement and facilitation.",
     "category": "Architecture & Paradigms",
-    "synonyms": ["agility", "agile methodologies", "scrum", "kanban", "lean", "agile coaching", "scrum master", "open space"]
+    "synonyms": ["agility", "agile methodologies", "scrum", "kanban", "lean software development", "agile coaching", "scrum master", "open space"]
   },
   {
     "id": "testing",
@@ -1152,7 +1152,7 @@
     "label": "Web Development",
     "description": "Web development in general, from frontend to backend, without focusing on a specific language or framework.",
     "category": "Web & Frontend",
-    "synonyms": ["web", "web development", "frontend", "front-end", "web design"]
+    "synonyms": ["web development", "web design"]
   },
   {
     "id": "html",

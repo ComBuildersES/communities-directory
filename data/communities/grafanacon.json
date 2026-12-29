@@ -2,7 +2,7 @@
   "id": 597,
   "name": "GrafanaCON",
   "status": "active",
-  "lastReviewed": "23/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -21,7 +21,8 @@
   "tags": [
     "data-visualization",
     "open-source",
-    "data-pipelines"
+    "data-pipelines",
+    "devops"
   ],
   "targetAudience": [
     "cloud-engineer",

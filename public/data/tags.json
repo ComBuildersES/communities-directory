@@ -468,7 +468,7 @@
       "metodologías ágiles",
       "scrum",
       "kanban",
-      "lean",
+      "lean software development",
       "agile coaching",
       "scrum master",
       "open space"
@@ -1848,11 +1848,8 @@
     "description": "Desarrollo web en general, de frontend a backend, sin ceñirse a un lenguaje o framework concreto.",
     "category": "Web y Frontend",
     "synonyms": [
-      "web",
       "desarrollo web",
       "web development",
-      "frontend",
-      "front-end",
       "diseño web"
     ]
   },
