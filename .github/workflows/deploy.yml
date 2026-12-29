@@ -5,6 +5,12 @@ on:
     branches:
       - master
   workflow_dispatch:
+  # La agenda de `feeds/<locale>/agenda/` y `cfp/` es una foto de los feeds OTE del día
+  # (scripts/generate-feeds.js): un evento caduca y un CFP se cierra aunque nadie haga push.
+  # Va aquí y no en un workflow aparte porque comparte el grupo de concurrencia `pages`: un
+  # segundo workflow publicando, o asignando ids, reabriría la carrera de #437.
+  schedule:
+    - cron: '30 4 * * *'
 
 permissions:
   contents: write

@@ -134,13 +134,35 @@ export const FEEDS_SITE_URL = "https://directory.communitybuilders.dev";
  * mano en dos sitios deja a alguien suscrito a un 404.
  *
  * `scope`: `{ region }`, `{ province }`, `{ type }`, `{ community }` o nada (todo el directorio).
+ * `scope.section`: `"agenda"` (próximos eventos) o `"cfp"` (convocatorias abiertas); sin ella,
+ * las novedades del directorio.
  */
+export const FEED_SECTIONS = ["agenda", "cfp"];
+
+/**
+ * Qué recortes publica cada sección (además del general). Lo leen el generador y el selector
+ * de la guía: ofrecer un recorte que no se genera es suscribir a alguien a un 404.
+ * - novedades: zona, provincia, tipo y comunidad;
+ * - agenda: zona y provincia (un evento no tiene tipo de comunidad);
+ * - CFP: zona; por provincia saldrían vacías casi todas, y quien propone charlas viaja.
+ */
+export const FEED_SCOPES = {
+  news: ["region", "province", "type", "community"],
+  agenda: ["region", "province"],
+  cfp: ["region"],
+};
+
+export function feedSectionScope(section) {
+  return section === "news" || !FEED_SCOPES[section] ? {} : { section };
+}
+
 export function feedPath(locale, scope = {}) {
-  if (scope.region) return `feeds/${locale}/region/${scope.region}.xml`;
-  if (scope.province) return `feeds/${locale}/province/${scope.province}.xml`;
-  if (scope.type) return `feeds/${locale}/type/${scope.type}.xml`;
-  if (scope.community !== undefined && scope.community !== null) return `feeds/${locale}/community/${scope.community}.xml`;
-  return `feeds/${locale}/all.xml`;
+  const base = FEED_SECTIONS.includes(scope.section) ? `feeds/${locale}/${scope.section}` : `feeds/${locale}`;
+  if (scope.region) return `${base}/region/${scope.region}.xml`;
+  if (scope.province) return `${base}/province/${scope.province}.xml`;
+  if (scope.type) return `${base}/type/${scope.type}.xml`;
+  if (scope.community !== undefined && scope.community !== null) return `${base}/community/${scope.community}.xml`;
+  return `${base}/all.xml`;
 }
 
 /** URL absoluta de producción de un feed (ver `feedPath`). */
@@ -153,4 +175,20 @@ export function regionFeedUrl(locale, regionId = null) {
   return regionId && SPAIN_REGIONS.some((region) => region.id === regionId)
     ? feedUrl(locale, { region: regionId })
     : feedUrl(locale);
+}
+
+/**
+ * Un recorte del selector (`"province:malaga"`, `"type:conference"`…) ajustado a lo que publica
+ * otra sección: una provincia sin feed de CFP pasa a su comunidad autónoma, y lo que no tiene
+ * equivalente (un tipo, en la agenda) vuelve a `all`. Nunca una URL que no existe.
+ */
+export function fitScopeToSection(value, section, all = "all") {
+  const [kind, id] = String(value).split(":");
+  const scopes = FEED_SCOPES[section] ?? [];
+  if (value === all || scopes.includes(kind)) return value;
+  if (kind === "province" && scopes.includes("region")) {
+    const regionId = regionIdForProvince(id);
+    if (regionId) return `region:${regionId}`;
+  }
+  return all;
 }

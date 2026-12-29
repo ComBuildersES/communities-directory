@@ -72,6 +72,14 @@ const DATA_FILES = [
       { lang: "en", path: "feeds/en/all.xml" },
     ],
   },
+  {
+    key: "agenda",
+    icon: "fa-calendar-days",
+    variants: [
+      { lang: "es", path: "feeds/es/agenda/all.xml" },
+      { lang: "en", path: "feeds/en/agenda/all.xml" },
+    ],
+  },
 ];
 
 /**

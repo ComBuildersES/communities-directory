@@ -34,11 +34,27 @@ import {
   regionLabel,
 } from '../src/lib/spainRegions.js';
 import { COMMUNITY_TYPE_OPTIONS } from '../src/lib/communitySubmission.js';
+import { getOteFeedUrls } from '../src/lib/communityUrls.js';
+import { resolveOteText } from '../src/lib/oteText.js';
+import {
+  agendaEntryId,
+  collectAgendaEvents,
+  formatEventWhen,
+  formatEventWhere,
+  parsePublishedDates,
+  resolveAgendaDates,
+} from './lib/ote-agenda.js';
 import { SITE_URL } from './generate-llm-artifacts.js';
 
 export const FEEDS_DIR = 'public/feeds';
 export const FEED_LOCALES = ['es', 'en'];
 export const MAX_ENTRIES = 50;
+/** La agenda de toda España pasa de 50 eventos por venir; recortarla dejaría fuera los lejanos. */
+export const MAX_AGENDA_ENTRIES = 200;
+const FETCH_TIMEOUT_MS = 10_000;
+const FETCH_CONCURRENCY = 8;
+/** Zona del directorio para decidir qué día es "hoy" al filtrar eventos pasados. */
+const DIRECTORY_TIME_ZONE = 'Europe/Madrid';
 /** Ventana del historial. Más atrás no es novedad, y recorrerlo alarga el build. */
 const HISTORY_SINCE = '18 months ago';
 /** Fecha de un feed sin entradas: fija, para que el fichero no cambie en cada build. */
@@ -309,17 +325,173 @@ export function buildEventsJson(events, { byId, bySlug }) {
   };
 }
 
+function formatDay(date, locale) {
+  return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: DIRECTORY_TIME_ZONE }).format(date);
+}
+
+function agendaParts(item, { locale, messages }) {
+  const t = (key, values) => interpolate(lookup(messages, `feeds.${key}`) ?? key, values);
+  const { event } = item;
+  const name = cleanName(resolveOteText(event, 'name', locale).value ?? event.name);
+  const when = formatEventWhen(event, locale);
+  const where = formatEventWhere(event, { onlineLabel: t('agenda.online') });
+  const communityNames = item.communities.map((community) => cleanName(community.name));
+  const eventUrl = typeof event.url === 'string' && event.url.trim() ? event.url.trim() : null;
+  const firstCommunity = item.communities[0];
+  const communityUrl = `${SITE_URL}/${locale}/?community=${slugifyCommunityName(firstCommunity.name)}`;
+  return { t, event, name, when, where, communityNames, eventUrl, communityUrl };
+}
+
+function cfpLine(cfp, { t, locale }) {
+  if (!cfp) return null;
+  if (cfp.state === 'open') return t('agenda.cfpOpen', { date: formatDay(cfp.at, locale) });
+  if (cfp.state === 'opens') return t('agenda.cfpOpens', { date: formatDay(cfp.at, locale) });
+  return t('agenda.cfpUndated');
+}
+
+const regionsOfProvinces = (provinceIds) => regionIdsForProvinces(provinceIds);
+
+export function buildAgendaEntry(item, { locale, messages, previous, now }) {
+  const { t, event, name, when, where, communityNames, eventUrl, communityUrl } = agendaParts(item, { locale, messages });
+  const facts = [when, where].filter(Boolean).join(' · ');
+  const announced = t('agenda.announcedBy', { communities: communityNames.join(', ') });
+  const description = resolveOteText(event, 'description', locale);
+  const cfp = cfpLine(item.cfp, { t, locale });
+
+  const paragraphs = [`<p>${escapeXml(facts)}</p>`, `<p>${escapeXml(announced)}</p>`];
+  if (description.value) {
+    const langAttr = description.lang && description.lang.split('-')[0] !== locale ? ` lang="${escapeXml(description.lang)}"` : '';
+    paragraphs.push(`<p${langAttr}>${escapeXml(description.value)}</p>`);
+  }
+  if (cfp) paragraphs.push(`<p><a href="${escapeXml(item.cfp.url)}">${escapeXml(cfp)}</a></p>`);
+  const links = [];
+  if (eventUrl) links.push(`<a href="${escapeXml(eventUrl)}">${escapeXml(t('agenda.seeEvent'))}</a>`);
+  links.push(`<a href="${escapeXml(communityUrl)}">${escapeXml(t('agenda.seeCommunity', { community: communityNames[0] }))}</a>`);
+  paragraphs.push(`<p>${links.join(' · ')}</p>`);
+
+  const guid = agendaEntryId(item);
+  const { published, updated } = resolveAgendaDates(guid, item, { previous, now });
+  return {
+    guid,
+    published,
+    date: updated,
+    type: 'event',
+    title: [name, when].filter(Boolean).join(' · '),
+    link: eventUrl ?? communityUrl,
+    summary: [facts, announced, cfp].filter(Boolean).join(' — '),
+    content: paragraphs.join(''),
+    provinceIds: item.provinceIds,
+    regionIds: regionsOfProvinces(item.provinceIds),
+  };
+}
+
+export function buildCfpEntry(item, { locale, messages, previous, now }) {
+  const { t, name, when, where, communityNames, communityUrl } = agendaParts(item, { locale, messages });
+  const cfp = cfpLine(item.cfp, { t, locale });
+  const facts = [when, where].filter(Boolean).join(' · ');
+  const announced = t('agenda.announcedBy', { communities: communityNames.join(', ') });
+  // Otro id que el del evento: es otra entrada (la convocatoria), aunque hable del mismo.
+  const guid = `${agendaEntryId(item)}#cfp`;
+  const { published, updated } = resolveAgendaDates(guid, item, { previous, now });
+  return {
+    guid,
+    published,
+    date: updated,
+    type: 'cfp',
+    title: t('agenda.cfpTitle', { name }),
+    link: item.cfp.url,
+    summary: [cfp, facts, announced].filter(Boolean).join(' — '),
+    content: [
+      `<p><a href="${escapeXml(item.cfp.url)}">${escapeXml(cfp)}</a></p>`,
+      `<p>${escapeXml(facts)}</p>`,
+      `<p>${escapeXml(announced)}</p>`,
+      `<p><a href="${escapeXml(communityUrl)}">${escapeXml(t('agenda.seeCommunity', { community: communityNames[0] }))}</a></p>`,
+    ].join(''),
+    deadline: item.cfp.state === 'open' ? item.cfp.at.toISOString() : null,
+    provinceIds: item.provinceIds,
+    regionIds: regionsOfProvinces(item.provinceIds),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Lectura de los feeds OTE (red)
+// ---------------------------------------------------------------------------
+
+/** `YYYY-MM-DD` de hoy en la zona del directorio. */
+export function todayInDirectoryZone(now = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: DIRECTORY_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    headers: { Accept: 'application/ote+json, application/json', 'User-Agent': 'communities-directory-feeds' },
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+/**
+ * Lee los feeds OTE de las comunidades. Un feed caído o lento no tumba el build ni a los
+ * demás (`allSettled`, con tiempo límite): la agenda sale sin sus eventos, nada más.
+ */
+/**
+ * Fechas de aparición de la agenda ya publicada (ver `resolveAgendaDates`). Si no se puede
+ * leer (primer deploy, sin red) se sigue sin ellas: lo peor es que los eventos salgan como
+ * nuevos una vez.
+ */
+export async function readPreviousAgendaDates({ fetchText = defaultFetchText } = {}) {
+  const dates = new Map();
+  for (const relative of [feedPath('es', { section: 'agenda' }), feedPath('es', { section: 'cfp' })]) {
+    try {
+      for (const [id, published] of parsePublishedDates(await fetchText(`${SITE_URL}/${relative}`))) dates.set(id, published);
+    } catch {
+      // sin memoria para este feed
+    }
+  }
+  return dates;
+}
+
+async function defaultFetchText(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS), headers: { 'User-Agent': 'communities-directory-feeds' } });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
+export async function readOteSources(communities, { fetcher = fetchJson } = {}) {
+  const jobs = [];
+  for (const community of communities) {
+    if (community.status === 'merged') continue;
+    const provinceIds = communityProvinceIds(community);
+    for (const feedUrl of new Set(getOteFeedUrls(community.urls))) jobs.push({ community, provinceIds, feedUrl });
+  }
+
+  const sources = [];
+  const failures = [];
+  for (let index = 0; index < jobs.length; index += FETCH_CONCURRENCY) {
+    const batch = jobs.slice(index, index + FETCH_CONCURRENCY);
+    const results = await Promise.allSettled(batch.map((job) => fetcher(job.feedUrl)));
+    results.forEach((result, offset) => {
+      const job = batch[offset];
+      if (result.status === 'fulfilled') sources.push({ ...job, feed: result.value });
+      else failures.push({ feedUrl: job.feedUrl, reason: result.reason?.message ?? String(result.reason) });
+    });
+  }
+  return { sources, failures, total: jobs.length };
+}
+
 export function buildAtomFeed({ locale, title, subtitle, selfPath, alternateUrl, entries }) {
-  const updated = entries[0]?.date ?? EMPTY_FEED_UPDATED;
+  // La más reciente, no la primera: la agenda va ordenada por fecha del evento, no de cambio.
+  const updated = entries.reduce((latest, entry) => (entry.date > latest ? entry.date : latest), '') || EMPTY_FEED_UPDATED;
   const body = entries
     .map(
       (entry) => `  <entry>
     <id>${escapeXml(entry.guid)}</id>
     <title>${escapeXml(entry.title)}</title>
     <link rel="alternate" type="text/html" href="${escapeXml(entry.link)}"/>
-    <published>${entry.date}</published>
+    <published>${entry.published ?? entry.date}</published>
     <updated>${entry.date}</updated>
-    <category term="${entry.type}"/>
+    <category term="${escapeXml(entry.type)}"/>
     <summary type="text">${escapeXml(entry.summary)}</summary>
     <content type="html">${escapeXml(entry.content)}</content>
   </entry>`
@@ -342,7 +514,7 @@ ${body}${body ? '\n' : ''}</feed>
 }
 
 /** `{ ruta → contenido }` de todos los feeds. Puro: recibe los hechos ya leídos del git. */
-export function buildFeeds(events, { communities = [], localeMessages = {}, tagLabelsByLocale = {} } = {}) {
+export function buildFeeds(events, { communities = [], localeMessages = {}, tagLabelsByLocale = {}, agendaItems = null, previousAgendaDates = new Map(), now = new Date() } = {}) {
   const byId = new Map();
   const bySlug = new Map();
   for (const community of communities) {
@@ -415,6 +587,54 @@ export function buildFeeds(events, { communities = [], localeMessages = {}, tagL
         alternateUrl: current ? `${SITE_URL}/${locale}/?community=${slugifyCommunityName(name)}` : home,
       });
     }
+
+    // Agenda y CFP: sólo si se leyeron los feeds OTE. Con `null` (build sin red) no se escribe
+    // nada, en vez de publicar una agenda vacía que diría "no hay eventos".
+    if (Array.isArray(agendaItems)) {
+      const agendaEntries = agendaItems.map((item) => buildAgendaEntry(item, { locale, messages, previous: previousAgendaDates, now }));
+      const agendaSubtitle = t('subtitleAgenda');
+      const emitAgenda = (scope, title, selected) => {
+        const selfPath = feedPath(locale, scope);
+        outputs[selfPath] = buildAtomFeed({
+          locale,
+          title,
+          subtitle: scope.section === 'cfp' ? t('subtitleCfp') : agendaSubtitle,
+          selfPath,
+          alternateUrl: home,
+          entries: selected.slice(0, MAX_AGENDA_ENTRIES),
+        });
+      };
+
+      emitAgenda({ section: 'agenda' }, t('title.agenda'), agendaEntries);
+      for (const region of SPAIN_REGIONS) {
+        emitAgenda(
+          { section: 'agenda', region: region.id },
+          t('title.agendaRegion', { region: regionLabel(region.id, locale) }),
+          agendaEntries.filter((entry) => entry.regionIds.includes(region.id))
+        );
+      }
+      for (const provinceId of PROVINCE_LABEL_IDS) {
+        emitAgenda(
+          { section: 'agenda', province: provinceId },
+          t('title.agendaRegion', { region: provinceLabel(provinceId, locale) }),
+          agendaEntries.filter((entry) => entry.provinceIds.includes(provinceId))
+        );
+      }
+
+      const cfpEntries = agendaItems
+        .filter((item) => item.cfp)
+        .map((item) => buildCfpEntry(item, { locale, messages, previous: previousAgendaDates, now }))
+        // El plazo que vence antes, arriba: es lo que hay que mirar primero.
+        .sort((a, b) => (a.deadline ?? '9999') < (b.deadline ?? '9999') ? -1 : 1);
+      emitAgenda({ section: 'cfp' }, t('title.cfp'), cfpEntries);
+      for (const region of SPAIN_REGIONS) {
+        emitAgenda(
+          { section: 'cfp', region: region.id },
+          t('title.cfpRegion', { region: regionLabel(region.id, locale) }),
+          cfpEntries.filter((entry) => entry.regionIds.includes(region.id))
+        );
+      }
+    }
   }
 
   outputs[EVENTS_JSON_PATH] = `${JSON.stringify(buildEventsJson(events, { byId, bySlug }), null, 2)}\n`;
@@ -422,10 +642,20 @@ export function buildFeeds(events, { communities = [], localeMessages = {}, tagL
   return outputs;
 }
 
-export function generateFeeds() {
+export async function generateFeeds({ skipAgenda = process.env.FEEDS_SKIP_AGENDA === '1' } = {}) {
   const communities = readCommunities().filter((community) => community.hidden !== true);
   const commits = readCommitsFromGit();
   const events = collectCommunityEvents(commits);
+
+  let agendaItems = null;
+  let agendaStats = null;
+  let previousAgendaDates = new Map();
+  if (!skipAgenda) {
+    const [{ sources, failures, total }, previous] = await Promise.all([readOteSources(communities), readPreviousAgendaDates()]);
+    previousAgendaDates = previous;
+    agendaItems = collectAgendaEvents(sources, { today: todayInDirectoryZone() });
+    agendaStats = { feeds: total, loaded: sources.length, failures, events: agendaItems.length, cfps: agendaItems.filter((item) => item.cfp).length };
+  }
 
   const localeMessages = Object.fromEntries(
     FEED_LOCALES.map((locale) => [locale, readJson(`src/i18n/locales/${locale}.json`, {})])
@@ -435,7 +665,7 @@ export function generateFeeds() {
     en: new Map(readJson('public/data/tags.en.json', []).map((tag) => [tag.id, tag.label])),
   };
 
-  const outputs = buildFeeds(events, { communities, localeMessages, tagLabelsByLocale });
+  const outputs = buildFeeds(events, { communities, localeMessages, tagLabelsByLocale, agendaItems, previousAgendaDates });
 
   fs.rmSync(FEEDS_DIR, { recursive: true, force: true });
   for (const [relativePath, contents] of Object.entries(outputs)) {
@@ -444,15 +674,21 @@ export function generateFeeds() {
     fs.writeFileSync(filePath, contents);
   }
 
-  return { events, files: Object.keys(outputs) };
+  return { events, files: Object.keys(outputs), agendaStats };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
-    const { events, files } = generateFeeds();
+    const { events, files, agendaStats } = await generateFeeds();
     const byType = events.reduce((acc, event) => ({ ...acc, [event.type]: (acc[event.type] ?? 0) + 1 }), {});
     console.log(`✔ ${files.length} feeds en ${FEEDS_DIR}/`);
     console.log(`  ${events.length} hechos: ${JSON.stringify(byType)}`);
+    if (agendaStats) {
+      console.log(`  agenda: ${agendaStats.events} eventos por venir y ${agendaStats.cfps} CFP de ${agendaStats.loaded}/${agendaStats.feeds} feeds OTE`);
+      for (const failure of agendaStats.failures) console.warn(`  ⚠ ${failure.feedUrl}: ${failure.reason}`);
+    } else {
+      console.log('  agenda: omitida (FEEDS_SKIP_AGENDA=1)');
+    }
   } catch (error) {
     console.error(`❌ ${error.message}`);
     process.exit(1);

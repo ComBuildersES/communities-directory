@@ -1017,6 +1017,22 @@ Generados en `npm run build`, gitignorados. La clasificación es pura, en
 - `events.json` no lleva idioma ni texto redactado: es lo que leen los bots y las
   integraciones (#603 Telegram, #604 digest a WhatsApp vía Matrix), con los campos para
   filtrar (provincias, zonas, tipo, temáticas), no la ficha entera.
+- **Agenda y CFP** (`scripts/lib/ote-agenda.js`, puro): el build lee los feeds OTE de las
+  comunidades (`allSettled`, 10 s por feed, de 8 en 8) y publica `agenda/` (general, zona y
+  provincia) y `cfp/` (general y zona). Qué está por venir y qué CFP sigue abierto lo deciden
+  las funciones de la ficha (`oteEvents.js`), para que agenda y ficha no se contradigan.
+  `deploy.yml` reconstruye **a diario** (`schedule`, en el mismo workflow por el grupo
+  `pages`). `FEEDS_SKIP_AGENDA=1` la omite en local; sin ella no se escribe ningún feed de
+  agenda, en vez de uno vacío.
+  - El mismo evento llega por dos feeds que no se enlazan (eventos.wiki y el de la
+    conferencia, con ids, URLs y nombres distintos): se fusiona por `id`/`sameAs`/URL y, si
+    no, por **mismo día y todas las palabras de un nombre en el otro** (`isSameEventByName`).
+    Gana la versión que trae CFP.
+  - **`published` sale de la agenda ya desplegada** (`readPreviousAgendaDates`): eventos.wiki
+    no fecha sus eventos y regenera el `updatedAt` del documento a diario, y con esa fecha el
+    lector vería toda la agenda "nueva" cada mañana. Lo que no estaba se fecha con el build.
+  - La zona de un evento es la de su dirección; sin dirección (online), la de las sedes de la
+    comunidad; presencial fuera de España, ninguna.
 - **Favoritas → OPML** (`src/lib/feedSubscriptions.js`, botón en el chip de `?ids=` de la
   barra de resultados): por comunidad, su feed en el directorio y, si publica feed OTE, su
   agenda como RSS del conversor de OTE. Se genera en el navegador; nada sale de él.

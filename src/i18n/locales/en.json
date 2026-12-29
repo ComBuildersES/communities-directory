@@ -1123,11 +1123,11 @@
         "communitiesGeojson": "Communities (GeoJSON)"
       },
       "followTitle": "Keep up with what's new",
-      "followHint": "New communities in your area, in your feed reader",
-      "follow": "Copy the feed URL into your reader (Feedly, Inoreader, NetNewsWire, Thunderbird…) and you'll get every community that joins the directory, goes inactive, merges or leaves it. You can follow everything, an autonomous community, a province or a type of community.",
-      "followAll": "The whole directory",
+      "followHint": "New communities, upcoming events and CFPs, in your feed reader",
+      "follow": "Copy the feed URL into your reader (Feedly, Inoreader, NetNewsWire, Thunderbird…). You can follow what's new in the directory, upcoming events published by the communities or open calls for papers, for all of Spain or for your area.",
+      "followAll": "All of Spain",
       "followUrl": "Feed URL",
-      "followNote": "Each area includes the communities that meet there; online-only ones are in the whole-directory feed. If your province has no news yet, subscribe anyway: it will reach you when there is some. Corrections to existing entries are not published.",
+      "followNote": "Each area includes the communities that meet there; online-only ones are in the all-Spain feed. If your province has nothing yet, subscribe anyway: it will reach you when there is something. Events come from the agenda each community publishes (Open Tech Events) and are refreshed daily.",
       "followWhat": "What do you want to follow?",
       "followWholeRegion": "{{region}} (all provinces)",
       "followByType": "By type of community",
@@ -1136,7 +1136,13 @@
       "save": "Open a community and press the star next to the close button. They're saved only in this browser: there are no accounts and nothing is sent anywhere.",
       "saveShow": "“My favourites”, in the header, filters the directory to the ones you've saved.",
       "saveLink": "Copy the list's link: it's your backup, a way to move it to another device or to send it to someone.",
-      "saveFollow": "“Follow in a feed reader” downloads the list for your reader: you'll hear if any goes inactive, merges or leaves the directory, and about events from those that publish an agenda."
+      "saveFollow": "“Follow in a feed reader” downloads the list for your reader: you'll hear if any goes inactive, merges or leaves the directory, and about events from those that publish an agenda.",
+      "followWhere": "Where?",
+      "followSection": {
+        "news": "What's new in the directory (joins, departures, mergers…)",
+        "agenda": "Upcoming events from the communities",
+        "cfp": "Open calls for papers (CFP)"
+      }
     }
   },
   "openData": {
@@ -1170,7 +1176,9 @@
       "audience": "audience.json — audience profiles, in Spanish and English (same ids)",
       "audienceShort": "Audiences",
       "feed": "Atom feed of what's new: communities joining, leaving, merging or going inactive",
-      "feedShort": "What's new"
+      "feedShort": "What's new",
+      "agenda": "Atom feed of upcoming events published by the communities (Open Tech Events), refreshed daily",
+      "agendaShort": "Upcoming events"
     },
     "code": {
       "lead": "The files are static and allow CORS for queries from scripts, notebooks or applications. They are regenerated on each deployment; review dates and coverage vary by community.",
@@ -1505,7 +1513,11 @@
       "all": "What's new · Tech communities directory",
       "region": "What's new in {{region}} · Tech communities directory",
       "type": "What's new · {{type}} · Tech communities directory",
-      "community": "{{name}} · Tech communities directory"
+      "community": "{{name}} · Tech communities directory",
+      "agenda": "Upcoming events · Tech communities directory",
+      "agendaRegion": "Upcoming events in {{region}} · Tech communities directory",
+      "cfp": "Open calls for papers · Tech communities directory",
+      "cfpRegion": "Open calls for papers in {{region}} · Tech communities directory"
     },
     "subtitle": "Communities joining the directory, going inactive, merging, coming back or leaving it. Corrections to existing entries are not published here.",
     "entry": {
@@ -1520,6 +1532,18 @@
     "topics": "Topics: {{topics}}",
     "seeCommunity": "See the community in the directory",
     "seeTarget": "See {{target}}",
-    "subtitleCommunity": "Changes to this community in the directory: whether it goes inactive, merges, comes back or leaves. Its events are in its own agenda."
+    "subtitleCommunity": "Changes to this community in the directory: whether it goes inactive, merges, comes back or leaves. Its events are in its own agenda.",
+    "subtitleAgenda": "Upcoming events published by the directory's communities in their Open Tech Events feed. Updated daily; each community keeps its own agenda.",
+    "subtitleCfp": "Calls for papers that are open or about to open at events published by the directory's communities, earliest deadline first.",
+    "agenda": {
+      "online": "Online",
+      "announcedBy": "Announced by: {{communities}}",
+      "cfpOpen": "Call for papers open until {{date}}",
+      "cfpOpens": "Call for papers opens on {{date}}",
+      "cfpUndated": "Call for papers open",
+      "cfpTitle": "CFP: {{name}}",
+      "seeEvent": "See the event",
+      "seeCommunity": "{{community}} in the directory"
+    }
   }
 }

@@ -33,6 +33,12 @@ vuelven o salen de él. Hay feeds más estrechos, todos bajo `feeds/<es|en>/`:
 | `type/<communityType>.xml` | Por tipo de comunidad (`conference`, `tech-meetup`, `hacklab`…) |
 | `community/<id>.xml` | Una comunidad concreta. Es lo que exporta la lista de favoritas como OPML |
 
+Además, la **agenda**: los próximos eventos que publican las comunidades en su feed Open Tech
+Events, leídos en cada build y reconstruidos cada día, en `feeds/<es|en>/agenda/all.xml` (y
+`agenda/region/<id>.xml`, `agenda/province/<id>.xml`), y las **convocatorias de charlas
+abiertas** en `feeds/<es|en>/cfp/all.xml` (y `cfp/region/<id>.xml`). Es una foto del día: el
+dato vivo es el feed de cada comunidad.
+
 Los mismos hechos están en JSON en
 [`feeds/events.json`](https://directory.communitybuilders.dev/feeds/events.json), con la zona,
 el tipo y las temáticas de cada comunidad para poder filtrarlos.

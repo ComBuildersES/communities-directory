@@ -93,6 +93,7 @@
 .guide-data-source > label { display: block; margin-bottom: 0.35rem; font-size: 0.8rem; font-weight: 600; color: #425778; }
 .guide-data-source select, .guide-data-url input { border: 1px solid #ccd9ed; border-radius: 6px; background: #fff; color: #20304c; min-height: 2.25rem; padding: 0.4rem 0.6rem; font-size: 0.85rem; }
 .guide-data-source select { width: 100%; }
+.guide-data-source > label.guide-data-source-second { margin-top: 0.6rem; }
 .guide-data-url { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
 .guide-data-url input { flex: 1 1 12rem; min-width: 0; font-family: monospace; }
 .guide-data-url .opendata-copy-btn { flex-shrink: 0; }

@@ -1182,11 +1182,11 @@
         "communitiesGeojson": "Comunidades (GeoJSON)"
       },
       "followTitle": "Entérate de las novedades",
-      "followHint": "Comunidades nuevas en tu zona, en tu lector de feeds",
-      "follow": "Copia la URL del feed en tu lector (Feedly, Inoreader, NetNewsWire, Thunderbird…) y te llegará cada comunidad que se sume al directorio, deje de estar activa, se fusione o salga de él. Puedes seguir todo, una comunidad autónoma, una provincia o un tipo de comunidad.",
-      "followAll": "Todo el directorio",
+      "followHint": "Comunidades nuevas, próximos eventos y CFP, en tu lector de feeds",
+      "follow": "Copia la URL del feed en tu lector (Feedly, Inoreader, NetNewsWire, Thunderbird…). Puedes seguir las novedades del directorio, los próximos eventos que publican las comunidades o las convocatorias de charlas abiertas, de toda España o de tu zona.",
+      "followAll": "Toda España",
       "followUrl": "URL del feed",
-      "followNote": "Cada zona incluye las comunidades con sede allí; las que solo funcionan online están en el feed de todo el directorio. Si tu provincia aún no tiene novedades, suscríbete igual: te llegarán cuando las haya. Las correcciones de fichas no se publican.",
+      "followNote": "Cada zona incluye las comunidades con sede allí; las que solo funcionan online están en el feed de toda España. Si tu provincia aún no tiene nada, suscríbete igual: te llegará cuando lo haya. Los eventos salen de la agenda que publica cada comunidad (Open Tech Events) y se actualizan cada día.",
       "followWhat": "¿Qué quieres seguir?",
       "followWholeRegion": "{{region}} (todas sus provincias)",
       "followByType": "Por tipo de comunidad",
@@ -1195,7 +1195,13 @@
       "save": "Abre una comunidad y pulsa la estrella junto al botón de cerrar. Se guardan solo en este navegador: no hay cuentas y no se envían a ningún sitio.",
       "saveShow": "«Mis favoritas», en la cabecera, filtra el directorio a las que has guardado.",
       "saveLink": "Copia el enlace de la lista: sirve de copia de seguridad, para pasarla a otro dispositivo o para enviársela a alguien.",
-      "saveFollow": "«Seguir en un lector de feeds» descarga la lista para tu lector: te avisará si alguna deja de estar activa, se fusiona o sale del directorio, y de los eventos de las que publican su agenda."
+      "saveFollow": "«Seguir en un lector de feeds» descarga la lista para tu lector: te avisará si alguna deja de estar activa, se fusiona o sale del directorio, y de los eventos de las que publican su agenda.",
+      "followWhere": "¿Dónde?",
+      "followSection": {
+        "news": "Novedades del directorio (altas, bajas, fusiones…)",
+        "agenda": "Próximos eventos de las comunidades",
+        "cfp": "Convocatorias de charlas abiertas (CFP)"
+      }
     },
     "build": {
       "title": "Construir con los datos",
@@ -1245,7 +1251,9 @@
       "audience": "audience.json — perfiles de público objetivo, en español e inglés (mismos IDs)",
       "audienceShort": "Públicos",
       "feed": "Feed Atom de novedades: altas, bajas, fusiones y comunidades que dejan de estar activas",
-      "feedShort": "Novedades"
+      "feedShort": "Novedades",
+      "agenda": "Feed Atom de próximos eventos que publican las comunidades (Open Tech Events), actualizado cada día",
+      "agendaShort": "Próximos eventos"
     },
     "code": {
       "lead": "Los ficheros son estáticos y tienen CORS abierto para consultarlos desde scripts, notebooks o aplicaciones. Se regeneran en cada despliegue; la fecha de revisión y la cobertura varían por comunidad.",
@@ -1580,7 +1588,11 @@
       "all": "Novedades · Directorio de comunidades tech",
       "region": "Novedades en {{region}} · Directorio de comunidades tech",
       "type": "Novedades · {{type}} · Directorio de comunidades tech",
-      "community": "{{name}} · Directorio de comunidades tech"
+      "community": "{{name}} · Directorio de comunidades tech",
+      "agenda": "Próximos eventos · Directorio de comunidades tech",
+      "agendaRegion": "Próximos eventos en {{region}} · Directorio de comunidades tech",
+      "cfp": "Convocatorias abiertas (CFP) · Directorio de comunidades tech",
+      "cfpRegion": "Convocatorias abiertas en {{region}} · Directorio de comunidades tech"
     },
     "subtitle": "Comunidades que se suman al directorio, que dejan de estar activas, que se fusionan, que vuelven o que salen de él. Las correcciones de fichas no se publican aquí.",
     "entry": {
@@ -1595,6 +1607,18 @@
     "topics": "Temáticas: {{topics}}",
     "seeCommunity": "Ver la comunidad en el directorio",
     "seeTarget": "Ver {{target}}",
-    "subtitleCommunity": "Cambios de esta comunidad en el directorio: si deja de estar activa, se fusiona, vuelve o sale de él. Sus eventos, en su propia agenda."
+    "subtitleCommunity": "Cambios de esta comunidad en el directorio: si deja de estar activa, se fusiona, vuelve o sale de él. Sus eventos, en su propia agenda.",
+    "subtitleAgenda": "Próximos eventos que publican las comunidades del directorio en su feed Open Tech Events. Se actualiza cada día; cada comunidad mantiene su propia agenda.",
+    "subtitleCfp": "Convocatorias de charlas abiertas o a punto de abrir en los eventos que publican las comunidades del directorio, con el plazo que vence antes arriba.",
+    "agenda": {
+      "online": "Online",
+      "announcedBy": "Lo anuncia: {{communities}}",
+      "cfpOpen": "Convocatoria de charlas abierta hasta el {{date}}",
+      "cfpOpens": "La convocatoria de charlas abre el {{date}}",
+      "cfpUndated": "Convocatoria de charlas abierta",
+      "cfpTitle": "CFP: {{name}}",
+      "seeEvent": "Ver el evento",
+      "seeCommunity": "{{community}} en el directorio"
+    }
   }
 }
