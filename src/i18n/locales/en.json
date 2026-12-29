@@ -1575,7 +1575,7 @@
   },
   "news": {
     "title": "What's new",
-    "lead": "What moves in the directory: communities joining, pausing, merging or coming back, and the upcoming events the communities themselves publish in their agendas.",
+    "lead": "Communities that arrive, pause or come back, and what they announce in their calendars.",
     "loading": "Loading what's new…",
     "more": "Show more",
     "follow": "Follow",
@@ -1634,17 +1634,10 @@
       "aggregatedCfpHint": "CFPs still open, closing soonest first.",
       "until": "until {{date}}",
       "also": "Also {{dates}}",
-      "andMore": "and {{count}} more"
-    },
-    "source": {
-      "followAria": "Follow the agenda of {{source}}",
-      "followTitle": "Follow this agenda directly, without going through the directory",
-      "panelTitle": "Follow the agenda of {{source}}",
-      "rss": "In your feed reader",
-      "rssHint": "Its agenda on {{domain}}, converted to RSS by Open Tech Events.",
-      "calendar": "Or subscribe from your calendar:",
-      "webcal": "Apple / Outlook",
-      "reader": "View in OTE reader"
+      "andMore": "and {{count}} more",
+      "kindLabel": "Which events",
+      "kindAll": "All",
+      "kindBig": "Major events"
     },
     "publishers": {
       "title": "Who keeps an open agenda",
@@ -1665,11 +1658,52 @@
     "showLess": "Show less",
     "sources": {
       "title": "Sources",
-      "lead": "Each agenda, to follow directly in your feed reader or calendar. The most reliable way not to miss anything.",
+      "lead": "Each agenda, to have it in your calendar or feed reader. The most reliable way not to miss anything.",
       "events_one": "{{count}} event",
       "events_other": "{{count}} events",
-      "all": "Show all {{count}}"
+      "all": "Show all {{count}}",
+      "subscribe": "Subscribe",
+      "alsoOn": "also on {{domains}}",
+      "duplicates": "This agenda is also on {{others}}. Subscribe to just one ({{domain}} has more events) or you will see events twice."
     },
-    "backToDirectory": "Back to the directory"
+    "backToDirectory": "Back to the directory",
+    "keyDates": {
+      "title": "Key dates",
+      "lead": "What is worth noting down by its own date: when calls for papers close and open, and when a ticket tier ends. Taken from the communities' agendas.",
+      "empty": "There are no key dates in the agendas we know of right now.",
+      "eventOn": "Event {{dates}}",
+      "all": "Show all {{count}}",
+      "group": {
+        "cfp-closes": "CFP closes",
+        "cfp-opens": "CFP opens",
+        "offer-closes": "Tickets end",
+        "cfp-open": "CFP open"
+      },
+      "hint": {
+        "cfp-closes": "Last day",
+        "cfp-opens": "From",
+        "offer-closes": "Last day of the tier",
+        "cfp-open": "No closing date · event date"
+      },
+      "action": {
+        "cfp-closes": "Submit a proposal",
+        "cfp-opens": "See the call",
+        "offer-closes": "See tickets",
+        "cfp-open": "Submit a proposal"
+      }
+    },
+    "crumbsLabel": "You are here",
+    "crumbDirectory": "Directory",
+    "jump": {
+      "label": "On this page",
+      "keyDates": "Key dates",
+      "agenda": "Upcoming events",
+      "sources": "Sources",
+      "channels": "Channels"
+    },
+    "event": {
+      "openFicha": "See {{community}} in the directory, at this event",
+      "web": "Event website"
+    }
   }
 }

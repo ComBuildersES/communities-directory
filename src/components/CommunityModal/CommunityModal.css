@@ -1850,3 +1850,9 @@ button.modal-badge:focus-visible {
 .community-modal-events-channels > span {
   color: #8798a7;
 }
+
+/* El evento desde el que se llegó (Novedades), resaltado mientras esté en pantalla. */
+.community-modal-ote-card--focused {
+  border-color: #3273dc;
+  box-shadow: 0 0 0 3px rgba(50, 115, 220, 0.18);
+}

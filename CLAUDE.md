@@ -1090,18 +1090,65 @@ comunidades (`feeds/agenda.json`) y los canales para enterarse. Lógica pura en
   a dos líneas. Por debajo hay un punto si hay novedades esta semana. Título y subtítulo van
   en una línea con elipsis, con un ancho mínimo para que la elipsis no se coma la marca, y
   entre 1024 y 1279 px "Mis favoritas" y "Mejorar el directorio" quedan en sólo icono.
-- **Salida a la vista**: "Volver al directorio" encabeza la vista, y el botón "Novedades"
-  activo (`aria-pressed`) también vuelve. El buscador sigue arriba, pero no dice que lleve
-  al listado.
+- **Salida a la vista**: migas "← Directorio / Novedades" sobre el título, y el botón
+  "Novedades" activo (`aria-pressed`) también vuelve. En esta vista **no hay buscador**: no
+  filtraba nada y ocupaba la segunda franja fija.
+- **Cabecera en dos lados**: título + "actualizado hace X" (metadato en gris, no píldora) +
+  una frase a la izquierda; a la derecha, atajos a las secciones con recuento (fechas clave,
+  próximos eventos, fuentes, canales). Eran cuatro filas apiladas con media pantalla vacía. La
+  hora sale una vez: con la vista activa, el botón de la barra no la repite. El atajo a
+  "Fuentes" abre el `<details>`, que en móvil va plegado.
+- La barra superior usa **un estilo de botón** más el activo; la guía solo conserva el icono
+  en azul. Con el fondo tintado de antes eran tres pesos y ninguno parecía el importante.
 - Telegram (#603) y WhatsApp (#604) salen como "Próximamente" hasta que existan.
 - **Diseño**: arriba la tira horizontal de "Lo último" (con logos: es lo que hace notar
   movimiento); debajo, la agenda en la columna ancha y una lateral con fuentes, agendas en
   abierto y canales. Son **dos bloques flex independientes**, no filas de un grid: con
   `grid-row: span`, la altura de una columna dejaba huecos en la otra.
-- **"Seguir" se ofrece una vez por fuente**, en el bloque "Fuentes" (`groupAgendaSources`). En
-  cada evento queda sólo un icono de RSS como atajo; un botón con texto en cada fila dejaba
-  de parecer la acción principal. El panel del icono se ancla a la línea de la fuente, no al
-  icono, o se sale de la pantalla en móvil. "Fuentes" va plegado en móvil.
+- **Calendario antes que RSS.** Lo que hace casi todo el mundo es apuntar un evento o meter la
+  agenda en su calendario, no abrir un lector. Por eso los menús son **los de la ficha**
+  (`src/components/EventCalendar/EventCalendarMenus.jsx`: `AddEventToCalendar` y
+  `FollowAgendaMenu`), compartidos con `OteEvents.jsx`: cada evento lleva "Añadir este evento"
+  (Google, `.ics`) y cada fuente "Suscribirse" (Google, webcal, y RSS y lector al final). Dos
+  copias de esos menús acaban ofreciendo cosas distintas para el mismo feed.
+  - `agenda.json` lleva lo que el calendario necesita (descripción y su traducción, zona
+    horaria, organizadores, etiquetas) y el CFP **tal cual lo publica el feed** en
+    `cfpDetails`: `cfp` es el estado ya resuelto. `toOteEvent` devuelve la forma OTE que lee
+    `eventCalendar.js`.
+- **Fuentes por comunidad, no por feed** (`groupSourcesByCommunity`). BilboStack salía dos veces
+  (su web y eventos.wiki) y quien se suscribía a las dos veía cada evento repetido. Se
+  recomienda el feed que más eventos trae y los otros se nombran en el menú, avisando de que
+  suscribirse a varios duplica. Los feeds de la ficha que no aportan eventos (el build fusionó
+  el mismo evento de dos feeds) también se nombran. Sólo entran comunidades del directorio: los
+  agregadores externos (TechConf, Sarao…) no son una fuente de aquí. "Fuentes" va plegado en
+  móvil.
+- **Fechas clave** (`collectKeyDates`, `id="fechas-clave"`): cierre y apertura de CFP, fin de
+  tarifas (`offers[].closesAt`) y CFP abiertos sin fecha, **ordenados por la fecha del hito**,
+  no por la del evento: un CFP que cierra mañana para un evento de marzo quedaba enterrado.
+  Orden de grupos: Cierra CFP, CFP abierto, Fin de entradas, Abre CFP — primero lo que se
+  puede hacer ya, y en dos columnas quedan emparejados los largos y los cortos. Grupos y colores son los de las infografías que se publican en redes (Cierra CFP ámbar, Abre
+  CFP turquesa, fin de entradas coral, CFP abierto violeta), porque esta vista es su destino:
+  `?view=news&tipo=grandes#fechas-clave`. El ancla se resuelve cuando hay datos.
+- **El nombre de un evento abre la ficha**, no la web (`EventName`): quien lee "Fechas clave"
+  casi nunca conoce el evento, y la ficha responde de qué va con el mismo formato para todos;
+  además se abre encima y al cerrarla se sigue en la vista. La web va aparte, "Web del evento"
+  con icono de salida, junto al resto de enlaces externos. No se pregunta a dónde ir: un menú
+  así es un clic más en la acción más común. Sin comunidad en el directorio, el nombre lleva a
+  la web con su icono. El logo también abre la ficha. En la agenda, la comunidad de la línea de
+  fuente pasa a texto (era un segundo enlace al mismo sitio), salvo las co-organizadoras; en
+  fechas clave **no se pinta**: la dicen el logo y casi siempre el propio nombre ("DevBcn 2027"
+  / DevBcn), y repetida en cada tarjeta era ruido. Ahí la fecha del evento va en su línea,
+  antes del lugar: al final de un texto que envuelve se perdía.
+  - La ficha se abre **en ese evento**: `openCommunityModal(id, { focusEvent })` en `App.jsx`,
+    atado a la ficha pedida, y `locateFocusedEvent` (`oteEvents.js`, pura y con test) elige el
+    feed que lo trae —buscando también en los otros de la ficha, porque el build se quedó con
+    una de las copias— y la posición del carrusel. Mismo evento por `id`/`sameAs` o mismo día
+    y misma URL o nombre, **nunca por parecido**: resaltar otro evento es peor que no resaltar.
+    Se aplica una vez, con todos los feeds cargados; si no aparece, se lleva igual a la sección.
+- **"Grandes eventos"** (`?tipo=grandes`, `isBigEvent`): eventos de comunidades de tipo
+  `conference` o `hackathon`. Se mira el tipo de la comunidad del directorio porque OTE no
+  clasifica así los eventos. Filtra fechas clave, agenda, fuentes y recuentos de zona. `App.jsx`
+  conserva `tipo` y el hash al reescribir la URL.
 - **Recurrentes en una fila** (`collapseRecurringEvents`): mismo nombre **exacto** y misma
   fuente ("También 29 ene, 23 feb y 3 más"). Exacto a propósito: "BilboStack 2027" y
   "Bilbostack 2027 — La Previa" son dos eventos.

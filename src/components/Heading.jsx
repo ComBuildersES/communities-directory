@@ -249,7 +249,7 @@ export function Heading ({
                   {t("news.heading.button")}
                   {/* "hace X" sólo con sitio de sobra (CSS): entre 1024 y 1440 px empujaba
                       el título a dos líneas. Por debajo queda el punto, si hay novedades. */}
-                  <ActivityLine activity={newsActivity} now={newsNow} compact className="heading-news-activity" />
+                  {!isNewsView && <ActivityLine activity={newsActivity} now={newsNow} compact className="heading-news-activity" />}
                 </span>
                 {(newsActivity.newCommunities > 0 || newsActivity.eventsThisWeek > 0) && !isNewsView && (
                   <span className="heading-news-dot" aria-hidden="true" />

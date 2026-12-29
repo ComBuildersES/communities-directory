@@ -309,16 +309,10 @@ body {
   color: #fff;
 }
 
-.heading-action-btn--guide {
-  background: #eef4ff;
-  border-color: #ccdaf7;
+/* Un solo estilo de botón en la barra (más el activo): con un tercero, tintado, la barra
+   mezclaba tres pesos y ninguno parecía el importante. La guía conserva el acento en el icono. */
+.heading-action-btn--guide:not(.heading-action-btn--active) .fa-compass {
   color: #3273dc;
-}
-
-.heading-action-btn--guide:hover {
-  background: #dce9ff;
-  border-color: #aac3f0;
-  color: #1d5fd1;
 }
 
 

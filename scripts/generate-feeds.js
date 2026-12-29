@@ -335,30 +335,68 @@ function hostOf(url) {
   }
 }
 
-/** Sólo lo que la vista pinta del evento OTE: el resto está en el feed de la fuente. */
+/**
+ * Lo que la vista necesita del evento OTE (#605): pintarlo, **añadirlo al calendario** con las
+ * mismas funciones que la ficha (`eventCalendar.js`: zona horaria, descripción, ubicación con
+ * `geo`, organizadores, etiquetas, CFP) y sacar sus **fechas clave** (apertura y cierre del
+ * CFP, fin de una tarifa de entrada).
+ *
+ * Se queda fuera lo pesado que la vista no usa (programa, ponentes, imágenes, precios): está
+ * en el feed de la fuente, que es a donde se manda a quien quiera el detalle.
+ */
 function pickOteEvent(event) {
+  const field = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
   const translations = {};
   for (const [tag, value] of Object.entries(event?.translations ?? {})) {
-    const name = typeof value?.name === 'string' && value.name.trim() ? value.name.trim() : null;
-    if (name) translations[tag] = { name };
+    const entry = {};
+    for (const key of ['name', 'description']) if (field(value?.[key])) entry[key] = field(value[key]);
+    if (Object.keys(entry).length > 0) translations[tag] = entry;
   }
   const address = event?.location?.address ?? {};
-  const field = (value) => (typeof value === 'string' && value.trim() ? value.trim() : null);
+  const geo = event?.location?.geo;
   // Misma forma que OTE, para que la vista use las funciones de la ficha (`formatEventWhere`).
   const location = {
     venue: field(event?.location?.venue),
-    address: { locality: field(address.locality), region: field(address.region), country: field(address.country) },
+    address: {
+      street: field(address.street),
+      locality: field(address.locality),
+      region: field(address.region),
+      country: field(address.country),
+    },
+    ...(Number.isFinite(geo?.lat) && Number.isFinite(geo?.lon) ? { geo: { lat: geo.lat, lon: geo.lon } } : {}),
   };
+  const cfp = event?.cfp && field(event.cfp.url)
+    ? {
+        url: field(event.cfp.url),
+        opensAt: field(event.cfp.opensAt),
+        closesAt: field(event.cfp.closesAt),
+        ...(typeof event.cfp.coversTravel === 'boolean' ? { coversTravel: event.cfp.coversTravel } : {}),
+        ...(typeof event.cfp.coversAccommodation === 'boolean' ? { coversAccommodation: event.cfp.coversAccommodation } : {}),
+      }
+    : null;
+  const offers = (Array.isArray(event?.offers) ? event.offers : [])
+    .filter((offer) => field(offer?.closesAt))
+    .map((offer) => ({ name: field(offer.name), closesAt: field(offer.closesAt), url: field(offer.url) }));
+  const organizers = (Array.isArray(event?.organizers) ? event.organizers : [])
+    .filter((organizer) => field(organizer?.name))
+    .map((organizer) => ({ name: field(organizer.name), url: field(organizer.url) }));
   return {
     name: cleanName(event.name),
-    textLanguage: typeof event.textLanguage === 'string' ? event.textLanguage : null,
+    description: field(event.description),
+    textLanguage: field(event.textLanguage),
     ...(Object.keys(translations).length > 0 ? { translations } : {}),
     startDate: event.startDate ?? null,
     endDate: event.endDate ?? null,
-    status: typeof event.status === 'string' ? event.status : null,
-    attendanceMode: typeof event.attendanceMode === 'string' ? event.attendanceMode : null,
+    timezone: field(event.timezone),
+    status: field(event.status),
+    attendanceMode: field(event.attendanceMode),
     location,
-    url: typeof event.url === 'string' && event.url.trim() ? event.url.trim() : null,
+    url: field(event.url),
+    updatedAt: field(event.updatedAt),
+    ...(organizers.length > 0 ? { organizers } : {}),
+    ...(Array.isArray(event.tags) && event.tags.length > 0 ? { tags: event.tags.filter((tag) => typeof tag === 'string') } : {}),
+    ...(cfp ? { cfpDetails: cfp } : {}),
+    ...(offers.length > 0 ? { offers } : {}),
   };
 }
 

@@ -263,3 +263,47 @@ export function formatEventWhere(event, { onlineLabel = "Online" } = {}) {
   if (place) return place;
   return event?.attendanceMode === "online" ? onlineLabel : "";
 }
+
+function normalizedName(value) {
+  return typeof value === "string" ? value.replace(/\s+/g, " ").trim().toLowerCase() : "";
+}
+
+function isFocusedEvent(event, focus) {
+  if (!event || !focus) return false;
+  const ids = [event.id, ...(Array.isArray(event.sameAs) ? event.sameAs : [])].map(trimmedText).filter(Boolean);
+  if (focus.id && ids.includes(focus.id.trim())) return true;
+  const day = eventDay(event.startDate);
+  if (!day || day !== eventDay(focus.startDate)) return false;
+  const url = trimmedText(event.url)?.replace(/\/+$/, "");
+  if (url && url === trimmedText(focus.url)?.replace(/\/+$/, "")) return true;
+  return normalizedName(event.name) !== "" && normalizedName(event.name) === normalizedName(focus.name);
+}
+
+/**
+ * Dónde está, en la sección de eventos de la ficha, el evento desde el que se llegó (#605:
+ * pulsar un evento en Novedades abre la ficha **en ese evento**, no en el primero).
+ *
+ * `results`: los feeds de la ficha (`{ url, status, feed }`). Se busca primero en el feed del
+ * que salió el evento (`focus.feedUrl`) y después en los demás: el build junta el mismo evento
+ * publicado en dos feeds y se queda con uno, así que puede estar en el otro.
+ *
+ * Mismo evento: `id` o `sameAs`; si no, mismo día y misma URL o mismo nombre. Es lo que hace el
+ * build al fusionar, salvo el parecido por palabras: aquí un falso positivo resaltaría un
+ * evento que no es el que se pulsó.
+ *
+ * Devuelve `{ feedUrl, index }` o `null`.
+ */
+export function locateFocusedEvent(results = [], focus, { now = new Date() } = {}) {
+  if (!focus) return null;
+  const ready = results.filter((result) => result?.status === "ready");
+  const ordered = [
+    ...ready.filter((result) => result.url === focus.feedUrl),
+    ...ready.filter((result) => result.url !== focus.feedUrl),
+  ];
+  for (const result of ordered) {
+    const { events } = selectCarouselEvents(result.feed?.events, { now });
+    const index = events.findIndex((event) => isFocusedEvent(event, focus));
+    if (index >= 0) return { feedUrl: result.url, index };
+  }
+  return null;
+}

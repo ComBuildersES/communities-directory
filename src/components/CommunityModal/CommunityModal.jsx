@@ -164,7 +164,7 @@ function useMediaQuery(query) {
   return matches;
 }
 
-export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = [], childCount = 0, onClose, onGoToMap, onOpenCommunity }) {
+export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = [], childCount = 0, onClose, onGoToMap, onOpenCommunity, focusEvent = null }) {
   const { t, i18n } = useTranslation();
   const { filterComunities } = useCommunityActions();
   const allCommunities = useAllCommunities();
@@ -908,6 +908,7 @@ export function CommunityModal({ community, tagsMap, audienceMap, cbHandles = []
           */}
           {hasOteFeed && (
             <OteEvents key={community.id ?? name} feedUrls={oteFeedUrls} communityName={name} summaryRef={eventsRef}
+              focusEvent={focusEvent} onFocusReady={jumpToEvents}
               agendaLinks={eventsUrlGroup ? renderUrlChips([eventsUrlGroup]) : null}
               agendaLabelKey={eventsUrlGroup ? resolveEventsChannelsLabelKey(eventsUrlGroup.entries) : null} />
           )}

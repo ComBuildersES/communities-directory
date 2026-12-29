@@ -37,7 +37,7 @@ import { builderFilters } from "./lib/communityBuilders.js";
 import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
 import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
-import { NEWS_VIEW, parseDirectoryView } from "./lib/newsView.js";
+import { AGENDA_KIND_PARAM, NEWS_VIEW, parseAgendaKind, parseDirectoryView } from "./lib/newsView.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
 const CommunityContribution = lazy(() =>
@@ -83,11 +83,17 @@ function dismissActiveInput() {
 function App () {
   const { t, i18n } = useTranslation();
   const [view, setView] = useState(() => parseDirectoryView(window.location.search));
+  // Filtro "Grandes eventos" de Novedades (`?tipo=grandes`): vive aquí porque es este efecto el
+  // que reescribe la URL, y un parámetro que no conoce lo borraría.
+  const [agendaKind, setAgendaKind] = useState(() => parseAgendaKind(window.location.search));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [searchReset, setSearchReset] = useState(0);
   const [route, setRoute] = useState(() => parseContributionRoute());
   const [selectedCommunityIdentifier, setSelectedCommunityIdentifier] = useState(() => parseSelectedCommunityIdentifier());
+  // El evento desde el que se abrió la ficha (Novedades): la ficha abre su sección de eventos
+  // en él. Va atado a la ficha para la que se pidió: cualquier otra se abre como siempre.
+  const [modalFocus, setModalFocus] = useState(null);
   // Provincias de los pins visibles en el mapa, para "Seguir esta búsqueda" (#350). Se guarda
   // como cadena: el mapa avisa en cada movimiento y un array nuevo re-renderizaría la app.
   const [mapProvinceKey, setMapProvinceKey] = useState("");
@@ -214,6 +220,7 @@ function App () {
       if (nextRoute.mode === "directory") setCommunitySort(getPreferredDirectorySort());
       setSelectedCommunityIdentifier(parseSelectedCommunityIdentifier());
       setView(parseDirectoryView(window.location.search));
+      setAgendaKind(parseAgendaKind(window.location.search));
       setMapState(parseMapState());
     };
 
@@ -329,8 +336,9 @@ function App () {
     ? { "--modal-lock-scroll-y": `${effectiveModalScrollLockY}px` }
     : undefined;
 
-  const openCommunityModal = (communityId) => {
+  const openCommunityModal = (communityId, { focusEvent = null } = {}) => {
     dismissActiveInput();
+    setModalFocus(focusEvent ? { identifier: String(communityId), event: focusEvent } : null);
     setModalScrollLockY(window.scrollY);
     const path = buildDirectoryStatePath({ filters, communityIdentifier: communityId, sortOrder: communitySort });
     window.history.pushState({}, "", path);
@@ -458,7 +466,10 @@ function App () {
       sortOrder: communitySort,
     });
     const extraParams = [];
-    if (view === NEWS_VIEW) extraParams.push(`view=${NEWS_VIEW}`);
+    if (view === NEWS_VIEW) {
+      extraParams.push(`view=${NEWS_VIEW}`);
+      if (agendaKind) extraParams.push(`${AGENDA_KIND_PARAM}=${agendaKind}`);
+    }
     if (view === "map") {
       extraParams.push("view=map");
       if (mapState?.lat != null && mapState?.lon != null && mapState?.zoom != null) {
@@ -469,9 +480,12 @@ function App () {
       }
     }
     const sep = path.includes("?") ? "&" : "?";
-    const fullPath = extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path;
+    // El ancla (`#fechas-clave`) es el enlace que se comparte en redes: no se puede perder al
+    // reescribir la URL.
+    const hash = view === NEWS_VIEW ? window.location.hash : "";
+    const fullPath = `${extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path}${hash}`;
     window.history.replaceState({}, "", fullPath);
-  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort]);
+  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind]);
 
   return (
     <>
@@ -507,7 +521,8 @@ function App () {
             setFilters(buildFavoritesFilters(useFavoritesStore.getState().favoriteIds));
           }}
         />
-        {!showContributionView && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
+        {/* En Novedades el buscador no filtra nada: "Directorio" en las migas es la salida. */}
+        {!showContributionView && view !== NEWS_VIEW && <TagSearch searchReset={searchReset} onShowResults={() => { setMapFocusTarget(null); setView("list"); }} />}
         {!showContributionView && view !== NEWS_VIEW && (
           <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
             onClearSearch={() => setSearchReset((current) => current + 1)}
@@ -570,7 +585,7 @@ function App () {
           )}
           {!showContributionView && view === NEWS_VIEW && (
             <Suspense fallback={<p className="contribution-loading">{t("news.loading")}</p>}>
-              <NewsView onOpenCommunity={openCommunityModal} onBack={() => { setView("list"); window.scrollTo(0, 0); }} />
+              <NewsView onOpenCommunity={openCommunityModal} onBack={() => { setView("list"); window.scrollTo(0, 0); }} agendaKind={agendaKind} onAgendaKindChange={setAgendaKind} />
             </Suspense>
           )}
           {!showContributionView && view === "map" && (
@@ -622,6 +637,7 @@ function App () {
             onClose={closeCommunityModal}
             onGoToMap={goToMapLocation}
             onOpenCommunity={openRelatedCommunity}
+            focusEvent={modalFocus?.identifier === selectedCommunityIdentifier ? modalFocus.event : null}
           />
         </Suspense>
       )}

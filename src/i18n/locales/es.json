@@ -1650,7 +1650,7 @@
   },
   "news": {
     "title": "Novedades",
-    "lead": "Lo que se mueve en el directorio: comunidades que llegan, se paran, se fusionan o vuelven, y los próximos eventos que publican las propias comunidades en sus agendas.",
+    "lead": "Comunidades que llegan, se paran o vuelven, y lo que anuncian en sus agendas.",
     "loading": "Cargando novedades…",
     "more": "Ver más",
     "follow": "Seguir",
@@ -1709,17 +1709,10 @@
       "aggregatedCfpHint": "Los CFP que siguen abiertos, el que cierra antes primero.",
       "until": "hasta el {{date}}",
       "also": "También {{dates}}",
-      "andMore": "y {{count}} más"
-    },
-    "source": {
-      "followAria": "Seguir la agenda de {{source}}",
-      "followTitle": "Seguir esta agenda directamente, sin pasar por el directorio",
-      "panelTitle": "Seguir la agenda de {{source}}",
-      "rss": "En tu lector de feeds",
-      "rssHint": "Su agenda en {{domain}}, convertida a RSS por Open Tech Events.",
-      "calendar": "O suscríbete desde tu calendario:",
-      "webcal": "Apple / Outlook",
-      "reader": "Ver en OTE reader"
+      "andMore": "y {{count}} más",
+      "kindLabel": "Qué eventos",
+      "kindAll": "Todos",
+      "kindBig": "Grandes eventos"
     },
     "publishers": {
       "title": "Quién tiene su agenda en abierto",
@@ -1740,11 +1733,52 @@
     "showLess": "Ver menos",
     "sources": {
       "title": "Fuentes",
-      "lead": "Cada agenda, para seguirla directamente en tu lector o tu calendario. Es la forma más fiable de no perderte nada.",
+      "lead": "Cada agenda, para tenerla en tu calendario o tu lector. Es la forma más fiable de no perderte nada.",
       "events_one": "{{count}} evento",
       "events_other": "{{count}} eventos",
-      "all": "Ver las {{count}}"
+      "all": "Ver las {{count}}",
+      "subscribe": "Suscribirse",
+      "alsoOn": "también en {{domains}}",
+      "duplicates": "Esta agenda también está en {{others}}. Suscríbete solo a una ({{domain}} trae más eventos) o verás los eventos repetidos."
     },
-    "backToDirectory": "Volver al directorio"
+    "backToDirectory": "Volver al directorio",
+    "keyDates": {
+      "title": "Fechas clave",
+      "lead": "Lo que conviene apuntar por su propia fecha: cuándo cierran y abren las convocatorias de charlas y cuándo acaba una tarifa de entrada. Salen de las agendas de las comunidades.",
+      "empty": "Ahora mismo no hay fechas clave en las agendas que conocemos.",
+      "eventOn": "Evento {{dates}}",
+      "all": "Ver las {{count}}",
+      "group": {
+        "cfp-closes": "Cierra CFP",
+        "cfp-opens": "Abre CFP",
+        "offer-closes": "Fin de entradas",
+        "cfp-open": "CFP abierto"
+      },
+      "hint": {
+        "cfp-closes": "Último día",
+        "cfp-opens": "Desde el",
+        "offer-closes": "Último día de la tarifa",
+        "cfp-open": "Sin fecha de cierre · fecha del evento"
+      },
+      "action": {
+        "cfp-closes": "Enviar propuesta",
+        "cfp-opens": "Ver convocatoria",
+        "offer-closes": "Ver entradas",
+        "cfp-open": "Enviar propuesta"
+      }
+    },
+    "crumbsLabel": "Estás en",
+    "crumbDirectory": "Directorio",
+    "jump": {
+      "label": "En esta página",
+      "keyDates": "Fechas clave",
+      "agenda": "Próximos eventos",
+      "sources": "Fuentes",
+      "channels": "Canales"
+    },
+    "event": {
+      "openFicha": "Ver {{community}} en el directorio, en este evento",
+      "web": "Web del evento"
+    }
   }
 }

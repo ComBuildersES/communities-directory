@@ -49,6 +49,12 @@ lleva su **fuente** (`source.feedUrl`, `source.domain` y las comunidades que lo 
 es el sitio donde seguirlo. `generatedAt` es cuándo se leyeron los feeds. Es lo que pinta la
 vista de Novedades (`?view=news`).
 
+`cfp` es el estado de la convocatoria ya resuelto en el build (`open`, `opens`, `undated`, con
+su fecha en `at`); el CFP tal cual lo publica el feed va en `cfpDetails` (`url`, `opensAt`,
+`closesAt`), y las tarifas con fecha de fin en `offers`. Cada evento lleva también `timezone`,
+`organizers`, `tags`, `description` y `translations`, en la forma OTE. Las fechas clave de la
+vista (`?view=news#fechas-clave`) salen de ahí.
+
 Las correcciones de fichas no se publican ahí a propósito: los lotes de etiquetado tocan
 cientos de fichas y ahogarían lo que de verdad es novedad. Una comunidad sin sede física (online,
 paraguas) solo sale en el feed general y en el de su tipo.

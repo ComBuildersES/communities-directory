@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   collapseRecurringEvents,
+  collectKeyDates,
+  groupSourcesByCommunity,
+  isBigEvent,
+  parseAgendaKind,
+  toOteEvent,
   filterAgendaByRegion,
   groupAgendaByMonth,
   formatRelativeTime,
-  groupAgendaSources,
   isChangeLinkable,
   parseDirectoryView,
   resolveAgendaPublishers,
@@ -111,12 +115,6 @@ describe("formatRelativeTime", () => {
 });
 
 describe("fuentes y publicadoras", () => {
-  it("agrupa los eventos por feed, el que más trae primero", () => {
-    const other = { feedUrl: "https://devbcn.com/feed.json", domain: "devbcn.com", communities: [{ id: 2, slug: "devbcn", name: "DevBcn" }] };
-    const sources = groupAgendaSources([agendaEvent(), agendaEvent({ id: "x", source: other }), agendaEvent({ id: "y", source: other })]);
-    expect(sources.map((source) => [source.domain, source.count])).toEqual([["devbcn.com", 2], ["eventos.wiki", 1]]);
-  });
-
   it("publicadoras: con feed OTE y no fusionadas", () => {
     const communities = [
       { id: 1, name: "Zeta", status: "active", urls: [{ kind: "ote", url: "https://z.dev/feed.json" }] },
@@ -182,8 +180,26 @@ describe("agenda.json (build)", () => {
   it("conserva la forma OTE de la ubicación, para pintarla con las funciones de la ficha", () => {
     const [event] = buildAgendaJson([item], { now: NOW }).events;
     expect(formatEventWhere(event)).toBe("La Térmica");
-    expect(event.translations).toEqual({ en: { name: "Biznaga Fest 2027" } });
-    expect(event).not.toHaveProperty("description");
+    // La descripción viaja: es lo que lleva el evento al añadirlo al calendario.
+    expect(event.translations).toEqual({ en: { name: "Biznaga Fest 2027", description: "no viaja" } });
+    expect(event.description).toBe("no viaja");
+  });
+
+  it("conserva el CFP tal cual y las tarifas con fecha, para las fechas clave", () => {
+    const withDates = {
+      ...item,
+      event: {
+        ...item.event,
+        cfp: { url: "https://cfp.example.org", opensAt: "2026-12-01T00:00:00Z", closesAt: "2027-01-15T23:59:00Z" },
+        offers: [{ name: "Early bird", closesAt: "2027-02-01", url: "https://t.example.org" }, { name: "General" }],
+      },
+    };
+    const [event] = buildAgendaJson([withDates], { now: NOW }).events;
+    expect(event.cfpDetails).toMatchObject({ url: "https://cfp.example.org", closesAt: "2027-01-15T23:59:00Z" });
+    expect(event.offers).toEqual([{ name: "Early bird", closesAt: "2027-02-01", url: "https://t.example.org" }]);
+    // El calendario lee la forma OTE: el CFP del feed, no el estado resuelto.
+    expect(toOteEvent(event).cfp).toEqual(event.cfpDetails);
+    expect(toOteEvent(event)).not.toHaveProperty("source");
   });
 
   it("la fecha de aparición es la misma que la del Atom", () => {
@@ -242,5 +258,76 @@ describe("groupAgendaByMonth", () => {
       agendaEvent({ id: "c", startDate: "2027-02-01" }),
     ]);
     expect(months.map((month) => [month.key, month.events.length])).toEqual([["2027-01", 2], ["2027-02", 1]]);
+  });
+});
+
+describe("fechas clave", () => {
+  const ev = (overrides) => agendaEvent({ cfp: null, ...overrides });
+
+  it("ordena por la fecha del hito, no por la del evento", () => {
+    const { dated } = collectKeyDates([
+      ev({ id: "a", startDate: "2027-03-01", cfpDetails: { url: "u", closesAt: "2027-01-20T00:00:00Z" } }),
+      ev({ id: "b", startDate: "2027-01-05", cfpDetails: { url: "u", closesAt: "2027-02-20T00:00:00Z" } }),
+    ], { now: NOW });
+    expect(dated.map((d) => d.event.id)).toEqual(["a", "b"]);
+  });
+
+  it("un CFP con apertura futura da dos hitos; lo vencido no sale", () => {
+    const { dated } = collectKeyDates([
+      ev({ cfpDetails: { url: "u", opensAt: "2027-01-10", closesAt: "2027-02-10" } }),
+      ev({ id: "old", cfpDetails: { url: "u", closesAt: "2026-12-01" } }),
+    ], { now: NOW });
+    expect(dated.map((d) => d.type)).toEqual(["cfp-opens", "cfp-closes"]);
+  });
+
+  it("el CFP abierto sin cierre va aparte, sólo si el build lo dio por abierto", () => {
+    const { dated, undated } = collectKeyDates([
+      ev({ cfpDetails: { url: "u" }, cfp: { state: "undated" } }),
+      ev({ id: "x", cfpDetails: { url: "u" }, cfp: null }),
+    ], { now: NOW });
+    expect(dated).toEqual([]);
+    expect(undated.map((d) => d.type)).toEqual(["cfp-open"]);
+  });
+
+  it("incluye el fin de las tarifas con fecha", () => {
+    const { dated } = collectKeyDates([ev({ offers: [{ name: "Early bird", closesAt: "2027-01-03" }] })], { now: NOW });
+    expect(dated).toMatchObject([{ type: "offer-closes", name: "Early bird" }]);
+  });
+});
+
+describe("grandes eventos", () => {
+  it("los decide el tipo de la comunidad del directorio", () => {
+    const event = agendaEvent();
+    expect(isBigEvent(event, new Map([[1, "conference"]]))).toBe(true);
+    expect(isBigEvent(event, new Map([[1, "tech-meetup"]]))).toBe(false);
+  });
+
+  it("?tipo=grandes y nada más", () => {
+    expect(parseAgendaKind("?view=news&tipo=grandes")).toBe("grandes");
+    expect(parseAgendaKind("?tipo=otro")).toBeNull();
+  });
+});
+
+describe("fuentes por comunidad", () => {
+  const python = { id: 1, slug: "python-espana", name: "Python España" };
+  const source = (feedUrl) => ({ feedUrl, domain: new URL(feedUrl).hostname, communities: [python] });
+
+  it("una comunidad con dos feeds sale una vez y recomienda el que más trae", () => {
+    const groups = groupSourcesByCommunity([
+      agendaEvent({ id: "1", source: source("https://eventos.wiki/a.json") }),
+      agendaEvent({ id: "2", source: source("https://pycon.es/feed.json") }),
+      agendaEvent({ id: "3", source: source("https://pycon.es/feed.json") }),
+    ]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].count).toBe(3);
+    expect(groups[0].recommended.feedUrl).toBe("https://pycon.es/feed.json");
+    expect(groups[0].others.map((f) => f.feedUrl)).toEqual(["https://eventos.wiki/a.json"]);
+  });
+
+  it("nombra los feeds de la ficha aunque no aporten eventos (el build los fusionó)", () => {
+    const [group] = groupSourcesByCommunity([agendaEvent({ source: source("https://pycon.es/feed.json") })], {
+      feedsByCommunityId: new Map([[1, ["https://pycon.es/feed.json", "https://eventos.wiki/a.json"]]]),
+    });
+    expect(group.others).toEqual([{ feedUrl: "https://eventos.wiki/a.json", domain: "eventos.wiki", count: 0 }]);
   });
 });

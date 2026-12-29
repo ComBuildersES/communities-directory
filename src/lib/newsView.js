@@ -115,25 +115,6 @@ export function formatRelativeTime(date, { now = new Date(), locale = "es" } = {
 }
 
 /**
- * Fuentes de la agenda: un feed OTE por fila, con la comunidad que lo publica y cuántos
- * eventos trae. Es la lista de "seguir directamente", que va antes que la agregada.
- */
-export function groupAgendaSources(events = []) {
-  const sources = new Map();
-  for (const event of events) {
-    const feedUrl = event?.source?.feedUrl;
-    if (!feedUrl) continue;
-    const source = sources.get(feedUrl) ?? { feedUrl, domain: event.source.domain ?? null, communities: [], count: 0 };
-    source.count += 1;
-    for (const community of event.source.communities ?? []) {
-      if (!source.communities.some((entry) => entry.slug === community.slug)) source.communities.push(community);
-    }
-    sources.set(feedUrl, source);
-  }
-  return [...sources.values()].sort((a, b) => b.count - a.count || String(a.communities[0]?.name ?? "").localeCompare(String(b.communities[0]?.name ?? "")));
-}
-
-/**
  * Quién publica su agenda: las comunidades vivas con algún feed OTE. Las fusionadas no: su
  * agenda, si la hay, es la de la comunidad en la que continúan. Las inactivas sí cuentan: una
  * asociación parada puede seguir publicando su conferencia anual.
@@ -213,4 +194,123 @@ export function groupAgendaByMonth(events = []) {
     else months.push({ key, events: [event] });
   }
   return months;
+}
+
+/**
+ * El evento de `agenda.json` con la forma OTE que esperan las funciones de calendario de la
+ * ficha (`eventCalendar.js`). En `agenda.json`, `cfp` es el estado ya resuelto por el build
+ * (abierto, abre, sin fecha); el CFP tal cual lo publica el feed viaja en `cfpDetails`.
+ */
+export function toOteEvent(event) {
+  if (!event) return null;
+  const rest = { ...event };
+  delete rest.cfpDetails;
+  delete rest.source;
+  delete rest.occurrences;
+  return { ...rest, cfp: event.cfpDetails ?? null };
+}
+
+/** Tipos de comunidad cuyos eventos son "grandes eventos": lo que enseñan las infografías. */
+export const BIG_EVENT_TYPES = ["conference", "hackathon"];
+export const AGENDA_KIND_PARAM = "tipo";
+export const AGENDA_KIND_BIG = "grandes";
+export const KEY_DATES_ANCHOR = "fechas-clave";
+
+/** `?tipo=grandes` → `"grandes"`; cualquier otra cosa, la agenda entera. */
+export function parseAgendaKind(search = "") {
+  return new URLSearchParams(search).get(AGENDA_KIND_PARAM) === AGENDA_KIND_BIG ? AGENDA_KIND_BIG : null;
+}
+
+/**
+ * ¿Lo anuncia una comunidad de tipo conferencia o hackathon? Se mira el tipo de la comunidad
+ * del directorio, no el del evento: OTE no clasifica así los eventos, y el tipo de comunidad
+ * ya lo ha revisado alguien. Con varias comunidades basta una.
+ */
+export function isBigEvent(event, typeById = new Map()) {
+  return (event?.source?.communities ?? []).some((community) => BIG_EVENT_TYPES.includes(typeById.get(community.id)));
+}
+
+function futureTime(value, nowTime) {
+  const time = toTime(value);
+  return time !== null && time >= nowTime ? time : null;
+}
+
+/**
+ * Fechas clave de la agenda (#605): lo que hay que mirar **por su propia fecha**, no por la del
+ * evento. El cierre del CFP de RootedCON es el 28 de diciembre aunque el evento sea en marzo; en
+ * una lista ordenada por evento quedaba enterrado tres meses más abajo.
+ *
+ * - `cfp-closes`: cierre del CFP, si aún no ha pasado.
+ * - `cfp-opens`: apertura, si aún no ha llegado (un CFP con las dos fechas da dos hitos).
+ * - `cfp-open`: CFP abierto sin fecha de cierre; va aparte porque no tiene fecha que ordenar.
+ * - `offer-closes`: fin de una tarifa de entrada (early bird…), si el feed la publica.
+ *
+ * Devuelve `{ dated, undated }`: los fechados, del más cercano al más lejano.
+ */
+export function collectKeyDates(events = [], { now = new Date() } = {}) {
+  const nowTime = now.getTime();
+  const dated = [];
+  const undated = [];
+  for (const event of events) {
+    const cfp = event?.cfpDetails;
+    const closes = cfp ? futureTime(cfp.closesAt, nowTime) : null;
+    const opens = cfp ? futureTime(cfp.opensAt, nowTime) : null;
+    if (opens !== null) dated.push({ type: "cfp-opens", at: new Date(opens).toISOString(), url: cfp.url, event });
+    if (closes !== null) dated.push({ type: "cfp-closes", at: new Date(closes).toISOString(), url: cfp.url, event });
+    // Sin fecha de cierre: sólo si el build lo dio por abierto (`resolveCfpState`).
+    if (cfp && !cfp.closesAt && opens === null && event.cfp?.state === "undated") {
+      undated.push({ type: "cfp-open", at: null, url: cfp.url, event });
+    }
+    for (const offer of Array.isArray(event?.offers) ? event.offers : []) {
+      const offerCloses = futureTime(offer.closesAt, nowTime);
+      if (offerCloses !== null) dated.push({ type: "offer-closes", at: new Date(offerCloses).toISOString(), url: offer.url ?? event.url, name: offer.name, event });
+    }
+  }
+  dated.sort((a, b) => toTime(a.at) - toTime(b.at));
+  return { dated, undated };
+}
+
+/**
+ * Fuentes por **comunidad**, no por feed. Una comunidad con dos feeds (BilboStack en su web y
+ * en eventos.wiki) salía dos veces, y quien se suscribía a los dos recibía el mismo evento dos
+ * veces en su calendario.
+ *
+ * `feedsByCommunityId`: todos los feeds OTE de cada comunidad (de su ficha). Hacen falta
+ * porque el build junta el mismo evento publicado en dos feeds y se queda con uno: el otro feed
+ * puede no aportar ningún evento a la agenda y aun así existir.
+ *
+ * `recommended` es el feed que trae más eventos: el que se ofrece para seguir. Los demás van
+ * como `others`, con el aviso de que suscribirse a varios duplica.
+ */
+export function groupSourcesByCommunity(events = [], { feedsByCommunityId = new Map() } = {}) {
+  const groups = new Map();
+  for (const event of events) {
+    const owner = event?.source?.communities?.[0];
+    const feedUrl = event?.source?.feedUrl;
+    if (!owner || !feedUrl) continue;
+    const key = owner.slug ?? String(owner.id);
+    const group = groups.get(key) ?? { community: owner, count: 0, feeds: new Map() };
+    group.count += 1;
+    const feed = group.feeds.get(feedUrl) ?? { feedUrl, domain: event.source.domain ?? null, count: 0 };
+    feed.count += 1;
+    group.feeds.set(feedUrl, feed);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .map((group) => {
+      for (const feedUrl of feedsByCommunityId.get(group.community.id) ?? []) {
+        if (!group.feeds.has(feedUrl)) group.feeds.set(feedUrl, { feedUrl, domain: hostOf(feedUrl), count: 0 });
+      }
+      const feeds = [...group.feeds.values()].sort((a, b) => b.count - a.count);
+      return { community: group.community, count: group.count, recommended: feeds[0], others: feeds.slice(1) };
+    })
+    .sort((a, b) => b.count - a.count || String(a.community.name).localeCompare(String(b.community.name)));
+}
+
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return null;
+  }
 }
