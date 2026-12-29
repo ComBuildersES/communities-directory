@@ -99,6 +99,7 @@ const DIRECTORY_FILTER_KEYS = [
   "tagFamilies",
   "channels",
   "eventPlatforms",
+  "signupPlatforms",
   "oteHosting",
   "directContact",
 ];
@@ -130,6 +131,7 @@ export const FILTER_KEY_SHORT = {
   tagFamilies: "tf",
   channels: "ch",
   eventPlatforms: "ev",
+  signupPlatforms: "sp",
   oteHosting: "oh",
   directContact: "dc",
 };

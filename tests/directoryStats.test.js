@@ -67,6 +67,21 @@ describe("deriveStatsFields", () => {
     expect(deriveStatsFields({ urls: [{ url: "https://notgdg.community.dev.example.org/", kind: "eventsUrl" }] }).eventPlatforms).toEqual(["eventsUrl"]);
   });
 
+  it("dónde se apuntan deja fuera las agendas que se siguen (feed y eventos.wiki)", () => {
+    const fields = deriveStatsFields({
+      urls: [
+        { url: "https://www.meetup.com/foo/" },
+        { url: "https://confs.rauljimenez.info/foo/feed.json", kind: "ote" },
+        { url: "https://eventos.wiki/foo" , kind: "eventosWiki" },
+      ],
+    });
+    expect(fields.eventPlatforms).toEqual(["meetup", "eventosWiki", "ote"]);
+    expect(fields.signupPlatforms).toEqual(["meetup"]);
+    // Sólo con feed no hay dónde apuntarse: es `none`, que se puede filtrar.
+    expect(deriveStatsFields({ urls: [{ url: "https://example.org/feed.json", kind: "ote" }] }).signupPlatforms).toEqual([STATS_NONE]);
+    expect(deriveStatsFields({ urls: [{ url: "https://gdg.community.dev/x/", kind: "eventsUrl" }] }).signupPlatforms).toEqual(["network"]);
+  });
+
   it("acepta el formato antiguo de `urls` (objeto por clave)", () => {
     expect(deriveStatsFields({ urls: { meetup: "https://www.meetup.com/foo/" } }).eventPlatforms).toEqual(["meetup"]);
   });
@@ -164,6 +179,8 @@ describe("resolveDerivedValueLabel", () => {
     expect(resolveDerivedValueLabel("eventPlatforms", "network", { t })).toBe("t:directoryStats.eventPlatform.network");
     expect(resolveDerivedValueLabel("eventPlatforms", "eventsUrl", { t })).toBe("t:directoryStats.eventPlatform.eventsUrl");
     expect(resolveDerivedValueLabel("eventPlatforms", "meetup", { t })).toBe("t:communityModal.url.meetup");
+    expect(resolveDerivedValueLabel("signupPlatforms", "network", { t })).toBe("t:directoryStats.eventPlatform.network");
+    expect(resolveDerivedValueLabel("signupPlatforms", STATS_NONE, { t })).toBe("t:directoryStats.none.signupPlatforms");
     expect(resolveDerivedValueLabel("oteHosting", "eventos.wiki", { t })).toBe("eventos.wiki");
     expect(resolveDerivedValueLabel("directContact", "true", { t })).toBe("t:directoryStats.directContact.yes");
   });

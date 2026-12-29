@@ -73,8 +73,15 @@ function eventPlatformsOf(urls) {
   return order.filter((value) => values.includes(value));
 }
 
+/**
+ * Valores de `signupPlatforms`: dónde **se apunta** uno a sus eventos. Es `eventPlatforms` sin
+ * las agendas que se siguen (feed OTE, eventos.wiki): «publican sus eventos» mezclaba la
+ * inscripción con la suscripción, y a menudo esa agenda la mantiene un tercero, no la comunidad.
+ */
+export const SIGNUP_PLATFORM_VALUES = ["meetup", "eventbrite", "luma", EVENT_NETWORK_VALUE, "eventsUrl"];
+
 /** Campos que añade `deriveStatsFields`. */
-export const DERIVED_STATS_KEYS = ["provinces", "regions", "channels", "eventPlatforms", "oteHosting", "directContact"];
+export const DERIVED_STATS_KEYS = ["provinces", "regions", "channels", "eventPlatforms", "signupPlatforms", "oteHosting", "directContact"];
 
 function orNone(values) {
   return values.length > 0 ? values : [STATS_NONE];
@@ -134,6 +141,7 @@ export function hasDirectContact(community = {}, channels = channelKindsOf(commu
 export function deriveStatsFields(community = {}) {
   const provinceIds = inferProvinceIdsFromLocations(community.locations);
   const channels = channelKindsOf(community.urls);
+  const eventPlatforms = eventPlatformsOf(community.urls);
   return {
     provinces: orNone(provinceIds),
     regions: orNone(regionIdsForProvinces(provinceIds)),
@@ -142,7 +150,8 @@ export function deriveStatsFields(community = {}) {
     // hay un enlace). Cada gráfica, una pregunta: dónde publican eventos / dónde se les sigue y
     // se les escribe. `directContact` sí mira todos los enlaces.
     channels: orNone(channels.filter((kind) => !EVENT_PLATFORM_KINDS.includes(kind))),
-    eventPlatforms: orNone(eventPlatformsOf(community.urls)),
+    eventPlatforms: orNone(eventPlatforms),
+    signupPlatforms: orNone(eventPlatforms.filter((value) => SIGNUP_PLATFORM_VALUES.includes(value))),
     oteHosting: resolveOteHosting(community),
     directContact: hasDirectContact(community, channels),
   };
@@ -173,6 +182,7 @@ export const STATS_DIMENSIONS = [
   { field: "regions", derived: true },
   { field: "channels", derived: true },
   { field: "eventPlatforms", derived: true },
+  { field: "signupPlatforms", derived: true },
   { field: "oteHosting", derived: true },
   { field: "directContact", derived: true },
 ];
@@ -294,6 +304,7 @@ export function resolveDerivedValueLabel(field, value, { t = (key) => key, local
     case "provinces": return provinceLabel(value, locale);
     case "regions": return regionLabel(value, locale);
     case "eventPlatforms":
+    case "signupPlatforms":
       // «Eventos» a secas no decía a dónde lleva: aquí se nombra lo que de verdad es.
       if (value === EVENT_NETWORK_VALUE || value === "eventsUrl") return t(`directoryStats.eventPlatform.${value}`);
     // falls through

@@ -157,7 +157,8 @@
       "eventPlatforms": "Event platform",
       "oteHosting": "Events feed",
       "directContact": "Direct contact",
-      "tagFamilies": "Topic family"
+      "tagFamilies": "Topic family",
+      "signupPlatforms": "Event sign-up"
     },
     "groupLabel": {
       "id": "List"
@@ -1722,7 +1723,8 @@
       "channels": "No website, social or chat",
       "eventPlatforms": "No event platform",
       "oteHosting": "No events feed",
-      "directContact": "No direct contact"
+      "directContact": "No direct contact",
+      "signupPlatforms": "No sign-up platform"
     },
     "oteOwn": "On its own domain",
     "directContact": {
@@ -1863,8 +1865,8 @@
         "hint": "A community can use several. “Their network's platform” is the one a chapter network runs for all its groups (GDG, CNCF, WordCamp…); “other page” is the events page on their site or a calendar."
       },
       "oteHosting": {
-        "title": "Where their events feed lives",
-        "hint": "Own if it lives on their website's domain; otherwise, the site hosting it."
+        "title": "Agenda you can follow",
+        "hint": "Where their events feed (OTE) is hosted: own if it lives on their website's domain; otherwise, the site hosting it. Hosted is not maintained: often a third party maintains it, not the community, and the directory does not record that yet."
       },
       "channels": {
         "title": "Where to follow and reach them",
@@ -1890,6 +1892,10 @@
       "tagFamilies": {
         "title": "Topic families",
         "hint": "Topics grouped by their catalogue category. A community can be in several."
+      },
+      "signupPlatforms": {
+        "title": "Where to sign up for their events",
+        "hint": "Where you register, not where you follow the agenda (that is “Agenda you can follow”). A community can use several. “Their network's platform” is the one a chapter network runs for all its groups (GDG, CNCF, WordCamp…); “other page” is the events page on their site, sometimes view-only."
       }
     },
     "chart": {

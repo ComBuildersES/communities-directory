@@ -113,10 +113,10 @@ export function describeChartInsight(stats, field, { labelFor = (_, value) => va
     }
   }
 
-  // En el territorio, "sin provincia" no es un sitio: no puede encabezar.
-  const candidates = CONCENTRATION_FIELDS.has(field) && (field === "provinces" || field === "regions")
-    ? ranked.filter((row) => row.value !== STATS_NONE)
-    : ranked.filter((row) => !unknown.has(String(row.value)));
+  // "Lo más frecuente" nombra un valor, no una ausencia: "sin provincia" no es un sitio y "sin
+  // plataforma de inscripción" no es una plataforma (encabezaba esa gráfica con un 54 %). La barra
+  // sigue ahí y se puede filtrar; sólo no se titula con ella.
+  const candidates = ranked.filter((row) => row.value !== STATS_NONE && !unknown.has(String(row.value)));
   if (!candidates.length) return null;
   const [first, second] = candidates;
   if (second && second.count === first.count) {

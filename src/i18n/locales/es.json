@@ -174,7 +174,8 @@
       "eventPlatforms": "Plataforma de eventos",
       "oteHosting": "Feed de eventos",
       "directContact": "Contacto directo",
-      "tagFamilies": "Familia de temática"
+      "tagFamilies": "Familia de temática",
+      "signupPlatforms": "Inscripción en eventos"
     }
   },
   "mobileFilters": {
@@ -1797,7 +1798,8 @@
       "channels": "Sin web, redes ni chat",
       "eventPlatforms": "Sin plataforma de eventos",
       "oteHosting": "Sin feed de eventos",
-      "directContact": "Sin contacto directo"
+      "directContact": "Sin contacto directo",
+      "signupPlatforms": "Sin plataforma de inscripción"
     },
     "oteOwn": "En su propio dominio",
     "directContact": {
@@ -1938,8 +1940,8 @@
         "hint": "Una comunidad puede usar varias. «Plataforma de su red» es la que monta una red de capítulos para todos sus grupos (GDG, CNCF, WordCamp…); «otra página», la agenda de su web o un calendario."
       },
       "oteHosting": {
-        "title": "Dónde está su feed de eventos",
-        "hint": "Propio si vive en el dominio de su web; si no, el sitio que lo aloja."
+        "title": "Agenda que se puede seguir",
+        "hint": "Dónde está alojado su feed de eventos (OTE): propio si vive en el dominio de su web; si no, el sitio que lo aloja. Alojado no es mantenido: en muchos casos lo mantiene un tercero, no la comunidad, y el directorio aún no lo registra."
       },
       "channels": {
         "title": "Dónde se les sigue y se les escribe",
@@ -1965,6 +1967,10 @@
       "tagFamilies": {
         "title": "Familias de temática",
         "hint": "Las temáticas agrupadas por su categoría del catálogo. Una comunidad puede estar en varias."
+      },
+      "signupPlatforms": {
+        "title": "Dónde se apuntan a sus eventos",
+        "hint": "Dónde se inscribe uno, no dónde se sigue la agenda (eso es «Agenda que se puede seguir»). Una comunidad puede usar varias. «Plataforma de su red» es la que monta una red de capítulos para todos sus grupos (GDG, CNCF, WordCamp…); «otra página», la agenda de su web, que a veces sólo es de consulta."
       }
     },
     "chart": {

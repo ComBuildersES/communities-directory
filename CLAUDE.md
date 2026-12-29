@@ -585,6 +585,14 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   dominio). Un `kind: "eventsUrl"` explícito **manda sobre el dominio**: 5 fichas tenían un
   Luma así y no contaban como Luma; el validador avisa ahora en cualquier ficha nueva o editada
   con un `eventsUrl` cuyo dominio tiene tipo propio.
+- **Inscribirse no es seguir la agenda.** «Dónde publican sus eventos» mezclaba dónde se apunta
+  uno (Meetup, Luma, la plataforma de su red…) con dónde se sigue la agenda (feed OTE,
+  eventos.wiki), y en el panel son dos gráficas: «Dónde se apuntan» (`signupPlatforms`, `sp`:
+  `eventPlatforms` sin `ote` ni `eventosWiki`) y «Agenda que se puede seguir» (`oteHosting`).
+  `eventPlatforms` se conserva para la cifra clave del feed, la cobertura y la agenda.
+  **Alojado no es mantenido**: 76 de los ~115 feeds activos viven en `confs.rauljimenez.info`,
+  que los mantiene un tercero, y en eventos.wiki hay de las dos cosas. Quién mantiene la agenda
+  y cuál es la plataforma oficial no se guarda todavía (#561); la gráfica lo dice.
 - **`channels` no incluye las plataformas de eventos ni el feed** (`EVENT_PLATFORM_KINDS`): ésas
   son `eventPlatforms`. Con todos los enlaces, Meetup salía en las dos gráficas, y «Meetup» como
   canal no dice que avisen por Meetup, sólo que hay un enlace. Cada gráfica responde una pregunta:
@@ -674,8 +682,9 @@ que circula sola.
   las generalistas en todas las barras, «estas tres reúnen el 40 %» sería verdad y no diría nada.
 - **Sin frase** si la muestra no es «ok» (manda el aviso de muestra; un titular lo taparía), si
   sólo hay una barra («Andalucía: 100 %» con Málaga filtrada), en tasa por habitante (en
-  provincias pequeñas una comunidad mueve la tasa) ni con «desconocido» o «sin provincia» en
-  cabeza.
+  provincias pequeñas una comunidad mueve la tasa) ni con «desconocido» en
+  cabeza. «Lo más frecuente» nunca nombra `none` («sin plataforma de inscripción» no es una
+  plataforma): se salta a la primera barra con valor.
 - **Frase y color dicen lo mismo**: las barras que nombra van en el azul de siempre; las demás,
   en azul claro (`#a9c4f0`). Por eso «sin dato» pasó a un gris más oscuro (`#7d8899`): con el de
   antes, azul claro y gris se confundían (ΔE 4,5, validado con el script de paleta). En las

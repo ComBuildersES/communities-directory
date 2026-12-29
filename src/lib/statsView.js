@@ -76,7 +76,7 @@ export const STATS_PANELS = [
           { field: "langs" },
         ],
       },
-      { id: "how", charts: [{ field: "eventPlatforms" }, { field: "oteHosting" }, { field: "channels", limit: 10 }] },
+      { id: "how", charts: [{ field: "signupPlatforms" }, { field: "oteHosting" }, { field: "channels", limit: 10 }] },
       { id: "open", charts: [{ field: "openTo" }, { field: "directContact", kind: "segments" }] },
       {
         id: "state",
@@ -106,9 +106,9 @@ export const STATS_PANELS = [
       {
         id: "peers",
         charts: [
-          { field: "eventPlatforms" },
-          { field: "channels", limit: 10 },
+          { field: "signupPlatforms" },
           { field: "oteHosting" },
+          { field: "channels", limit: 10 },
           { field: "eventFormat", kind: "segments" },
         ],
       },

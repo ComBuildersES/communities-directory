@@ -96,7 +96,7 @@ describe("buildChartStats: cruce de filtros", () => {
 
   it("el número de cada barra es el del listado al pulsarla", () => {
     const filters = { status: ["active"], eventFormat: ["in-person"] };
-    for (const field of ["communityType", "provinces", "regions", "eventPlatforms", "directContact"]) {
+    for (const field of ["communityType", "provinces", "regions", "eventPlatforms", "signupPlatforms", "directContact"]) {
       const chart = buildChartStats({ data, index, filters, field });
       for (const row of chart.rows) {
         const listed = searchFaceted(data, index, { ...withoutFilter(filters, field), [field]: [row.value] }).length;
@@ -248,7 +248,7 @@ describe("barras al 100 %", () => {
   });
 
   it("cada gráfica segmentada es de un solo valor por comunidad", () => {
-    const multi = new Set(["langs", "tags", "targetAudience", "openTo", "channels", "eventPlatforms", "provinces", "regions"]);
+    const multi = new Set(["langs", "tags", "targetAudience", "openTo", "channels", "eventPlatforms", "signupPlatforms", "provinces", "regions"]);
     for (const panel of STATS_PANELS) {
       for (const section of panel.sections) {
         for (const chart of section.charts) {

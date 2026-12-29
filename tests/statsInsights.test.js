@@ -85,6 +85,11 @@ describe("describeChartInsight", () => {
     expect(insightOf(stats, "provinces", { labelFor: label })).toMatchObject({ key: "leader", highlight: ["madrid"] });
   });
 
+  it("«sin plataforma» no es lo más frecuente aunque sea la barra más larga", () => {
+    const stats = chart([row(STATS_NONE, 215), row("meetup", 142), row("network", 26)], { total: 400 });
+    expect(insightOf(stats, "signupPlatforms", { labelFor: label })).toMatchObject({ key: "leader", highlight: ["meetup"] });
+  });
+
   it("con un valor seleccionado, cuánto es ese valor", () => {
     const stats = chart([row("a", 60), row("b", 8, { selected: true })]);
     expect(insightOf(stats, "communityType", { labelFor: label })).toMatchObject({
