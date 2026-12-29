@@ -1,8 +1,8 @@
 {
   "id": 19,
   "name": "AI4MED - IA para medicina",
-  "status": "active",
-  "lastReviewed": "15/11/2024",
+  "status": "unknown",
+  "lastReviewed": "29/12/2026",
   "communityType": "collaborative-group",
   "eventFormat": "hybrid",
   "locations": [
@@ -18,7 +18,10 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "artificial-intelligence",
+    "healthtech"
+  ],
   "targetAudience": [],
   "contactInfo": "president@ai4med.org",
   "communityUrl": "http://web.archive.org/web/20260118231740/https://ai4med.org/",

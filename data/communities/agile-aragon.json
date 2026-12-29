@@ -1,8 +1,8 @@
 {
   "id": 11,
   "name": "Agile Aragón",
-  "status": "active",
-  "lastReviewed": "31/05/2024",
+  "status": "unknown",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -18,7 +18,9 @@
   "langs": [
     "es"
   ],
-  "tags": [],
+  "tags": [
+    "agile"
+  ],
   "targetAudience": [],
   "contactInfo": "",
   "communityUrl": "https://www.meetup.com/es-ES/agilearagon/",

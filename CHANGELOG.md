@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `5d34cd5` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
+- 2026-12-29 `4a5d287` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps
 - 2026-12-29 `483932f` etiquetar 5 fichas activas sin tags (collaborative-group)
 - 2026-12-28 `e8db462` etiquetar 6 fichas activas sin tags (hacklab)
 - 2026-12-28 `408d0cb` etiquetar 10 fichas activas sin tags (umbrella-org)
@@ -28,6 +28,7 @@ Se organiza por mes y por tipo de cambio.
 ### Fixes
 
 - 2026-12-29 `0c6be59` enlaces de Wikimedia España y sus Jornadas Anuales; test del CTA estable
+- 2026-12-29 `e32ca27` pasar a estado desconocido 26 comunidades sin actividad visible
 - 2026-12-01 `9dcd4da` corregir canales cruzados y capítulos CNCF
 
 ### Data
