@@ -1728,6 +1728,10 @@
     "directContact": {
       "yes": "With email or chat",
       "no": "No email or chat"
+    },
+    "eventPlatform": {
+      "network": "Their network's platform",
+      "eventsUrl": "Other events page"
     }
   },
   "stats": {
@@ -1856,7 +1860,7 @@
       },
       "eventPlatforms": {
         "title": "Where they publish events",
-        "hint": "A community can use several platforms."
+        "hint": "A community can use several. “Their network's platform” is the one a chapter network runs for all its groups (GDG, CNCF, WordCamp…); “other page” is the events page on their site or a calendar."
       },
       "oteHosting": {
         "title": "Where their events feed lives",

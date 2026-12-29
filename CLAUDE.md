@@ -577,6 +577,14 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   muestra para comparar; su familia sí. Los ids van en la URL y **no se renombran**. Las
   generalistas no tienen familia, pero el filtro las incluye en todas, como en `tags`
   (`searchFaceted`). Un test exige que cada categoría de los dos catálogos tenga familia.
+- **`eventPlatforms` parte el cajón genérico `eventsUrl`** en `network` («Plataforma de su red»:
+  la que monta una red de capítulos para todos sus grupos, `EVENT_NETWORK_HOSTS`: GDG, CNCF,
+  WordCamp…) y `eventsUrl` («Otra página de eventos»: la agenda de su web, un calendario).
+  «Eventos» a secas no decía nada. Un dominio de red que falte en la lista cae en «otra página»,
+  que sigue siendo verdad. En la ficha y el formulario la etiqueta no cambia (allí se pinta el
+  dominio). Un `kind: "eventsUrl"` explícito **manda sobre el dominio**: 5 fichas tenían un
+  Luma así y no contaban como Luma; el validador avisa ahora en cualquier ficha nueva o editada
+  con un `eventsUrl` cuyo dominio tiene tipo propio.
 - **`channels` no incluye las plataformas de eventos ni el feed** (`EVENT_PLATFORM_KINDS`): ésas
   son `eventPlatforms`. Con todos los enlaces, Meetup salía en las dos gráficas, y «Meetup» como
   canal no dice que avisen por Meetup, sólo que hay un enlace. Cada gráfica responde una pregunta:

@@ -697,7 +697,7 @@ function isUrlsContainer(value) {
   return Array.isArray(value) || isPlainObject(value);
 }
 
-function validateUrlsContainer(community, label, issues) {
+export function validateUrlsContainer(community, label, issues) {
   const { urls } = community;
 
   if (!isUrlsContainer(urls)) {
@@ -754,6 +754,18 @@ function validateUrlsContainer(community, label, issues) {
         issues.errors,
         "error",
         `${label}: ${at}.kind no soportado: "${entry.kind}".`,
+      );
+    }
+
+    // El cajón genérico de eventos manda sobre el dominio: un Luma marcado como `eventsUrl` no
+    // cuenta como Luma en el panel ni en el filtro. Se avisa (no se bloquea): quitando el kind,
+    // lo resuelve el dominio.
+    const inferredKind = typeof entry.url === "string" ? inferKindFromUrl(entry.url) : null;
+    if (entry.kind === "eventsUrl" && inferredKind && inferredKind !== "eventsUrl" && URL_KIND_BY_KEY[inferredKind]?.group === "events") {
+      pushIssue(
+        issues.warnings,
+        "warning",
+        `${label}: ${at} está marcado como "eventsUrl" genérico, pero su dominio es de "${inferredKind}". Quita el kind para que lo deduzca el dominio.`,
       );
     }
 

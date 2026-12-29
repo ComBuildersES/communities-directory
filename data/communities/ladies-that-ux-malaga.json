@@ -2,7 +2,7 @@
   "id": 650,
   "name": "Ladies that UX Málaga",
   "status": "active",
-  "lastReviewed": "06/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -33,7 +33,6 @@
   "communityUrl": "https://luma.com/j7v1t5g5",
   "urls": [
     {
-      "kind": "eventsUrl",
       "url": "https://luma.com/j7v1t5g5"
     }
   ],

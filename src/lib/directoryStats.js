@@ -36,6 +36,43 @@ export const OTE_OWN_HOST = "own";
  */
 export const EVENT_PLATFORM_KINDS = ["meetup", "eventbrite", "luma", "eventsUrl", "eventosWiki", "ote"];
 
+/**
+ * El cajón genérico de eventos (`eventsUrl`) se parte en dos valores del panel, porque «Eventos»
+ * a secas no decía nada: la **plataforma de su red** (la que monta una red de capítulos para
+ * todos sus grupos: GDG, CNCF, WordCamp…) y **otra página de eventos** (la agenda de su web, un
+ * calendario…). Se reconoce por dominio o subdominio; un dominio que falte aquí cae en «otra
+ * página», que sigue siendo verdad.
+ */
+export const EVENT_NETWORK_VALUE = "network";
+export const EVENT_NETWORK_HOSTS = [
+  "gdg.community.dev", // Google Developer Groups
+  "ocgroups.dev", // OpenShift Commons / Red Hat
+  "meetups.mulesoft.com", // MuleSoft Meetups
+  "community.cncf.io", // Cloud Native Computing Foundation
+  "trailblazercommunitygroups.com", // Salesforce
+  "wordcamp.org", // WordPress (cada WordCamp en un subdominio)
+  "datasaturdays.com", // Data Saturdays
+];
+
+function isNetworkEventHost(host = "") {
+  const bare = host.replace(/^www\./, "");
+  return EVENT_NETWORK_HOSTS.some((network) => bare === network || bare.endsWith(`.${network}`));
+}
+
+/** Valores de `eventPlatforms`: los kinds de eventos, con `eventsUrl` partido en red / otra página. */
+function eventPlatformsOf(urls) {
+  const values = [];
+  const add = (value) => { if (!values.includes(value)) values.push(value); };
+  for (const entry of toUrlEntries(urls)) {
+    const kind = entry.kind || inferKindFromUrl(entry.url);
+    if (!EVENT_PLATFORM_KINDS.includes(kind)) continue;
+    add(kind === "eventsUrl" && isNetworkEventHost(hostnameOf(entry.url) ?? "") ? EVENT_NETWORK_VALUE : kind);
+  }
+  // Mismo orden que la familia, con la red justo antes de «otra página».
+  const order = ["meetup", "eventbrite", "luma", EVENT_NETWORK_VALUE, "eventsUrl", "eventosWiki", "ote"];
+  return order.filter((value) => values.includes(value));
+}
+
 /** Campos que añade `deriveStatsFields`. */
 export const DERIVED_STATS_KEYS = ["provinces", "regions", "channels", "eventPlatforms", "oteHosting", "directContact"];
 
@@ -105,7 +142,7 @@ export function deriveStatsFields(community = {}) {
     // hay un enlace). Cada gráfica, una pregunta: dónde publican eventos / dónde se les sigue y
     // se les escribe. `directContact` sí mira todos los enlaces.
     channels: orNone(channels.filter((kind) => !EVENT_PLATFORM_KINDS.includes(kind))),
-    eventPlatforms: orNone(EVENT_PLATFORM_KINDS.filter((kind) => channels.includes(kind))),
+    eventPlatforms: orNone(eventPlatformsOf(community.urls)),
     oteHosting: resolveOteHosting(community),
     directContact: hasDirectContact(community, channels),
   };
@@ -256,8 +293,11 @@ export function resolveDerivedValueLabel(field, value, { t = (key) => key, local
   switch (field) {
     case "provinces": return provinceLabel(value, locale);
     case "regions": return regionLabel(value, locale);
-    case "channels":
-    case "eventPlatforms": {
+    case "eventPlatforms":
+      // «Eventos» a secas no decía a dónde lleva: aquí se nombra lo que de verdad es.
+      if (value === EVENT_NETWORK_VALUE || value === "eventsUrl") return t(`directoryStats.eventPlatform.${value}`);
+    // falls through
+    case "channels": {
       const known = URL_KIND_BY_KEY[value];
       return known ? t(known.labelKey) : value;
     }

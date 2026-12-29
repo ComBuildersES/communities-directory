@@ -1803,6 +1803,10 @@
     "directContact": {
       "yes": "Con correo o chat",
       "no": "Sin correo ni chat"
+    },
+    "eventPlatform": {
+      "network": "Plataforma de su red",
+      "eventsUrl": "Otra página de eventos"
     }
   },
   "stats": {
@@ -1931,7 +1935,7 @@
       },
       "eventPlatforms": {
         "title": "Dónde publican sus eventos",
-        "hint": "Una comunidad puede usar varias plataformas."
+        "hint": "Una comunidad puede usar varias. «Plataforma de su red» es la que monta una red de capítulos para todos sus grupos (GDG, CNCF, WordCamp…); «otra página», la agenda de su web o un calendario."
       },
       "oteHosting": {
         "title": "Dónde está su feed de eventos",

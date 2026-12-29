@@ -2,7 +2,7 @@
   "id": 31,
   "name": "Arcasiles Community Madrid",
   "status": "active",
-  "lastReviewed": "31/03/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "hybrid",
   "locations": [
@@ -41,7 +41,6 @@
       "url": "https://arcasiles.com/"
     },
     {
-      "kind": "eventsUrl",
       "url": "https://luma.com/arcasilesgroup"
     },
     {

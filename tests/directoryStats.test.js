@@ -54,6 +54,19 @@ describe("deriveStatsFields", () => {
     expect(fields.directContact).toBe(false);
   });
 
+  it("«eventos» genérico se parte en la plataforma de su red y otra página", () => {
+    const fields = deriveStatsFields({
+      urls: [
+        { url: "https://gdg.community.dev/gdg-malaga/", kind: "eventsUrl" },
+        { url: "https://sevilla.wordcamp.org/2026/", kind: "eventsUrl" },
+        { url: "https://coruna.events/", kind: "eventsUrl" },
+        { url: "https://luma.com/foo" },
+      ],
+    });
+    expect(fields.eventPlatforms).toEqual(["luma", "network", "eventsUrl"]);
+    expect(deriveStatsFields({ urls: [{ url: "https://notgdg.community.dev.example.org/", kind: "eventsUrl" }] }).eventPlatforms).toEqual(["eventsUrl"]);
+  });
+
   it("acepta el formato antiguo de `urls` (objeto por clave)", () => {
     expect(deriveStatsFields({ urls: { meetup: "https://www.meetup.com/foo/" } }).eventPlatforms).toEqual(["meetup"]);
   });
@@ -148,6 +161,9 @@ describe("resolveDerivedValueLabel", () => {
     expect(resolveDerivedValueLabel("regions", "catalunya", { t, locale: "en" })).toBe("Catalonia");
     expect(resolveDerivedValueLabel("channels", "meetup", { t })).toBe("t:communityModal.url.meetup");
     expect(resolveDerivedValueLabel("eventPlatforms", STATS_NONE, { t })).toBe("t:directoryStats.none.eventPlatforms");
+    expect(resolveDerivedValueLabel("eventPlatforms", "network", { t })).toBe("t:directoryStats.eventPlatform.network");
+    expect(resolveDerivedValueLabel("eventPlatforms", "eventsUrl", { t })).toBe("t:directoryStats.eventPlatform.eventsUrl");
+    expect(resolveDerivedValueLabel("eventPlatforms", "meetup", { t })).toBe("t:communityModal.url.meetup");
     expect(resolveDerivedValueLabel("oteHosting", "eventos.wiki", { t })).toBe("eventos.wiki");
     expect(resolveDerivedValueLabel("directContact", "true", { t })).toBe("t:directoryStats.directContact.yes");
   });

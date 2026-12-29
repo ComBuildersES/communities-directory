@@ -2,7 +2,7 @@
   "id": 632,
   "name": "Codex Community",
   "status": "active",
-  "lastReviewed": "05/11/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "umbrella-org",
   "eventFormat": "in-person",
   "locations": [],
@@ -26,7 +26,6 @@
       "url": "https://x.com/openaidevs"
     },
     {
-      "kind": "eventsUrl",
       "url": "https://luma.com/codex-community?utm_source=oaidevs"
     }
   ],

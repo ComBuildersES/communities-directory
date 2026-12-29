@@ -2,7 +2,7 @@
   "id": 629,
   "name": "PyTorch Madrid",
   "status": "active",
-  "lastReviewed": "20/08/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -42,7 +42,6 @@
   "communityUrl": "https://madrid.pytorch.es/",
   "urls": [
     {
-      "kind": "eventsUrl",
       "url": "https://luma.com/uys5qucv"
     }
   ],

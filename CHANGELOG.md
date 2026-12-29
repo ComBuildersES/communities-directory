@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `da1cb6d` comparar grupos en el panel y familias de temática
+- 2026-12-29 `61537cf` comparar grupos en el panel y familias de temática
 - 2026-12-29 `9fd8fda` cada gráfica dice su conclusión, con énfasis y columnas para el tiempo
 - 2026-12-29 `5e73188` la infografía reparte el alto sobrante entre las gráficas
 - 2026-12-29 `9d2aa59` la infografía se reparte en un carrusel si no cabe en una imagen
@@ -54,6 +54,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-29 `18b4d29` «Eventos» del panel se parte en plataforma de su red y otra página
 - 2026-12-29 `968aae8` «Canales» deja fuera las plataformas de eventos y el feed
 - 2026-12-29 `e63d581` cabecera y pie de la infografía más contenidos en formatos bajos
 - 2026-12-29 `0d64489` sinónimos de agile y web-development, y devops para Grafana
