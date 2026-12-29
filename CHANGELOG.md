@@ -21,6 +21,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-29 `bc0aac4` enlaces de Wikimedia España y sus Jornadas Anuales; test del CTA estable
 - 2026-12-01 `9dcd4da` corregir canales cruzados y capítulos CNCF
 
 ### Data

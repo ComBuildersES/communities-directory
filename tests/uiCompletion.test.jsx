@@ -79,7 +79,9 @@ it('usa la referencia de 24 fichas antes de medir el grid en el navegador', () =
   vi.stubGlobal('window', { location: { pathname: '/es/' } });
   const html = renderToStaticMarkup(<CommunitiesList />);
   expect(html.match(/class="cta-panel"/g)).toHaveLength(1);
-  expect(html.indexOf('data-community-id="24"')).toBeLessThan(html.indexOf('class="cta-panel"'));
-  expect(html.indexOf('class="cta-panel"')).toBeLessThan(html.indexOf('data-community-id="25"'));
-  expect(html.match(/class="test-community"/g)).toHaveLength(30);
+  // Se cuentan posiciones, no ids: el listado rota el orden cada semana
+  // (weeklyOrder), así que la ficha 24 no es siempre la vigesimocuarta.
+  const [beforePanel, afterPanel] = html.split('class="cta-panel"');
+  expect(beforePanel.match(/class="test-community"/g)).toHaveLength(24);
+  expect(afterPanel.match(/class="test-community"/g)).toHaveLength(6);
 });

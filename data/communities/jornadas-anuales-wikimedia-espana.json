@@ -2,7 +2,7 @@
   "id": 304,
   "name": "Jornadas Anuales Wikimedia España",
   "status": "active",
-  "lastReviewed": "28/12/2026",
+  "lastReviewed": "29/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -24,20 +24,8 @@
   ],
   "targetAudience": [],
   "contactInfo": "",
-  "communityUrl": "https://wikimedia.es/category/eventos/jornadas-anuales/",
+  "communityUrl": "https://meta.wikimedia.org/wiki/Jornadas_WMES",
   "urls": [
-    {
-      "url": "https://twitter.com/wikimedia_es"
-    },
-    {
-      "url": "https://www.youtube.com/channel/UCPPPCpS8n3GMc_I4qAVpA-g/videos"
-    },
-    {
-      "url": "https://www.linkedin.com/company/wikimediaespa%C3%B1a/"
-    },
-    {
-      "url": "https://www.instagram.com/wikimedia_es/"
-    },
     {
       "kind": "ote",
       "url": "https://confs.rauljimenez.info/conf/jornadas-anuales-wikimedia-espa-a.json"
