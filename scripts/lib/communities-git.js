@@ -85,6 +85,52 @@ function readBlobs(oids) {
   return contents;
 }
 
+/**
+ * Lee varios `<rev>:<path>` en una sola invocación de `git cat-file --batch` y devuelve el
+ * JSON de cada uno **en el mismo orden**, con `null` si no existe o no se puede leer.
+ *
+ * A diferencia de `readBlobs`, conserva la alineación con la entrada: quien recorre el
+ * historial necesita saber qué versión es de qué fichero, y un hueco descolocaría el resto.
+ */
+export function readJsonSpecs(specs) {
+  if (specs.length === 0) return [];
+
+  const stdout = execFileSync('git', ['cat-file', '--batch'], {
+    input: `${specs.join('\n')}\n`,
+    maxBuffer: 256 * 1024 * 1024,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  const results = [];
+  let offset = 0;
+
+  while (offset < stdout.length && results.length < specs.length) {
+    const headerEnd = stdout.indexOf('\n', offset);
+    if (headerEnd === -1) break;
+
+    const header = stdout.slice(offset, headerEnd).toString('utf-8');
+
+    // "<spec> missing" (o "ambiguous"): sin contenido detrás.
+    if (/ (missing|ambiguous)$/.test(header)) {
+      results.push(null);
+      offset = headerEnd + 1;
+      continue;
+    }
+
+    const size = Number(header.split(' ')[2]);
+    const start = headerEnd + 1;
+    try {
+      results.push(JSON.parse(stdout.slice(start, start + size).toString('utf-8')));
+    } catch {
+      results.push(null);
+    }
+    offset = start + size + 1;
+  }
+
+  while (results.length < specs.length) results.push(null);
+  return results;
+}
+
 function readRecordsAtRef(ref, { sourceDir, bundlePath }) {
   const blobs = listSourceBlobs(ref, sourceDir);
 

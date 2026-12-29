@@ -64,6 +64,9 @@ const PROVINCE_ALIAS_ENTRIES = [
   ["melilla", ["Melilla"]],
 ];
 
+/** Ids de provincia canónicos; los usa `spainRegions.js` para agruparlas. */
+export const PROVINCE_IDS = PROVINCE_ALIAS_ENTRIES.map(([provinceId]) => provinceId);
+
 const NORMALIZED_ALIAS_TO_PROVINCE = new Map();
 
 for (const [provinceId, aliases] of PROVINCE_ALIAS_ENTRIES) {

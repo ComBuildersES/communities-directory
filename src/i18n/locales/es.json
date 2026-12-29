@@ -52,7 +52,10 @@
     "dataUnder": "& datos bajo",
     "libreCounterTitle": "Visitas contadas por LibreCounter (sin cookies, públicas)",
     "libreCounterAlt": "Contador de visitas de LibreCounter",
-    "analyticsPreferences": "Analítica"
+    "analyticsPreferences": "Analítica",
+    "feed": "Novedades",
+    "feedTitle": "Feed Atom con las comunidades que se suman, dejan de estar activas, se fusionan o salen del directorio",
+    "feedPath": "feeds/es/all.xml"
   },
   "cookieConsent": {
     "ariaLabel": "Aviso sobre la analítica de la web",
@@ -1549,5 +1552,24 @@
     "show": "Mis favoritas ({{count}})",
     "showTitle": "Ver las comunidades que has guardado en este navegador",
     "copyLink": "Copiar enlace a la lista"
+  },
+  "feeds": {
+    "title": {
+      "all": "Novedades · Directorio de comunidades tech",
+      "region": "Novedades en {{region}} · Directorio de comunidades tech"
+    },
+    "subtitle": "Comunidades que se suman al directorio, que dejan de estar activas, que se fusionan, que vuelven o que salen de él. Las correcciones de fichas no se publican aquí.",
+    "entry": {
+      "added": "Nueva en el directorio: {{name}}",
+      "inactive": "{{name}} ha dejado de estar activa",
+      "merged": "{{name}} se ha fusionado con otra comunidad",
+      "mergedInto": "{{name}} continúa en {{target}}",
+      "reactivated": "{{name}} vuelve a estar activa",
+      "deleted": "{{name}} sale del directorio"
+    },
+    "reason": "Motivo: {{reason}}",
+    "topics": "Temáticas: {{topics}}",
+    "seeCommunity": "Ver la comunidad en el directorio",
+    "seeTarget": "Ver {{target}}"
   }
 }

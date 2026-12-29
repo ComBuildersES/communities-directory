@@ -161,6 +161,7 @@ npm run find-duplicates               # Detecta duplicados por ID
 npm run ensure-id-autoincrement       # Verifica secuencia de IDs
 npm run compile-communities           # Compila communities.json + .geojson desde la fuente
 npm run generate-llm-artifacts        # Genera llms.txt, llms-full.txt, CSV, schema.json y sitemap
+npm run generate-feeds                # Genera los feeds Atom de novedades (public/feeds/)
 npm run assign-community-ids          # Asigna ids pendientes (uso en master / CI)
 
 # Enriquecimiento de datos (nuevos)
@@ -973,6 +974,36 @@ El índice **declara la cobertura de cada campo flojo** (`tags`, `targetAudience
 `geographicScope`, el canal `ote`, `humanValidated`), calculada en cada build. Sin ese dato, un
 modelo lee un campo vacío como "esta comunidad no trata de eso" y la descarta en silencio,
 cuando lo que pasa es que nadie lo ha rellenado.
+
+### Feeds de novedades (`scripts/generate-feeds.js`)
+
+Atom en `public/feeds/<locale>/all.xml` y uno por comunidad autónoma en
+`public/feeds/<locale>/region/<id>.xml` (issue #350). Generados en `npm run build`,
+gitignorados. La clasificación es pura, en `scripts/lib/community-events.js`, con test.
+
+- **Hechos, no commits**: alta, paso a inactiva, fusión, vuelta a activa y baja. Una edición
+  sin cambio de estado no es novedad: los lotes de etiquetado tocan 100+ fichas. El paso a
+  `unknown` tampoco se anuncia (dice "no sabemos"), ni el alta de una ficha que ya nace
+  inactiva o fusionada (memoria histórica, no algo a lo que acercarse).
+- **Sale del git**, porque el directorio no guarda cuándo pasó nada. Se recorre la
+  **primera línea de padres** de `HEAD` con `--diff-merges=first-parent`: la fecha es cuando
+  llegó a master. Por eso depende del `fetch-depth: 0` de `deploy.yml`; en un clon
+  superficial el feed sale corto, no roto.
+- Un alta **no** es un fichero nuevo a secas: la migración #437 creó 600+ con un id que ya
+  existía en el bundle del padre (`parentHasId`). Un renombrado (mismo id sale y entra) no es
+  ni alta ni baja. Una baja solo lo es si queda en `data/deleted-communities/`, como en el
+  changelog. Las altas nacen con `id: null`; el id se recoge del commit de asignación.
+- El **id de entrada** lleva el slug de cuando ocurrió y el commit: no cambia si la comunidad
+  se renombra después. Un lector que ve otro id la enseña repetida.
+- La entrada se pinta con la ficha **actual** si sigue (más completa, y su slug resuelve).
+- La zona sale de **todas** las sedes (`src/lib/spainRegions.js`). Lo que no tiene sede (online,
+  paraguas) solo va al feed general: por provincia saldría vacío casi siempre, y replicar
+  una comunidad nacional en 19 feeds es lo mismo que replicar pins en el mapa.
+- `<updated>` es la fecha del último hecho, nunca la del build: el fichero solo cambia si
+  hay algo nuevo. Los ids de zona van en la URL de alguien suscrito: **no se renombran**.
+- Textos en `feeds.*` de los locales; el pie enlaza el del locale (`footer.feedPath`) e
+  `index.html` declara los dos con `<link rel="alternate">` estático, porque un lector que
+  autodescubre no ejecuta JS.
 
 ### Transparencia: cuánto de esto lo ha mirado una persona
 

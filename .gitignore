@@ -52,3 +52,6 @@ public/data/communities.csv
 public/data/schema.json
 public/data/coverage.json
 public/sitemap.xml
+
+# Feeds de novedades (ver scripts/generate-feeds.js)
+public/feeds/

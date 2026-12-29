@@ -7,6 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
+- 2026-12-29 `7d7e452` feeds Atom de novedades del directorio (#350)
 - 2026-12-29 `e3b6c2d` guardar comunidades como favoritas (#602)
 - 2026-12-29 `6008743` descripción breve para 127 comunidades del lote sin etiquetar
 - 2026-12-29 `d87fb75` etiquetas genéricas de IA, agile, APIs, testing, web, cloud y DevOps

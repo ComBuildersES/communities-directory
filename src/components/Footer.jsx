@@ -13,6 +13,10 @@ const LIBRECOUNTER_STATS_URL = "https://librecounter.org/directory.communitybuil
 
 export function Footer() {
   const { t } = useTranslation();
+  // Feed de novedades (#350): altas, bajas, fusiones y cambios de actividad. Cada locale
+  // nombra el suyo en `footer.feedPath`; por comunidad autónoma hay uno más en
+  // feeds/<locale>/region/<id>.xml (ver scripts/generate-feeds.js).
+  const feedUrl = `${import.meta.env.BASE_URL}${t("footer.feedPath")}`;
   const reopenConsent = useAnalyticsConsentStore((state) => state.reopen);
 
   return (
@@ -23,6 +27,10 @@ export function Footer() {
          {t("footer.byCommunity")}
           </a>
           &nbsp; | {t("footer.codeUnder")} <a href="https://github.com/ComBuildersES/communities-directory/#licencias">Apache License 2.0</a> {t("footer.dataUnder")} <a href="https://github.com/ComBuildersES/communities-directory/#licencias">CC BY 4.0</a>
+          &nbsp; |{" "}
+          <a href={feedUrl} type="application/atom+xml" title={t("footer.feedTitle")}>
+            <i className="fa-solid fa-rss" aria-hidden="true"></i> {t("footer.feed")}
+          </a>
           &nbsp; |{" "}
           <button type="button" className="mi-footer__link" onClick={reopenConsent}>
             {t("footer.analyticsPreferences")}

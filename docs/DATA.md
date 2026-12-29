@@ -19,6 +19,16 @@ Los ficheros publicados se sirven desde la propia app, listos para consumir:
 | [`schema.json`](https://directory.communitybuilders.dev/data/schema.json) | Diccionario de datos: JSON Schema con qué significa cada campo y cada valor de enum |
 | [`coverage.json`](https://directory.communitybuilders.dev/data/coverage.json) | Qué parte del dataset ha revisado una persona, y cuántas fichas traen cada campo poco relleno |
 
+### Seguir las novedades
+
+[`feeds/es/all.xml`](https://directory.communitybuilders.dev/feeds/es/all.xml) (y
+[`feeds/en/all.xml`](https://directory.communitybuilders.dev/feeds/en/all.xml)) es un feed
+Atom con las comunidades que se suman al directorio, dejan de estar activas, se fusionan,
+vuelven o salen de él. Hay uno por comunidad autónoma, según dónde están sus sedes:
+`feeds/<es|en>/region/<id>.xml` (`andalucia`, `catalunya`, `madrid`, `pais-vasco`…). Las
+correcciones de fichas no se publican ahí a propósito: los lotes de etiquetado tocan cientos
+de fichas y ahogarían lo que de verdad es novedad.
+
 Las etiquetas y los perfiles también están traducidos al inglés en
 [`tags.en.json`](https://directory.communitybuilders.dev/data/tags.en.json) y
 [`audience.en.json`](https://directory.communitybuilders.dev/data/audience.en.json).
