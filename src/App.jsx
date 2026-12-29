@@ -617,7 +617,8 @@ function App () {
             <Suspense fallback={<p className="contribution-loading">{t("stats.loading")}</p>}>
               <StatsView panel={statsPanel} metric={statsMetric} onMetricChange={setStatsMetric}
                 onBack={() => { setView("list"); window.scrollTo(0, 0); }}
-                onShowList={() => { setView("list"); window.scrollTo(0, 0); }} />
+                onShowList={() => { setView("list"); window.scrollTo(0, 0); }}
+                onShowMap={() => { setMapFocusTarget(null); setView("map"); window.scrollTo(0, 0); }} />
             </Suspense>
           )}
           {!showContributionView && view === "map" && (

@@ -352,6 +352,172 @@
   color: #6b7a90;
 }
 
+/* Territorio: mapa a la izquierda, gráficas a la derecha; apilados en pantallas estrechas. */
+.stats-territory-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.stats-venues-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.stats-map-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-map-link:hover,
+.stats-map-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.stats-territory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.stats-territory-charts {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.stats-map-figure {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.stats-map {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  width: 100%;
+}
+
+.stats-map--loading {
+  border-radius: 8px;
+  background: #f5f7fa;
+}
+
+.stats-map-main {
+  position: absolute;
+  inset: 0;
+}
+
+/* Canarias, en su recuadro abajo a la izquierda (vista compuesta sobre el mismo mapa). */
+.stats-map-inset {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  aspect-ratio: 5 / 2.4;
+  border: 1px solid #d6deea;
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.stats-map-inset-view {
+  position: absolute;
+  inset: 0;
+}
+
+.stats-map .esri-view-surface--inset-outline::after,
+.stats-map .esri-view .esri-view-surface--inset-outline:focus::after {
+  outline: none;
+}
+
+.stats-map-tooltip {
+  position: absolute;
+  z-index: 3;
+  transform: translate(12px, -110%);
+  max-width: 16rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: #1f2a37;
+  color: #fff;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  pointer-events: none;
+  white-space: pre-line;
+}
+
+.stats-map-error {
+  position: absolute;
+  inset: auto 0 0 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #8a5a00;
+}
+
+.stats-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.stats-map-legend-title {
+  font-weight: 600;
+  color: #1f2a37;
+}
+
+.stats-map-swatch {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(31, 42, 55, 0.08);
+}
+
+.stats-map-note,
+.stats-map-source {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: #6b7a90;
+}
+
+.stats-map-source a {
+  color: #2a4f8c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .stats-territory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .stats-footer {
   max-width: 50rem;
   margin-top: 2.5rem;

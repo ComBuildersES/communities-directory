@@ -606,6 +606,37 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   lo que esa gráfica reparte. Por debajo del 1 % dice "<1 %", porque un "0 %" junto a una
   barra visible se lee como un error. El `title` de la barra lleva siempre las dos lecturas.
 
+#### Territorio: mapa y por habitante (`StatsTerritory.jsx`, `StatsMap.jsx`, `src/lib/population.js`)
+
+- **Población**: `public/data/population.json`, versionado (52 números al año). Sale del
+  **anexo provincial del Real Decreto** de cifras oficiales del Padrón (BOE), y es también la
+  tabla código INE ↔ id de provincia. Para actualizarlo: el anexo del decreto nuevo, mismas
+  claves; `tests/population.test.js` comprueba las 52, los códigos y que el total cuadre.
+  **Caduca** el 31 de diciembre del año siguiente a su `referenceDate` (cuando entra en vigor
+  el decreto nuevo): el validador avisa (`validatePopulationFreshness`), nunca bloquea, y el
+  panel lo dice junto a la fuente.
+- **Por 100.000 habitantes**, no por habitante a secas (todo saldría "0,0…"). Se elige en la
+  sección "Dónde" y no arriba, porque sólo el territorio tiene con qué dividir. En provincias
+  pequeñas una comunidad mueve mucho la tasa, y el panel lo dice.
+- **El mapa es la capa de Living Atlas que ya usa el visor** (`503ef1cb…`, IGN vía Esri
+  España): ningún tercero nuevo. **Sin mapa base**: sólo polígonos, y una petición menos.
+  Dos `MapView` sobre el mismo mapa (vista compuesta) con Canarias en recuadro; el extent
+  principal deja océano al suroeste para que el recuadro no tape Cádiz. Se reencuadra en
+  cada `resize`: una vista conserva escala, no extensión.
+- **No es un visor**: navegación bloqueada (`LOCKED_NAVIGATION`). Moverse, ver pins con
+  clusters y filtrar por extensión es cosa de la vista de mapa, a la que lleva "Ver en el
+  mapa" con los mismos filtros. El filtro por extensión **no** se trae aquí: un extent es un
+  rectángulo que se come las provincias vecinas y las cifras dejarían de cuadrar.
+- **El clic se arma con `pointer-down` + `pointer-up`**: con la navegación bloqueada,
+  `immediate-click` no llega. Ojo al probarlo en headless: con WebGL por software el `hitTest`
+  tarda segundos y parece que el clic no funciona.
+- El color sale de un `valueExpression` de Arcade que se reescribe con cada cambio (la capa
+  publicada no se toca). Clases cuantiles sobre lo **positivo** y el cero aparte, en gris; la
+  leyenda no solapa clases (`formatBreakLabel`). Rampa azul de un solo tono.
+- La capa de sedes (naranja, apagada por defecto) son las mismas de `buildMapLocations`.
+- Al desmontar, ArcGIS rechaza promesas con `AbortError`: se capturan. Lo que queda en la
+  consola en desarrollo (doble montaje de StrictMode) también lo da el visor de siempre.
+
 ### Comunidades favoritas (`?ids=`)
 
 Quien explora guarda comunidades para contactarlas o seguirlas (issue #602). Lógica pura en

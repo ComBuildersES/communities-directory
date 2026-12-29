@@ -1917,12 +1917,38 @@
       "missing": "Muchas fichas están incompletas: la cifra de «sin dato» dice cuántas no lo han declarado, no cuántas responden que no.",
       "locations": "La provincia sale del nombre de cada sede. Una sede que nombra varias ciudades a la vez cuenta sólo en una de ellas.",
       "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad.",
-      "share": "En porcentaje, cada barra es la parte de las comunidades que cuenta esa gráfica. Donde una comunidad puede tener varios valores (temáticas, canales…), los porcentajes suman más de 100 %."
+      "share": "En porcentaje, cada barra es la parte de las comunidades que cuenta esa gráfica. Donde una comunidad puede tener varios valores (temáticas, canales…), los porcentajes suman más de 100 %.",
+      "perCapita": "Cada barra de provincias y comunidades autónomas, y cada provincia del mapa, en comunidades por cada 100.000 habitantes. En provincias pequeñas una sola comunidad mueve mucho la tasa."
     },
     "metric": {
       "label": "Mostrar",
       "count": "Número",
       "share": "%"
+    },
+    "territory": {
+      "measureLabel": "Medir en",
+      "measure": {
+        "count": "Comunidades",
+        "rate": "Por 100.000 hab."
+      }
+    },
+    "map": {
+      "ariaLabel": "Mapa de provincias coloreado según el número de comunidades. Los mismos datos están en la gráfica de provincias.",
+      "tooltip_one": "{{name}}\n1 comunidad · {{rate}} por 100.000 hab.",
+      "tooltip_other": "{{name}}\n{{count}} comunidades · {{rate}} por 100.000 hab.",
+      "showVenues": "Mostrar sedes",
+      "openMap": "Ver en el mapa",
+      "error": "No se pudo cargar el mapa de provincias. Las cifras siguen en las gráficas.",
+      "legend": {
+        "count": "Comunidades",
+        "rate": "Por 100.000 hab."
+      },
+      "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica de provincias.",
+      "populationSource": "Población: INE, cifras oficiales del Padrón a {{date}}",
+      "populationLink": "(Real Decreto en el BOE)",
+      "populationStale": "Ya hay cifras más recientes.",
+      "boundariesSource": "Límites: IGN, vía Esri España (Living Atlas).",
+      "smallNumbers": "En provincias pequeñas una sola comunidad mueve mucho la tasa: Soria tiene unos 90.000 habitantes."
     }
   }
 }

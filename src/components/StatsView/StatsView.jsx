@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { bajaString } from "../../constants";
 import {
@@ -13,13 +13,30 @@ import {
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
 import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, isValueSelected, percentOf, STATS_METRICS } from "../../lib/statsView.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { StatsTerritory } from "./StatsTerritory.jsx";
 import "./StatsView.css";
 
 /**
  * Panel de estadísticas (`?view=stats`). Sin motor ni estado propios: mira los filtros del
  * directorio y cuenta lo que devuelven (src/lib/statsView.js).
  */
-export function StatsView({ panel, metric, onMetricChange, onBack, onShowList }) {
+const POPULATION_URL = `${import.meta.env.BASE_URL}data/population.json`;
+
+/** Población por provincia (src/lib/population.js). Sin ella, el panel sigue, sin "por habitante". */
+function usePopulation() {
+  const [population, setPopulation] = useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetch(POPULATION_URL)
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => { if (!cancelled) setPopulation(data); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+  return population;
+}
+
+export function StatsView({ panel, metric, onMetricChange, onBack, onShowList, onShowMap }) {
   const { t, i18n } = useTranslation();
   const data = useAllCommunities();
   const index = useInvertedIndex();
@@ -29,6 +46,7 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList })
   const allAudience = useAudience();
   const { filterComunities } = useCommunityActions();
   const { sections } = getStatsPanel(panel);
+  const population = usePopulation();
 
   const charts = useMemo(() => {
     const result = {};
@@ -102,12 +120,18 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList })
         <section key={section.id} className="stats-section" aria-labelledby={`stats-section-${section.id}`}>
           <h3 id={`stats-section-${section.id}`} className="stats-section-title">{t(`stats.sections.${section.id}.title`)}</h3>
           <p className="stats-section-lead">{t(`stats.sections.${section.id}.lead`)}</p>
-          <div className="stats-grid">
-            {section.charts.map(({ field, limit }) => (
-              <StatsBarChart key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor} onToggle={toggle}
-                metric={metric} locale={i18n.resolvedLanguage} />
-            ))}
-          </div>
+          {section.territory ? (
+            <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
+              labelFor={labelFor} onToggle={toggle} metric={metric} locale={i18n.resolvedLanguage}
+              population={population} onShowMap={onShowMap} />
+          ) : (
+            <div className="stats-grid">
+              {section.charts.map(({ field, limit }) => (
+                <StatsBarChart key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor} onToggle={toggle}
+                  metric={metric} locale={i18n.resolvedLanguage} />
+              ))}
+            </div>
+          )}
         </section>
       ))}
 
@@ -118,6 +142,7 @@ export function StatsView({ panel, metric, onMetricChange, onBack, onShowList })
           <li>{t("stats.method.share")}</li>
           <li>{t("stats.method.missing")}</li>
           <li>{t("stats.method.locations")}</li>
+          <li>{t("stats.method.perCapita")}</li>
           <li>{t("stats.method.ote")}</li>
         </ul>
       </footer>

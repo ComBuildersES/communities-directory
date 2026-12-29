@@ -62,7 +62,8 @@ export const STATS_PANELS = [
   {
     id: "explore",
     sections: [
-      { id: "where", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
+      // `territory`: lleva el mapa y la lectura por habitante (src/lib/population.js).
+      { id: "where", territory: true, charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
       {
         id: "what",
         charts: [

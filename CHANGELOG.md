@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-29 `89521e1` estadísticas en número o porcentaje (?metric=share)
+- 2026-12-29 `7ad83d3` mapa de provincias y lectura por habitante en estadísticas
+- 2026-12-29 `efefae7` estadísticas en número o porcentaje (?metric=share)
 - 2026-12-29 `96e3e9b` vista de estadísticas (?view=stats) con cruce de filtros
 - 2026-12-29 `1e33333` motor de estadísticas y filtros derivados (provincia, canales, feed OTE)
 - 2026-12-29 `8a35962` fechas clave, calendario primero y fuentes por comunidad en Novedades (#605)

@@ -1,0 +1,217 @@
+{
+  "source": "INE, cifras oficiales de población de la revisión del Padrón municipal",
+  "legalBasis": "Real Decreto 1089/2026, de 2 de diciembre (BOE núm. 300, 3 de diciembre de 2026)",
+  "sourceUrl": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-25458",
+  "referenceDate": "2026-01-01",
+  "total": 49571175,
+  "provinces": {
+    "araba": {
+      "ineCode": "01",
+      "population": 344734
+    },
+    "albacete": {
+      "ineCode": "02",
+      "population": 392599
+    },
+    "alicante": {
+      "ineCode": "03",
+      "population": 2078737
+    },
+    "almeria": {
+      "ineCode": "04",
+      "population": 785387
+    },
+    "avila": {
+      "ineCode": "05",
+      "population": 161489
+    },
+    "badajoz": {
+      "ineCode": "06",
+      "population": 665304
+    },
+    "balears": {
+      "ineCode": "07",
+      "population": 1251089
+    },
+    "barcelona": {
+      "ineCode": "08",
+      "population": 6029711
+    },
+    "burgos": {
+      "ineCode": "09",
+      "population": 364703
+    },
+    "caceres": {
+      "ineCode": "10",
+      "population": 388680
+    },
+    "cadiz": {
+      "ineCode": "11",
+      "population": 1262495
+    },
+    "castellon": {
+      "ineCode": "12",
+      "population": 641556
+    },
+    "ciudad-real": {
+      "ineCode": "13",
+      "population": 497626
+    },
+    "cordoba": {
+      "ineCode": "14",
+      "population": 772789
+    },
+    "a-coruna": {
+      "ineCode": "15",
+      "population": 1143934
+    },
+    "cuenca": {
+      "ineCode": "16",
+      "population": 199187
+    },
+    "girona": {
+      "ineCode": "17",
+      "population": 840880
+    },
+    "granada": {
+      "ineCode": "18",
+      "population": 953294
+    },
+    "guadalajara": {
+      "ineCode": "19",
+      "population": 291010
+    },
+    "gipuzkoa": {
+      "ineCode": "20",
+      "population": 735658
+    },
+    "huelva": {
+      "ineCode": "21",
+      "population": 539595
+    },
+    "huesca": {
+      "ineCode": "22",
+      "population": 233343
+    },
+    "jaen": {
+      "ineCode": "23",
+      "population": 618382
+    },
+    "leon": {
+      "ineCode": "24",
+      "population": 448630
+    },
+    "lleida": {
+      "ineCode": "25",
+      "population": 463160
+    },
+    "la-rioja": {
+      "ineCode": "26",
+      "population": 330095
+    },
+    "lugo": {
+      "ineCode": "27",
+      "population": 327891
+    },
+    "madrid": {
+      "ineCode": "28",
+      "population": 7168732
+    },
+    "malaga": {
+      "ineCode": "29",
+      "population": 1811696
+    },
+    "murcia": {
+      "ineCode": "30",
+      "population": 1608332
+    },
+    "navarra": {
+      "ineCode": "31",
+      "population": 689934
+    },
+    "ourense": {
+      "ineCode": "32",
+      "population": 306818
+    },
+    "asturias": {
+      "ineCode": "33",
+      "population": 1021412
+    },
+    "palencia": {
+      "ineCode": "34",
+      "population": 160265
+    },
+    "las-palmas": {
+      "ineCode": "35",
+      "population": 1178002
+    },
+    "pontevedra": {
+      "ineCode": "36",
+      "population": 949431
+    },
+    "salamanca": {
+      "ineCode": "37",
+      "population": 330199
+    },
+    "santa-cruz-de-tenerife": {
+      "ineCode": "38",
+      "population": 1090937
+    },
+    "cantabria": {
+      "ineCode": "39",
+      "population": 597469
+    },
+    "segovia": {
+      "ineCode": "40",
+      "population": 160548
+    },
+    "sevilla": {
+      "ineCode": "41",
+      "population": 1996328
+    },
+    "soria": {
+      "ineCode": "42",
+      "population": 90852
+    },
+    "tarragona": {
+      "ineCode": "43",
+      "population": 889785
+    },
+    "teruel": {
+      "ineCode": "44",
+      "population": 137551
+    },
+    "toledo": {
+      "ineCode": "45",
+      "population": 768003
+    },
+    "valencia": {
+      "ineCode": "46",
+      "population": 2804756
+    },
+    "valladolid": {
+      "ineCode": "47",
+      "population": 533712
+    },
+    "bizkaia": {
+      "ineCode": "48",
+      "population": 1172964
+    },
+    "zamora": {
+      "ineCode": "49",
+      "population": 165144
+    },
+    "zaragoza": {
+      "ineCode": "50",
+      "population": 1005465
+    },
+    "ceuta": {
+      "ineCode": "51",
+      "population": 84207
+    },
+    "melilla": {
+      "ineCode": "52",
+      "population": 86675
+    }
+  }
+}

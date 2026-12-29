@@ -1842,12 +1842,38 @@
       "missing": "Many records are incomplete: the “no data” figure says how many haven't declared it, not how many answered no.",
       "locations": "The province comes from the name of each venue. A venue naming several cities at once counts in only one of them.",
       "ote": "The events feed is “own” when its domain matches the community's website.",
-      "share": "As a percentage, each bar is the share of the communities that chart counts. Where a community can have several values (topics, channels…), percentages add up to more than 100%."
+      "share": "As a percentage, each bar is the share of the communities that chart counts. Where a community can have several values (topics, channels…), percentages add up to more than 100%.",
+      "perCapita": "Each bar for provinces and regions, and each province on the map, in communities per 100,000 inhabitants. In small provinces a single community moves the rate a lot."
     },
     "metric": {
       "label": "Show",
       "count": "Number",
       "share": "%"
+    },
+    "territory": {
+      "measureLabel": "Measure",
+      "measure": {
+        "count": "Communities",
+        "rate": "Per 100,000 inhabitants"
+      }
+    },
+    "map": {
+      "ariaLabel": "Map of provinces coloured by number of communities. The same data is in the provinces chart.",
+      "tooltip_one": "{{name}}\n1 community · {{rate}} per 100,000 inh.",
+      "tooltip_other": "{{name}}\n{{count}} communities · {{rate}} per 100,000 inh.",
+      "showVenues": "Show venues",
+      "openMap": "See on the map",
+      "error": "The provinces map couldn't load. The figures are still in the charts.",
+      "legend": {
+        "count": "Communities",
+        "rate": "Per 100,000 inh."
+      },
+      "a11y": "Click a province to filter. The same data is in the provinces chart.",
+      "populationSource": "Population: INE, official census figures at {{date}}",
+      "populationLink": "(Royal Decree in the BOE)",
+      "populationStale": "Newer figures are available.",
+      "boundariesSource": "Boundaries: IGN, via Esri Spain (Living Atlas).",
+      "smallNumbers": "In small provinces a single community moves the rate a lot: Soria has about 90,000 inhabitants."
     }
   }
 }

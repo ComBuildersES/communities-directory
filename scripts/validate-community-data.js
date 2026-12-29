@@ -7,6 +7,7 @@ import { validateOrganizedByReferences } from "../src/lib/organizedCommunities.j
 import { COLLABORATE_PURPOSES, URL_KINDS, URL_KIND_BY_KEY, inferKindFromUrl } from "../src/lib/communityUrls.js";
 import { COMMUNITY_TYPE_OPTIONS } from "../src/lib/communitySubmission.js";
 import { DESCRIPTION_I18N_KEY } from "../src/lib/localizedText.js";
+import { isPopulationStale, populationStaleAfter } from "../src/lib/population.js";
 import {
   hasCoordinates,
   isLocationPlaceholder,
@@ -20,6 +21,7 @@ import { readCommunities, readDeletedCommunities, stableStringify } from "./lib/
 import { readCommunitiesAtRef } from "./lib/communities-git.js";
 const COMMUNITIES_META_PATH = "public/data/communities.meta.json";
 const TAGS_PATH = "public/data/tags.json";
+const POPULATION_PATH = "public/data/population.json";
 const AUDIENCE_PATH = "public/data/audience.json";
 
 // `merged`: la comunidad se fusionó con otras y continúa en la que indica `mergedIntoId`
@@ -998,6 +1000,27 @@ function validateDeletedCommunities(entries, issues, activeCommunities) {
   }
 }
 
+/**
+ * Las cifras de población (panel de estadísticas, por habitante) caducan una vez al año. Es un
+ * aviso, no un error: unas cifras de hace un año siguen sirviendo, y bloquear un alta de
+ * comunidad por esto sería castigar a quien no tiene nada que ver.
+ */
+export function validatePopulationFreshness(issues, { path = POPULATION_PATH, now = new Date() } = {}) {
+  let population;
+  try {
+    population = JSON.parse(fs.readFileSync(path, "utf-8"));
+  } catch {
+    issues.warnings.push({ type: "warning", message: `No se pudo leer ${path}: el panel de estadísticas no podrá calcular por habitante.` });
+    return;
+  }
+  if (isPopulationStale(population, now)) {
+    issues.warnings.push({
+      type: "warning",
+      message: `${path}: las cifras de población (a ${population.referenceDate ?? "fecha desconocida"}) tienen sustituto desde el ${populationStaleAfter(population.referenceDate) ?? "?"}. Actualízalas con el anexo provincial del Real Decreto de cifras oficiales del Padrón (BOE).`,
+    });
+  }
+}
+
 function main() {
   const options = parseArgs(process.argv.slice(2));
   const issues = { errors: [], warnings: [] };
@@ -1025,6 +1048,7 @@ function main() {
   issues.warnings.push(...tagIssues.warnings, ...audienceIssues.warnings);
   validateDeletedCommunities(deletedCommunities, issues, communities);
   validateCommunitiesMeta(communitiesMeta, issues, communities, deletedCommunities);
+  validatePopulationFreshness(issues);
 
   if (!Array.isArray(communities)) {
     issues.errors.push({

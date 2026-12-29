@@ -10,25 +10,34 @@ import { formatStatValue, visibleRows } from "../../lib/statsView.js";
  * Es a la vez la gráfica y su tabla: cada fila lleva su etiqueta y su número en texto, así
  * que ningún valor depende del color ni de un tooltip para leerse.
  */
-export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric, locale }) {
+/**
+ * `display` cambia la lectura sin cambiar la gráfica: la sección de territorio la usa para
+ * pintar comunidades por 100.000 habitantes (`{ rows, max, valueOf, format }`).
+ */
+export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric, locale, display = null }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
-  const rows = visibleRows(stats.rows, { limit, expanded });
-  const hiddenCount = stats.rows.length - rows.length;
+  const allRows = display?.rows ?? stats.rows;
+  const max = display?.max ?? stats.max;
+  const valueOf = display?.valueOf ?? ((row) => row.count);
+  const format = display?.format ?? ((row) => formatStatValue(row.count, stats.total, { metric, locale }));
+  const rows = visibleRows(allRows, { limit, expanded });
+  const hiddenCount = allRows.length - rows.length;
   const hint = t(`stats.charts.${field}.hint`, { defaultValue: "" });
 
   return (
     <section className="stats-chart" aria-labelledby={titleId}>
       <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
       {hint && <p className="stats-chart-hint">{hint}</p>}
-      {stats.rows.length === 0 ? (
+      {allRows.length === 0 ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
       ) : (
         <ul className="stats-bars">
           {rows.map((row) => {
             const label = labelFor(field, row.value);
-            const width = stats.max > 0 ? Math.max((row.count / stats.max) * 100, row.count > 0 ? 1.5 : 0) : 0;
+            const value = valueOf(row);
+            const width = max > 0 ? Math.max((value / max) * 100, value > 0 ? 1.5 : 0) : 0;
             const isNone = row.value === STATS_NONE;
             return (
               <li key={row.value}>
@@ -51,7 +60,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
                   <span className="stats-bar-track" aria-hidden="true">
                     <span className="stats-bar-fill" style={{ width: `${width}%` }} />
                   </span>
-                  <span className="stats-bar-count">{formatStatValue(row.count, stats.total, { metric, locale })}</span>
+                  <span className="stats-bar-count">{format(row)}</span>
                 </button>
               </li>
             );
@@ -61,7 +70,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
       {(hiddenCount > 0 || expanded) && (
         <button type="button" className="stats-chart-more" onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}>
-          {expanded ? t("stats.chart.showLess") : t("stats.chart.showAll", { count: stats.rows.length })}
+          {expanded ? t("stats.chart.showLess") : t("stats.chart.showAll", { count: allRows.length })}
         </button>
       )}
       <ChartNotes stats={stats} />
