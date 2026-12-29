@@ -2,7 +2,10 @@ import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { describeChartInsight } from "../../lib/statsInsights.js";
 import { assessChartSample, buildSegments, formatStatValue } from "../../lib/statsView.js";
+import { buildWaffleCells } from "../../lib/statsChartViews.js";
 import { SampleGuard } from "./SampleGuard.jsx";
+import { ChartViewToggle } from "./ChartViewToggle.jsx";
+import { useChartView } from "./useChartView.js";
 import { segmentColor } from "./statsMapColors.js";
 
 /**
@@ -17,6 +20,7 @@ import { segmentColor } from "./statsMapColors.js";
 export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, locale }) {
   const { t } = useTranslation();
   const titleId = useId();
+  const view = useChartView(field, "segments");
   const hint = t(`stats.charts.${field}.hint`, { defaultValue: "" });
   const current = buildSegments(stats.rows, field);
   // Aquí la frase no cambia colores: en una barra al 100 % el color es el del valor.
@@ -40,14 +44,39 @@ export function StatsSegmentedBar({ field, stats, labelFor, onToggle, metric, lo
     </div>
   );
 
+  // Cuadrícula de 100: una celda por cada 1 %, en el mismo orden y color que la barra. Como la
+  // barra, es la figura; los controles siguen siendo la leyenda.
+  const renderWaffle = (segments, label) => {
+    const cells = buildWaffleCells(segments);
+    return (
+      <figure className="stats-waffle-figure">
+        <div className="stats-waffle" aria-hidden="true">
+          {cells.flatMap((segment) => Array.from({ length: segment.cells }, (_, index) => (
+            <span key={`${segment.value}-${index}`} className="stats-waffle-cell"
+              style={{ background: segmentColor(field, segment) }} />
+          )))}
+        </div>
+        {label && <figcaption className="stats-stack-label">{label}</figcaption>}
+      </figure>
+    );
+  };
+
   return (
     <section className="stats-chart stats-chart--stack" aria-labelledby={titleId}>
-      <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+      <div className="stats-chart-head">
+        <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+        <ChartViewToggle field={field} kind="segments" />
+      </div>
       {insight && <p className="stats-chart-insight">{t(`stats.insight.${insight.key}`, insight.values)}</p>}
       {hint && <p className="stats-chart-hint">{hint}</p>}
       <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {stats.total === 0 && !reference ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
+      ) : view === "waffle" ? (
+        <div className="stats-waffles">
+          {renderWaffle(current, reference ? t("stats.chart.stackCurrent") : null)}
+          {reference && renderWaffle(reference, t("stats.chart.stackReference"))}
+        </div>
       ) : (
         <div className="stats-stack-bars">
           {renderBar(current, stats.total, reference ? t("stats.chart.stackCurrent") : null)}

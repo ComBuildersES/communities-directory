@@ -48,7 +48,7 @@ function usePopulation() {
   return population;
 }
 
-export function StatsView({ panel, onPanelChange, metric, onMetricChange, split = null, onSplitChange = () => {}, onBack, onShowList, onShowMap }) {
+export function StatsView({ panel, onPanelChange, metric, onMetricChange, split = null, onSplitChange = () => {}, views = {}, onViewChange = null, onBack, onShowList, onShowMap }) {
   const { t, i18n } = useTranslation();
   const data = useAllCommunities();
   const index = useInvertedIndex();
@@ -114,8 +114,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   }, [onPanelChange]);
   const smallSelection = summary.total < SAMPLE_THRESHOLDS.insufficient;
   const statsContext = useMemo(
-    () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection, onShowList }),
-    [panel, onCompleteData, smallSelection, onShowList],
+    () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection, onShowList, views, onViewChange }),
+    [panel, onCompleteData, smallSelection, onShowList, views, onViewChange],
   );
   const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
   const groupLabel = (value) => labelFor(split.field, value);

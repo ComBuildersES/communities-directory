@@ -2043,3 +2043,174 @@
     transition: none;
   }
 }
+
+/* --- «Ver como» (src/lib/statsChartViews.js) ----------------------------------------------- */
+
+.stats-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stats-view-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.stats-view-toggle-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.6rem;
+  border: 1px solid #dce5f2;
+  background: #fff;
+  color: #5b6a80;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.stats-view-toggle-option + .stats-view-toggle-option {
+  border-left: 0;
+}
+
+.stats-view-toggle-option:first-child {
+  border-radius: 6px 0 0 6px;
+}
+
+.stats-view-toggle-option:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.stats-view-toggle-option:hover,
+.stats-view-toggle-option:focus-visible {
+  background: #f0f4fb;
+  color: #2a4f8c;
+}
+
+.stats-view-toggle-option--active,
+.stats-view-toggle-option--active:hover {
+  border-color: #3273dc;
+  background: #3273dc;
+  color: #fff;
+}
+
+/* Piruleta: la misma barra, en una línea de 2 px con un punto al final. */
+.stats-bars--lollipop .stats-bar-fill,
+.stats-bars--lollipop .stats-bar-ghost {
+  top: 4px;
+  bottom: 4px;
+  border-radius: 1px;
+}
+
+.stats-bars--lollipop .stats-bar-fill::after,
+.stats-bars--lollipop .stats-bar-ghost::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -5px;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: inherit;
+}
+
+/* El fantasma, en hueco: es la referencia, no un valor. */
+.stats-bars--lollipop .stats-bar-ghost::after {
+  border: 2px solid #c5d1e2;
+  background: #fff;
+}
+
+/* Cuadrícula de 100 (waffle): 10 × 10, con 2 px de superficie entre celdas. */
+.stats-waffles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.stats-waffle-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.stats-waffle {
+  display: grid;
+  grid-template-columns: repeat(10, 11px);
+  grid-auto-rows: 11px;
+  gap: 2px;
+}
+
+.stats-waffle-cell {
+  border-radius: 2px;
+}
+
+/* Teselas: una celda igual por provincia. */
+.stats-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--tile-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--tile-rows), auto);
+  gap: 3px;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.stats-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: #1f2a37;
+  font: inherit;
+  line-height: 1.05;
+  cursor: pointer;
+}
+
+.stats-tile--dark {
+  color: #fff;
+}
+
+.stats-tile-code {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.stats-tile-value {
+  font-size: 0.66rem;
+}
+
+.stats-tile:hover,
+.stats-tile:focus-visible {
+  outline: 2px solid #1f2a37;
+  outline-offset: 1px;
+}
+
+.stats-tile--selected {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1f2a37;
+}
+
+/* El recuadro de Canarias, como en el mapa: un borde que dice "esto no está aquí". */
+.stats-tile--canary {
+  outline: 1px dashed #9aa8bc;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .stats-tile-value {
+    display: none;
+  }
+
+  .stats-tile-code {
+    font-size: 0.6rem;
+  }
+}

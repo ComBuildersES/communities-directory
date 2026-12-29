@@ -2327,6 +2327,18 @@
       "sectionSplit": "Esta sección es la dimensión que estás comparando.",
       "sectionNotSplit": "Esta sección todavía no se parte en grupos: enseña lo filtrado, sin comparar.",
       "metricLocked": "Al comparar grupos se lee siempre en porcentaje: con tamaños distintos, el número no se compara."
+    },
+    "view": {
+      "label": "Ver como",
+      "bars": "Barras",
+      "lollipop": "Piruleta",
+      "segments": "Barra al 100 %",
+      "waffle": "Cuadrícula de 100",
+      "map": "Mapa",
+      "tiles": "Teselas: una celda igual por provincia"
+    },
+    "tiles": {
+      "note": "Una celda del mismo tamaño por provincia: aquí no pesa la superficie. Pulsa una para filtrar; el número es el de la gráfica de provincias."
     }
   },
   "tagFamilies": {

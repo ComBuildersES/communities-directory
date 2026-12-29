@@ -13,6 +13,10 @@ import {
 } from "../../lib/population.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
 import { CHOROPLETH_COLORS, CHOROPLETH_ZERO } from "./statsMapColors.js";
+import { MAP_VIEW_KEY } from "../../lib/statsChartViews.js";
+import { ChartViewToggle } from "./ChartViewToggle.jsx";
+import { useChartView } from "./useChartView.js";
+import { StatsTiles } from "./StatsTiles.jsx";
 
 // ArcGIS pesa: sólo se descarga cuando alguien abre el panel.
 const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
@@ -28,6 +32,8 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
   const { t } = useTranslation();
   const [measure, setMeasure] = useState("count");
   const [showVenues, setShowVenues] = useState(false);
+  // «Ver como»: mapa (ArcGIS) o teselas, con los mismos colores y cortes.
+  const tiles = useChartView(MAP_VIEW_KEY) === "tiles";
   const canRate = Boolean(population);
   const byRate = measure === "rate" && canRate;
   const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
@@ -86,10 +92,14 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
             </button>
           ))}
         </div>
-        <label className="stats-venues-toggle">
-          <input type="checkbox" checked={showVenues} onChange={(event) => setShowVenues(event.target.checked)} />
-          {" "}{t("stats.map.showVenues")}
-        </label>
+        <ChartViewToggle field={MAP_VIEW_KEY} />
+        {/* Las sedes son puntos sobre el mapa: en teselas no hay dónde ponerlas. */}
+        {!tiles && (
+          <label className="stats-venues-toggle">
+            <input type="checkbox" checked={showVenues} onChange={(event) => setShowVenues(event.target.checked)} />
+            {" "}{t("stats.map.showVenues")}
+          </label>
+        )}
         <button type="button" className="stats-map-link" onClick={onShowMap}>
           <i className="fas fa-map" aria-hidden="true" /> {t("stats.map.openMap")}
         </button>
@@ -97,7 +107,10 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
 
       <div className="stats-territory">
         <figure className="stats-map-figure">
-          {canRate ? (
+          {tiles ? (
+            <StatsTiles values={mapValues} breaks={breaks} selected={selected} describe={describe}
+              formatValue={formatMapValue} onToggleProvince={(provinceId) => onToggle("provinces", provinceId)} />
+          ) : canRate ? (
             <Suspense fallback={<div className="stats-map stats-map--loading" />}>
               <StatsMap values={mapValues} breaks={breaks} selected={selected} ineIndex={ineIndex}
                 communities={filtered} showVenues={showVenues} describe={describe}
@@ -117,7 +130,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
                 </li>
               ))}
             </ul>
-            <p className="stats-map-note">{t("stats.map.a11y")}</p>
+            <p className="stats-map-note">{t(tiles ? "stats.tiles.note" : "stats.map.a11y")}</p>
             <p className="stats-map-source">
               {canRate && (
                 <>
@@ -126,7 +139,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
                   {stale && <strong>{t("stats.map.populationStale")} </strong>}
                 </>
               )}
-              {t("stats.map.boundariesSource")}
+              {!tiles && t("stats.map.boundariesSource")}
             </p>
             {byRate && <p className="stats-map-note">{t("stats.map.smallNumbers")}</p>}
           </figcaption>

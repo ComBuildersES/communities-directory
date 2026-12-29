@@ -15,10 +15,11 @@ export const SEGMENT_COLORS = ["#257de0", "#f47230", "#00b894"];
 /** "No sabemos": gris, nunca un color de categoría. */
 export const SEGMENT_NEUTRAL = "#b5c0d0";
 /** Dimensiones ordinales (de local a internacional): rampa secuencial, no categórica. */
-export const SEGMENT_ORDINAL_FIELDS = new Set(["geographicScope"]);
+export { ORDINAL_SEGMENT_FIELDS as SEGMENT_ORDINAL_FIELDS } from "../../lib/statsChartViews.js";
+import { ORDINAL_SEGMENT_FIELDS } from "../../lib/statsChartViews.js";
 
 export function segmentColor(field, segment) {
   if (segment.neutral) return SEGMENT_NEUTRAL;
-  const palette = SEGMENT_ORDINAL_FIELDS.has(field) ? CHOROPLETH_COLORS : SEGMENT_COLORS;
+  const palette = ORDINAL_SEGMENT_FIELDS.has(field) ? CHOROPLETH_COLORS : SEGMENT_COLORS;
   return palette[Math.min(segment.colorIndex, palette.length - 1)];
 }

@@ -4,6 +4,8 @@ import { STATS_NONE } from "../../lib/directoryStats.js";
 import { describeChartInsight } from "../../lib/statsInsights.js";
 import { assessChartSample, barGeometry, formatStatValue, visibleRows } from "../../lib/statsView.js";
 import { SampleGuard } from "./SampleGuard.jsx";
+import { ChartViewToggle } from "./ChartViewToggle.jsx";
+import { useChartView } from "./useChartView.js";
 
 /**
  * Barras horizontales ordenadas. Cada barra es un botón que alterna ese valor en los filtros
@@ -24,6 +26,7 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const titleId = useId();
+  const view = useChartView(field);
   const allRows = display?.rows ?? stats.rows;
   const geometry = display?.geometry ?? ((row) => barGeometry(row, stats, { metric }));
   const format = display?.format ?? ((row) => formatStatValue(row.count, stats.total, { metric, locale }));
@@ -38,14 +41,17 @@ export function StatsBarChart({ field, stats, limit, labelFor, onToggle, metric,
 
   return (
     <section className="stats-chart" aria-labelledby={titleId}>
-      <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+      <div className="stats-chart-head">
+        <h4 id={titleId} className="stats-chart-title">{t(`stats.charts.${field}.title`)}</h4>
+        <ChartViewToggle field={field} />
+      </div>
       {insight && <p className="stats-chart-insight">{t(`stats.insight.${insight.key}`, insight.values)}</p>}
       {hint && <p className="stats-chart-hint">{hint}</p>}
       <SampleGuard assessment={assessChartSample(stats, field)} hasSelection={stats.rows.some((row) => row.selected)}>
       {allRows.length === 0 ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
       ) : (
-        <ul className="stats-bars">
+        <ul className={`stats-bars${view === "lollipop" ? " stats-bars--lollipop" : ""}`}>
           {rows.map((row) => {
             const label = labelFor(field, row.value);
             const { width, reference, marker } = geometry(row);

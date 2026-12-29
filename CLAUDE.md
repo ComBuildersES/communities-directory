@@ -696,6 +696,29 @@ que circula sola.
 - Ojo al escribir opciones con nombre de método de `Object.prototype`: `{ valueOf = … } = {}` no
   aplica el valor por defecto, porque `{}` ya hereda `valueOf`. Por eso es `countOf`.
 
+#### «Ver como» (`?as=`, `src/lib/statsChartViews.js`, `ChartViewToggle.jsx`)
+
+Cada gráfica ofrece **sólo las formas válidas para su tipo de dato** (`chartViewsFor`), no un
+catálogo libre: cambiar de forma por variar empeora la lectura. Lo que se ofrece añade algo:
+
+- **Cuadrícula de 100** en las barras al 100 % (formato, estado, revisión, contacto): «17 de
+  cada 100» se cuenta sin leer porcentajes. **No en el ámbito**: es ordinal y la barra ya lo
+  ordena. Reparto por mayor resto (suma 100) y una celda mínima para lo que no llega al 1 %:
+  si no, la leyenda diría «<1 %» de algo que no se ve (`buildWaffleCells`).
+- **Piruleta** en las barras: misma lectura, menos tinta en listas largas. El fantasma va en
+  hueco.
+- **Teselas** en el mapa de territorio (`map:tiles`, `PROVINCE_TILES`, códigos de matrícula):
+  una celda igual por provincia, mismos colores y cortes que el mapa. En el coroplético la
+  superficie pesa y Ceuta y Melilla no se ven. Sin sedes (no hay dónde ponerlas) y sin cargar
+  ArcGIS. Un test exige las 52, sin dos en la misma celda.
+- **Nunca** tarta, treemap ni cuadrícula en multivalor (temáticas, público, canales…): las
+  partes suman más del 100 % y esas formas afirman que son partes de un todo (hay test).
+  Tampoco donut: junto a la barra al 100 % no añade nada; queda para la infografía.
+- Se guarda **por campo** (la misma gráfica en otra pestaña se ve igual), con las claves cortas
+  de los filtros, y sólo lo que no es la forma de siempre. Lo desconocido se descarta.
+- Al comparar grupos no se ofrece (la gráfica es la de comparación) y la infografía sigue con
+  sus formas: eso es la fase D.
+
 #### Comparar grupos («partir por», `?split=`, `src/lib/statsCompare.js`, `StatsCompare.jsx`)
 
 Málaga frente a Sevilla, meetups frente a conferencias, ciberseguridad frente a maker frente a
