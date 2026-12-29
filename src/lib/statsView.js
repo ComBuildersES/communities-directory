@@ -70,6 +70,7 @@ export const STATS_PANELS = [
         charts: [
           { field: "communityType" },
           { field: "eventFormat", kind: "segments" },
+          { field: "tagFamilies", limit: 8 },
           { field: "tags", limit: 12 },
           { field: "targetAudience", limit: 10 },
           { field: "langs" },

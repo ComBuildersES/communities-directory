@@ -87,7 +87,9 @@ export const searchFaceted = (data, inverseIndex, filters) => {
       : new Set(setIDsBykey.flatMap((set) => [...set]));
 
     // Communities with matchesAllTags/matchesAllAudience bypass that dimension's filter but still respect all other filters
-    if (key === 'tags') {
+    // Las familias de temática (src/lib/tagFamilies.js) se agrupan sobre las temáticas: una
+    // generalista encaja en cualquiera, igual que encaja en cualquier temática.
+    if (key === 'tags' || key === 'tagFamilies') {
       matchAllTagsIds.forEach((id) => combinedIds.add(id));
     }
     if (key === 'targetAudience') {

@@ -23,6 +23,8 @@ import { StatsShareImage } from "./StatsShareImage.jsx";
 import { StatsAgenda, StatsHistory } from "./StatsActivity.jsx";
 import { useActiveSection } from "./useActiveSection.js";
 import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
+import { StatsCompareChart, StatsComparePicker } from "./StatsCompare.jsx";
+import { buildCompareChart, buildGroups, isCompareChartVisible, isComparing } from "../../lib/statsCompare.js";
 import { StatsTerritory } from "./StatsTerritory.jsx";
 import "./StatsView.css";
 
@@ -46,7 +48,7 @@ function usePopulation() {
   return population;
 }
 
-export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack, onShowList, onShowMap }) {
+export function StatsView({ panel, onPanelChange, metric, onMetricChange, split = null, onSplitChange = () => {}, onBack, onShowList, onShowMap }) {
   const { t, i18n } = useTranslation();
   const data = useAllCommunities();
   const index = useInvertedIndex();
@@ -54,7 +56,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
   const filtered = useCommunitiesFiltered();
   const allTags = useTags();
   const allAudience = useAudience();
-  const { filterComunities } = useCommunityActions();
+  const { filterComunities, setFilters } = useCommunityActions();
   const { sections } = getStatsPanel(panel);
   const population = usePopulation();
 
@@ -65,6 +67,25 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
     }
     return result;
   }, [data, index, filters, sections]);
+  // Comparar grupos (`?split=`): cada grupo, los filtros actuales con un valor de la dimensión
+  // partida (src/lib/statsCompare.js). Con un solo valor todavía no se compara.
+  const comparing = isComparing(split);
+  const grouping = useMemo(() => buildGroups({ data, index, filters, split }), [data, index, filters, split]);
+  const compareCharts = useMemo(() => {
+    if (!comparing) return {};
+    const result = {};
+    for (const section of sections) {
+      for (const { field } of section.charts) {
+        if (isCompareChartVisible(field, split)) result[field] = buildCompareChart({ data, index, filters, split, field, groups: grouping.groups });
+      }
+    }
+    return result;
+  }, [comparing, sections, split, data, index, filters, grouping]);
+  const showGroup = (group) => {
+    // Sin las generalistas, el grupo no es un filtro del directorio: se abre por ids.
+    setFilters(grouping.generalistsExcluded > 0 ? { ...group.filters, id: group.ids.map(String) } : group.filters);
+    onShowList?.();
+  };
   const provinceDomain = useMemo(() => domainFor("provinces", filters), [filters]);
   const summary = useMemo(() => buildStatsSummary(filtered, { provinceDomain }), [filtered, provinceDomain]);
   // La base con la que se compara: sin más filtros que el estado (o la lista de favoritas).
@@ -97,7 +118,33 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
     [panel, onCompleteData, smallSelection, onShowList],
   );
   const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
+  const groupLabel = (value) => labelFor(split.field, value);
+  const renderCompare = (section) => {
+    const fields = section.charts.filter(({ field }) => compareCharts[field]);
+    if (!fields.length) return <p className="stats-panel-note">{t("stats.compare.sectionSplit")}</p>;
+    return (
+      <div className="stats-grid">
+        {fields.map(({ field, limit }) => (
+          <StatsCompareChart key={field} field={field} limit={limit ?? 8} chart={compareCharts[field]} labelFor={labelFor}
+            groupLabel={groupLabel} onToggle={toggle} locale={locale} />
+        ))}
+      </div>
+    );
+  };
   const renderSection = (section) => {
+    if (comparing) {
+      if (!section.kind || section.kind === "territory") return renderCompare(section);
+      // Lo demás (calendario, historial, cobertura…) todavía no se parte en grupos: se dice.
+      return (
+        <>
+          <p className="stats-panel-note stats-compare-skip">{t("stats.compare.sectionNotSplit")}</p>
+          {renderPlain(section)}
+        </>
+      );
+    }
+    return renderPlain(section);
+  };
+  const renderPlain = (section) => {
     switch (section.kind) {
       case "territory":
         return (
@@ -142,7 +189,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
             <h2 id="stats-view-title" className="stats-title">{t("stats.title")}</h2>
             <p className="stats-lead">{t("stats.lead")}</p>
           </div>
-          <MetricToggle metric={metric} onChange={onMetricChange} />
+          <MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />
         </div>
       </header>
 
@@ -154,7 +201,12 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, onBack
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} onToggle={toggle} onShareImage={() => setShareOpen(true)} />
+          onShowList={onShowList} onToggle={toggle} onShareImage={comparing ? null : () => setShareOpen(true)}
+          compare={(
+            <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
+              onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
+              generalistsExcluded={grouping.generalistsExcluded} onShowGroup={showGroup} />
+          )} />
 
         <div className="stats-content">
           {smallSelection && (
@@ -231,13 +283,13 @@ const PANEL_ICONS = {
  * Número o porcentaje. Un grupo de dos botones con `aria-pressed`, no un switch: las dos
  * opciones tienen nombre propio y ninguna es "apagado".
  */
-function MetricToggle({ metric, onChange }) {
+function MetricToggle({ metric, onChange, disabled = false }) {
   const { t } = useTranslation();
   return (
-    <div className="stats-metric" role="group" aria-label={t("stats.metric.label")}>
+    <div className="stats-metric" role="group" aria-label={t("stats.metric.label")} title={disabled ? t("stats.compare.metricLocked") : undefined}>
       <span className="stats-metric-label" aria-hidden="true">{t("stats.metric.label")}</span>
       {STATS_METRICS.map((option) => (
-        <button key={option} type="button" aria-pressed={metric === option}
+        <button key={option} type="button" aria-pressed={metric === option} disabled={disabled}
           className={`stats-metric-option${metric === option ? " stats-metric-option--active" : ""}`}
           onClick={() => onChange(option)}>
           {t(`stats.metric.${option}`)}

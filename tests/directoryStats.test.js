@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { buildTagFamilyIndex } from "../src/lib/tagFamilies.js";
 import { describe, expect, it } from "vitest";
 import { readCommunities } from "../scripts/lib/communities-store.js";
 import { buildInverseIndex } from "../src/data/invertedindex.js";
@@ -212,8 +214,10 @@ describe("stats.json cuadra con el directorio (dataset real)", async () => {
   const { buildStatsJson, prepareStatsRecord } = await import("../src/lib/directoryStats.js");
   const { publishableCommunities } = await import("../scripts/generate-llm-artifacts.js");
   const published = publishableCommunities(readCommunities());
-  const json = buildStatsJson(published);
-  const data = published.map(prepareStatsRecord);
+  const tags = JSON.parse(readFileSync("public/data/tags.json", "utf8"));
+  const json = buildStatsJson(published, { tags });
+  const tagFamilyIndex = buildTagFamilyIndex(tags);
+  const data = published.map((community) => prepareStatsRecord(community, { tagFamilyIndex }));
   const index = buildInverseIndex(data);
 
   it("total y estados", () => {
@@ -221,6 +225,10 @@ describe("stats.json cuadra con el directorio (dataset real)", async () => {
     for (const [status, count] of Object.entries(json.byStatus)) {
       expect(searchFaceted(data, index, { status: [status] }).length).toBe(count);
     }
+  });
+
+  it("trae familias de temática (con catálogo)", () => {
+    expect(json.dimensions.tagFamilies.buckets.length).toBeGreaterThan(10);
   });
 
   it("cada cubo es su filtro", () => {

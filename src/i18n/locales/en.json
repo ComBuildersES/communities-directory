@@ -156,7 +156,8 @@
       "channels": "Channel",
       "eventPlatforms": "Event platform",
       "oteHosting": "Events feed",
-      "directContact": "Direct contact"
+      "directContact": "Direct contact",
+      "tagFamilies": "Topic family"
     },
     "groupLabel": {
       "id": "List"
@@ -1881,6 +1882,10 @@
       },
       "humanValidated": {
         "title": "Record review"
+      },
+      "tagFamilies": {
+        "title": "Topic families",
+        "hint": "Topics grouped by their catalogue category. A community can be in several."
       }
     },
     "chart": {
@@ -2210,6 +2215,52 @@
       "top": "{{labels}} account for {{share}}",
       "tie": "{{labels}} tie for first, with {{share}}",
       "leader": "Most common: {{label}} ({{share}})"
+    },
+    "compare": {
+      "title": "Compare groups",
+      "stop": "Stop comparing",
+      "by": "Split by",
+      "choose": "Choose what to compare…",
+      "search": "Search a value",
+      "values": "Values to compare (up to {{max}})",
+      "max": "Pick 2 to {{max}}. Each group is your filters with that value.",
+      "done": "Done",
+      "edit": "Change groups",
+      "pickAnother": "Pick another value to start comparing.",
+      "remove": "Remove {{label}} from the comparison",
+      "showGroup": "See the {{count}} communities in {{label}}",
+      "note": "As a share of each group; the grey tick is the total.",
+      "overlap_one": "1 community is in more than one group.",
+      "overlap_other": "{{count}} communities are in more than one group.",
+      "generalists_one": "1 generalist left out: it would be in every group.",
+      "generalists_other": "{{count}} generalists left out: they would be in every group.",
+      "small": "A hollow marker means a group with fewer than 10 communities: read it with care.",
+      "spread": "{{label}}: {{high}} in {{highGroup}}, {{low}} in {{lowGroup}}",
+      "add": "Filter by {{label}} (in every group)",
+      "total": "Total",
+      "missing": "Without this data: {{list}}",
+      "sectionSplit": "This section is the dimension you are comparing.",
+      "sectionNotSplit": "This section is not split into groups yet: it shows what is filtered, without comparing.",
+      "metricLocked": "Groups are always compared as shares: with different sizes, counts do not compare."
     }
+  },
+  "tagFamilies": {
+    "languages": "Programming languages",
+    "frameworks": "Frameworks and libraries",
+    "web": "Web and frontend",
+    "architecture": "Architecture",
+    "devops": "DevOps and cloud",
+    "devtools": "DevTools",
+    "databases": "Databases",
+    "data": "Data and AI",
+    "security": "Cybersecurity",
+    "hardware": "Hardware, IoT and maker",
+    "mobile": "Mobile and operating systems",
+    "xr": "Extended reality and 3D",
+    "games": "Video games",
+    "cms": "CMS",
+    "social": "Tech for social good",
+    "business": "Startups and product",
+    "decentralized": "Decentralized technologies"
   }
 }

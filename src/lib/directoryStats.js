@@ -14,6 +14,7 @@
  */
 
 import { DIRECT_CONTACT_KINDS } from "./communityOpenTo.js";
+import { buildTagFamilyIndex, tagFamiliesOf } from "./tagFamilies.js";
 import { normalizeCommunityLangs } from "./communityLanguages.js";
 import { inferProvinceIdsFromLocations } from "./communityLocations.js";
 import { hostnameOf, inferKindFromUrl, toUrlEntries, URL_KIND_BY_KEY } from "./communityUrls.js";
@@ -126,6 +127,8 @@ export const STATS_DIMENSIONS = [
   { field: "geographicScope" },
   { field: "langs" },
   { field: "tags", matchesAllKey: "matchesAllTags" },
+  // Familias de temática (src/lib/tagFamilies.js): como las temáticas, las generalistas suman en todas.
+  { field: "tagFamilies", matchesAllKey: "matchesAllTags" },
   { field: "targetAudience", matchesAllKey: "matchesAllAudience" },
   { field: "openTo" },
   { field: "humanValidated" },
@@ -205,12 +208,14 @@ export function buildDirectoryStats(communities = [], dimensions = STATS_DIMENSI
  * falta y los derivados. Lo usan el store al cargar y el build para `stats.json`: con dos
  * preparaciones distintas, el fichero y el panel acabarían dando cifras distintas.
  */
-export function prepareStatsRecord(community = {}) {
+export function prepareStatsRecord(community = {}, { tagFamilyIndex } = {}) {
   return {
     ...community,
     langs: normalizeCommunityLangs(community.langs),
     geographicScope: community.geographicScope || "unknown",
     ...deriveStatsFields(community),
+    // Sin catálogo (`tagFamilyIndex`) no hay familias: es el catálogo el que dice de cuál es cada temática.
+    tagFamilies: tagFamilyIndex ? tagFamiliesOf(community, tagFamilyIndex) : [],
   };
 }
 
@@ -221,15 +226,16 @@ export const STATS_JSON_PATH = "data/stats.json";
  * abrir la web. Mismo motor que el panel (`buildDirectoryStats`); sin fecha, para que el
  * fichero sólo cambie si cambian los datos.
  */
-export function buildStatsJson(communities = []) {
-  const all = communities.map(prepareStatsRecord);
+export function buildStatsJson(communities = [], { tags = [] } = {}) {
+  const tagFamilyIndex = buildTagFamilyIndex(tags);
+  const all = communities.map((community) => prepareStatsRecord(community, { tagFamilyIndex }));
   const active = all.filter((community) => community.status === "active");
   const dimensions = buildDirectoryStats(active, STATS_DIMENSIONS.filter(({ field }) => field !== "status"));
   return {
     version: 1,
     license: "CC BY 4.0",
     description:
-      "Counts behind the directory's statistics panel (?view=stats), over active communities. Each bucket is the number of communities the directory lists with that filter. Array fields count a community once per value, so buckets can add up to more than total. 'none' is a real value for derived fields (no province, no event platform...). 'missing' counts records with nothing in a non-derived field: an empty field means unknown, not no. Generalists (matchesAllTags / matchesAllAudience) count in every bucket of their dimension and are reported apart.",
+      "Counts behind the directory's statistics panel (?view=stats), over active communities. Each bucket is the number of communities the directory lists with that filter. Array fields count a community once per value, so buckets can add up to more than total. 'none' is a real value for derived fields (no province, no event platform...). 'missing' counts records with nothing in a non-derived field: an empty field means unknown, not no. Generalists (matchesAllTags / matchesAllAudience) count in every bucket of their dimension and are reported apart. tagFamilies groups tags by their category in tags.json (stable ids: security, devops, hardware...).",
     total: active.length,
     byStatus: Object.fromEntries(countDimension(all, "status").buckets.map(({ value, count }) => [value, count])),
     dimensions: Object.fromEntries(Object.entries(dimensions).map(([field, { buckets, missing, generalists }]) => [

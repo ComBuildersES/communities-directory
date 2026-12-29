@@ -1847,3 +1847,199 @@
     transition: none;
   }
 }
+
+/* Comparar grupos (StatsCompare.jsx) */
+.stats-group-marker {
+  flex: none;
+  display: inline-block;
+  vertical-align: -1px;
+}
+
+.stats-compare-groups,
+.stats-compare-options {
+  margin: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-compare-group {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0;
+  font-size: 0.86rem;
+}
+
+.stats-compare-group-label {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.stats-compare-group-count {
+  padding: 0 0.35rem;
+  border: 0;
+  border-radius: 4px;
+  background: #f0f4fb;
+  color: #2a4f8c;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.stats-compare-group-remove {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: #5b6a80;
+  cursor: pointer;
+}
+
+.stats-compare-note {
+  margin: 0.25rem 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #5b6a80;
+}
+
+.stats-compare-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-top: 0.35rem;
+}
+
+.stats-compare-search {
+  margin-top: 0.4rem;
+}
+
+.stats-compare-options {
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.stats-compare-option {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.2rem;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.stats-compare-option:not(.stats-compare-option--checked) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.stats-compare-option:hover {
+  background: #f0f4fb;
+}
+
+.stats-compare-option-count {
+  font-variant-numeric: tabular-nums;
+  color: #5b6a80;
+}
+
+.stats-compare-rows {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Etiqueta | pista con un punto por grupo; debajo de la pista, la lectura en texto. */
+.stats-compare-row {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+  width: 100%;
+  padding: 0.3rem 0.35rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.stats-compare-row:hover,
+.stats-compare-row:focus-visible {
+  background: #f0f4fb;
+}
+
+.stats-compare-label {
+  grid-row: 1 / 3;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.stats-compare-row--selected .stats-compare-label {
+  font-weight: 600;
+}
+
+.stats-compare-row--none .stats-compare-label {
+  font-style: italic;
+  color: #5b6a80;
+}
+
+.stats-compare-track {
+  position: relative;
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: #f0f3f8;
+}
+
+.stats-compare-range {
+  position: absolute;
+  top: 6px;
+  height: 2px;
+  background: #b5c0d0;
+}
+
+.stats-compare-total {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  background: #5b6a80;
+}
+
+.stats-compare-dot {
+  position: absolute;
+  top: 1px;
+  margin-left: -6px;
+  line-height: 0;
+  transition: left 220ms ease-out;
+}
+
+.stats-compare-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.7rem;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  color: #1f2a37;
+}
+
+.stats-compare-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.stats-compare-skip {
+  margin-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stats-compare-dot {
+    transition: none;
+  }
+}

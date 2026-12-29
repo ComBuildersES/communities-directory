@@ -32,6 +32,7 @@ export function resolveFilterValueLabel(key, value, {
   if (derivedLabel !== null) return derivedLabel;
   switch (key) {
     case "tags": return allTags.find((tag) => tag.id === value)?.label ?? value;
+    case "tagFamilies": return t(`tagFamilies.${value}`, { defaultValue: value });
     case "targetAudience": return allAudience.find((audience) => audience.id === value)?.label ?? value;
     case "openTo": return t(`openTo.labels.${value}`, { defaultValue: value });
     case "langs": return t(`language.${value}`, { defaultValue: value.toUpperCase() });

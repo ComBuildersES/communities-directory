@@ -18,6 +18,7 @@ import {
   parseMapState,
   resolveCommunityFromIdentifier,
   buildDirectoryStatePath,
+  FILTER_KEY_SHORT,
 } from "./lib/communitySubmission";
 import {
   useAllCommunities,
@@ -38,6 +39,7 @@ import { buildFavoritesFilters } from "./lib/favoriteCommunities.js";
 import { useFavoritesStore } from "./stores/favorites.store.js";
 import { useFeedAutodiscovery } from "./hooks/useFeedAutodiscovery.js";
 import { AGENDA_KIND_PARAM, NEWS_VIEW, parseAgendaKind, parseDirectoryView } from "./lib/newsView.js";
+import { formatStatsSplit, parseStatsSplit, STATS_SPLIT_PARAM } from "./lib/statsCompare.js";
 import { DEFAULT_STATS_METRIC, DEFAULT_STATS_PANEL, STATS_METRIC_PARAM, STATS_PANEL_PARAM, STATS_VIEW, parseStatsMetric, parseStatsPanel } from "./lib/statsView.js";
 
 const Map = lazy(() => import("./components/Map/Map.jsx"));
@@ -94,6 +96,8 @@ function App () {
   const [statsPanel, setStatsPanel] = useState(() => parseStatsPanel(window.location.search));
   // Número o porcentaje en las barras (`?metric=share`).
   const [statsMetric, setStatsMetric] = useState(() => parseStatsMetric(window.location.search));
+  // Comparar grupos (`?split=pr:malaga,sevilla`), con las mismas claves cortas que los filtros.
+  const [statsSplit, setStatsSplit] = useState(() => parseStatsSplit(window.location.search, { shortKeys: FILTER_KEY_SHORT }));
   const [communitySort, setCommunitySort] = useState(getPreferredDirectorySort);
   const [mapFocusTarget, setMapFocusTarget] = useState(null);
   const [searchReset, setSearchReset] = useState(0);
@@ -482,6 +486,8 @@ function App () {
       extraParams.push(`view=${STATS_VIEW}`);
       if (statsPanel !== DEFAULT_STATS_PANEL) extraParams.push(`${STATS_PANEL_PARAM}=${statsPanel}`);
       if (statsMetric !== DEFAULT_STATS_METRIC) extraParams.push(`${STATS_METRIC_PARAM}=${statsMetric}`);
+      const split = formatStatsSplit(statsSplit, { shortKeys: FILTER_KEY_SHORT });
+      if (split) extraParams.push(`${STATS_SPLIT_PARAM}=${split}`);
     }
     if (view === "map") {
       extraParams.push("view=map");
@@ -498,7 +504,7 @@ function App () {
     const hash = view === NEWS_VIEW ? window.location.hash : "";
     const fullPath = `${extraParams.length > 0 ? `${path}${sep}${extraParams.join("&")}` : path}${hash}`;
     window.history.replaceState({}, "", fullPath);
-  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind, statsPanel, statsMetric]);
+  }, [filters, view, selectedCommunityIdentifier, showContributionView, communities, mapState, communitySort, agendaKind, statsPanel, statsMetric, statsSplit]);
 
   return (
     <>
@@ -616,6 +622,7 @@ function App () {
           {!showContributionView && view === STATS_VIEW && (
             <Suspense fallback={<p className="contribution-loading">{t("stats.loading")}</p>}>
               <StatsView panel={statsPanel} onPanelChange={setStatsPanel} metric={statsMetric} onMetricChange={setStatsMetric}
+                split={statsSplit} onSplitChange={setStatsSplit}
                 onBack={() => { setView("list"); window.scrollTo(0, 0); }}
                 onShowList={() => { setView("list"); window.scrollTo(0, 0); }}
                 onShowMap={() => { setMapFocusTarget(null); setView("map"); window.scrollTo(0, 0); }} />

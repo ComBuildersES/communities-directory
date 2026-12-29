@@ -571,6 +571,12 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   `oteHosting` (`oh`) y `directContact` (`dc`). No existen en `data/communities/` ni viajan en
   una propuesta (`buildCommunityPayload` enumera sus campos). No confundir `provinces` con el
   `provinceIds` del payload, que decide a quién se asigna el issue.
+- **Familias de temática** (`tagFamilies`, `tf`, `src/lib/tagFamilies.js`): las categorías de
+  `tags.json` como dimensión, derivadas con el catálogo que llega con los datos (sin catálogo no
+  hay familias; el build pasa `tags` a `buildStatsJson`). Una temática suelta casi nunca da
+  muestra para comparar; su familia sí. Los ids van en la URL y **no se renombran**. Las
+  generalistas no tienen familia, pero el filtro las incluye en todas, como en `tags`
+  (`searchFaceted`). Un test exige que cada categoría de los dos catálogos tenga familia.
 - **`channels` no incluye las plataformas de eventos ni el feed** (`EVENT_PLATFORM_KINDS`): ésas
   son `eventPlatforms`. Con todos los enlaces, Meetup salía en las dos gráficas, y «Meetup» como
   canal no dice que avisen por Meetup, sólo que hay un enlace. Cada gráfica responde una pregunta:
@@ -672,6 +678,35 @@ que circula sola.
   (`describePeak`), con el mismo umbral de muestra.
 - Ojo al escribir opciones con nombre de método de `Object.prototype`: `{ valueOf = … } = {}` no
   aplica el valor por defecto, porque `{}` ya hereda `valueOf`. Por eso es `countOf`.
+
+#### Comparar grupos («partir por», `?split=`, `src/lib/statsCompare.js`, `StatsCompare.jsx`)
+
+Málaga frente a Sevilla, meetups frente a conferencias, ciberseguridad frente a maker frente a
+cloud: **una dimensión y de 2 a 4 valores**, y cada grupo son los filtros actuales con ese valor.
+Es la pieza base del futuro «observatorio». El selector va en el raíl; la URL usa las claves
+cortas de los filtros (`?split=tf:security,hardware`).
+
+- **Partir por una dimensión, no grupos libres** (Málaga-meetups frente a Sevilla-conferencias):
+  complica el selector y casi nadie lo necesita.
+- **Siempre en porcentaje** sobre cada grupo (el conmutador de número se bloquea): 70 frente a 2
+  no se compara. Una raya gris marca el total (la base).
+- **Puntos sobre la misma escala** por fila, con una línea del menor al mayor (con dos grupos son
+  pesas) y la lectura en texto debajo. Cada grupo tiene **color y forma** (`GROUP_STYLES`: azul,
+  naranja, turquesa, violeta; validados todos contra todos): el cuarto color sólo es legal con
+  codificación secundaria. Marca hueca = grupo con menos de 10.
+- **Las generalistas no entran** al partir por temática, familia o público: el filtro las mete en
+  todos los valores y harían parecerse a los grupos. Se dice cuántas, y «ver las N» de un grupo
+  abre la lista por ids (sin ellas no es un filtro del directorio). Los grupos **pueden
+  solaparse** (multivalor) y se dice cuántas están en más de uno.
+- La gráfica de la dimensión partida, y la ligada (provincia ↔ comunidad autónoma, temática ↔
+  familia), no se pinta. Las secciones que aún no se parten (calendario, historial, agenda,
+  cobertura, huecos) lo dicen y enseñan lo filtrado. La infografía no se ofrece al comparar
+  (llegará en la fase D).
+- Frase: la fila donde más se separan (≥ 10 puntos, ≥ 3 en el mayor), entre grupos con muestra,
+  nunca sobre «desconocido» (`describeCompareInsight`).
+- **Funciones puras con entrada y salida en JSON** (`buildGroups`, `buildCompareChart`…): es lo
+  que se registraría como herramientas para agentes si se hace WebMCP (#462). Un test sobre el
+  dataset real comprueba que cada punto es lo que lista el filtro de su grupo.
 
 #### Muestras pequeñas: la gráfica que promete lo que el dato no da (`assessSample`, `SampleGuard.jsx`)
 

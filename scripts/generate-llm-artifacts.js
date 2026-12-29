@@ -667,7 +667,7 @@ export function generateAll() {
     [SCHEMA_PATH]: `${JSON.stringify(buildSchema({ tags, audience }), null, 2)}\n`,
     [SITEMAP_PATH]: buildSitemap(communities),
     [COVERAGE_PATH]: `${JSON.stringify(buildCoverage(publishableCommunities(communities)), null, 2)}\n`,
-    [STATS_PATH]: `${JSON.stringify(buildStatsJson(publishableCommunities(communities)), null, 2)}\n`,
+    [STATS_PATH]: `${JSON.stringify(buildStatsJson(publishableCommunities(communities), { tags }), null, 2)}\n`,
   };
 
   Object.entries(outputs).forEach(([filePath, contents]) => {

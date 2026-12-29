@@ -96,12 +96,13 @@ const DIRECTORY_FILTER_KEYS = [
   // lleva cada barra del panel de estadísticas, y también se pueden usar en el directorio.
   "provinces",
   "regions",
+  "tagFamilies",
   "channels",
   "eventPlatforms",
   "oteHosting",
   "directContact",
 ];
-const FILTER_KEY_SHORT = {
+export const FILTER_KEY_SHORT = {
   status: "s",
   communityType: "ct",
   eventFormat: "ef",
@@ -126,6 +127,7 @@ const FILTER_KEY_SHORT = {
   id: "ids",
   provinces: "pr",
   regions: "rg",
+  tagFamilies: "tf",
   channels: "ch",
   eventPlatforms: "ev",
   oteHosting: "oh",

@@ -13,6 +13,7 @@ import { buildCbMemberIndex, memberHandlesForCommunity } from "../lib/cbMembers.
 import { getNameSearchRecovery } from "../lib/nameSearchRecovery.js";
 import { DEFAULT_DIRECTORY_FILTERS } from "../lib/directoryActiveFilters.js";
 import { prepareStatsRecord } from "../lib/directoryStats.js";
+import { buildTagFamilyIndex } from "../lib/tagFamilies.js";
 
 const TAGS_URL = `${import.meta.env.BASE_URL}data/tags.json`;
 const AUDIENCE_URL = `${import.meta.env.BASE_URL}data/audience.json`;
@@ -111,6 +112,8 @@ const useCommunityStore = create(
             cbMembers,
             visibleData
           );
+          // De qué familia es cada temática lo dice el catálogo, que llega con los datos.
+          const tagFamilyIndex = buildTagFamilyIndex(tags);
           const data = visibleData.map((c) => {
             const { thumbnailUrl } = c;
             const normalizedThumbnailUrl =
@@ -126,7 +129,7 @@ const useCommunityStore = create(
               // Idiomas normalizados, "desconocido" en el ámbito que falta (sin ese default el
               // filtro no podría ofrecerlo) y los derivados del panel de estadísticas: la misma
               // preparación que usa el build para stats.json (src/lib/directoryStats.js).
-              ...prepareStatsRecord(c),
+              ...prepareStatsRecord(c, { tagFamilyIndex }),
               thumbnailUrl: normalizedThumbnailUrl,
             };
           });

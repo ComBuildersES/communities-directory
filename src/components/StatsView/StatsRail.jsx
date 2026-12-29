@@ -44,7 +44,7 @@ export function StatsSectionIndex({ sections, active, onGo, variant = "rail" }) 
  * barra cambia este número al instante, así que ya no hace falta volver arriba para ver qué ha
  * pasado. En móvil el raíl va arriba sin fijar, y lo fijo es una barra al pie (`stats-dock`).
  */
-export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onToggle, onShareImage }) {
+export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onToggle, onShareImage, compare = null }) {
   const { t } = useTranslation();
   const { filterComunities, setFilters } = useCommunityActions();
   const groups = getActiveFilterEntries(filters, true);
@@ -126,6 +126,8 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
             </ul>
           )}
         </div>
+
+        {compare}
 
         <div className="stats-rail-block">
           <span className="stats-rail-caption">{t("stats.rail.keyFigures")}</span>
