@@ -237,7 +237,7 @@ export function compareMapCounts(chart) {
   return { perGroup, sizeMax };
 }
 
-const AXIS_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25];
+const AXIS_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5];
 
 /**
  * Eje de una gráfica comparada: sin números, la posición de un punto sólo se podía comparar a
@@ -247,7 +247,7 @@ const AXIS_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25];
  */
 export function compareAxis(maxShare, { maxTicks = 5, minScale = 0.05 } = {}) {
   const top = Math.min(1, Math.max(minScale, maxShare || 0));
-  const step = AXIS_STEPS.find((candidate) => Math.ceil(top / candidate - 1e-9) <= maxTicks) ?? 0.25;
+  const step = AXIS_STEPS.find((candidate) => Math.ceil(top / candidate - 1e-9) <= maxTicks) ?? 0.5;
   const count = Math.ceil(top / step - 1e-9);
   const ticks = Array.from({ length: count + 1 }, (_, n) => Math.round(n * step * 1000) / 1000).filter((tick) => tick <= 1);
   return { scale: ticks.at(-1), ticks };

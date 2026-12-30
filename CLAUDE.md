@@ -738,6 +738,12 @@ cortas de los filtros (`?split=tf:security,hardware`).
   escala acabando en una marca. Sin ellos, la posición de un punto sólo se comparaba a ojo, y el
   borde derecho (el mayor porcentaje de esa gráfica) cambiaba de una gráfica a otra sin decirlo.
   Cada gráfica conserva su escala: de 0 a 100 % en todas, las provincias se apiñarían a la izquierda.
+  En la imagen, con la pista estrecha (cuatro grupos), se usa el primer eje de 5 a 2 tramos cuyas
+  etiquetas caben (0 / 25 / 50… en vez de 0 / 20 / 40…), no se ocultan etiquetas sueltas.
+- **En la imagen, las cifras van en el orden de los puntos** (de menor a mayor), cada una con la
+  marca de su grupo y la del total con su raya: se casa cada número con su punto sin ir a la
+  leyenda. El color va en la marca, no en el número: naranja o turquesa como texto sobre blanco
+  no llega al contraste.
 - **Puntos sobre la misma escala** por fila, con una línea del menor al mayor (con dos grupos son
   pesas) y la lectura en texto debajo. Cada grupo tiene **color y forma** (`GROUP_STYLES`: azul,
   naranja, turquesa, violeta; validados todos contra todos): el cuarto color sólo es legal con

@@ -282,7 +282,16 @@ export function buildInfographicCompareCharts({ fields = [], compareCharts = {},
       title: titleFor(field),
       insight: phrase ? phrase(chart) : null,
       // Mismo eje que el panel: la escala acaba en una marca y las marcas se escriben.
-      ...(({ scale, ticks }) => ({ scale, ticks, tickLabels: ticks.map((tick) => percent.format(tick)) }))(compareAxis(Math.max(0, ...shown.map((row) => Math.max(row.referenceShare, ...row.shares))))),
+      // Con la pista estrecha (cuatro grupos, dos columnas) caben menos marcas: se preparan los
+      // ejes de 5 a 2 tramos y la maquetación usa el primero cuyas etiquetas no se pisan.
+      ...(() => {
+        const top = Math.max(0, ...shown.map((row) => Math.max(row.referenceShare, ...row.shares)));
+        const axes = [5, 4, 3, 2].map((maxTicks) => {
+          const { scale, ticks } = compareAxis(top, { maxTicks });
+          return { scale, ticks, tickLabels: ticks.map((tick) => percent.format(tick)) };
+        });
+        return { ...axes[0], axes };
+      })(),
       groups: chart.groups.map((group, position) => ({ ...groupStyles[position], hollow: weak[position] })),
       rows: shown.map((row) => ({
         label: labelFor(field, row.value),
@@ -290,6 +299,7 @@ export function buildInfographicCompareCharts({ fields = [], compareCharts = {},
         shares: row.shares,
         referenceShare: row.referenceShare,
         values: row.shares.map((share) => percent.format(share)),
+        referenceValue: percent.format(row.referenceShare),
       })),
       notes,
     };
@@ -608,25 +618,42 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       // Un punto por grupo sobre la misma escala, la raya gris del total y la línea del menor al
       // mayor; los porcentajes a la derecha, en el orden de los grupos.
       const markerSize = rowSize * 0.62;
-      const valuesText = (row) => row.values.join(" · ");
-      const valuesWidth = Math.min(blockWidth * 0.34, Math.max(...chart.rows.map((row) => measure(valuesText(row), rowSize * 0.82, 600))) + px(8));
+      // Las cifras van en el orden en que salen los puntos (de izquierda a derecha), cada una con
+      // la marca de su grupo, y la del total con su raya: así se casa cada número con su punto sin
+      // mirar la leyenda. La marca lleva el color; el número, el del texto (en naranja o turquesa
+      // sobre blanco no se lee bien).
+      const valueSize0 = rowSize * 0.8;
+      const valueGap = px(12);
+      const entriesOf = (row) => [
+        ...row.shares.map((share, position) => ({ share, position, label: row.values[position] })),
+        { share: row.referenceShare, reference: true, label: row.referenceValue ?? "" },
+      ].sort((a, b) => a.share - b.share || (a.reference ? 1 : 0) - (b.reference ? 1 : 0) || (a.position ?? 0) - (b.position ?? 0));
+      const entriesWidth = (row, size) => entriesOf(row).reduce((sum, entry) => sum + size * 0.62 + px(5) + measure(entry.label, size, 600), 0) + valueGap * chart.groups.length;
+      const widest = Math.max(...chart.rows.map((row) => entriesWidth(row, valueSize0)));
+      const valuesCap = blockWidth * 0.4;
+      // Con cuatro grupos no siempre cabe: se encoge la letra antes que recortar una cifra.
+      const valueSize = widest > valuesCap ? Math.max(rowSize * 0.6, valueSize0 * (valuesCap / widest)) : valueSize0;
+      const valuesWidth = Math.min(valuesCap, widest) + px(8);
       const compareLabelWidth = blockWidth * 0.32;
       const trackX = x + compareLabelWidth + px(12) + markerSize / 2;
       const trackWidth = blockWidth - compareLabelWidth - valuesWidth - px(24) - markerSize;
-      const at = (share) => trackX + trackWidth * Math.min(1, share / chart.scale);
+      const axisSize = rowSize * 0.72;
+      const roomFor = (axis) => Math.max(...axis.tickLabels.map((label) => measure(label, axisSize, 400))) + px(20);
+      const axis = (chart.axes ?? [chart]).find((candidate) => candidate.ticks.length < 2
+        || trackWidth / (candidate.ticks.length - 1) >= roomFor(candidate)) ?? (chart.axes ?? [chart]).at(-1);
+      const at = (share) => trackX + trackWidth * Math.min(1, share / axis.scale);
       // Eje: los números arriba y una línea guía por marca que baja por todas las filas. Sin
       // ellos, la posición de un punto sólo se comparaba a ojo con la de otra fila.
-      const axisSize = rowSize * 0.72;
-      const ticks = chart.ticks ?? [];
+      const ticks = axis.ticks ?? [];
       if (ticks.length) {
         cy += axisSize + px(6);
         const gridTop = cy + px(6);
         const gridHeight = chart.rows.length * rowHeight - rowSize * 0.1;
         ticks.forEach((tick, n) => {
+          rect(at(tick) - px(1), gridTop, Math.max(1, px(2)), gridHeight, "#d3dbe6");
           const anchor = n === 0 ? "start" : n === ticks.length - 1 ? "end" : "middle";
           const shift = n === 0 ? -markerSize / 2 : n === ticks.length - 1 ? markerSize / 2 : 0;
-          text(at(tick) + shift, cy, chart.tickLabels?.[n] ?? String(tick), axisSize, { color: COLORS.muted, anchor });
-          rect(at(tick) - px(1), gridTop, Math.max(1, px(2)), gridHeight, "#d3dbe6");
+          text(at(tick) + shift, cy, axis.tickLabels?.[n] ?? String(tick), axisSize, { color: COLORS.muted, anchor });
         });
       }
       for (const row of chart.rows) {
@@ -642,7 +669,19 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
           const group = chart.groups[position] ?? {};
           elements.push(...groupMarkerElements({ x: at(share), y: mid, size: markerSize, color: group.color, shape: group.shape, hollow: group.hollow }));
         });
-        text(x + blockWidth, cy, valuesText(row), rowSize * 0.82, { weight: 600, anchor: "end" });
+        const marker = valueSize * 0.62;
+        let vx = x + blockWidth - entriesWidth(row, valueSize);
+        for (const entry of entriesOf(row)) {
+          const my = cy - valueSize * 0.34;
+          if (entry.reference) rect(vx + marker / 2 - px(1.5), my - marker * 0.6, Math.max(2, px(3)), marker * 1.2, COLORS.none);
+          else {
+            const group = chart.groups[entry.position] ?? {};
+            elements.push(...groupMarkerElements({ x: vx + marker / 2, y: my, size: marker, color: group.color, shape: group.shape, hollow: group.hollow }));
+          }
+          vx += marker + px(5);
+          text(vx, cy, entry.label, valueSize, { weight: entry.reference ? 400 : 600, color: entry.reference ? COLORS.muted : COLORS.text });
+          vx += measure(entry.label, valueSize, 600) + valueGap;
+        }
       }
     } else if (chart.kind === "segments" && chart.view === "waffle") {
       // Cuadrícula de 100 (como en el panel, por filas y en el orden de la barra), con la leyenda

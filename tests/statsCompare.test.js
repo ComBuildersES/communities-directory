@@ -184,6 +184,8 @@ describe("compareAxis", () => {
     expect(compareAxis(0.16)).toEqual({ scale: 0.2, ticks: [0, 0.05, 0.1, 0.15, 0.2] });
     // Exactamente en una marca: no añade otra vacía.
     expect(compareAxis(0.2).scale).toBe(0.2);
+    // Pista estrecha: menos tramos, y más redondos.
+    expect(compareAxis(0.97, { maxTicks: 2 })).toEqual({ scale: 1, ticks: [0, 0.5, 1] });
     // Con todo a cero, un mínimo legible.
     expect(compareAxis(0)).toEqual({ scale: 0.05, ticks: [0, 0.01, 0.02, 0.03, 0.04, 0.05] });
   });

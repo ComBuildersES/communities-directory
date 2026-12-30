@@ -390,8 +390,16 @@ describe("comparar grupos en la imagen", () => {
     const legend = result.elements.filter((element) => /^g\d \(\d+\)$/.test(element.text ?? ""));
     expect(legend).toHaveLength(2);
     const blue = result.elements.filter((element) => element.type === "circle" && element.color === GROUP_STYLES[0].color);
-    // Una en la leyenda más una por fila.
-    expect(blue).toHaveLength(1 + chart.rows.length);
+    // Una en la leyenda, y en cada fila la del punto y la de su cifra.
+    expect(blue).toHaveLength(1 + 2 * chart.rows.length);
+    // Las cifras, en el orden de los puntos (de menor a mayor), con la del total entre ellas.
+    const first = chart.rows[0];
+    const labels = [...first.values, first.referenceValue];
+    const xs = result.elements.filter((element) => labels.includes(element.text) && element.y === result.elements.find((e) => e.text === first.label)?.y);
+    const order = [...xs].sort((a, b) => a.x - b.x).map((element) => element.text);
+    const expected = [...first.shares.map((share, n) => [share, first.values[n]]), [first.referenceShare, first.referenceValue]]
+      .sort((a, b) => a[0] - b[0]).map(([, label]) => label);
+    expect(order).toEqual(expected);
     expect(result.elements.some((element) => element.text === "Porcentaje sobre cada grupo.")).toBe(true);
     // La raya gris tiene su entrada en la leyenda, con el total sobre el que se calcula.
     expect(result.elements.some((element) => element.text === "Todo el directorio (30)")).toBe(true);
