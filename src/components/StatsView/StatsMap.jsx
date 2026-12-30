@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import Graphic from "@arcgis/core/Graphic";
 import Point from "@arcgis/core/geometry/Point";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-legend";
-import { buildMapLocations } from "../../lib/communityLocations.js";
 import { parseProvinceGeometry } from "../../lib/infographicMap.js";
 import {
   buildProvinceAttributes,
   buildSizeStops,
+  donutLabelFrom,
+  venueSizeStops,
   extentToWebMercator,
   findProvinceAt,
   labelThreshold,
@@ -22,7 +22,8 @@ import {
 } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
-import { createStatsMapLayers, SR, styleStatsMapLayers, updateStatsMapAttributes } from "./statsMapArcgis.js";
+import { createStatsMapLayers, SR, styleStatsMapLayers, styleVenueLayer, updateStatsMapAttributes, venueGraphics } from "./statsMapArcgis.js";
+import { buildVenuePoints, VENUE_GROUPS } from "./statsMapColors.js";
 
 /** Alto de la franja de atribución: la vista encuadra por encima, y el recuadro también. */
 const ATTRIBUTION_HEIGHT = 18;
@@ -213,7 +214,9 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
     markersRef.current = attributes.flatMap(({ provinceId, count }) => {
       const anchor = anchors.get(provinceId);
       if (!anchor) return [];
-      const radius = Math.max(POINT_PROVINCES.has(provinceId) ? MARKER_SIZE : 0, sizeForCount(count, stops) / 2 + 2);
+      // Con las sedes no hay círculos: sólo Ceuta y Melilla siguen siendo un punto pulsable.
+      const circle = showVenues ? 0 : sizeForCount(count, stops) / 2 + 2;
+      const radius = Math.max(POINT_PROVINCES.has(provinceId) ? MARKER_SIZE : 0, circle);
       return radius > 2 ? [{ provinceId, anchor, radius }] : [];
     });
     styleStatsMapLayers(layers, {
@@ -222,20 +225,29 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
       markerSize: MARKER_SIZE,
       titles: { rate: legendTitle, count: t("stats.map.legend.count") },
     });
-  }, [ready, geometry, attributes, colorClasses, legendTitle, byRate, selected, locale, t, width]);
+    // Sedes por tipo: los donuts sustituyen a los círculos del recuento (dos símbolos
+    // proporcionales a la vez no se leen). Misma escala de área que los círculos.
+    layers.circles.visible = !showVenues;
+    layers.dots.visible = !showVenues;
+    layers.venues.visible = showVenues;
+    if (showVenues) {
+      const donutStops = venueSizeStops(stops);
+      styleVenueLayer(layers.venues, {
+        stops: donutStops,
+        labelFrom: donutLabelFrom(donutStops),
+        title: t("stats.map.legend.venues"),
+        groupLabels: Object.fromEntries(VENUE_GROUPS.map(({ id }) => [id, t(`stats.map.venueGroup.${id}`)])),
+      });
+    }
+  }, [ready, geometry, attributes, colorClasses, legendTitle, byRate, selected, locale, t, width, showVenues]);
 
   // Sedes: las mismas que pinta el visor del mapa (sólo las que tienen coordenadas).
   useEffect(() => {
     const layers = layersRef.current;
     if (!ready || !layers) return undefined;
-    layers.venues.visible = showVenues;
     if (!showVenues) return undefined;
     let cancelled = false;
-    const graphics = buildMapLocations(communities.filter((c) => c.displayOnMap && c.communityType !== "umbrella-org"))
-      .map(({ community, location }, index) => new Graphic({
-        geometry: { type: "point", latitude: location.latLon.lat, longitude: location.latLon.lon },
-        attributes: { ObjectID: index + 1, name: community.name },
-      }));
+    const graphics = venueGraphics(buildVenuePoints(communities));
     layers.venues.queryFeatures().then((current) => {
       if (cancelled) return;
       layers.venues.applyEdits({ deleteFeatures: current.features, addFeatures: graphics });
@@ -243,11 +255,14 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
     return () => { cancelled = true; };
   }, [ready, communities, showVenues]);
 
+  // Tarjetas lado a lado; en un móvil no caben dos y se recortaban. El `stack` de la tarjeta no
+  // las apila (en 5.2 siguen de 250 px en fila), así que en estrecho va la leyenda clásica.
+  const narrowLegend = width > 0 && width < 500;
   useEffect(() => {
     if (!legendRef.current || !mainRef.current) return;
     legendRef.current.referenceElement = mainRef.current;
-    legendRef.current.legendStyle = { type: "card", layout: "side-by-side" };
-  }, []);
+    legendRef.current.legendStyle = narrowLegend ? { type: "classic" } : { type: "card", layout: "side-by-side" };
+  }, [narrowLegend]);
 
   const insetHeight = (STATS_INSET_WIDTH * mercatorAspect(STATS_MAP_EXTENT)) / mercatorAspect(STATS_CANARIAS_EXTENT);
 

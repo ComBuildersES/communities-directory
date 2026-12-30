@@ -68,6 +68,15 @@ describe("layoutInfographicMap", () => {
     expect(ceuta).toBeTruthy();
     expect(ceuta.y).toBeGreaterThan(200 + map.height * 0.8);
   });
+
+  it("con las sedes no hay texto encima: donuts y números los pinta ArcGIS, que es quien agrupa", () => {
+    const venues = layoutInfographicMap({ provinces, attributes, x: 0, y: 0, width: 600, venues: true });
+    expect(venues.elements.filter((element) => element.type === "text")).toEqual([]);
+    const [main] = venues.elements.filter((element) => element.type === "image");
+    expect(main.render).toMatchObject({ venues: true });
+    expect(main.render.donutMin).toBeGreaterThanOrEqual(14);
+    expect(main.render.labelSize).toBeGreaterThan(0);
+  });
 });
 
 describe("qrPath", () => {

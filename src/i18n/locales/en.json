@@ -1934,7 +1934,8 @@
         "count": "Communities",
         "rate": "Per 100,000 inhabitants",
         "relative": "Vs. average",
-        "specialization": "Specialisation"
+        "specialization": "Specialisation",
+        "venues": "Venues by type"
       },
       "specializationHint": "Filter a topic family (Cybersecurity, Data & AI…) to see where it weighs most"
     },
@@ -1942,14 +1943,16 @@
       "ariaLabel": "Map of provinces coloured by number of communities. The same data is in the provinces chart.",
       "tooltip_one": "{{name}}\n1 community · {{rate}} per 100,000 inh.",
       "tooltip_other": "{{name}}\n{{count}} communities · {{rate}} per 100,000 inh.",
-      "showVenues": "Show venues",
+      "venuesNote": "A venue is a place where the community meets regularly; a community with two venues counts twice. The donuts group nearby venues, with their area proportional to the number of venues. \"Other\" covers collaborative groups, meta-communities and mutual aid. Umbrella organisations have no venue and are left out.",
+      "venueGroup": { "meetup": "Meetup", "bigEvents": "Conferences and hackathons", "hacklab": "Hacklab", "other": "Other" },
       "openMap": "See on the map",
       "error": "The provinces map couldn't load. The figures are still in the charts.",
       "legend": {
         "count": "Communities",
         "rate": "Per 100,000 inh.",
         "relative": "Compared with the {{zone}} average ({{rate}} per 100,000 inh.)",
-        "specialization": "Weight of {{family}} compared with {{zone}} ({{share}} of communities with topics)"
+        "specialization": "Weight of {{family}} compared with {{zone}} ({{share}} of communities with topics)",
+        "venues": "Venues by type of community"
       },
       "a11y": "Click a province to filter. The same data is in the provinces chart.",
       "populationSource": "Population: INE, official census figures at {{date}}",
@@ -2154,7 +2157,8 @@
         "count": "Number",
         "rate": "Per 100,000 people",
         "relative": "Vs. average",
-        "specialization": "Specialisation"
+        "specialization": "Specialisation",
+        "venues": "Venues by type"
       },
       "mapLoading": "Loading the provinces…",
       "mapError": "The provinces could not be loaded. Try again later.",
@@ -2163,7 +2167,8 @@
         "count": "Communities per province",
         "rate": "Communities per 100,000 people",
         "relative": "Communities per capita, compared with the average",
-        "specialization": "Where {{family}} weighs most"
+        "specialization": "Where {{family}} weighs most",
+        "venues": "Where they meet"
       },
       "mapSource": "Map: {{attribution}}; Canary Islands in the inset.",
       "mapPopulation": "Population: INE ({{year}}); in small provinces one community moves the rate a lot.",

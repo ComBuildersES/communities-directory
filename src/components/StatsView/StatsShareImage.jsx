@@ -23,13 +23,14 @@ import { loadProvinceGeometry } from "./provinceGeometry.js";
 import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
-import { buildTerritoryMapClasses, segmentColor } from "./statsMapColors.js";
+import { buildTerritoryMapClasses, buildVenuePoints, segmentColor, VENUE_GROUPS } from "./statsMapColors.js";
 import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
 const mapImageKey = (spec) => JSON.stringify([spec.view, Math.round(spec.width), Math.round(spec.height), spec.render, spec.byRate, spec.selectedCount,
-  spec.classes, spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected])]);
+  spec.classes, spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected]),
+  spec.venues?.map((v) => `${v.grp}${v.lon},${v.lat}`).join("|") ?? null]);
 
 /**
  * Contornos de provincia para el mapa de la imagen: se piden la primera vez que alguien marca
@@ -150,7 +151,7 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [] }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
@@ -227,7 +228,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const mapChart = useMemo(() => {
     if (!includeMap || !canMap || !geometry.provinces) return null;
     const mode = mapMeasure === "specialization" && !specialization ? "count" : mapMeasure;
-    const byRate = mode !== "count";
+    const venues = mode === "venues";
+    const byRate = mode !== "count" && !venues;
     const familyName = specialization
       ? new Intl.ListFormat(locale, { type: "disjunction" }).format(specialization.families.map((value) => labelFor("tagFamilies", value)))
       : "";
@@ -252,6 +254,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     const source = t("stats.share.mapSource", { attribution: MAP_ATTRIBUTION });
     const notes = [{ text: mode === "rate" || mode === "relative" ? `${source} ${t("stats.share.mapPopulation", { year: population.referenceDate.slice(0, 4) })}` : source }];
     if (mode === "specialization") notes.push({ text: t("stats.map.specializationNote", { min: SPECIALIZATION_MIN_SAMPLE }) });
+    if (venues) notes.push({ text: t("stats.map.venuesNote") });
     if (selectedProvinces.size) notes.push({ text: t("stats.share.mapCrossNote") });
     return {
       kind: "map",
@@ -265,18 +268,22 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       byRate,
       classes,
       selectedCount: selectedProvinces.size,
-      legendTitle: mode === "specialization"
+      venues,
+      venuePoints: venues ? buildVenuePoints(communities) : null,
+      legendTitle: venues ? t("stats.map.legend.venues") : mode === "specialization"
         ? t("stats.map.legend.specialization", { family: familyName, zone, share: percent.format(specialization.national.share ?? 0) })
         : mode === "relative" && reference?.rate != null
           ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
           : t("stats.map.legend.rate"),
-      legend: classes.map(({ color, label, pattern }) => ({ color, label, pattern })),
+      legend: venues
+        ? VENUE_GROUPS.map(({ id, color }) => ({ color, label: t(`stats.map.venueGroup.${id}`) }))
+        : classes.map(({ color, label, pattern }) => ({ color, label, pattern })),
       sizeTitle: t("stats.map.legend.count"),
       notes,
     };
   // labelFor cambia en cada render; la zona la deciden los filtros de comunidad autónoma.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, filters.regions, locale, t, specialization]);
+  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, filters.regions, locale, t, specialization, communities]);
 
   // Cartografía de cada imagen: la pinta ArcGIS fuera de pantalla al tamaño exacto del hueco.
   const mapSpecOf = (element) => ({
@@ -290,6 +297,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     width: element.width,
     height: element.height,
     render: element.render,
+    venues: element.render?.venues ? mapChart?.venuePoints ?? null : null,
+    groupLabels: Object.fromEntries(VENUE_GROUPS.map(({ id }) => [id, t(`stats.map.venueGroup.${id}`)])),
   });
   const [mapImages, setMapImages] = useState({});
   const [mapImageError, setMapImageError] = useState(false);
@@ -567,7 +576,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                       )}
                       {checked && id === "map" && (
                         <div className="stats-metric stats-share-sub">
-                          {["count", "rate", "relative", ...(specialization ? ["specialization"] : [])].map((option) => (
+                          {["count", "rate", "relative", ...(specialization ? ["specialization"] : []), "venues"].map((option) => (
                             <button key={option} type="button" aria-pressed={mapMeasure === option}
                               className={`stats-metric-option${mapMeasure === option ? " stats-metric-option--active" : ""}`}
                               onClick={() => setMapMeasure(option)}>

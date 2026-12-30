@@ -327,14 +327,6 @@
   margin-bottom: 0.75rem;
 }
 
-.stats-venues-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.88rem;
-  cursor: pointer;
-}
-
 .stats-map-link {
   padding: 0;
   border: 0;

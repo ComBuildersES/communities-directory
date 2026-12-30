@@ -20,7 +20,7 @@ import { domainFor } from "../../lib/statsView.js";
 // ArcGIS pesa: sólo se descarga cuando alguien abre el panel.
 const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
 
-const MEASURES = ["count", "rate", "relative", "specialization"];
+const MEASURES = ["count", "rate", "relative", "specialization", "venues"];
 
 /**
  * "Dónde": mapa de provincias + gráficas de comunidades autónomas y provincias, leídas en
@@ -30,12 +30,13 @@ const MEASURES = ["count", "rate", "relative", "specialization"];
 export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, onShowMap }) {
   const { t } = useTranslation();
   const [measure, setMeasure] = useState("count");
-  const [showVenues, setShowVenues] = useState(false);
   const canRate = Boolean(population);
   // Las gráficas leen por habitante en las dos lecturas que no son el número; el mapa cambia de color.
   // La especialización necesita una familia filtrada; sin ella, se vuelve al número.
   const mapMode = !canRate || (measure === "specialization" && !specialization) ? "count" : measure;
   const byRate = mapMode === "rate" || mapMode === "relative";
+  // Sedes por tipo: donuts en vez de círculos; las gráficas, en número.
+  const showVenues = mapMode === "venues";
   const familyName = specialization
     ? new Intl.ListFormat(locale, { type: "disjunction" }).format(specialization.families.map((value) => labelFor("tagFamilies", value)))
     : "";
@@ -123,10 +124,6 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
             </button>
           ))}
         </div>
-        <label className="stats-venues-toggle">
-          <input type="checkbox" checked={showVenues} onChange={(event) => setShowVenues(event.target.checked)} />
-          {" "}{t("stats.map.showVenues")}
-        </label>
         <button type="button" className="stats-map-link" onClick={onShowMap}>
           <i className="fas fa-map" aria-hidden="true" /> {t("stats.map.openMap")}
         </button>
@@ -163,6 +160,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
               {t("stats.map.boundariesSource")}
             </p>
             {mapMode === "relative" && <p className="stats-map-note">{t("stats.map.relativeNote")}</p>}
+            {showVenues && <p className="stats-map-note">{t("stats.map.venuesNote")}</p>}
             {mapMode === "specialization" && <p className="stats-map-note">{t("stats.map.specializationNote", { min: SPECIALIZATION_MIN_SAMPLE })}</p>}
             {byRate && <p className="stats-map-note">{t("stats.map.smallNumbers")}</p>}
           </figcaption>

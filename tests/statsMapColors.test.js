@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildTerritoryMapClasses, OUTSIDE_ZONE_CLASS } from "../src/components/StatsView/statsMapColors.js";
+import { buildTerritoryMapClasses, OUTSIDE_ZONE_CLASS, VENUE_GROUPS, venueGroupOf } from "../src/components/StatsView/statsMapColors.js";
+import { COMMUNITY_TYPE_OPTIONS } from "../src/lib/communitySubmission.js";
 
 const population = { provinces: {
   malaga: { population: 1000000 }, sevilla: { population: 2000000 }, madrid: { population: 7000000 },
@@ -54,5 +55,23 @@ describe("buildTerritoryMapClasses en especialización", async () => {
     expect(result.classOf("soria")).toBe(SMALL_SAMPLE_CLASS);
     expect(result.classOf("cuenca")).toBe(OUTSIDE_ZONE_CLASS);
     expect(result.classes.find((entry) => entry.value === SMALL_SAMPLE_CLASS)).toMatchObject({ label: "pocas", pattern: "hatch" });
+  });
+});
+
+describe("venueGroupOf", () => {
+  it("cada tipo cae en un grupo, conferencias y hackathones juntos, y lo minoritario en «otros»", () => {
+    expect(venueGroupOf("tech-meetup")).toBe("meetup");
+    expect(venueGroupOf("conference")).toBe("bigEvents");
+    expect(venueGroupOf("hackathon")).toBe("bigEvents");
+    expect(venueGroupOf("hacklab")).toBe("hacklab");
+    expect(venueGroupOf("mutual-aid")).toBe("other");
+    const ids = VENUE_GROUPS.map((group) => group.id);
+    for (const type of COMMUNITY_TYPE_OPTIONS) expect(ids).toContain(venueGroupOf(type));
+  });
+
+  it("«otros» va en gris y los colores no se repiten", () => {
+    const colors = VENUE_GROUPS.map((group) => group.color);
+    expect(new Set(colors).size).toBe(colors.length);
+    expect(VENUE_GROUPS.at(-1).id).toBe("other");
   });
 });

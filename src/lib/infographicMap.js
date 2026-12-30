@@ -69,7 +69,7 @@ export function fitsInCircle(count, diameter, size) {
  * Devuelve `{ elements, height, stops, markerSize }`; `stops` y `markerSize` son los que tiene
  * que usar ArcGIS para que la leyenda cuadre con lo pintado.
  */
-export function layoutInfographicMap({ provinces = [], attributes = [], x, y, width, byRate = false, font = {}, frameColor = "#c9d3e0" }) {
+export function layoutInfographicMap({ provinces = [], attributes = [], x, y, width, byRate = false, venues = false, font = {}, frameColor = "#c9d3e0" }) {
   const main = extentToWebMercator(STATS_MAP_EXTENT);
   const scale = width / (main.xmax - main.xmin);
   const height = (main.ymax - main.ymin) * scale;
@@ -92,7 +92,11 @@ export function layoutInfographicMap({ provinces = [], attributes = [], x, y, wi
   const anySelected = attributes.some((row) => row.selected);
 
   // Lo que ArcGIS necesita para pintar lo mismo que dice la leyenda viaja en la propia imagen.
-  const render = { stops, markerSize };
+  // Con las sedes, los donuts y sus números los pinta ArcGIS en la captura (sólo él sabe dónde
+  // agrupa); a tamaño 1:1 no pixelan. `donutMin` y `labelSize`, en píxeles de la imagen.
+  const render = venues
+    ? { stops, markerSize, venues: true, donutMin: Math.max(14, Math.round(width * 0.03)), labelSize: Math.round(labelSize * 0.8) }
+    : { stops, markerSize };
   const elements = [
     { type: "image", view: "main", x, y, width, height, render },
     { type: "rect", x: insetBox.x, y: insetBox.y, width: insetBox.width, height: insetBox.height, color: "#ffffff" },
@@ -105,7 +109,7 @@ export function layoutInfographicMap({ provinces = [], attributes = [], x, y, wi
       strokeWidth: 1.5,
     },
   ];
-  for (const row of attributes) {
+  for (const row of venues ? [] : attributes) {
     const anchor = anchors.get(row.provinceId);
     if (!anchor) continue;
     const [sx, sy] = toScreen(anchor);

@@ -7,6 +7,7 @@ import {
   referenceRate,
   relativeClassFor,
 } from "../../lib/population.js";
+import { buildMapLocations } from "../../lib/communityLocations.js";
 /**
  * Colores de la coropleta, aparte de `StatsMap.jsx` para que la leyenda no arrastre ArcGIS.
  * Rampa secuencial azul (claro → oscuro); el cero va en gris, porque "nada" no es "poco".
@@ -97,7 +98,7 @@ export function buildTerritoryMapClasses({ mode, stats, population, domain, loca
     };
     return { rates, reference, classes, classOf };
   }
-  if (mode === "count" || mode === "specialization" || !population) return { rates, reference, classes: null, classOf: () => -1 };
+  if (mode === "count" || mode === "venues" || mode === "specialization" || !population) return { rates, reference, classes: null, classOf: () => -1 };
 
   const breaks = buildChoroplethBreaks([...rates.values()]);
   const classes = mapColorClasses({ mode, breaks, locale, relativeLabel });
@@ -108,4 +109,36 @@ export function buildTerritoryMapClasses({ mode, stats, population, domain, loca
     return mode === "relative" ? relativeClassFor(rate, reference?.rate) ?? 2 : classIndexFor(rate, breaks);
   };
   return { rates, reference, classes, classOf };
+}
+
+/**
+ * Sedes por tipo (mapa de sedes agrupadas en donuts): cuatro grupos en orden fijo. Los tres con
+ * color son la paleta categórica de las barras al 100 %; lo que se pliega en «otros» (grupos
+ * colaborativos, meta-comunidades, apoyo mutuo: 25 sedes entre las tres) va en gris. Conferencias
+ * y hackathones van juntos, como en «Grandes eventos» de Novedades. Los paraguas no tienen sede.
+ */
+export const VENUE_GROUPS = [
+  { id: "meetup", types: ["tech-meetup"], color: SEGMENT_COLORS[0] },
+  { id: "bigEvents", types: ["conference", "hackathon"], color: SEGMENT_COLORS[1] },
+  { id: "hacklab", types: ["hacklab"], color: SEGMENT_COLORS[2] },
+  { id: "other", types: [], color: SEGMENT_NEUTRAL },
+];
+
+export function venueGroupOf(communityType) {
+  return VENUE_GROUPS.find((group) => group.types.includes(communityType))?.id ?? "other";
+}
+
+/**
+ * Sedes del mapa por tipo, `[{ lon, lat, grp, name }]`: las mismas que pinta el visor del mapa
+ * (`displayOnMap`, con coordenadas, una por sede), sin los paraguas. Panel e imagen las sacan de
+ * aquí, para que la imagen no pinte otras.
+ */
+export function buildVenuePoints(communities) {
+  return buildMapLocations(communities.filter((community) => community.displayOnMap && community.communityType !== "umbrella-org"))
+    .map(({ community, location }) => ({
+      lon: location.latLon.lon,
+      lat: location.latLon.lat,
+      grp: venueGroupOf(community.communityType),
+      name: community.name,
+    }));
 }

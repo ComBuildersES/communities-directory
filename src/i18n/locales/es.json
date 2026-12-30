@@ -2009,7 +2009,8 @@
         "count": "Comunidades",
         "rate": "Por 100.000 hab.",
         "relative": "Frente a la media",
-        "specialization": "Especialización"
+        "specialization": "Especialización",
+        "venues": "Sedes por tipo"
       },
       "specializationHint": "Filtra una familia de temática (Ciberseguridad, Datos e IA…) para ver dónde pesa más"
     },
@@ -2017,14 +2018,16 @@
       "ariaLabel": "Mapa de provincias coloreado según el número de comunidades. Los mismos datos están en la gráfica de provincias.",
       "tooltip_one": "{{name}}\n1 comunidad · {{rate}} por 100.000 hab.",
       "tooltip_other": "{{name}}\n{{count}} comunidades · {{rate}} por 100.000 hab.",
-      "showVenues": "Mostrar sedes",
+      "venuesNote": "Una sede es un sitio donde la comunidad se reúne de forma fija; una comunidad con dos sedes suma dos. Los donuts juntan las sedes cercanas, con el área proporcional al número de sedes. «Otros» son grupos colaborativos, meta-comunidades y apoyo mutuo. Sin los paraguas, que no tienen sede.",
+      "venueGroup": { "meetup": "Meetup", "bigEvents": "Conferencias y hackathones", "hacklab": "Hacklab", "other": "Otros" },
       "openMap": "Ver en el mapa",
       "error": "No se pudo cargar el mapa de provincias. Las cifras siguen en las gráficas.",
       "legend": {
         "count": "Comunidades",
         "rate": "Por 100.000 hab.",
         "relative": "Frente a la media de {{zone}} ({{rate}} por 100.000 hab.)",
-        "specialization": "Peso de {{family}} frente a {{zone}} ({{share}} de las comunidades con temática)"
+        "specialization": "Peso de {{family}} frente a {{zone}} ({{share}} de las comunidades con temática)",
+        "venues": "Sedes por tipo de comunidad"
       },
       "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica de provincias.",
       "populationSource": "Población: INE, cifras oficiales del Padrón a {{date}}",
@@ -2229,7 +2232,8 @@
         "count": "Número",
         "rate": "Por 100.000 hab.",
         "relative": "Frente a la media",
-        "specialization": "Especialización"
+        "specialization": "Especialización",
+        "venues": "Sedes por tipo"
       },
       "mapLoading": "Cargando las provincias…",
       "mapError": "No se han podido cargar las provincias. Prueba de nuevo más tarde.",
@@ -2238,7 +2242,8 @@
         "count": "Comunidades por provincia",
         "rate": "Comunidades por 100.000 habitantes",
         "relative": "Comunidades por habitante, frente a la media",
-        "specialization": "Dónde pesa más {{family}}"
+        "specialization": "Dónde pesa más {{family}}",
+        "venues": "Dónde se reúnen"
       },
       "mapSource": "Mapa: {{attribution}}; Canarias en el recuadro.",
       "mapPopulation": "Población: INE ({{year}}); en provincias pequeñas una comunidad mueve mucho la tasa.",

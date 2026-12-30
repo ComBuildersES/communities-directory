@@ -5,6 +5,8 @@ import {
   pointInRings,
   sizeForCount,
   buildSizeStops,
+  donutLabelFrom,
+  venueSizeStops,
   labelThreshold,
   mercatorAspect,
   projectProvinces,
@@ -147,5 +149,27 @@ describe("findProvinceAt", () => {
     const withHole = [...square(0, 0, 10), [[4, 4], [6, 4], [6, 6], [4, 6], [4, 4]]];
     expect(pointInRings([5, 5], withHole)).toBe(false);
     expect(pointInRings([1, 1], withHole)).toBe(true);
+  });
+});
+
+describe("donutLabelFrom", () => {
+  it("el número sólo va donde el hueco del donut lo deja leer", () => {
+    const stops = buildSizeStops(60, { maxSize: 40 });
+    const from = donutLabelFrom(stops);
+    expect(sizeForCount(from, stops) * 0.5).toBeGreaterThanOrEqual(13);
+    expect(sizeForCount(from - 1, stops) * 0.5).toBeLessThan(13);
+    // Con donuts pequeños no se rotula ninguno.
+    expect(donutLabelFrom(buildSizeStops(60, { maxSize: 20 }))).toBe(Infinity);
+  });
+});
+
+describe("venueSizeStops", () => {
+  it("agranda los donuts sin romper la proporción de área entre ellos", () => {
+    const stops = buildSizeStops(60, { maxSize: 40 });
+    const donuts = venueSizeStops(stops);
+    expect(donuts.map((stop) => stop.value)).toEqual(stops.map((stop) => stop.value));
+    const last = donuts.at(-1);
+    const mid = donuts.at(-2);
+    expect((mid.size / last.size) ** 2).toBeCloseTo(mid.value / last.value, 1);
   });
 });

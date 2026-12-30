@@ -183,3 +183,25 @@ export function findProvinceAt({ screen, mapPoint, markers = [], polygons = [] }
   if (!mapPoint) return null;
   return polygons.find((province) => pointInRings(mapPoint, province.rings))?.provinceId ?? null;
 }
+
+/**
+ * Desde cuántas sedes cabe el número en el hueco de un donut (`hole` del diámetro, con las
+ * paradas de `buildSizeStops`): en los pequeños se saldría y taparía el reparto.
+ */
+export function donutLabelFrom(stops, { hole = 0.5, minHole = 13, minSize = 14 } = {}) {
+  const maxValue = stops.at(-1)?.value ?? 0;
+  for (let count = 2; count <= maxValue; count += 1) {
+    if (Math.max(minSize, sizeForCount(count, stops)) * hole >= minHole) return count;
+  }
+  return Infinity;
+}
+
+/**
+ * Paradas de los donuts de sedes: las de los círculos, un 35 % mayores. Siguen siendo de área
+ * proporcional entre sí; lo que se gana es sitio para el reparto y para el número del hueco
+ * (con las de los círculos sólo cabía el de Madrid). Con sedes no hay leyenda de tamaño que
+ * tenga que coincidir.
+ */
+export function venueSizeStops(stops, grow = 1.35) {
+  return stops.map(({ value, size }) => ({ value, size: Math.round(size * grow * 10) / 10 }));
+}

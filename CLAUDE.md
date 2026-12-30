@@ -1012,8 +1012,23 @@ ficheros del modal de datos abiertos.
   con la navegación bloqueada la vista no emite `click`.
 - Leyenda: `<arcgis-legend>` en tarjetas lado a lado. La tarjeta pinta siempre el **título de
   la capa**, así que el texto va ahí y el de la sección queda vacío; si no, sale una franja vacía.
+  Por debajo de 500 px de mapa, **leyenda clásica**: dos tarjetas (250 px fijos cada una) no caben
+  y se recortaban, y el `layout: "stack"` de la tarjeta no las apila en 5.2.
 - El `arcgis-map { height: 40vh }` del visor es global: el panel fija el alto por clase.
-- La capa de sedes (naranja, apagada por defecto) son las mismas de `buildMapLocations`.
+- **Sedes por tipo** (quinta lectura; sustituye a la casilla «Mostrar sedes»): las sedes
+  (`buildVenuePoints`: las de `buildMapLocations`, sin paraguas) agrupadas por ArcGIS en
+  **donuts por tipo**. Los círculos del recuento se ocultan: dos símbolos proporcionales a la vez
+  no se leen. Las gráficas siguen en número.
+  - **Cuatro grupos en orden fijo** (`VENUE_GROUPS`): Meetup, conferencias y hackathones (juntos,
+    como «Grandes eventos»), hacklab y «otros» en gris. Son los tres colores categóricos de las
+    barras al 100 %: un cuarto color no es legal en porciones contiguas. «Otros» son 25 sedes de
+    tres tipos; con color propio cada uno, serían siete porciones ilegibles.
+  - Área proporcional al número de sedes, con las paradas de los círculos un 35 % mayores
+    (`venueSizeStops`): con las mismas, sólo cabía el número de Madrid. El número va en el hueco
+    y sólo donde cabe (`donutLabelFrom`).
+  - En la **imagen**, donuts y números los pinta ArcGIS en la captura (sólo él sabe dónde agrupa;
+    a 1:1 no pixelan). La leyenda sí es vectorial, sin leyenda de tamaño.
+  - Una sede es un sitio fijo: una comunidad con dos sedes suma dos, y la nota lo dice.
 - Al desmontar, ArcGIS rechaza promesas con `AbortError`: se capturan. Lo que queda en la
   consola en desarrollo (doble montaje de StrictMode) también lo da el visor de siempre.
 

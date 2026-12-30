@@ -2,7 +2,7 @@ import ArcGISMap from "@arcgis/core/Map";
 import Graphic from "@arcgis/core/Graphic";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import { POINT_PROVINCES } from "../../lib/statsMapLayers.js";
-import { CHOROPLETH_ZERO, OUTSIDE_ZONE_CLASS } from "./statsMapColors.js";
+import { CHOROPLETH_ZERO, OUTSIDE_ZONE_CLASS, VENUE_GROUPS } from "./statsMapColors.js";
 
 /**
  * Capas y estilos del mapa del territorio, compartidos por el panel (`StatsMap.jsx`) y la
@@ -26,6 +26,28 @@ const FIELDS = [
   { name: "cls", type: "integer" },
   { name: "selected", type: "integer" },
 ];
+
+/** Sedes: un 0/1 por grupo, que el agrupado suma para repartir el donut. */
+const venueField = (id) => `v_${id}`;
+const VENUE_FIELDS = [
+  { name: "ObjectID", type: "oid" },
+  { name: "name", type: "string" },
+  { name: "grp", type: "string" },
+  ...VENUE_GROUPS.map(({ id }) => ({ name: venueField(id), type: "integer" })),
+];
+
+/** Sedes (`buildVenuePoints`) como entidades de la capa de sedes. */
+export function venueGraphics(points) {
+  return points.map(({ lon, lat, grp, name }, index) => new Graphic({
+    geometry: { type: "point", longitude: lon, latitude: lat },
+    attributes: {
+      ObjectID: index + 1,
+      name,
+      grp,
+      ...Object.fromEntries(VENUE_GROUPS.map(({ id }) => [venueField(id), id === grp ? 1 : 0])),
+    },
+  }));
+}
 
 function clientLayer(options) {
   return new FeatureLayer({
@@ -87,16 +109,13 @@ export function createStatsMapLayers(geometry, attributes = null) {
   const venues = new FeatureLayer({
     source: [],
     objectIdField: "ObjectID",
-    fields: [{ name: "ObjectID", type: "oid" }, { name: "name", type: "string" }],
+    fields: VENUE_FIELDS,
     geometryType: "point",
     spatialReference: { wkid: 4326 },
-    renderer: {
-      type: "simple",
-      symbol: { type: "simple-marker", size: 5, color: "#f08c00", outline: { color: [255, 255, 255, 0.9], width: 0.75 } },
-    },
     popupEnabled: false,
     visible: false,
     legendEnabled: false,
+    copyright: ATTRIBUTION,
   });
   const map = new ArcGISMap({ layers: [provinces, outline, dots, venues, circles] });
   return { map, layers: { provinces, outline, circles, dots, venues }, polygons };
@@ -187,4 +206,51 @@ export function styleStatsMapLayers(layers, { byRate, classes = [], stops, thres
   layers.provinces.featureEffect = effect;
   layers.circles.featureEffect = effect;
   layers.dots.featureEffect = effect;
+}
+
+/**
+ * Sedes agrupadas en donuts por tipo (`VENUE_GROUPS`), con área proporcional al número de sedes
+ * (`stops` de `venueSizeStops`). Una sede suelta es un punto de su color. El número va en el hueco, y sólo desde
+ * `labelFrom` sedes: en los pequeños no cabe.
+ * - `minSize` en píxeles: por debajo, un donut deja de leerse como reparto.
+ * - `labels: false` en la imagen, donde el texto va aparte.
+ */
+export function styleVenueLayer(layer, { stops, groupLabels, title, minSize = 14, labelFrom = Infinity, labels = true, labelSize = 12, pointSize = 6 }) {
+  layer.title = title ?? "";
+  layer.legendEnabled = true;
+  layer.renderer = {
+    type: "unique-value",
+    field: "grp",
+    uniqueValueInfos: VENUE_GROUPS.map(({ id, color }) => ({
+      value: id,
+      label: groupLabels[id],
+      symbol: { type: "simple-marker", size: pointSize * PX_TO_PT, color, outline: { color: [255, 255, 255, 0.95], width: 0.75 } },
+    })),
+    legendOptions: { title: " " },
+  };
+  const sizeStops = stops.map(({ value, size }) => ({ value, size: Math.max(minSize, size) * PX_TO_PT }));
+  layer.featureReduction = {
+    type: "cluster",
+    clusterRadius: `${Math.round(minSize * 1.6)}px`,
+    clusterMinSize: `${minSize}px`,
+    clusterMaxSize: `${Math.max(minSize, stops.at(-1)?.size ?? minSize)}px`,
+    popupEnabled: false,
+    fields: VENUE_GROUPS.map(({ id }) => ({ name: `n_${id}`, onStatisticField: venueField(id), statisticType: "sum" })),
+    renderer: {
+      type: "pie-chart",
+      holePercentage: 0.5,
+      size: minSize * PX_TO_PT,
+      backgroundFillSymbol: { type: "simple-fill", color: [255, 255, 255, 1], outline: { color: [255, 255, 255, 1], width: 1 } },
+      outline: { color: [255, 255, 255, 1], width: 0.75 },
+      attributes: VENUE_GROUPS.map(({ id, color }) => ({ field: `n_${id}`, color, label: groupLabels[id] })),
+      visualVariables: sizeStops.length ? [{ type: "size", field: "cluster_count", stops: sizeStops, legendOptions: { showLegend: false } }] : [],
+      legendOptions: { title: " " },
+    },
+    labelingInfo: labels && Number.isFinite(labelFrom) ? [{
+      where: `cluster_count >= ${labelFrom}`,
+      labelPlacement: "center-center",
+      labelExpressionInfo: { expression: "Text($feature.cluster_count, '#,###')" },
+      symbol: { type: "text", color: MAP_INK, font: { size: labelSize * PX_TO_PT, weight: "bold", family: "sans-serif" } },
+    }] : [],
+  };
 }

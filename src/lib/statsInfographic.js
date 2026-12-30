@@ -454,7 +454,7 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const share = columns > 1 && !full ? 1 : 0.55 * b;
       const mapWidth = Math.max(0, Math.min(blockWidth - legendWidth - px(16), free * Math.min(1, share) * aspect));
       const map = layoutInfographicMap({
-        provinces: chart.provinces, attributes: chart.attributes, byRate: chart.byRate,
+        provinces: chart.provinces, attributes: chart.attributes, byRate: chart.byRate, venues: Boolean(chart.venues),
         x, y: cy, width: mapWidth, font: { label: rowSize * 0.72 },
       });
       elements.push(...map.elements);
@@ -462,7 +462,17 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const lx = x + mapWidth + px(20);
       const legendSpace = blockWidth - mapWidth - px(20);
       let ly = cy + rowSize;
-      if (chart.byRate) {
+      if (chart.venues) {
+        // Sedes por tipo: un punto por grupo, con el color de su porción del donut.
+        ly += lines(lx, ly, chart.legendTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
+        for (const entry of chart.legend) {
+          ly += rowHeight * 0.8;
+          const r = rowSize * 0.38;
+          elements.push({ type: "circle", x: lx + r, y: ly - rowSize * 0.33, r, color: entry.color, stroke: "#ffffff", strokeWidth: 1 });
+          text(lx + rowSize * 1.15, ly, entry.label, rowSize * 0.9);
+        }
+        ly += rowHeight * 0.9;
+      } else if (chart.byRate) {
         ly += lines(lx, ly, chart.legendTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
         for (const entry of chart.legend) {
           ly += rowHeight * 0.8;
@@ -486,7 +496,8 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         }
         ly += rowHeight * 0.9;
       }
-      const sizeStops = pickLegendStops(map.stops);
+      // Con las sedes, el tamaño lo dicen los números de los donuts.
+      const sizeStops = chart.venues ? [] : pickLegendStops(map.stops);
       if (sizeStops.length) {
         ly += lines(lx, ly, chart.sizeTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 2 }) - noteSize;
         const widest = sizeStops[0].size;
