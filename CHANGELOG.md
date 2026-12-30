@@ -79,7 +79,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Other
 
-- 2026-12-30 `0e4c1f2` añade EXPOQA
+- 2026-12-30 `6919bb6` añade EXPOQA
 - 2026-12-30 `64784d1` añade los grupos Grafana & Friends de Málaga, Madrid, Barcelona y Baleares
 - 2026-12-21 `c836a43` Add additional URLs to qa-test-safety-cybersecurity.json
 
