@@ -1,6 +1,12 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { buildCoverageByZone, buildCoverageRows, percentOf, STATS_COVERAGE_FIELDS } from "../../lib/statsView.js";
+import { buildIneCodeIndex } from "../../lib/population.js";
+import { provinceLabel } from "../../lib/spainRegions.js";
+import { buildCoverageByProvince, buildCoverageByZone, buildCoverageRows, percentOf, STATS_COVERAGE_FIELDS } from "../../lib/statsView.js";
+import { buildCoverageMapClasses } from "./statsMapColors.js";
+
+// ArcGIS pesa: sólo se descarga cuando alguien abre la pestaña.
+const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
 
 /**
  * Cobertura por campo (`buildCoverageRows`): cuántas de las que se miran traen cada dato. La
@@ -54,12 +60,39 @@ export function StatsCoverage({ data, index, filters, onToggle, locale }) {
  * Un campo por comunidad autónoma, ordenado por lo que falta. El campo se elige en un
  * desplegable: por defecto, la revisión, que es la lista de trabajo de quien reparte.
  */
-export function StatsCoverageByZone({ data, index, filters, labelFor, onToggle, locale }) {
+export function StatsCoverageByZone({ data, index, filters, labelFor, onToggle, locale, population = null }) {
   const { t } = useTranslation();
   const [coverageId, setCoverageId] = useState("reviewed");
   const { rows } = useMemo(() => buildCoverageByZone({ data, index, filters, coverageId }), [data, index, filters, coverageId]);
   const number = (value) => new Intl.NumberFormat(locale).format(value);
   const maxTotal = Math.max(0, ...rows.map((row) => row.total));
+  const fieldName = t(`stats.coverage.fields.${coverageId}`);
+
+  // Mapa por provincia (a cada responsable le toca la suya): el círculo es lo que falta, porque
+  // es el trabajo; el color, qué parte está hecha. Sin el filtro de provincia, como el territorio.
+  const byProvince = useMemo(() => buildCoverageByProvince({ data, index, filters, coverageId }), [data, index, filters, coverageId]);
+  const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
+  const regions = filters.regions ?? [];
+  const zone = regions.length
+    ? new Intl.ListFormat(locale, { type: "conjunction" }).format(regions.map((value) => labelFor("regions", value)))
+    : null;
+  const { classes, classOf } = useMemo(() => buildCoverageMapClasses({
+    rows: byProvince.rows, locale,
+    emptyLabel: t("stats.byZone.map.empty"),
+    outsideLabel: zone ? t("stats.map.outsideZone", { zone }) : null,
+  }), [byProvince, locale, t, zone]);
+  const missingCounts = useMemo(() => new Map(byProvince.rows.map((row) => [row.value, row.missingCount])), [byProvince]);
+  const selectedProvinces = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
+  const describe = (provinceId) => {
+    const row = byProvince.rows.find((entry) => entry.value === provinceId);
+    const name = provinceLabel(provinceId, locale);
+    if (!row) return name;
+    if (row.total === 0) return `${name}\n${t("stats.byZone.map.empty")}`;
+    return `${name}\n${t("stats.byZone.map.tooltip", {
+      field: fieldName, filled: number(row.filled), total: number(row.total),
+      percent: percentOf(row.filled, row.total), missing: number(row.missingCount),
+    })}`;
+  };
 
   return (
     <section className="stats-chart stats-chart--wide" aria-labelledby="stats-byzone-title">
@@ -76,6 +109,23 @@ export function StatsCoverageByZone({ data, index, filters, labelFor, onToggle, 
           </span>
         </label>
       </div>
+      {population && (
+        <figure className="stats-map-figure stats-byzone-map">
+          <Suspense fallback={<div className="stats-map stats-map--loading" />}>
+            <StatsMap counts={missingCounts} rates={null} colorClasses={classes} classOf={classOf}
+              legendTitle={t("stats.byZone.map.legendShare", { field: fieldName })}
+              countTitle={t("stats.byZone.map.legendMissing", { field: fieldName })}
+              selected={selectedProvinces} ineIndex={ineIndex} describe={describe} locale={locale}
+              onToggleProvince={(provinceId) => onToggle("provinces", provinceId)} />
+          </Suspense>
+          <figcaption>
+            <p className="stats-map-note">{t("stats.byZone.map.note")}</p>
+            {byProvince.none.missingCount > 0 && (
+              <p className="stats-map-note">{t("stats.byZone.map.noProvince", { count: byProvince.none.missingCount })}</p>
+            )}
+          </figcaption>
+        </figure>
+      )}
       <p className="stats-chart-hint">{t("stats.byZone.hint")}</p>
       <ul className="stats-bars">
         {rows.map((row) => {

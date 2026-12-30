@@ -11,6 +11,7 @@ import {
   assessSample,
   STATS_COVERAGE_FIELDS,
   buildCoverageByZone,
+  buildCoverageByProvince,
   buildCoverageRows,
   buildTopicGaps,
   barGeometry,
@@ -342,6 +343,30 @@ describe("cobertura de datos", () => {
     expect(andalucia).toMatchObject({ total: 2, filled: 1, missingCount: 1 });
     const listed = searchFaceted(data, index, { status: ["active"], regions: ["andalucia"] }).length;
     expect(listed).toBe(andalucia.total);
+  });
+});
+
+describe("buildCoverageByProvince: el mapa de lo que falta", () => {
+  it("cada provincia cuenta lo que lista su filtro, con o sin el dato; sin provincia aparte", () => {
+    const filters = { status: ["active"] };
+    for (const coverageId of ["reviewed", "contact"]) {
+      const { rows, none } = buildCoverageByProvince({ data, index, filters, coverageId });
+      for (const row of rows) {
+        expect(row.filled + row.missingCount).toBe(row.total);
+        const listed = searchFaceted(data, index, { ...filters, provinces: [row.value] }).length;
+        expect([row.value, listed]).toEqual([row.value, row.total]);
+      }
+      expect(none.filled + none.missingCount).toBe(none.total);
+    }
+  });
+
+  it("se cuenta sin el filtro de provincia, y con una comunidad autónoma sólo salen sus provincias", () => {
+    const all = buildCoverageByProvince({ data, index, filters: { status: ["active"] } });
+    const picked = buildCoverageByProvince({ data, index, filters: { status: ["active"], provinces: ["malaga"] } });
+    expect(picked.rows.map((row) => [row.value, row.total])).toEqual(all.rows.map((row) => [row.value, row.total]));
+    expect(picked.rows.find((row) => row.value === "malaga").selected).toBe(true);
+    const zone = buildCoverageByProvince({ data, index, filters: { status: ["active"], regions: ["andalucia"] } });
+    expect(zone.rows).toHaveLength(8);
   });
 });
 

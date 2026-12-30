@@ -1887,8 +1887,8 @@
         "lead": "Cuántas de las comunidades que miras traen cada dato. Un campo vacío no significa «no»: significa que nadie lo ha rellenado."
       },
       "byZone": {
-        "title": "Por comunidad autónoma",
-        "lead": "Dónde hay más por hacer. Pulsa una zona para quedarte con ella."
+        "title": "Por zona",
+        "lead": "Dónde hay más por hacer: por provincia en el mapa y por comunidad autónoma debajo. Pulsa una zona para quedarte con ella."
       },
       "reach": {
         "title": "Contacto",
@@ -2021,7 +2021,12 @@
       "tooltip_one": "{{name}}\n1 comunidad · {{rate}} por 100.000 hab.",
       "tooltip_other": "{{name}}\n{{count}} comunidades · {{rate}} por 100.000 hab.",
       "venuesNote": "Una sede es un sitio donde la comunidad se reúne de forma fija; una comunidad con dos sedes suma dos. Los donuts juntan las sedes cercanas, con el área proporcional al número de sedes. «Otros» son grupos colaborativos, meta-comunidades y apoyo mutuo. Sin los paraguas, que no tienen sede.",
-      "venueGroup": { "meetup": "Meetup", "bigEvents": "Conferencias y hackathones", "hacklab": "Hacklab", "other": "Otros" },
+      "venueGroup": {
+        "meetup": "Meetup",
+        "bigEvents": "Conferencias y hackathones",
+        "hacklab": "Hacklab",
+        "other": "Otros"
+      },
       "openMap": "Ver en el mapa",
       "error": "No se pudo cargar el mapa de provincias. Las cifras siguen en las gráficas.",
       "legend": {
@@ -2127,11 +2132,20 @@
       }
     },
     "byZone": {
-      "title": "Lo que falta, por comunidad autónoma",
+      "title": "Lo que falta, por zona",
       "fieldLabel": "Dato",
       "hint": "El largo de la barra son las comunidades de la zona; lo relleno, las que tienen el dato.",
       "value": "faltan {{missing}} de {{total}}",
-      "rowTitle": "{{label}}: {{filled}} de {{total}} (faltan {{missing}}). Pulsa para filtrar."
+      "rowTitle": "{{label}}: {{filled}} de {{total}} (faltan {{missing}}). Pulsa para filtrar.",
+      "map": {
+        "legendShare": "Qué parte tiene «{{field}}»",
+        "legendMissing": "Comunidades sin «{{field}}»",
+        "empty": "Sin comunidades",
+        "tooltip": "{{field}}: {{filled}} de {{total}} ({{percent}} %) · faltan {{missing}}",
+        "note": "Por provincia: el círculo son las que faltan (el trabajo), el color qué parte está hecha. Una comunidad con sedes en dos provincias cuenta en las dos. Pulsa una provincia para quedarte con ella.",
+        "noProvince_one": "Y {{count}} sin provincia, que no sale en el mapa.",
+        "noProvince_other": "Y {{count}} sin provincia, que no salen en el mapa."
+      }
     },
     "calendar": {
       "loading": "Cargando el calendario de conferencias…",

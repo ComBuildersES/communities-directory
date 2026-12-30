@@ -797,6 +797,15 @@ pestaña**: quien mira su provincia como organizadora sigue en ella en "Mantengo
   el filtro de provincia para contarla daría la cifra de toda España.
 - **Por comunidad autónoma** (`buildCoverageByZone`): ordenado por lo que **falta**, no por el
   porcentaje, porque a quien reparte el trabajo le importa dónde hay más por hacer.
+- **Mapa de lo que falta** (`buildCoverageByProvince`, `buildCoverageMapClasses`), encima de esa
+  lista y con el mismo desplegable de dato (por defecto, la revisión). Por **provincia**, que es
+  lo que le toca a cada responsable. El círculo (área) son las que **faltan**, porque es el
+  trabajo; el color, qué parte está hecha, en cinco tramos **fijos** de 20 % (calculados sobre los
+  datos, el mapa del mes que viene no se compararía con el de hoy). Sin comunidades, gris: no es
+  un 0 %. Sin el filtro de provincia, como el resto del territorio; una comunidad con sedes en dos
+  provincias cuenta en las dos, y las que no tienen provincia se dicen debajo. Una provincia con
+  1 de 1 sale en el tramo más oscuro: es verdad (está hecha), y el círculo casi no se ve.
+  No se ofrece en la imagen: esa pestaña no tiene la gráfica de provincias.
 
 #### ¿Cuándo organizo mi conferencia? (Organizo, `kind: "calendar"`)
 

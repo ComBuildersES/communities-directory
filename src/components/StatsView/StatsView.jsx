@@ -131,7 +131,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
     () => ({ onCompleteData: panel === "maintain" ? null : onCompleteData, smallSelection, onShowList, views, onViewChange }),
     [panel, onCompleteData, smallSelection, onShowList, views, onViewChange],
   );
-  const shared = { data, index, filters, labelFor, onToggle: toggle, locale };
+  const shared = { data, index, filters, labelFor, onToggle: toggle, locale, population };
   const groupLabel = (value) => labelFor(split.field, value);
   const renderCompare = (section) => {
     const fields = section.charts.filter(({ field }) => compareCharts[field]);

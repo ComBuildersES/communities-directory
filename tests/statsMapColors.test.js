@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTerritoryMapClasses, OUTSIDE_ZONE_CLASS, VENUE_GROUPS, venueGroupOf } from "../src/components/StatsView/statsMapColors.js";
+import { buildCoverageMapClasses, buildTerritoryMapClasses, coverageClassFor, EMPTY_PROVINCE_CLASS, OUTSIDE_ZONE_CLASS, VENUE_GROUPS, venueGroupOf } from "../src/components/StatsView/statsMapColors.js";
 import { COMMUNITY_TYPE_OPTIONS } from "../src/lib/communitySubmission.js";
 
 const population = { provinces: {
@@ -73,5 +73,21 @@ describe("venueGroupOf", () => {
     const colors = VENUE_GROUPS.map((group) => group.color);
     expect(new Set(colors).size).toBe(colors.length);
     expect(VENUE_GROUPS.at(-1).id).toBe("other");
+  });
+});
+
+describe("buildCoverageMapClasses", () => {
+  it("tramos fijos de 20 %, sin comunidades en gris y fuera de la zona aparte", () => {
+    expect([0, 0.19, 0.2, 0.79, 0.8, 1].map(coverageClassFor)).toEqual([0, 0, 1, 3, 4, 4]);
+    expect(coverageClassFor(null)).toBe(EMPTY_PROVINCE_CLASS);
+    const { classes, classOf } = buildCoverageMapClasses({
+      rows: [{ value: "malaga", share: 0.5 }, { value: "soria", share: null }],
+      emptyLabel: "Sin comunidades", outsideLabel: "Fuera",
+    });
+    expect(classes[0].label).toMatch(/0.*20/);
+    expect(classOf("malaga")).toBe(2);
+    expect(classOf("soria")).toBe(EMPTY_PROVINCE_CLASS);
+    expect(classOf("madrid")).toBe(OUTSIDE_ZONE_CLASS);
+    expect(classes.map((entry) => entry.value)).toContain(OUTSIDE_ZONE_CLASS);
   });
 });

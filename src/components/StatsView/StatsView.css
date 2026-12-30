@@ -2157,3 +2157,9 @@
   font-size: 0.75rem;
   font-weight: 400;
 }
+
+/* Mapa de lo que falta (Mantengo): la sección es ancha, y a 900 px el mapa se comía la pantalla. */
+.stats-byzone-map {
+  max-width: 640px;
+  margin: 0.5rem 0 1rem;
+}

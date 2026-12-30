@@ -54,7 +54,7 @@ function lockNavigation(view) {
  * - Ceuta y Melilla son un punto a esta escala: llevan marcador y nombre propios.
  * - Lo filtrado lleva contorno oscuro, y el resto se atenúa (`featureEffect`).
  */
-export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, selected, ineIndex, communities, showVenues, describe, onToggleProvince, locale }) {
+export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, selected, ineIndex, communities = [], showVenues = false, countTitle = null, describe, onToggleProvince, locale }) {
   const byRate = Boolean(colorClasses);
   const { t } = useTranslation();
   const mainRef = useRef(null);
@@ -223,7 +223,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
       byRate, classes: colorClasses ?? [], stops, threshold, locale,
       selectedCount: selected.size,
       markerSize: MARKER_SIZE,
-      titles: { rate: legendTitle, count: t("stats.map.legend.count") },
+      titles: { rate: legendTitle, count: countTitle ?? t("stats.map.legend.count") },
     });
     // Sedes por tipo: los donuts sustituyen a los círculos del recuento (dos símbolos
     // proporcionales a la vez no se leen). Misma escala de área que los círculos.
@@ -239,7 +239,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
         groupLabels: Object.fromEntries(VENUE_GROUPS.map(({ id }) => [id, t(`stats.map.venueGroup.${id}`)])),
       });
     }
-  }, [ready, geometry, attributes, colorClasses, legendTitle, byRate, selected, locale, t, width, showVenues]);
+  }, [ready, geometry, attributes, colorClasses, legendTitle, countTitle, byRate, selected, locale, t, width, showVenues]);
 
   // Sedes: las mismas que pinta el visor del mapa (sólo las que tienen coordenadas).
   useEffect(() => {

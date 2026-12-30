@@ -142,3 +142,36 @@ export function buildVenuePoints(communities) {
       name: community.name,
     }));
 }
+
+/**
+ * Mapa de lo que falta (Mantengo): color = qué parte de las comunidades de la provincia tiene el
+ * dato, en cinco tramos **fijos** de 20 % (la rampa azul: más hecho, más oscuro). Fijos y no
+ * calculados sobre los datos, para que el mapa de hoy se compare con el del mes que viene. Sin
+ * comunidades, gris: no hay nada que completar, que no es lo mismo que un 0 %.
+ */
+export const COVERAGE_BREAKS = [0.2, 0.4, 0.6, 0.8];
+export const EMPTY_PROVINCE_CLASS = -4;
+
+export function coverageClassFor(share) {
+  if (share == null) return EMPTY_PROVINCE_CLASS;
+  const index = COVERAGE_BREAKS.findIndex((limit) => share < limit);
+  return index === -1 ? COVERAGE_BREAKS.length : index;
+}
+
+export function buildCoverageMapClasses({ rows, locale = "es", emptyLabel = "", outsideLabel = null }) {
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  const edges = [0, ...COVERAGE_BREAKS, 1];
+  const classes = CHOROPLETH_COLORS.map((color, index) => ({
+    value: index,
+    label: `${percent.format(edges[index])}–${percent.format(edges[index + 1])}`,
+    color,
+  }));
+  classes.push({ value: EMPTY_PROVINCE_CLASS, label: emptyLabel, color: CHOROPLETH_ZERO });
+  if (outsideLabel) classes.push({ value: OUTSIDE_ZONE_CLASS, label: outsideLabel, color: OUTSIDE_ZONE_COLOR });
+  const byProvince = new Map(rows.map((row) => [row.value, row]));
+  const classOf = (provinceId) => {
+    const row = byProvince.get(provinceId);
+    return row ? coverageClassFor(row.share) : OUTSIDE_ZONE_CLASS;
+  };
+  return { classes, classOf };
+}

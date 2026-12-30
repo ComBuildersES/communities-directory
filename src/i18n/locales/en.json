@@ -1812,8 +1812,8 @@
         "lead": "How many of the communities you're looking at have each piece of data. An empty field doesn't mean “no”: it means nobody filled it in."
       },
       "byZone": {
-        "title": "By region",
-        "lead": "Where there's most to do. Click an area to keep it."
+        "title": "By area",
+        "lead": "Where there's most to do: by province on the map and by region below. Click an area to keep only it."
       },
       "reach": {
         "title": "Contact",
@@ -1946,7 +1946,12 @@
       "tooltip_one": "{{name}}\n1 community · {{rate}} per 100,000 inh.",
       "tooltip_other": "{{name}}\n{{count}} communities · {{rate}} per 100,000 inh.",
       "venuesNote": "A venue is a place where the community meets regularly; a community with two venues counts twice. The donuts group nearby venues, with their area proportional to the number of venues. \"Other\" covers collaborative groups, meta-communities and mutual aid. Umbrella organisations have no venue and are left out.",
-      "venueGroup": { "meetup": "Meetup", "bigEvents": "Conferences and hackathons", "hacklab": "Hacklab", "other": "Other" },
+      "venueGroup": {
+        "meetup": "Meetup",
+        "bigEvents": "Conferences and hackathons",
+        "hacklab": "Hacklab",
+        "other": "Other"
+      },
       "openMap": "See on the map",
       "error": "The provinces map couldn't load. The figures are still in the charts.",
       "legend": {
@@ -2052,11 +2057,20 @@
       }
     },
     "byZone": {
-      "title": "What's missing, by region",
+      "title": "What's missing, by area",
       "fieldLabel": "Data",
       "hint": "Bar length is the area's communities; the filled part, those that have the data.",
       "value": "{{missing}} of {{total}} missing",
-      "rowTitle": "{{label}}: {{filled}} of {{total}} ({{missing}} missing). Click to filter."
+      "rowTitle": "{{label}}: {{filled}} of {{total}} ({{missing}} missing). Click to filter.",
+      "map": {
+        "legendShare": "Share with “{{field}}”",
+        "legendMissing": "Communities without “{{field}}”",
+        "empty": "No communities",
+        "tooltip": "{{field}}: {{filled}} of {{total}} ({{percent}}%) · {{missing}} missing",
+        "note": "By province: the circle is what's missing (the work), the colour how much is done. A community with venues in two provinces counts in both. Click a province to keep only it.",
+        "noProvince_one": "Plus {{count}} without a province, not on the map.",
+        "noProvince_other": "Plus {{count}} without a province, not on the map."
+      }
     },
     "calendar": {
       "loading": "Loading the conference calendar…",

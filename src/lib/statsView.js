@@ -564,6 +564,40 @@ export function buildCoverageByZone({ data, index, filters = {}, coverageId = "r
 }
 
 /**
+ * Lo mismo por provincia, para el mapa de Mantengo: cuántas hay, cuántas lo tienen y cuántas
+ * faltan. Se cuenta sin el filtro de provincia (como el resto del territorio) y sobre las
+ * provincias de la zona (`domainFor`). Una comunidad con sedes en dos provincias cuenta en las
+ * dos: a cada responsable le toca. `none` dice cuántas no tienen provincia (no salen en el mapa).
+ */
+export function buildCoverageByProvince({ data, index, filters = {}, coverageId = "reviewed" }) {
+  const entry = STATS_COVERAGE_FIELDS.find((field) => field.id === coverageId) ?? STATS_COVERAGE_FIELDS[0];
+  const base = searchFaceted(data, index, withoutFilter(filters, "provinces"));
+  const byProvince = new Map(domainFor("provinces", filters).map((value) => [value, { value, total: 0, filled: 0 }]));
+  const none = { total: 0, filled: 0 };
+  for (const community of base) {
+    const has = entry.has(community);
+    const provinces = (community.provinces ?? []).filter((value) => value !== STATS_NONE);
+    if (provinces.length === 0) {
+      none.total += 1;
+      if (has) none.filled += 1;
+    }
+    for (const value of provinces) {
+      const row = byProvince.get(value);
+      if (!row) continue;
+      row.total += 1;
+      if (has) row.filled += 1;
+    }
+  }
+  const rows = [...byProvince.values()].map((row) => ({
+    ...row,
+    missingCount: row.total - row.filled,
+    share: row.total > 0 ? row.filled / row.total : null,
+    selected: isValueSelected(filters, "provinces", row.value),
+  }));
+  return { coverageId: entry.id, rows, none: { ...none, missingCount: none.total - none.filled } };
+}
+
+/**
  * ¿Da la muestra para leer la gráfica? Dos problemas distintos, con el mismo aviso:
  *
  * - **Pocas**: con menos de 10 comunidades con dato, una sola mueve el reparto más de un 10 %:
