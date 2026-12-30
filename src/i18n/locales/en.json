@@ -2246,7 +2246,8 @@
       "downloadAll": "Download the {{count}} images",
       "downloadThis": "Download this one",
       "numbered": "Number the images (1/{{count}}, 2/{{count}}…)",
-      "viewLabel": "Shape of “{{name}}”"
+      "viewLabel": "Shape of “{{name}}”",
+      "compareBy": "Compared by {{field}}"
     },
     "history": {
       "loading": "Loading…",

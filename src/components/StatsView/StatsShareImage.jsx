@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   buildInfographicCharts,
+  buildInfographicCompareCharts,
   buildStatsShareUrl,
   CUSTOM_SIZE_LIMITS,
   DEFAULT_INFOGRAPHIC_DESTINATION,
@@ -26,6 +27,8 @@ import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/po
 import { chartViewsFor, resolveChartView, setChartView } from "../../lib/statsChartViews.js";
 import { buildTerritoryMapClasses, buildVenuePoints, segmentColor, VENUE_GROUPS } from "./statsMapColors.js";
 import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
+import { STATS_NONE } from "../../lib/directoryStats.js";
+import { describeCompareInsight, GROUP_STYLES } from "../../lib/statsCompare.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
@@ -91,7 +94,8 @@ function InfographicSvg({ layout, svgRef, title, mapImages, mapSpecOf }) {
       <rect x="0" y="0" width={layout.width} height={layout.height} fill="#ffffff" />
       {layout.elements.map((element, index) => {
         if (element.type === "rect") {
-          return <rect key={index} x={element.x} y={element.y} width={element.width} height={element.height} rx={element.radius} fill={element.color} />;
+          return <rect key={index} x={element.x} y={element.y} width={element.width} height={element.height} rx={element.radius} fill={element.color}
+            stroke={element.stroke ?? undefined} strokeWidth={element.strokeWidth} />;
         }
         if (element.type === "path") {
           return (
@@ -152,29 +156,35 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count", views = {} }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count", views = {}, compare = null }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
   const [current, setCurrent] = useState(0);
   const measure = useMeasure();
-  const options = useMemo(() => infographicChartOptions(panel).filter((option) => charts[option.field]), [panel, charts]);
+  // Comparando grupos, los bloques son las gráficas comparadas (las que el panel enseña al partir).
+  const source = compare ? compare.charts : charts;
+  const options = useMemo(() => infographicChartOptions(panel).filter((option) => source[option.field]), [panel, source]);
+  const initialSelection = () => (compare
+    ? options.filter(({ field }) => source[field].rows.filter((row) => row.value !== STATS_NONE).length >= 2).slice(0, 3).map(({ field }) => field)
+    : defaultInfographicSelection(options, charts, { filters }));
   // El mapa sólo existe en los paneles con la gráfica de provincias: sus cifras son las del mapa.
-  const canMap = Boolean(charts.provinces && population);
+  // Al comparar no se ofrece: un mapa por grupo en la imagen queda pendiente.
+  const canMap = Boolean(!compare && charts.provinces && population);
   // Orden de los bloques en la imagen: el mapa es uno más, y va primero hasta que se mueva.
   const defaultOrder = useMemo(() => [...(canMap ? ["map"] : []), ...options.map((option) => option.field)], [canMap, options]);
   const [order, setOrder] = useState(defaultOrder);
-  const [selected, setSelected] = useState(() => defaultInfographicSelection(options, charts, { filters }));
+  const [selected, setSelected] = useState(initialSelection);
   // Otra pestaña, otras gráficas: la elección de la anterior no vale aquí. Mientras se rehace,
   // sólo se usa lo que existe en esta (`available`): con la de Explorar en Organizo, la vista caía.
-  const panelKey = defaultOrder.join();
+  const panelKey = `${compare ? `${compare.split.field}:${compare.split.values.join()}|` : ""}${defaultOrder.join()}`;
   const [orderPanel, setOrderPanel] = useState(panelKey);
   if (orderPanel !== panelKey) {
     setOrderPanel(panelKey);
     setOrder(defaultOrder);
-    setSelected(defaultInfographicSelection(options, charts, { filters }));
+    setSelected(initialSelection());
   }
-  const available = (id) => (id === "map" ? canMap : Boolean(charts[id]));
+  const available = (id) => (id === "map" ? canMap : Boolean(source[id]));
   const [blockSettings, setBlockSettings] = useState({});
   // «Ver como» de cada gráfica en la imagen: de entrada, la del panel; se cambia por bloque.
   const [chartViews, setChartViews] = useState(views);
@@ -215,7 +225,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     if (!dialog) return;
     if (open && !dialog.open) {
       // Se reabre con lo que se esté mirando ahora, no con lo de la última vez.
-      setSelected(defaultInfographicSelection(options, charts, { filters }));
+      setSelected(initialSelection());
       setOrder(defaultOrder);
       setTitle(defaultTitle);
       setStatus(null);
@@ -229,7 +239,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const url = buildStatsShareUrl({ filters, panel, metric, locale });
+  const url = buildStatsShareUrl({ filters, panel, metric, locale, split: compare?.split });
   const qrMatrix = useQrMatrix(includeQr, url);
   const mapChart = useMemo(() => {
     if (!includeMap || !canMap || !geometry.provinces) return null;
@@ -331,6 +341,22 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   // Lo marcado, en el orden elegido y con su tamaño. El mapa entra cuando sus contornos han llegado.
   const ordered = order.filter((id) => selected.includes(id) && available(id));
   const blocks = useMemo(() => {
+    if (compare) {
+      const groupLabel = (value) => labelFor(compare.split.field, value);
+      return buildInfographicCompareCharts({
+        fields: ordered,
+        compareCharts: compare.charts, rows, locale, labelFor,
+        titleFor: (field) => t(`stats.charts.${field}.title`),
+        groupStyles: GROUP_STYLES,
+        phrase: (chart) => {
+          const insight = describeCompareInsight(chart, { labelFor, groupLabel, locale });
+          return insight ? t(`stats.compare.${insight.key}`, insight.values) : null;
+        },
+        missingNote: (chart) => (chart.groups.some((group) => group.missing > 0)
+          ? t("stats.compare.missing", { list: chart.groups.filter((group) => group.missing > 0).map((group) => `${groupLabel(group.value)} ${group.missing}`).join(" · ") })
+          : null),
+      }).map((block) => ({ ...block, ...blockSettings[block.field] }));
+    }
     const byField = Object.fromEntries(buildInfographicCharts({
       fields: ordered.filter((id) => id !== "map"),
       options, charts, rows, metric, locale, labelFor,
@@ -345,7 +371,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       .filter(Boolean)
       .map((block) => ({ ...block, ...blockSettings[block.field] }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordered.join(), charts, rows, metric, locale, mapChart, blockSettings, chartViews]);
+  }, [ordered.join(), charts, compare, rows, metric, locale, mapChart, blockSettings, chartViews]);
 
   // Si no cabe en una imagen, se reparte en varias del mismo formato (un carrusel).
   const paginated = useMemo(() => paginateInfographic({
@@ -354,19 +380,34 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     header: {
       brand: t("stats.share.brand"),
       title: title.trim() || defaultTitle,
-      subtitle: filterDescriptions.others,
+      // Al comparar, qué se parte va en el subtítulo: los grupos solos no dicen de qué son.
+      subtitle: [compare ? t("stats.share.compareBy", { field: t(`stats.charts.${compare.split.field}.title`) }) : "", filterDescriptions.others].filter(Boolean).join(" · "),
       total: new Intl.NumberFormat(locale).format(summary.total),
       // La unidad delante: "402 Estado: Activa" no dice qué cuenta el número.
       totalCaption: `${t("stats.share.unit", { count: summary.total })} · ${reference
         ? t("stats.share.ofBase", { total: new Intl.NumberFormat(locale).format(reference.total), percent: Math.round((summary.total / Math.max(1, reference.total)) * 100), base: filterDescriptions.base })
         : filterDescriptions.base}`,
+
+      ...(compare ? {
+        groups: compare.groups.map((group, position) => ({
+          label: labelFor(compare.split.field, group.value),
+          total: new Intl.NumberFormat(locale).format(group.total),
+          ...GROUP_STYLES[position],
+          hollow: group.sample?.level === "insufficient",
+        })),
+        note: [
+          t("stats.compare.note"),
+          compare.overlap > 0 ? t("stats.compare.overlap", { count: compare.overlap }) : "",
+          compare.generalistsExcluded > 0 ? t("stats.compare.generalists", { count: compare.generalistsExcluded }) : "",
+        ].filter(Boolean).join(" "),
+      } : {}),
     },
     footer: { source: t("stats.share.source", { date: today }), url },
     qr: qrMatrix,
     numbered,
     charts: blocks,
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [format, measure, title, blocks, summary, reference, filterDescriptions, url, qrMatrix, numbered]);
+  }), [format, measure, title, blocks, summary, reference, filterDescriptions, url, qrMatrix, numbered, compare]);
   const { pages, pageOf, tooBig } = paginated;
   const mapSpecs = useMemo(() => {
     const specs = new Map();
@@ -541,7 +582,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
               <ul className="stats-share-charts">
                 {order.filter(available).map((id) => {
                   const checked = selected.includes(id);
-                  const sample = id === "map" ? { level: "ok" } : assessChartSample(charts[id], id);
+                  const sample = id === "map" || compare ? { level: "ok" } : assessChartSample(charts[id], id);
                   const position = ordered.indexOf(id);
                   const settings = blockSettings[id] ?? {};
                   const name = blockTitle(id);
@@ -575,7 +616,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                               {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => <option key={key} value={key}>{t(`stats.share.size.${key}`)}</option>)}
                             </select>
                           </span>
-                          {id !== "map" && viewOptions(id).length > 1 && (
+                          {id !== "map" && !compare && viewOptions(id).length > 1 && (
                             <span className="select is-small">
                               <select value={resolveChartView(chartViews, id, kindOf(id))} aria-label={t("stats.share.viewLabel", { name })}
                                 onChange={(event) => setChartViews((current) => setChartView(current, id, event.target.value, kindOf(id)))}>

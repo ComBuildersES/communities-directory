@@ -3,6 +3,7 @@ import { buildInverseIndex } from "../src/data/invertedindex.js";
 import { deriveStatsFields, STATS_NONE } from "../src/lib/directoryStats.js";
 import {
   buildInfographicCharts,
+  buildInfographicCompareCharts,
   buildStatsShareUrl,
   defaultInfographicSelection,
   infographicChartOptions,
@@ -11,6 +12,7 @@ import {
   wrapText,
 } from "../src/lib/statsInfographic.js";
 import { buildChartStats } from "../src/lib/statsView.js";
+import { buildCompareChart, buildGroups, GROUP_STYLES } from "../src/lib/statsCompare.js";
 
 const community = (id, overrides = {}) => ({
   id, status: "active", communityType: "tech-meetup", eventFormat: "in-person", tags: [], targetAudience: [],
@@ -38,6 +40,11 @@ describe("buildStatsShareUrl", () => {
     expect(buildStatsShareUrl({ filters: { status: ["active"], communityType: ["conference"] }, panel: "organize", metric: "share", locale: "en" }))
       .toBe("https://directory.communitybuilders.dev/en/?ct=conference&view=stats&panel=organize&metric=share");
     expect(buildStatsShareUrl({ filters: { status: ["active"] } })).toBe("https://directory.communitybuilders.dev/es/?view=stats");
+  });
+
+  it("con grupos comparados, la URL abre esa comparación", () => {
+    expect(buildStatsShareUrl({ filters: { status: ["active"] }, split: { field: "communityType", values: ["tech-meetup", "conference"] } }))
+      .toBe("https://directory.communitybuilders.dev/es/?view=stats&split=ct:tech-meetup,conference");
   });
 });
 
@@ -344,5 +351,46 @@ describe("«Ver como» en la imagen", () => {
   it("una forma que no vale para la gráfica se ignora (cuadrícula en barras)", () => {
     const [chart] = buildInfographicCharts({ ...common, fields: ["communityType"], views: { communityType: "waffle" } });
     expect(chart.view).toBe("bars");
+  });
+});
+
+describe("comparar grupos en la imagen", () => {
+  const split = { field: "communityType", values: ["tech-meetup", "conference"] };
+  const grouping = buildGroups({ data, index, filters, split });
+  const compareCharts = { provinces: buildCompareChart({ data, index, filters, split, field: "provinces", groups: grouping.groups }) };
+  const build = (extra = {}) => buildInfographicCompareCharts({
+    fields: ["provinces"], compareCharts, labelFor: common.labelFor, titleFor: (field) => field, groupStyles: GROUP_STYLES, ...extra,
+  });
+
+  it("cada fila trae el porcentaje de cada grupo y el del total; «sin dato» al final", () => {
+    const [chart] = build({ rows: 1 });
+    expect(chart.kind).toBe("compare");
+    expect(chart.groups.map((group) => group.shape)).toEqual(["circle", "square"]);
+    expect(chart.rows.map((row) => row.label)).toEqual(["provinces:madrid", `provinces:${STATS_NONE}`]);
+    const source = compareCharts.provinces.rows.find((row) => row.value === "madrid");
+    expect(chart.rows[0].shares).toEqual(source.shares);
+    expect(chart.rows[0].referenceShare).toBe(source.referenceShare);
+    expect(chart.rows[0].values).toHaveLength(2);
+  });
+
+  it("una marca por grupo y fila, y la leyenda de grupos en la cabecera", () => {
+    const [chart] = build();
+    const result = layoutInfographic({
+      format: "portrait",
+      header: {
+        brand: "Directorio", title: "Comunidades", subtitle: "", total: "30", totalCaption: "de 30",
+        groups: grouping.groups.map((group, position) => ({ label: `g${position}`, total: String(group.total), ...GROUP_STYLES[position] })),
+        note: "Porcentaje sobre cada grupo.",
+      },
+      footer: { source: "Datos", url: "https://example.org" },
+      charts: [chart],
+    });
+    expect(result.dropped).toEqual([]);
+    const legend = result.elements.filter((element) => /^g\d \(\d+\)$/.test(element.text ?? ""));
+    expect(legend).toHaveLength(2);
+    const blue = result.elements.filter((element) => element.type === "circle" && element.color === GROUP_STYLES[0].color);
+    // Una en la leyenda más una por fila.
+    expect(blue).toHaveLength(1 + chart.rows.length);
+    expect(result.elements.some((element) => element.text === "Porcentaje sobre cada grupo.")).toBe(true);
   });
 });

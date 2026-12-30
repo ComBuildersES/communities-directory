@@ -88,6 +88,10 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
     }
     return result;
   }, [comparing, sections, split, data, index, filters, grouping]);
+  // Lo que la imagen necesita al comparar, estable entre renders (si no, rehace la imagen en cada uno).
+  const shareCompare = useMemo(() => (comparing
+    ? { split, charts: compareCharts, groups: grouping.groups, overlap: grouping.overlap, generalistsExcluded: grouping.generalistsExcluded }
+    : null), [comparing, split, compareCharts, grouping]);
   const showGroup = (group) => {
     // Sin las generalistas, el grupo no es un filtro del directorio: se abre por ids.
     setFilters(grouping.generalistsExcluded > 0 ? { ...group.filters, id: group.ids.map(String) } : group.filters);
@@ -228,7 +232,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} onToggle={toggle} onShareImage={comparing ? null : () => setShareOpen(true)}
+          onShowList={onShowList} onToggle={toggle} onShareImage={() => setShareOpen(true)}
           compare={(
             <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
               onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
@@ -273,7 +277,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
-        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} initialMapMeasure={mapMeasure} views={views} />
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} initialMapMeasure={mapMeasure} views={views}
+        compare={shareCompare} />
     </section>
     </StatsContext.Provider>
   );

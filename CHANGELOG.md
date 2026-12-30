@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `efe2ebd` la imagen pinta las formas de «Ver como» (piruleta y cuadrícula)
+- 2026-12-30 `d7f8c79` la imagen compara grupos (leyenda en cabecera, URL con la comparación)
+- 2026-12-30 `1cd52b7` la imagen pinta las formas de «Ver como» (piruleta y cuadrícula)
 - 2026-12-30 `f1424d6` mapa de dónde caen las conferencias cerca de una fecha (Organizo)
 - 2026-12-30 `c9d1716` un mapa pequeño por grupo al comparar, con la misma escala
 - 2026-12-30 `8adc794` la imagen abre con la lectura del mapa que se está mirando

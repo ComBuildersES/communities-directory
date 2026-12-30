@@ -751,8 +751,13 @@ cortas de los filtros (`?split=tf:security,hardware`).
     `Set` nuevos en cada render como props del mapa dan un bucle de renders.
 - La gráfica de la dimensión partida, y la ligada (provincia ↔ comunidad autónoma, temática ↔
   familia), no se pinta. Las secciones que aún no se parten (calendario, historial, agenda,
-  cobertura, huecos) lo dicen y enseñan lo filtrado. La infografía no se ofrece al comparar
-  (llegará en la fase D).
+  cobertura, huecos) lo dicen y enseñan lo filtrado.
+- **La imagen también compara** (`buildInfographicCompareCharts`): los bloques son las gráficas
+  comparadas (puntos por grupo, rango, raya del total y «54 % · 30 %» a la derecha), la leyenda
+  de grupos va **una vez en la cabecera** con su tamaño (marca hueca si la muestra no llega),
+  con la nota de cómo se lee, solapes y generalistas, y el subtítulo dice por qué se parte. La
+  URL del pie y del QR lleva el `split`: una imagen comparada abre la comparación. Sin mapa ni
+  «Ver como» (aquí la forma es la de comparación); un mapa por grupo en la imagen queda pendiente.
 - Frase: la fila donde más se separan (≥ 10 puntos, ≥ 3 en el mayor), entre grupos con muestra,
   nunca sobre «desconocido» (`describeCompareInsight`).
 - **Funciones puras con entrada y salida en JSON** (`buildGroups`, `buildCompareChart`…): es lo

@@ -25,7 +25,8 @@ import {
   STATS_PANEL_PARAM,
   STATS_REFERENCE_KEYS,
 } from "./statsView.js";
-import { buildDirectoryStatePath } from "./communitySubmission.js";
+import { buildDirectoryStatePath, FILTER_KEY_SHORT } from "./communitySubmission.js";
+import { formatStatsSplit, STATS_SPLIT_PARAM } from "./statsCompare.js";
 import { describeChartInsight } from "./statsInsights.js";
 import { layoutInfographicMap, qrPath } from "./infographicMap.js";
 import { buildWaffleCells, resolveChartView } from "./statsChartViews.js";
@@ -121,11 +122,14 @@ const COLORS = {
 };
 
 /** URL pública con los mismos filtros, panel y lectura. Va en la imagen para poder comprobarla. */
-export function buildStatsShareUrl({ filters = {}, panel = DEFAULT_STATS_PANEL, metric = DEFAULT_STATS_METRIC, locale = "es" } = {}) {
+export function buildStatsShareUrl({ filters = {}, panel = DEFAULT_STATS_PANEL, metric = DEFAULT_STATS_METRIC, locale = "es", split = null } = {}) {
   const path = buildDirectoryStatePath({ filters, pathname: `/${locale}/`, sortOrder: null });
   const extra = ["view=stats"];
   if (panel !== DEFAULT_STATS_PANEL) extra.push(`${STATS_PANEL_PARAM}=${panel}`);
   if (metric !== DEFAULT_STATS_METRIC) extra.push(`${STATS_METRIC_PARAM}=${metric}`);
+  // Una imagen de grupos comparados tiene que abrir esa comparación, no el panel sin partir.
+  const splitValue = formatStatsSplit(split, { shortKeys: FILTER_KEY_SHORT });
+  if (splitValue) extra.push(`${STATS_SPLIT_PARAM}=${splitValue}`);
   return `${FEEDS_SITE_URL}${path}${path.includes("?") ? "&" : "?"}${extra.join("&")}`;
 }
 
@@ -255,6 +259,52 @@ export function buildInfographicCharts({ fields = [], options = [], charts = {},
   });
 }
 
+/**
+ * Gráficas comparadas para la imagen (comparar grupos, `buildCompareChart`): por fila, un punto
+ * por grupo sobre la misma escala, la raya del total y la línea del menor al mayor, como en el
+ * panel. Las `rows` primeras por el orden del total y «sin dato» al final si existe. Siempre en
+ * porcentaje sobre cada grupo. `groupStyles`: color y forma de cada grupo (`GROUP_STYLES`).
+ */
+export function buildInfographicCompareCharts({ fields = [], compareCharts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, locale = "es", labelFor, titleFor, groupStyles = [], phrase = null, missingNote = null }) {
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
+  return fields.filter((field) => compareCharts[field]).map((field) => {
+    const chart = compareCharts[field];
+    const top = chart.rows.filter((row) => row.value !== STATS_NONE).slice(0, rows);
+    const none = chart.rows.find((row) => row.value === STATS_NONE);
+    const shown = none ? [...top, none] : top;
+    const weak = chart.groups.map((group) => group.sample?.level === "insufficient");
+    const notes = [];
+    const missing = missingNote?.(chart);
+    if (missing) notes.push({ text: missing });
+    return {
+      field,
+      kind: "compare",
+      title: titleFor(field),
+      insight: phrase ? phrase(chart) : null,
+      scale: Math.max(0.05, ...shown.map((row) => Math.max(row.referenceShare, ...row.shares))),
+      groups: chart.groups.map((group, position) => ({ ...groupStyles[position], hollow: weak[position] })),
+      rows: shown.map((row) => ({
+        label: labelFor(field, row.value),
+        none: row.value === STATS_NONE,
+        shares: row.shares,
+        referenceShare: row.referenceShare,
+        values: row.shares.map((share) => percent.format(share)),
+      })),
+      notes,
+    };
+  });
+}
+
+/** Marca de un grupo (color y forma) como elementos de la imagen, centrada en `x, y`. */
+export function groupMarkerElements({ x, y, size, color, shape = "circle", hollow = false }) {
+  const half = size / 2;
+  const paint = hollow ? { color: "#ffffff", stroke: color, strokeWidth: Math.max(1.5, size * 0.16) } : { color, stroke: "#ffffff", strokeWidth: Math.max(1, size * 0.1) };
+  if (shape === "square") return [{ type: "rect", x: x - half * 0.85, y: y - half * 0.85, width: half * 1.7, height: half * 1.7, radius: 0, ...paint }];
+  if (shape === "triangle") return [{ type: "path", d: `M${round1(x)} ${round1(y - half)}L${round1(x + half)} ${round1(y + half * 0.8)}L${round1(x - half)} ${round1(y + half * 0.8)}Z`, ...paint }];
+  if (shape === "diamond") return [{ type: "path", d: `M${round1(x)} ${round1(y - half)}L${round1(x + half)} ${round1(y)}L${round1(x)} ${round1(y + half)}L${round1(x - half)} ${round1(y)}Z`, ...paint }];
+  return [{ type: "circle", x, y, r: half, ...paint }];
+}
+
 /** Ancho aproximado si no hay con qué medir (tests, servidor). */
 export function approximateMeasure(text, size) {
   return String(text).length * size * 0.54;
@@ -380,6 +430,30 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
   const caption = wrapText(header.totalCaption, headerWidth - totalWidth - px(14), { size: px(22), measure, maxLines: 1 })[0];
   text(padding + totalWidth + px(14), y, caption, px(22), { color: COLORS.muted });
   y += px(26);
+  // Al comparar grupos: la leyenda de los grupos (marca, nombre y tamaño) va en la cabecera, una
+  // vez, y no en cada gráfica. Debajo, la nota de cómo se lee (porcentaje, raya del total…).
+  if (header.groups?.length) {
+    const markerSize = px(18);
+    let gx = padding;
+    y += px(14);
+    for (const group of header.groups) {
+      const label = `${group.label} (${group.total})`;
+      const w = markerSize + px(8) + measure(label, px(20), 600) + px(24);
+      if (gx > padding && gx + w > padding + headerWidth) {
+        gx = padding;
+        y += px(30);
+      }
+      elements.push(...groupMarkerElements({ x: gx + markerSize / 2, y: y - px(7), size: markerSize, color: group.color, shape: group.shape, hollow: group.hollow }));
+      text(gx + markerSize + px(8), y, label, px(20), { weight: 600 });
+      gx += w;
+    }
+    y += px(10);
+    if (header.note) {
+      y += px(22);
+      y += lines(padding, y, header.note, px(17), headerWidth, { color: COLORS.muted, maxLines: 3 }) - px(17) * 1.25;
+    }
+    y += px(12);
+  }
   y = Math.max(y, padding - px(8) + qrSize + px(10));
   rect(padding, y, inner, Math.max(1, px(2)), COLORS.rule);
   y += px(34);
@@ -518,6 +592,31 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         }
       }
       cy += Math.max(map.height, ly - cy) + px(8);
+    } else if (chart.kind === "compare") {
+      // Un punto por grupo sobre la misma escala, la raya gris del total y la línea del menor al
+      // mayor; los porcentajes a la derecha, en el orden de los grupos.
+      const markerSize = rowSize * 0.62;
+      const valuesText = (row) => row.values.join(" · ");
+      const valuesWidth = Math.min(blockWidth * 0.34, Math.max(...chart.rows.map((row) => measure(valuesText(row), rowSize * 0.82, 600))) + px(8));
+      const compareLabelWidth = blockWidth * 0.32;
+      const trackX = x + compareLabelWidth + px(12) + markerSize / 2;
+      const trackWidth = blockWidth - compareLabelWidth - valuesWidth - px(24) - markerSize;
+      const at = (share) => trackX + trackWidth * Math.min(1, share / chart.scale);
+      for (const row of chart.rows) {
+        cy += rowHeight;
+        const mid = cy - rowSize * 0.345;
+        text(x, cy, wrapText(row.label, compareLabelWidth, { size: rowSize, measure, maxLines: 1 })[0], rowSize, { color: row.none ? COLORS.muted : COLORS.text });
+        rect(trackX, mid - px(1), trackWidth, Math.max(1, px(2)), COLORS.ghost);
+        const low = Math.min(...row.shares);
+        const high = Math.max(...row.shares);
+        rect(at(low), mid - px(2), Math.max(0, at(high) - at(low)), Math.max(2, px(4)), COLORS.soft);
+        rect(at(row.referenceShare) - px(1.5), mid - rowSize * 0.42, Math.max(2, px(3)), rowSize * 0.84, COLORS.none);
+        row.shares.forEach((share, position) => {
+          const group = chart.groups[position] ?? {};
+          elements.push(...groupMarkerElements({ x: at(share), y: mid, size: markerSize, color: group.color, shape: group.shape, hollow: group.hollow }));
+        });
+        text(x + blockWidth, cy, valuesText(row), rowSize * 0.82, { weight: 600, anchor: "end" });
+      }
     } else if (chart.kind === "segments" && chart.view === "waffle") {
       // Cuadrícula de 100 (como en el panel, por filas y en el orden de la barra), con la leyenda
       // a la derecha: «17 de cada 100» se cuenta sin leer porcentajes.

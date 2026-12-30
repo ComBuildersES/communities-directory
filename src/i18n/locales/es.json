@@ -2321,7 +2321,8 @@
       "downloadAll": "Descargar las {{count}} imágenes",
       "downloadThis": "Descargar esta",
       "numbered": "Numerar las imágenes (1/{{count}}, 2/{{count}}…)",
-      "viewLabel": "Forma de «{{name}}»"
+      "viewLabel": "Forma de «{{name}}»",
+      "compareBy": "Comparando por {{field}}"
     },
     "history": {
       "loading": "Cargando…",
