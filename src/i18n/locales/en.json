@@ -1932,7 +1932,8 @@
       "measureLabel": "Measure",
       "measure": {
         "count": "Communities",
-        "rate": "Per 100,000 inhabitants"
+        "rate": "Per 100,000 inhabitants",
+        "relative": "Vs. average"
       }
     },
     "map": {
@@ -1944,14 +1945,26 @@
       "error": "The provinces map couldn't load. The figures are still in the charts.",
       "legend": {
         "count": "Communities",
-        "rate": "Per 100,000 inh."
+        "rate": "Per 100,000 inh.",
+        "relative": "Compared with the {{zone}} average ({{rate}} per 100,000 inh.)"
       },
       "a11y": "Click a province to filter. The same data is in the provinces chart.",
       "populationSource": "Population: INE, official census figures at {{date}}",
       "populationLink": "(Royal Decree in the BOE)",
       "populationStale": "Newer figures are available.",
       "boundariesSource": "Boundaries: IGN, via Esri Spain (Living Atlas).",
-      "smallNumbers": "In small provinces a single community moves the rate a lot: Soria has about 90,000 inhabitants."
+      "smallNumbers": "In small provinces a single community moves the rate a lot: Soria has about 90,000 inhabitants.",
+      "spain": "Spain",
+      "tooltipRelative": "{{ratio}} the {{zone}} average",
+      "relative": {
+        "muchLower": "Less than half",
+        "lower": "Below (×0.5–0.8)",
+        "around": "Around average (×0.8–1.25)",
+        "higher": "Above (×1.25–2)",
+        "muchHigher": "More than double"
+      },
+      "relativeNote": "The average counts each community once, even with venues in several provinces. Grey means “around average”: what doesn’t stand out shouldn’t draw the eye.",
+      "outsideZone": "Outside {{zone}}"
     },
     "rail": {
       "label": "What you're looking at",
@@ -2132,14 +2145,16 @@
       "includeMap": "Province map",
       "mapMeasure": {
         "count": "Number",
-        "rate": "Per 100,000 people"
+        "rate": "Per 100,000 people",
+        "relative": "Vs. average"
       },
       "mapLoading": "Loading the provinces…",
       "mapError": "The provinces could not be loaded. Try again later.",
       "mapName": "the map",
       "mapTitle": {
         "count": "Communities per province",
-        "rate": "Communities per 100,000 people"
+        "rate": "Communities per 100,000 people",
+        "relative": "Communities per capita, compared with the average"
       },
       "mapSource": "Map: {{attribution}}; Canary Islands in the inset.",
       "mapPopulation": "Population: INE ({{year}}); in small provinces one community moves the rate a lot.",

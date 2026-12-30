@@ -138,3 +138,35 @@ describe("toPerCapitaRows con referencia", () => {
   });
 });
 
+
+describe("lectura frente a la media", async () => {
+  const { referenceRate, relativeClassFor, formatRatio, RELATIVE_BREAKS } = await import("../src/lib/population.js");
+  const population = { provinces: { madrid: { population: 1000000 }, soria: { population: 100000 } } };
+
+  it("la referencia cuenta comunidades distintas, no la suma de barras", () => {
+    const stats = { total: 12, missing: 0, rows: [
+      { value: "madrid", count: 10 }, { value: "soria", count: 3 }, { value: "none", count: 1 },
+    ] };
+    // 12 comunidades, 1 sin provincia → 11 (Madrid + Soria suman 13: dos tienen sede en las dos).
+    expect(referenceRate(stats, population)).toEqual({ count: 11, inhabitants: 1100000, rate: 1 });
+  });
+
+  it("sin población de alguna provincia, no hay media", () => {
+    expect(referenceRate({ total: 1, rows: [{ value: "atlantida", count: 1 }] }, population)).toBeNull();
+  });
+
+  it("clases simétricas: la mitad y el doble a la misma distancia del centro", () => {
+    expect(RELATIVE_BREAKS).toEqual([0.5, 0.8, 1.25, 2]);
+    expect(relativeClassFor(0, 1)).toBe(0);
+    expect(relativeClassFor(0.5, 1)).toBe(1);
+    expect(relativeClassFor(1, 1)).toBe(2);
+    expect(relativeClassFor(1.25, 1)).toBe(3);
+    expect(relativeClassFor(2.4, 1)).toBe(4);
+    expect(relativeClassFor(1, 0)).toBeNull();
+  });
+
+  it("formatea la proporción", () => {
+    expect(formatRatio(1.4, 1, "es")).toBe("×1,4");
+    expect(formatRatio(1, 0)).toBe("–");
+  });
+});

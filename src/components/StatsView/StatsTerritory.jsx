@@ -2,8 +2,9 @@ import { lazy, Suspense, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import {
-  buildChoroplethBreaks,
   buildIneCodeIndex,
+  formatRatio,
+  RELATIVE_CLASS_KEYS,
   formatRate,
   isPopulationStale,
   provincePopulation,
@@ -11,12 +12,14 @@ import {
   toPerCapitaRows,
 } from "../../lib/population.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
+import { buildTerritoryMapClasses } from "./statsMapColors.js";
+import { domainFor } from "../../lib/statsView.js";
 
 
 // ArcGIS pesa: sólo se descarga cuando alguien abre el panel.
 const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
 
-const MEASURES = ["count", "rate"];
+const MEASURES = ["count", "rate", "relative"];
 
 /**
  * "Dónde": mapa de provincias + gráficas de comunidades autónomas y provincias, leídas en
@@ -28,26 +31,45 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
   const [measure, setMeasure] = useState("count");
   const [showVenues, setShowVenues] = useState(false);
   const canRate = Boolean(population);
-  const byRate = measure === "rate" && canRate;
+  // Las gráficas leen por habitante en las dos lecturas que no son el número; el mapa cambia de color.
+  const mapMode = canRate ? measure : "count";
+  const byRate = mapMode !== "count";
   const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
 
   const provinceRows = charts.provinces.rows;
   const counts = useMemo(() => new Map(provinceRows.map((row) => [row.value, row.count])), [provinceRows]);
-  const rates = useMemo(() => {
-    if (!population) return null;
-    return new Map(provinceRows.map((row) => [row.value, ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0]));
-  }, [provinceRows, population]);
-  const breaks = useMemo(() => buildChoroplethBreaks([...(rates?.values() ?? [])]), [rates]);
+  // La zona es lo que reparte la gráfica: España, o las comunidades autónomas filtradas. La media
+  // es la suya, y las provincias de fuera se pintan aparte.
+  const regions = filters.regions ?? [];
+  const zone = regions.length
+    ? new Intl.ListFormat(locale, { type: "conjunction" }).format(regions.map((value) => labelFor("regions", value)))
+    : t("stats.map.spain");
+  const domainKey = regions.join();
+  const { rates, reference, classes: colorClasses, classOf } = useMemo(() => buildTerritoryMapClasses({
+    mode: mapMode,
+    stats: charts.provinces,
+    population,
+    domain: domainFor("provinces", filters),
+    locale,
+    relativeLabel: (index) => t(`stats.map.relative.${RELATIVE_CLASS_KEYS[index]}`),
+    outsideLabel: regions.length ? t("stats.map.outsideZone", { zone }) : null,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [mapMode, charts.provinces, population, domainKey, zone, locale, t]);
+  const legendTitle = mapMode === "relative" && reference?.rate != null
+    ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
+    : t("stats.map.legend.rate");
   const selected = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
 
   const describe = (provinceId) => {
     const count = provinceRows.find((row) => row.value === provinceId)?.count ?? 0;
     const rate = ratePer100k(count, provincePopulation(population, provinceId));
-    return t("stats.map.tooltip", {
+    const text = t("stats.map.tooltip", {
       name: provinceLabel(provinceId, locale),
       count,
       rate: rate == null ? "–" : formatRate(rate, locale),
     });
+    if (mapMode !== "relative" || rate == null || !rates.has(provinceId) || !(reference?.rate > 0)) return text;
+    return `${text}\n${t("stats.map.tooltipRelative", { ratio: formatRatio(rate, reference.rate, locale), zone })}`;
   };
 
   const rateDisplay = (field) => {
@@ -95,7 +117,8 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
         <figure className="stats-map-figure">
           {canRate ? (
             <Suspense fallback={<div className="stats-map stats-map--loading" />}>
-              <StatsMap counts={counts} rates={rates} breaks={breaks} byRate={byRate} selected={selected}
+              <StatsMap counts={counts} rates={population ? rates : null} colorClasses={colorClasses} classOf={classOf}
+                legendTitle={legendTitle} selected={selected}
                 ineIndex={ineIndex} communities={filtered} showVenues={showVenues} describe={describe} locale={locale}
                 onToggleProvince={(provinceId) => onToggle("provinces", provinceId)} />
             </Suspense>
@@ -114,6 +137,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
               )}
               {t("stats.map.boundariesSource")}
             </p>
+            {mapMode === "relative" && <p className="stats-map-note">{t("stats.map.relativeNote")}</p>}
             {byRate && <p className="stats-map-note">{t("stats.map.smallNumbers")}</p>}
           </figcaption>
         </figure>

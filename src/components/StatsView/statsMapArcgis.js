@@ -1,9 +1,8 @@
 import ArcGISMap from "@arcgis/core/Map";
 import Graphic from "@arcgis/core/Graphic";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
-import { formatBreakLabel } from "../../lib/population.js";
 import { POINT_PROVINCES } from "../../lib/statsMapLayers.js";
-import { CHOROPLETH_COLORS, CHOROPLETH_ZERO } from "./statsMapColors.js";
+import { CHOROPLETH_ZERO, OUTSIDE_ZONE_CLASS } from "./statsMapColors.js";
 
 /**
  * Capas y estilos del mapa del territorio, compartidos por el panel (`StatsMap.jsx`) y la
@@ -45,8 +44,8 @@ export function hexAlpha(hex, alpha) {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255, alpha];
 }
 
-function fill(color) {
-  return { type: "simple-fill", color, outline: { color: [255, 255, 255, 1], width: 0.6 } };
+function fill(color, outline = [255, 255, 255, 1]) {
+  return { type: "simple-fill", color, outline: { color: outline, width: 0.6 } };
 }
 
 function square(color, size) {
@@ -118,22 +117,18 @@ export function updateStatsMapAttributes(layers, attributes) {
 /**
  * Renderizadores, etiquetas y efecto.
  *
- * - Por número, círculos de área proporcional sobre provincias en gris; por habitante, coropleta
- *   de la tasa y los círculos del recuento en hueco.
+ * - Por número, círculos de área proporcional sobre provincias en gris; por habitante o frente a
+ *   la media (`byRate`), coropleta con `classes` (`mapColorClasses`) y los círculos en hueco.
  * - `stops` en píxeles (`buildSizeStops`). `threshold`: desde qué recuento se escribe el número.
  * - `labels: false` en la imagen: allí los números y los nombres van en vectorial encima.
  * - Con algo seleccionado, el resto se atenúa.
  */
-export function styleStatsMapLayers(layers, { byRate, breaks, stops, threshold, selectedCount, locale, titles = {}, labels = true, markerSize = 8 }) {
+export function styleStatsMapLayers(layers, { byRate, classes = [], stops, threshold, selectedCount, locale, titles = {}, labels = true, markerSize = 8 }) {
   const number = new Intl.NumberFormat(locale);
-  const classInfos = [
-    { value: -1, label: number.format(0), symbol: fill(CHOROPLETH_ZERO) },
-    ...breaks.map((entry, index) => ({
-      value: index,
-      label: formatBreakLabel(entry, index, { byRate: true, locale }),
-      symbol: fill(CHOROPLETH_COLORS[index]),
-    })),
-  ];
+  // Fuera de la zona va en blanco: necesita contorno gris para seguir viéndose.
+  const classInfos = classes.map(({ value, label, color }) => ({
+    value, label, symbol: value === OUTSIDE_ZONE_CLASS ? fill(color, "#c9d3e0") : fill(color),
+  }));
   layers.provinces.renderer = byRate
     ? { type: "unique-value", field: "cls", uniqueValueInfos: classInfos, legendOptions: { title: " " } }
     : { type: "simple", symbol: fill(NEUTRAL_FILL), legendOptions: { title: " " } };
@@ -174,6 +169,7 @@ export function styleStatsMapLayers(layers, { byRate, breaks, stops, threshold, 
         type: "unique-value",
         field: "cls",
         uniqueValueInfos: classInfos.map((info) => ({ ...info, symbol: square(info.symbol.color, markerPt) })),
+        defaultSymbol: square(CHOROPLETH_ZERO, markerPt),
       }
     : { type: "simple", symbol: square(NEUTRAL_FILL, markerPt) };
   layers.dots.labelingInfo = labels ? [{

@@ -1,3 +1,12 @@
+import {
+  buildChoroplethBreaks,
+  classIndexFor,
+  formatBreakLabel,
+  provincePopulation,
+  ratePer100k,
+  referenceRate,
+  relativeClassFor,
+} from "../../lib/population.js";
 /**
  * Colores de la coropleta, aparte de `StatsMap.jsx` para que la leyenda no arrastre ArcGIS.
  * Rampa secuencial azul (claro → oscuro); el cero va en gris, porque "nada" no es "poco".
@@ -22,4 +31,61 @@ export function segmentColor(field, segment) {
   if (segment.neutral) return SEGMENT_NEUTRAL;
   const palette = ORDINAL_SEGMENT_FIELDS.has(field) ? CHOROPLETH_COLORS : SEGMENT_COLORS;
   return palette[Math.min(segment.colorIndex, palette.length - 1)];
+}
+
+/**
+ * "Frente a la media": divergente de dos brazos con el centro en gris. Naranja por debajo, azul
+ * por encima (el azul de siempre es "más"); el gris del centro dice "nada que ver aquí". Validada
+ * con el validador de la skill de dataviz: ΔE ≥ 15 entre vecinos con daltonismo. Contraste < 3:1
+ * en los claros: la leyenda lleva siempre texto, y el tooltip la proporción.
+ */
+export const RELATIVE_COLORS = ["#c0501a", "#f3a977", "#e3e6eb", "#84b9f3", "#1b64be"];
+
+/**
+ * Clases de color del mapa, `[{ value, label, color }]`, para la lectura por habitante
+ * (`breaks` de `buildChoroplethBreaks`) o frente a la media (`relativeLabel(index)`).
+ */
+export function mapColorClasses({ mode, breaks = [], locale = "es", relativeLabel = (index) => String(index) }) {
+  if (mode === "relative") {
+    return RELATIVE_COLORS.map((color, index) => ({ value: index, label: relativeLabel(index), color }));
+  }
+  return [
+    { value: -1, label: new Intl.NumberFormat(locale, { minimumFractionDigits: 1 }).format(0), color: CHOROPLETH_ZERO },
+    ...breaks.map((entry, index) => ({ value: index, label: formatBreakLabel(entry, index, { byRate: true, locale }), color: CHOROPLETH_COLORS[index] })),
+  ];
+}
+
+/** Fuera de la zona filtrada: blanco, para que no se lea como "cero" ni como "en la media". */
+export const OUTSIDE_ZONE_CLASS = -2;
+export const OUTSIDE_ZONE_COLOR = "#ffffff";
+
+/**
+ * Todo lo que el mapa necesita para colorear, compartido por el panel y la infografía:
+ * `{ rates, reference, classes, classOf }`.
+ *
+ * - `domain`: provincias de la zona (`domainFor("provinces", filters)`). Las de fuera no entran
+ *   en los cortes ni en la media, y se pintan aparte (`OUTSIDE_ZONE_CLASS`, con su entrada en la
+ *   leyenda sólo si hay zona: `outsideLabel`).
+ * - `mode`: `count` (sin clases), `rate` o `relative`.
+ */
+export function buildTerritoryMapClasses({ mode, stats, population, domain, locale = "es", relativeLabel, outsideLabel = null }) {
+  const inZone = new Set(domain);
+  const rates = new Map();
+  for (const row of stats?.rows ?? []) {
+    if (!inZone.has(row.value)) continue;
+    rates.set(row.value, ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0);
+  }
+  for (const provinceId of domain) if (!rates.has(provinceId)) rates.set(provinceId, 0);
+  const reference = referenceRate(stats, population, domain);
+  if (mode === "count" || !population) return { rates, reference, classes: null, classOf: () => -1 };
+
+  const breaks = buildChoroplethBreaks([...rates.values()]);
+  const classes = mapColorClasses({ mode, breaks, locale, relativeLabel });
+  if (outsideLabel) classes.push({ value: OUTSIDE_ZONE_CLASS, label: outsideLabel, color: OUTSIDE_ZONE_COLOR });
+  const classOf = (provinceId) => {
+    if (!rates.has(provinceId)) return OUTSIDE_ZONE_CLASS;
+    const rate = rates.get(provinceId);
+    return mode === "relative" ? relativeClassFor(rate, reference?.rate) ?? 2 : classIndexFor(rate, breaks);
+  };
+  return { rates, reference, classes, classOf };
 }

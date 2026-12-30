@@ -15,7 +15,7 @@ const EXTENTS = { main: STATS_MAP_EXTENT, canarias: STATS_CANARIAS_EXTENT };
  *
  * Sin etiquetas: los números y los nombres los pone la imagen en vectorial (`layoutInfographicMap`).
  */
-export async function renderStatsMapImage({ geometry, attributes, byRate, breaks, selectedCount, locale, view, width, height, render }) {
+export async function renderStatsMapImage({ geometry, attributes, byRate, classes, selectedCount, locale, view, width, height, render }) {
   const host = document.createElement("div");
   Object.assign(host.style, {
     position: "fixed", left: "-20000px", top: "0", width: `${Math.round(width)}px`, height: `${Math.round(height)}px`,
@@ -27,7 +27,7 @@ export async function renderStatsMapImage({ geometry, attributes, byRate, breaks
   document.body.append(host);
   const { map, layers } = createStatsMapLayers(geometry, attributes);
   styleStatsMapLayers(layers, {
-    byRate, breaks, locale, selectedCount,
+    byRate, classes, locale, selectedCount,
     stops: render.stops, markerSize: render.markerSize, threshold: Infinity, labels: false,
   });
   try {
@@ -57,7 +57,7 @@ const cache = new Map();
 export function statsMapImageKey(spec) {
   return JSON.stringify([
     spec.view, Math.round(spec.width), Math.round(spec.height), spec.byRate, spec.selectedCount, spec.locale,
-    spec.render.stops, spec.render.markerSize, spec.breaks,
+    spec.render.stops, spec.render.markerSize, spec.classes,
     spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected]),
   ]);
 }

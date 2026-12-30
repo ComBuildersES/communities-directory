@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest";
+import { buildTerritoryMapClasses, OUTSIDE_ZONE_CLASS } from "../src/components/StatsView/statsMapColors.js";
+
+const population = { provinces: {
+  malaga: { population: 1000000 }, sevilla: { population: 2000000 }, madrid: { population: 7000000 },
+} };
+// Con filtros además de la base, la gráfica trae a cero las provincias del resto (fantasma).
+const stats = { total: 30, missing: 0, rows: [
+  { value: "malaga", count: 20 }, { value: "sevilla", count: 10 }, { value: "madrid", count: 0 },
+] };
+
+describe("buildTerritoryMapClasses", () => {
+  it("con una zona, la media es la de sus provincias, y las de fuera se pintan aparte", () => {
+    const result = buildTerritoryMapClasses({
+      mode: "relative", stats, population, domain: ["malaga", "sevilla"],
+      relativeLabel: (index) => `c${index}`, outsideLabel: "Fuera de Andalucía",
+    });
+    expect(result.reference).toEqual({ count: 30, inhabitants: 3000000, rate: 1 });
+    expect(result.classOf("malaga")).toBe(4); // ×2
+    expect(result.classOf("sevilla")).toBe(1); // ×0,5
+    expect(result.classOf("madrid")).toBe(OUTSIDE_ZONE_CLASS);
+    expect(result.classes.at(-1)).toEqual({ value: OUTSIDE_ZONE_CLASS, label: "Fuera de Andalucía", color: "#ffffff" });
+  });
+
+  it("los cortes por habitante sólo miran la zona", () => {
+    const result = buildTerritoryMapClasses({ mode: "rate", stats, population, domain: ["malaga", "sevilla"] });
+    expect(result.classes.map((entry) => entry.value)).not.toContain(OUTSIDE_ZONE_CLASS);
+    expect(result.classOf("madrid")).toBe(OUTSIDE_ZONE_CLASS);
+    expect(result.classOf("malaga")).toBeGreaterThan(result.classOf("sevilla"));
+  });
+
+  it("por número no hay clases", () => {
+    expect(buildTerritoryMapClasses({ mode: "count", stats, population, domain: ["malaga"] }).classes).toBeNull();
+  });
+});

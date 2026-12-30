@@ -2007,7 +2007,8 @@
       "measureLabel": "Medir en",
       "measure": {
         "count": "Comunidades",
-        "rate": "Por 100.000 hab."
+        "rate": "Por 100.000 hab.",
+        "relative": "Frente a la media"
       }
     },
     "map": {
@@ -2019,14 +2020,26 @@
       "error": "No se pudo cargar el mapa de provincias. Las cifras siguen en las gráficas.",
       "legend": {
         "count": "Comunidades",
-        "rate": "Por 100.000 hab."
+        "rate": "Por 100.000 hab.",
+        "relative": "Frente a la media de {{zone}} ({{rate}} por 100.000 hab.)"
       },
       "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica de provincias.",
       "populationSource": "Población: INE, cifras oficiales del Padrón a {{date}}",
       "populationLink": "(Real Decreto en el BOE)",
       "populationStale": "Ya hay cifras más recientes.",
       "boundariesSource": "Límites: IGN, vía Esri España (Living Atlas).",
-      "smallNumbers": "En provincias pequeñas una sola comunidad mueve mucho la tasa: Soria tiene unos 90.000 habitantes."
+      "smallNumbers": "En provincias pequeñas una sola comunidad mueve mucho la tasa: Soria tiene unos 90.000 habitantes.",
+      "spain": "España",
+      "tooltipRelative": "{{ratio}} la media de {{zone}}",
+      "relative": {
+        "muchLower": "Menos de la mitad",
+        "lower": "Por debajo (×0,5–0,8)",
+        "around": "En la media (×0,8–1,25)",
+        "higher": "Por encima (×1,25–2)",
+        "muchHigher": "Más del doble"
+      },
+      "relativeNote": "La media cuenta cada comunidad una vez, aunque tenga sedes en varias provincias. El gris es «en la media»: lo que no se aparta no tiene que llamar la atención.",
+      "outsideZone": "Fuera de {{zone}}"
     },
     "rail": {
       "label": "Lo que estás mirando",
@@ -2207,14 +2220,16 @@
       "includeMap": "Mapa de provincias",
       "mapMeasure": {
         "count": "Número",
-        "rate": "Por 100.000 hab."
+        "rate": "Por 100.000 hab.",
+        "relative": "Frente a la media"
       },
       "mapLoading": "Cargando las provincias…",
       "mapError": "No se han podido cargar las provincias. Prueba de nuevo más tarde.",
       "mapName": "el mapa",
       "mapTitle": {
         "count": "Comunidades por provincia",
-        "rate": "Comunidades por 100.000 habitantes"
+        "rate": "Comunidades por 100.000 habitantes",
+        "relative": "Comunidades por habitante, frente a la media"
       },
       "mapSource": "Mapa: {{attribution}}; Canarias en el recuadro.",
       "mapPopulation": "Población: INE ({{year}}); en provincias pequeñas una comunidad mueve mucho la tasa.",

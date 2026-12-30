@@ -17,26 +17,18 @@ import {
   moveInOrder,
   resolveInfographicSize,
 } from "../../lib/statsInfographic.js";
-import { assessChartSample } from "../../lib/statsView.js";
+import { assessChartSample, domainFor } from "../../lib/statsView.js";
 import { MAP_ATTRIBUTION, parseProvinceGeometry } from "../../lib/infographicMap.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
 import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
-import {
-  buildChoroplethBreaks,
-  buildIneCodeIndex,
-  classIndexFor,
-  formatBreakLabel,
-  formatRate,
-  provincePopulation,
-  ratePer100k,
-} from "../../lib/population.js";
-import { CHOROPLETH_COLORS, CHOROPLETH_ZERO, segmentColor } from "./statsMapColors.js";
+import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
+import { buildTerritoryMapClasses, segmentColor } from "./statsMapColors.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
 const mapImageKey = (spec) => JSON.stringify([spec.view, Math.round(spec.width), Math.round(spec.height), spec.render, spec.byRate, spec.selectedCount,
-  spec.breaks, spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected])]);
+  spec.classes, spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected])]);
 
 /**
  * Contornos de provincia para el mapa de la imagen: se piden la primera vez que alguien marca
@@ -233,10 +225,21 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const qrMatrix = useQrMatrix(includeQr, url);
   const mapChart = useMemo(() => {
     if (!includeMap || !canMap || !geometry.provinces) return null;
-    const byRate = mapMeasure === "rate";
+    const mode = mapMeasure;
+    const byRate = mode !== "count";
     const counts = new Map(charts.provinces.rows.map((row) => [row.value, row.count]));
-    const rates = new Map(charts.provinces.rows.map((row) => [row.value, ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0]));
-    const breaks = buildChoroplethBreaks([...rates.values()]);
+    const regions = filters.regions ?? [];
+    const zone = regions.length
+      ? new Intl.ListFormat(locale, { type: "conjunction" }).format(regions.map((value) => labelFor("regions", value)))
+      : t("stats.map.spain");
+    const built = buildTerritoryMapClasses({
+      mode, stats: charts.provinces, population, domain: domainFor("provinces", filters), locale,
+      relativeLabel: (index) => t(`stats.map.relative.${RELATIVE_CLASS_KEYS[index]}`),
+      outsideLabel: regions.length ? t("stats.map.outsideZone", { zone }) : null,
+    });
+    const { rates, reference } = built;
+    const classes = built.classes ?? [];
+    const classOf = (provinceId) => (byRate ? built.classOf(provinceId) : -1);
     const selectedProvinces = new Set((filters.provinces ?? []).map((value) => String(value).toLowerCase()));
     // Una sola nota de fuentes: en el apaisado cada línea es alto que el mapa pierde.
     const source = t("stats.share.mapSource", { attribution: MAP_ATTRIBUTION });
@@ -245,34 +248,32 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     return {
       kind: "map",
       field: "map",
-      title: t(`stats.share.mapTitle.${mapMeasure}`),
+      title: t(`stats.share.mapTitle.${mode}`),
       provinces: geometry.provinces,
       attributes: buildProvinceAttributes(geometry.provinces, {
-        counts,
-        rates,
-        classOf: (provinceId) => (byRate ? classIndexFor(rates.get(provinceId) ?? 0, breaks) : -1),
-        selected: selectedProvinces,
+        counts, rates, classOf, selected: selectedProvinces,
         nameOf: (provinceId) => provinceLabel(provinceId, locale),
       }),
       byRate,
-      breaks,
+      classes,
       selectedCount: selectedProvinces.size,
-      legendTitle: t("stats.map.legend.rate"),
-      legend: [
-        { color: CHOROPLETH_ZERO, label: formatRate(0, locale) },
-        ...breaks.map((entry, position) => ({ color: CHOROPLETH_COLORS[position], label: formatBreakLabel(entry, position, { byRate: true, locale }) })),
-      ],
+      legendTitle: mode === "relative" && reference?.rate != null
+        ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
+        : t("stats.map.legend.rate"),
+      legend: classes.map(({ color, label }) => ({ color, label })),
       sizeTitle: t("stats.map.legend.count"),
       notes,
     };
-  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, locale, t]);
+  // labelFor cambia en cada render; la zona la deciden los filtros de comunidad autónoma.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, filters.regions, locale, t]);
 
   // Cartografía de cada imagen: la pinta ArcGIS fuera de pantalla al tamaño exacto del hueco.
   const mapSpecOf = (element) => ({
     geometry: mapChart?.provinces ?? [],
     attributes: mapChart?.attributes ?? [],
     byRate: mapChart?.byRate ?? false,
-    breaks: mapChart?.breaks ?? [],
+    classes: mapChart?.classes ?? [],
     selectedCount: mapChart?.selectedCount ?? 0,
     locale,
     view: element.view,
@@ -556,7 +557,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                       )}
                       {checked && id === "map" && (
                         <div className="stats-metric stats-share-sub">
-                          {["count", "rate"].map((option) => (
+                          {["count", "rate", "relative"].map((option) => (
                             <button key={option} type="button" aria-pressed={mapMeasure === option}
                               className={`stats-metric-option${mapMeasure === option ? " stats-metric-option--active" : ""}`}
                               onClick={() => setMapMeasure(option)}>

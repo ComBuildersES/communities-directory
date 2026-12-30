@@ -143,3 +143,50 @@ export function formatBreakLabel(entry, index, { byRate = false, locale = "es" }
   const low = Math.floor(entry.min) + 1;
   return low >= entry.max ? number.format(entry.max) : `${number.format(low)}–${number.format(entry.max)}`;
 }
+
+/**
+ * Tasa de referencia para comparar provincias: comunidades con alguna provincia entre la
+ * población de las provincias que reparte la gráfica. Sin zona filtrada es la de España; con una
+ * comunidad autónoma filtrada, la de esa comunidad (la gráfica sólo trae sus provincias).
+ *
+ * Se cuentan **comunidades distintas** (`total` menos "sin provincia"), no la suma de las barras:
+ * quien tiene sedes en Madrid y Barcelona contaría dos veces y subiría la media. `null` si falta
+ * población de alguna provincia (una media sobre parte del territorio no es "la media").
+ */
+export function referenceRate(stats, population, domain = null) {
+  if (!stats || !population) return null;
+  // Las provincias de la zona: con filtros además de la base, la gráfica trae a cero también las
+  // del resto de España (las de la barra fantasma), y sumar su población hundía la media.
+  const provinces = domain ?? (stats.rows ?? []).map((row) => row.value).filter((value) => value !== STATS_NONE);
+  if (provinces.length === 0) return null;
+  let inhabitants = 0;
+  for (const provinceId of provinces) {
+    const value = provincePopulation(population, provinceId);
+    if (value == null) return null;
+    inhabitants += value;
+  }
+  const none = (stats.rows ?? []).find((row) => row.value === STATS_NONE)?.count ?? 0;
+  const count = Math.max(0, (stats.total ?? 0) - none - (stats.missing ?? 0));
+  return { count, inhabitants, rate: ratePer100k(count, inhabitants) };
+}
+
+/**
+ * Cortes de la lectura "frente a la media": proporción tasa / referencia, simétricos en escala
+ * logarítmica (×0,5 y ×2, ×0,8 y ×1,25), para que "el doble" y "la mitad" pesen lo mismo. La
+ * clase central es "en la media" y va en gris: lo que no se aparta no tiene que llamar la atención.
+ */
+export const RELATIVE_BREAKS = [0.5, 0.8, 1.25, 2];
+export const RELATIVE_CLASS_KEYS = ["muchLower", "lower", "around", "higher", "muchHigher"];
+
+/** Clase (0–4) de una tasa frente a la referencia; `null` sin referencia. El cero cae en la 0. */
+export function relativeClassFor(rate, reference) {
+  if (!(reference > 0)) return null;
+  const ratio = (rate ?? 0) / reference;
+  return RELATIVE_BREAKS.filter((limit) => ratio >= limit).length;
+}
+
+/** "×1,4" en el idioma de quien lee. */
+export function formatRatio(rate, reference, locale = "es") {
+  if (!(reference > 0)) return "–";
+  return `×${new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format((rate ?? 0) / reference)}`;
+}

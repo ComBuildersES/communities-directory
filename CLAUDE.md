@@ -970,6 +970,19 @@ ficheros del modal de datos abiertos.
   38 px eran media Castilla). Números dentro sólo en las 8 mayores (`labelThreshold`). Las clases
   de la tasa son las de siempre (`buildChoroplethBreaks`, `formatBreakLabel`).
 - **Ceuta y Melilla** son un punto a esta escala: marcador cuadrado con su clase y su nombre.
+- **Frente a la media** (tercera lectura, también en la imagen): proporción tasa / media, en
+  cinco clases simétricas en escala logarítmica (×0,5, ×0,8, ×1,25, ×2: «la mitad» y «el doble»
+  pesan lo mismo), divergente naranja–gris–azul con el **centro en gris** (lo que no se aparta no
+  llama la atención; validada con el script de paleta, ΔE ≥ 15). Todo en
+  `buildTerritoryMapClasses` (`statsMapColors.js`, puro, compartido panel/imagen, con test).
+  - **La media es la de la zona que reparte la gráfica**: España, o las comunidades autónomas
+    filtradas, y la leyenda la nombra. Cuenta **comunidades distintas** (total − sin provincia),
+    no la suma de barras, y la población **del dominio** (`domainFor`): con filtros además de la
+    base, la gráfica trae a cero las provincias del fantasma, y sumarlas hundía la media (salía
+    0,2 en Andalucía en vez de 1,0).
+  - Las provincias de fuera de la zona no entran en cortes ni media: blancas con borde gris y su
+    entrada en la leyenda («Fuera de Andalucía»). Antes se pintaban como cero.
+  - El tooltip añade «×1,5 la media de España».
 - **Encuadre**: el contenedor toma la proporción de la extensión (`mercatorAspect`). Con otra,
   la vista la centraba con franjas vacías y la península salía arriba a la derecha. Canarias va
   abajo a la izquierda, donde no hay nada pintado (Portugal no está en la capa), y acaba antes de

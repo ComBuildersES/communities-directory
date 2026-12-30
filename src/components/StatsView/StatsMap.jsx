@@ -6,7 +6,6 @@ import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-legend";
 import { buildMapLocations } from "../../lib/communityLocations.js";
 import { parseProvinceGeometry } from "../../lib/infographicMap.js";
-import { classIndexFor } from "../../lib/population.js";
 import {
   buildProvinceAttributes,
   buildSizeStops,
@@ -54,7 +53,8 @@ function lockNavigation(view) {
  * - Ceuta y Melilla son un punto a esta escala: llevan marcador y nombre propios.
  * - Lo filtrado lleva contorno oscuro, y el resto se atenúa (`featureEffect`).
  */
-export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, communities, showVenues, describe, onToggleProvince, locale }) {
+export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, selected, ineIndex, communities, showVenues, describe, onToggleProvince, locale }) {
+  const byRate = Boolean(colorClasses);
   const { t } = useTranslation();
   const mainRef = useRef(null);
   const insetRef = useRef(null);
@@ -186,18 +186,14 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
   // Atributos: recuento, tasa, clase y selección de cada provincia.
   const attributes = useMemo(() => {
     if (!geometry) return null;
-    const classes = new Map();
-    for (const province of geometry) {
-      classes.set(province.provinceId, byRate ? classIndexFor(rates?.get(province.provinceId) ?? 0, breaks) : -1);
-    }
     return buildProvinceAttributes(geometry, {
       counts,
       rates,
-      classOf: (provinceId) => classes.get(provinceId),
+      classOf: (provinceId) => (byRate ? classOf(provinceId) : -1),
       selected,
       nameOf: (provinceId) => provinceLabel(provinceId, locale),
     });
-  }, [geometry, counts, rates, breaks, byRate, selected, locale]);
+  }, [geometry, counts, rates, classOf, byRate, selected, locale]);
 
   useEffect(() => {
     const layers = layersRef.current;
@@ -221,12 +217,12 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
       return radius > 2 ? [{ provinceId, anchor, radius }] : [];
     });
     styleStatsMapLayers(layers, {
-      byRate, breaks, stops, threshold, locale,
+      byRate, classes: colorClasses ?? [], stops, threshold, locale,
       selectedCount: selected.size,
       markerSize: MARKER_SIZE,
-      titles: { rate: t("stats.map.legend.rate"), count: t("stats.map.legend.count") },
+      titles: { rate: legendTitle, count: t("stats.map.legend.count") },
     });
-  }, [ready, geometry, attributes, breaks, byRate, selected, locale, t, width]);
+  }, [ready, geometry, attributes, colorClasses, legendTitle, byRate, selected, locale, t, width]);
 
   // Sedes: las mismas que pinta el visor del mapa (sólo las que tienen coordenadas).
   useEffect(() => {
