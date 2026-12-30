@@ -2307,7 +2307,6 @@
       "small": "A hollow marker means a group with fewer than 10 communities: read it with care.",
       "spread": "{{label}}: {{high}} in {{highGroup}}, {{low}} in {{lowGroup}}",
       "add": "Filter by {{label}} (in every group)",
-      "total": "Whole directory",
       "missing": "Without this data: {{list}}",
       "sectionSplit": "This section is the dimension you are comparing.",
       "sectionNotSplit": "This section is not split into groups yet: it shows what is filtered, without comparing.",

@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `8922eb7` en la imagen, las cifras de cada grupo en el orden de los puntos y con el total
+- 2026-12-30 `2a10ad3` cifras de los grupos en columnas fijas, con el total, en panel e imagen
+- 2026-12-30 `f7acd05` en la imagen, las cifras de cada grupo en el orden de los puntos y con el total
 - 2026-12-30 `8fe632f` eje con números y la raya del total en la leyenda, al comparar grupos
 - 2026-12-30 `50b94d0` la imagen compara grupos (leyenda en cabecera, URL con la comparación)
 - 2026-12-30 `1cd52b7` la imagen pinta las formas de «Ver como» (piruleta y cuadrícula)

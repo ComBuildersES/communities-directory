@@ -618,22 +618,26 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       // Un punto por grupo sobre la misma escala, la raya gris del total y la línea del menor al
       // mayor; los porcentajes a la derecha, en el orden de los grupos.
       const markerSize = rowSize * 0.62;
-      // Las cifras van en el orden en que salen los puntos (de izquierda a derecha), cada una con
-      // la marca de su grupo, y la del total con su raya: así se casa cada número con su punto sin
-      // mirar la leyenda. La marca lleva el color; el número, el del texto (en naranja o turquesa
-      // sobre blanco no se lee bien).
+      // Las cifras, en columnas fijas: una por grupo, en el orden de los grupos, y la última la del
+      // total, en gris. Con orden fijo se baja por la columna de un grupo y se leen todas sus cifras,
+      // como en una tabla; ordenadas como los puntos, cada fila las ponía en otro sitio (y el orden
+      // ya lo dice la posición del punto). La marca de cada columna va una vez, como cabecera.
       const valueSize0 = rowSize * 0.8;
-      const valueGap = px(12);
-      const entriesOf = (row) => [
-        ...row.shares.map((share, position) => ({ share, position, label: row.values[position] })),
-        { share: row.referenceShare, reference: true, label: row.referenceValue ?? "" },
-      ].sort((a, b) => a.share - b.share || (a.reference ? 1 : 0) - (b.reference ? 1 : 0) || (a.position ?? 0) - (b.position ?? 0));
-      const entriesWidth = (row, size) => entriesOf(row).reduce((sum, entry) => sum + size * 0.62 + px(5) + measure(entry.label, size, 600), 0) + valueGap * chart.groups.length;
-      const widest = Math.max(...chart.rows.map((row) => entriesWidth(row, valueSize0)));
-      const valuesCap = blockWidth * 0.4;
+      const valueGap = px(14);
+      const columnsOf = (row) => [...row.values, row.referenceValue ?? ""];
+      const columnCount = chart.groups.length + 1;
+      const columnWidths = (size) => Array.from({ length: columnCount }, (_, n) => Math.max(
+        size * 0.7, ...chart.rows.map((row) => measure(columnsOf(row)[n], size, 600)),
+      ));
+      const tableWidth = (size) => columnWidths(size).reduce((sum, w) => sum + w, 0) + valueGap * (columnCount - 1);
+      const valuesCap = blockWidth * 0.36;
       // Con cuatro grupos no siempre cabe: se encoge la letra antes que recortar una cifra.
+      const widest = tableWidth(valueSize0);
       const valueSize = widest > valuesCap ? Math.max(rowSize * 0.6, valueSize0 * (valuesCap / widest)) : valueSize0;
-      const valuesWidth = Math.min(valuesCap, widest) + px(8);
+      const widths = columnWidths(valueSize);
+      const valuesWidth = tableWidth(valueSize) + px(12);
+      // Borde derecho de cada columna (las cifras van alineadas a la derecha).
+      const columnRight = widths.map((_, n) => x + blockWidth - widths.slice(n + 1).reduce((sum, w) => sum + w + valueGap, 0));
       const compareLabelWidth = blockWidth * 0.32;
       const trackX = x + compareLabelWidth + px(12) + markerSize / 2;
       const trackWidth = blockWidth - compareLabelWidth - valuesWidth - px(24) - markerSize;
@@ -656,6 +660,20 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
           text(at(tick) + shift, cy, axis.tickLabels?.[n] ?? String(tick), axisSize, { color: COLORS.muted, anchor });
         });
       }
+      // Cabecera de las columnas de cifras: la marca de cada grupo y la raya del total, a la
+      // altura del eje y centradas sobre el número.
+      {
+        const marker = valueSize * 0.7;
+        const hy = cy - axisSize * 0.34;
+        widths.forEach((w, n) => {
+          const cx = columnRight[n] - Math.min(w, measure("00 %", valueSize, 600)) / 2;
+          if (n === columnCount - 1) rect(cx - px(1.5), hy - marker * 0.6, Math.max(2, px(3)), marker * 1.2, COLORS.none);
+          else {
+            const group = chart.groups[n] ?? {};
+            elements.push(...groupMarkerElements({ x: cx, y: hy, size: marker, color: group.color, shape: group.shape, hollow: group.hollow }));
+          }
+        });
+      }
       for (const row of chart.rows) {
         cy += rowHeight;
         const mid = cy - rowSize * 0.345;
@@ -669,19 +687,10 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
           const group = chart.groups[position] ?? {};
           elements.push(...groupMarkerElements({ x: at(share), y: mid, size: markerSize, color: group.color, shape: group.shape, hollow: group.hollow }));
         });
-        const marker = valueSize * 0.62;
-        let vx = x + blockWidth - entriesWidth(row, valueSize);
-        for (const entry of entriesOf(row)) {
-          const my = cy - valueSize * 0.34;
-          if (entry.reference) rect(vx + marker / 2 - px(1.5), my - marker * 0.6, Math.max(2, px(3)), marker * 1.2, COLORS.none);
-          else {
-            const group = chart.groups[entry.position] ?? {};
-            elements.push(...groupMarkerElements({ x: vx + marker / 2, y: my, size: marker, color: group.color, shape: group.shape, hollow: group.hollow }));
-          }
-          vx += marker + px(5);
-          text(vx, cy, entry.label, valueSize, { weight: entry.reference ? 400 : 600, color: entry.reference ? COLORS.muted : COLORS.text });
-          vx += measure(entry.label, valueSize, 600) + valueGap;
-        }
+        columnsOf(row).forEach((label, n) => {
+          const reference = n === columnCount - 1;
+          text(columnRight[n], cy, label, valueSize, { weight: reference ? 400 : 600, color: reference ? COLORS.muted : COLORS.text, anchor: "end" });
+        });
       }
     } else if (chart.kind === "segments" && chart.view === "waffle") {
       // Cuadrícula de 100 (como en el panel, por filas y en el orden de la barra), con la leyenda

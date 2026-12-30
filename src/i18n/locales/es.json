@@ -2382,7 +2382,6 @@
       "small": "Un grupo con marca hueca tiene menos de 10 comunidades: tómalo con cautela.",
       "spread": "{{label}}: {{high}} en {{highGroup}}, {{low}} en {{lowGroup}}",
       "add": "Filtrar por {{label}} (en todos los grupos)",
-      "total": "Todo el directorio",
       "missing": "Sin este dato: {{list}}",
       "sectionSplit": "Esta sección es la dimensión que estás comparando.",
       "sectionNotSplit": "Esta sección todavía no se parte en grupos: enseña lo filtrado, sin comparar.",

@@ -390,16 +390,16 @@ describe("comparar grupos en la imagen", () => {
     const legend = result.elements.filter((element) => /^g\d \(\d+\)$/.test(element.text ?? ""));
     expect(legend).toHaveLength(2);
     const blue = result.elements.filter((element) => element.type === "circle" && element.color === GROUP_STYLES[0].color);
-    // Una en la leyenda, y en cada fila la del punto y la de su cifra.
-    expect(blue).toHaveLength(1 + 2 * chart.rows.length);
-    // Las cifras, en el orden de los puntos (de menor a mayor), con la del total entre ellas.
-    const first = chart.rows[0];
-    const labels = [...first.values, first.referenceValue];
-    const xs = result.elements.filter((element) => labels.includes(element.text) && element.y === result.elements.find((e) => e.text === first.label)?.y);
-    const order = [...xs].sort((a, b) => a.x - b.x).map((element) => element.text);
-    const expected = [...first.shares.map((share, n) => [share, first.values[n]]), [first.referenceShare, first.referenceValue]]
-      .sort((a, b) => a[0] - b[0]).map(([, label]) => label);
-    expect(order).toEqual(expected);
+    // Una en la leyenda, una por fila (el punto) y una como cabecera de su columna de cifras.
+    expect(blue).toHaveLength(1 + chart.rows.length + 1);
+    // Las cifras, en columnas fijas: en el orden de los grupos y el total al final, alineadas a
+    // la derecha en el mismo x en todas las filas.
+    const cells = (row) => result.elements
+      .filter((element) => element.anchor === "end" && element.y === result.elements.find((e) => e.text === row.label)?.y && [...row.values, row.referenceValue].includes(element.text))
+      .sort((a, b) => a.x - b.x);
+    const [a, b] = chart.rows;
+    expect(cells(a).map((element) => element.text)).toEqual([...a.values, a.referenceValue]);
+    expect(cells(a).map((element) => element.x)).toEqual(cells(b).map((element) => element.x));
     expect(result.elements.some((element) => element.text === "Porcentaje sobre cada grupo.")).toBe(true);
     // La raya gris tiene su entrada en la leyenda, con el total sobre el que se calcula.
     expect(result.elements.some((element) => element.text === "Todo el directorio (30)")).toBe(true);

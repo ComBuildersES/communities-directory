@@ -740,10 +740,14 @@ cortas de los filtros (`?split=tf:security,hardware`).
   Cada gráfica conserva su escala: de 0 a 100 % en todas, las provincias se apiñarían a la izquierda.
   En la imagen, con la pista estrecha (cuatro grupos), se usa el primer eje de 5 a 2 tramos cuyas
   etiquetas caben (0 / 25 / 50… en vez de 0 / 20 / 40…), no se ocultan etiquetas sueltas.
-- **En la imagen, las cifras van en el orden de los puntos** (de menor a mayor), cada una con la
-  marca de su grupo y la del total con su raya: se casa cada número con su punto sin ir a la
-  leyenda. El color va en la marca, no en el número: naranja o turquesa como texto sobre blanco
-  no llega al contraste.
+- **Las cifras van en columnas fijas**, en el orden de los grupos y la del total al final (en
+  gris), panel e imagen. Se probó ordenarlas como los puntos y se descartó: cada fila las ponía
+  en otro sitio, no se podía bajar por la columna de un grupo, y el orden ya lo dice la posición
+  del punto. Las cifras son para consultar el valor; los puntos, para comparar. En la imagen la
+  marca de cada columna va una vez, como cabecera a la altura del eje; en el panel, junto a cada
+  número (la cabecera chocaría con el eje). El color va en la marca, no en el número: naranja o
+  turquesa como texto sobre blanco no llega al contraste. En móvil (≤ 600 px) la etiqueta va en
+  su línea: con ella al lado, cuatro grupos y el total no caben.
 - **Puntos sobre la misma escala** por fila, con una línea del menor al mayor (con dos grupos son
   pesas) y la lectura en texto debajo. Cada grupo tiene **color y forma** (`GROUP_STYLES`: azul,
   naranja, turquesa, violeta; validados todos contra todos): el cuarto color sólo es legal con

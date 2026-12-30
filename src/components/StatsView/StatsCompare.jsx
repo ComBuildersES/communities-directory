@@ -62,13 +62,13 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
             const label = labelFor(field, row.value);
             const min = Math.min(...row.shares);
             const max = Math.max(...row.shares);
-            const reading = chart.groups.map((group, index) => `${groupLabel(group.value)}: ${percent(row.shares[index], locale)} (${row.counts[index]})`).join(" · ");
+            const reading = `${chart.groups.map((group, index) => `${groupLabel(group.value)}: ${percent(row.shares[index], locale)} (${row.counts[index]})`).join(" · ")} · ${t("stats.compare.reference")}: ${percent(row.referenceShare, locale)}`;
             return (
               <li key={row.value}>
                 <button type="button" aria-pressed={row.selected}
                   className={`stats-compare-row${row.selected ? " stats-compare-row--selected" : ""}${row.value === STATS_NONE ? " stats-compare-row--none" : ""}`}
                   onClick={() => onToggle(field, row.value, row.selected)}
-                  title={`${t(row.selected ? "stats.chart.remove" : "stats.compare.add", { label })} · ${reading} · ${t("stats.compare.total")}: ${percent(row.referenceShare, locale)}`}>
+                  title={`${t(row.selected ? "stats.chart.remove" : "stats.compare.add", { label })} · ${reading}`}>
                   <span className="stats-compare-label">
                     {row.selected && <i className="fas fa-check" aria-hidden="true" />}
                     {label}
@@ -83,12 +83,17 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
                       </span>
                     ))}
                   </span>
-                  <span className="stats-compare-values">
+                  {/* Columnas fijas: una por grupo, en su orden, y la del total al final. Así se
+                      baja por la columna de un grupo y se leen sus cifras, como en una tabla. */}
+                  <span className="stats-compare-values" style={{ "--stats-compare-columns": chart.groups.length + 1 }}>
                     {row.shares.map((share, index) => (
                       <span key={chart.groups[index].value} className="stats-compare-value">
                         <GroupMarker position={index} size={11} hollow={weak[index]} /> {percent(share, locale)}
                       </span>
                     ))}
+                    <span className="stats-compare-value stats-compare-value--reference">
+                      <span className="stats-compare-reference-mark stats-compare-reference-mark--small" aria-hidden="true" /> {percent(row.referenceShare, locale)}
+                    </span>
                   </span>
                   <span className="is-sr-only">{reading}</span>
                 </button>
