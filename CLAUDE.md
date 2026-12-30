@@ -845,6 +845,13 @@ la propia gráfica.
   fecha, la fuente no lo distingue) y `missing` (no se pudo leer: se avisa en el panel y en el
   log del deploy, porque un año sin datos no es un año sin festivos). **Nunca incluye los
   locales**, y el panel lo dice. Con zona filtrada, nacionales + los de su comunidad autónoma.
+- **Dónde caen** (`clashesByProvince`, `buildClashMapClasses`): debajo de la comprobación, un
+  mapa con lo anunciado (naranja) y lo de hace un año sin edición anunciada (naranja claro) por
+  provincia; el círculo, cuántas. Una conferencia al lado compite más que una en la otra punta, y
+  la lista no lo enseña. Los dos naranjas son los de la divergente (pareja validada). Escala de
+  círculos contra 8 como mínimo (`CLASH_SIZE_REFERENCE`): en una ventana casi nunca hay más de
+  dos por provincia, y con la normal un «1» tapaba la provincia. Sin coincidencias no se pinta;
+  las ediciones sin provincia en su feed se dicen debajo.
 
 #### Compartir como imagen (`src/lib/statsInfographic.js`, `StatsShareImage.jsx`)
 

@@ -2209,3 +2209,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Mapa de «comprobar una fecha»: debajo de las tres columnas, sin comerse la pantalla. */
+.stats-clash-map {
+  max-width: 640px;
+  margin: 1rem 0 0;
+}

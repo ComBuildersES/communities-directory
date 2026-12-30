@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `8b291fa` un mapa pequeño por grupo al comparar, con la misma escala
+- 2026-12-30 `be1a3b9` mapa de dónde caen las conferencias cerca de una fecha (Organizo)
+- 2026-12-30 `c9d1716` un mapa pequeño por grupo al comparar, con la misma escala
 - 2026-12-30 `8adc794` la imagen abre con la lectura del mapa que se está mirando
 - 2026-12-30 `48fcb21` mapa de lo que falta por provincia, en Mantengo datos
 - 2026-12-30 `4397fda` la familia del mapa de especialización se elige junto al mapa

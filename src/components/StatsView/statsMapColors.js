@@ -175,3 +175,27 @@ export function buildCoverageMapClasses({ rows, locale = "es", emptyLabel = "", 
   };
   return { classes, classOf };
 }
+
+/**
+ * Mapa de «comprobar una fecha» (Organizo): la provincia en naranja si hay algo **anunciado** en
+ * esas fechas (competencia segura) y en naranja claro si sólo se celebró algo **hace un año**
+ * (probable que se repita). Son los dos naranjas de la divergente, ya validados como pareja; el
+ * naranja es «ojo», no «más». Sin nada, el gris de siempre.
+ */
+export const CLASH_ANNOUNCED_CLASS = 0;
+export const CLASH_LAST_YEAR_CLASS = 1;
+
+export function buildClashMapClasses({ byProvince, labels }) {
+  const classes = [
+    { value: CLASH_ANNOUNCED_CLASS, label: labels.announced, color: RELATIVE_COLORS[0] },
+    { value: CLASH_LAST_YEAR_CLASS, label: labels.lastYear, color: RELATIVE_COLORS[1] },
+    { value: EMPTY_PROVINCE_CLASS, label: labels.none, color: CHOROPLETH_ZERO },
+  ];
+  const classOf = (provinceId) => {
+    const entry = byProvince.get(provinceId);
+    if (entry?.announced.length) return CLASH_ANNOUNCED_CLASS;
+    if (entry?.lastYear.length) return CLASH_LAST_YEAR_CLASS;
+    return EMPTY_PROVINCE_CLASS;
+  };
+  return { classes, classOf };
+}

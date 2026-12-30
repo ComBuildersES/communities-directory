@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCoverageMapClasses, buildTerritoryMapClasses, coverageClassFor, EMPTY_PROVINCE_CLASS, OUTSIDE_ZONE_CLASS, VENUE_GROUPS, venueGroupOf } from "../src/components/StatsView/statsMapColors.js";
+import { buildClashMapClasses, CLASH_ANNOUNCED_CLASS, CLASH_LAST_YEAR_CLASS, buildCoverageMapClasses, buildTerritoryMapClasses, coverageClassFor, EMPTY_PROVINCE_CLASS, OUTSIDE_ZONE_CLASS, VENUE_GROUPS, venueGroupOf } from "../src/components/StatsView/statsMapColors.js";
 import { COMMUNITY_TYPE_OPTIONS } from "../src/lib/communitySubmission.js";
 
 const population = { provinces: {
@@ -89,5 +89,17 @@ describe("buildCoverageMapClasses", () => {
     expect(classOf("soria")).toBe(EMPTY_PROVINCE_CLASS);
     expect(classOf("madrid")).toBe(OUTSIDE_ZONE_CLASS);
     expect(classes.map((entry) => entry.value)).toContain(OUTSIDE_ZONE_CLASS);
+  });
+});
+
+describe("buildClashMapClasses", () => {
+  it("anunciado manda sobre hace un año, y sin nada va en gris", () => {
+    const byProvince = new Map([
+      ["malaga", { announced: [{}], lastYear: [{}] }],
+      ["sevilla", { announced: [], lastYear: [{}] }],
+    ]);
+    const { classOf, classes } = buildClashMapClasses({ byProvince, labels: { announced: "a", lastYear: "b", none: "c" } });
+    expect([classOf("malaga"), classOf("sevilla"), classOf("madrid")]).toEqual([CLASH_ANNOUNCED_CLASS, CLASH_LAST_YEAR_CLASS, EMPTY_PROVINCE_CLASS]);
+    expect(classes).toHaveLength(3);
   });
 });

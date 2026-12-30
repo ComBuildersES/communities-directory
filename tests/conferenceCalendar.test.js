@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildMonthlyEditions, findClashes, holidaysNear, nextMidMonth } from "../src/lib/conferenceCalendar.js";
+import { buildMonthlyEditions, clashesByProvince, findClashes, holidaysNear, nextMidMonth } from "../src/lib/conferenceCalendar.js";
 
 const edition = (name, start, end = start, overrides = {}) => ({ name, start, end, communityIds: [1], past: false, cfp: null, ...overrides });
 
@@ -60,4 +60,16 @@ describe("holidaysNear", () => {
 it("nextMidMonth: el 15 de la próxima vez que llegue ese mes", () => {
   expect(nextMidMonth(10, "2026-12-29")).toBe("2027-10-15");
   expect(nextMidMonth(12, "2026-12-10")).toBe("2026-12-15");
+});
+
+describe("clashesByProvince", () => {
+  it("reparte lo anunciado y lo de hace un año por provincia, y cuenta aparte lo que no tiene", () => {
+    const { byProvince, unplaced } = clashesByProvince({
+      announced: [{ name: "A", provinceIds: ["malaga"] }, { name: "B", provinceIds: ["malaga", "sevilla"] }, { name: "C", provinceIds: [] }],
+      lastYear: [{ name: "D", provinceIds: ["sevilla"] }],
+    });
+    expect(byProvince.get("malaga").announced.map((e) => e.name)).toEqual(["A", "B"]);
+    expect(byProvince.get("sevilla")).toMatchObject({ announced: [{ name: "B" }], lastYear: [{ name: "D" }] });
+    expect(unplaced).toBe(1);
+  });
 });

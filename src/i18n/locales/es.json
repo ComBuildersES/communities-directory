@@ -2186,7 +2186,20 @@
       "months_peakTie_one": "Más competencia en {{label}}: {{count}} conferencia en cada uno",
       "months_peakTie_other": "Más competencia en {{label}}: {{count}} conferencias en cada uno",
       "cfp_peak": "Más cierres de CFP en {{label}} ({{count}})",
-      "cfp_peakTie": "Más cierres de CFP en {{label}} ({{count}} en cada uno)"
+      "cfp_peakTie": "Más cierres de CFP en {{label}} ({{count}} en cada uno)",
+      "map": {
+        "title": "Dónde caen",
+        "announced": "Anunciada en estas fechas",
+        "lastYear": "Sólo hace un año (probable que se repita)",
+        "none": "Nada en estas fechas",
+        "legend": "Conferencias cerca de la fecha",
+        "legendCount": "Cuántas",
+        "tooltipAnnounced": "Anunciada: {{name}} ({{day}})",
+        "tooltipLastYear": "Hace un año: {{name}} ({{day}})",
+        "note": "Una conferencia en tu provincia o al lado compite por el mismo público y los mismos ponentes; una en la otra punta, mucho menos. Pulsa una provincia para filtrarla.",
+        "unplaced_one": "Y {{count}} sin provincia en su feed, que no sale en el mapa.",
+        "unplaced_other": "Y {{count}} sin provincia en su feed, que no salen en el mapa."
+      }
     },
     "sample": {
       "insufficient": "Muestra demasiado pequeña: sólo {{known}} comunidades tienen este dato con estos filtros. Con tan pocas, una sola mueve mucho el reparto.",

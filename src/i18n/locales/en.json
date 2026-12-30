@@ -2111,7 +2111,20 @@
       "months_peakTie_one": "Most competition in {{label}}: {{count}} conference each",
       "months_peakTie_other": "Most competition in {{label}}: {{count}} conferences each",
       "cfp_peak": "Most CFPs close in {{label}} ({{count}})",
-      "cfp_peakTie": "Most CFPs close in {{label}} ({{count}} each)"
+      "cfp_peakTie": "Most CFPs close in {{label}} ({{count}} each)",
+      "map": {
+        "title": "Where they fall",
+        "announced": "Announced for these dates",
+        "lastYear": "Only a year ago (likely to repeat)",
+        "none": "Nothing on these dates",
+        "legend": "Conferences near the date",
+        "legendCount": "How many",
+        "tooltipAnnounced": "Announced: {{name}} ({{day}})",
+        "tooltipLastYear": "A year ago: {{name}} ({{day}})",
+        "note": "A conference in your province or next door competes for the same audience and speakers; one at the other end of the country, much less. Click a province to filter it.",
+        "unplaced_one": "Plus {{count}} with no province in its feed, not on the map.",
+        "unplaced_other": "Plus {{count}} with no province in their feeds, not on the map."
+      }
     },
     "sample": {
       "insufficient": "Sample too small: only {{known}} communities have this data with these filters. With so few, a single one moves the split a lot.",

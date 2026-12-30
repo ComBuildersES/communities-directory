@@ -128,3 +128,27 @@ export function nextMidMonth(month, today) {
   const candidate = `${year}-${String(month).padStart(2, "0")}-15`;
   return candidate >= today ? candidate : `${year + 1}-${String(month).padStart(2, "0")}-15`;
 }
+
+/**
+ * Las coincidencias de `findClashes`, por provincia (mapa de «comprobar una fecha»): qué se ha
+ * anunciado y qué se celebró hace un año en cada una. Una edición con varias provincias cuenta en
+ * todas; las que no tienen provincia se cuentan aparte (`unplaced`): el mapa no puede ponerlas.
+ */
+export function clashesByProvince({ announced = [], lastYear = [] } = {}) {
+  const byProvince = new Map();
+  let unplaced = 0;
+  const add = (edition, kind) => {
+    if (!edition.provinceIds?.length) {
+      unplaced += 1;
+      return;
+    }
+    for (const provinceId of edition.provinceIds) {
+      const entry = byProvince.get(provinceId) ?? { announced: [], lastYear: [] };
+      entry[kind].push(edition);
+      byProvince.set(provinceId, entry);
+    }
+  };
+  announced.forEach((edition) => add(edition, "announced"));
+  lastYear.forEach((edition) => add(edition, "lastYear"));
+  return { byProvince, unplaced };
+}

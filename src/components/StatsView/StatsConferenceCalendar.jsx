@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   buildMonthlyEditions,
   CONFERENCE_CALENDAR_PATH,
   conferenceIdsFor,
+  clashesByProvince,
   findClashes,
   holidaysNear,
   nextMidMonth,
@@ -11,8 +12,20 @@ import {
 import { provinceLabel, regionIdForProvince } from "../../lib/spainRegions.js";
 import { assessSample, hasReferenceGap } from "../../lib/statsView.js";
 import { describePeak } from "../../lib/statsInsights.js";
+import { buildIneCodeIndex } from "../../lib/population.js";
+import { buildClashMapClasses } from "./statsMapColors.js";
 import { SampleGuard } from "./SampleGuard.jsx";
 import { StatsColumns } from "./StatsColumns.jsx";
+
+// ArcGIS pesa: sólo se descarga cuando alguien abre la pestaña.
+const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
+
+/**
+ * En una ventana de días casi nunca hay más de dos conferencias por provincia. Con la escala
+ * normal (el máximo al 7 % del ancho) un «1» salía enorme y tapaba la provincia: la escala se
+ * mide contra 8 como mínimo.
+ */
+const CLASH_SIZE_REFERENCE = 8;
 
 const CALENDAR_URL = `${import.meta.env.BASE_URL}${CONFERENCE_CALENDAR_PATH}`;
 const WINDOWS = [7, 14];
@@ -41,7 +54,7 @@ function addDaysIso(day, days) {
  * "¿Cuándo organizo mi conferencia?": conferencias por mes (competencia), cierres de CFP y una
  * fecha concreta contra lo anunciado, lo de hace un año y los festivos.
  */
-export function StatsConferenceCalendar({ data, index, filters, labelFor, locale }) {
+export function StatsConferenceCalendar({ data, index, filters, labelFor, onToggle, locale, population = null }) {
   const { t } = useTranslation();
   const { status, calendar } = useConferenceCalendar();
   const today = calendar?.window?.today ?? new Date().toISOString().slice(0, 10);
@@ -65,6 +78,16 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
     () => holidaysNear(calendar?.holidays, day, { days: windowDays, regions }),
     [calendar, day, windowDays, regions],
   );
+
+  // Mapa de la fecha: dónde cae lo anunciado y lo de hace un año (círculo = cuántas).
+  const clashMap = useMemo(() => clashesByProvince(clashes), [clashes]);
+  const clashCounts = useMemo(() => new Map([...clashMap.byProvince].map(([provinceId, entry]) => [provinceId, entry.announced.length + entry.lastYear.length])), [clashMap]);
+  const { classes: clashClasses, classOf: clashClassOf } = useMemo(() => buildClashMapClasses({
+    byProvince: clashMap.byProvince,
+    labels: { announced: t("stats.calendar.map.announced"), lastYear: t("stats.calendar.map.lastYear"), none: t("stats.calendar.map.none") },
+  }), [clashMap, t]);
+  const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
+  const selectedProvinces = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
 
   if (status === "loading") return <p className="stats-panel-note">{t("stats.calendar.loading")}</p>;
   if (status === "error") return <p className="stats-panel-note">{t("stats.calendar.unavailable")}</p>;
@@ -112,6 +135,14 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
   };
 
   const yearNotes = nearHolidays.years.filter((entry) => entry.status !== "published");
+  const describeClash = (provinceId) => {
+    const entry = clashMap.byProvince.get(provinceId);
+    const lines = [provinceLabel(provinceId, locale)];
+    if (!entry) return `${lines[0]}\n${t("stats.calendar.map.none")}`;
+    for (const edition of entry.announced) lines.push(t("stats.calendar.map.tooltipAnnounced", { name: edition.name, day: formatDay(edition.start) }));
+    for (const edition of entry.lastYear) lines.push(t("stats.calendar.map.tooltipLastYear", { name: edition.name, day: formatDay(edition.start) }));
+    return lines.join("\n");
+  };
 
   return (
     <>
@@ -201,6 +232,23 @@ export function StatsConferenceCalendar({ data, index, filters, labelFor, locale
             </p>
           </div>
         </div>
+
+        {population && (clashes.announced.length > 0 || clashes.lastYear.length > 0) && (
+          <figure className="stats-map-figure stats-clash-map">
+            <h5 className="stats-date-heading">{t("stats.calendar.map.title")}</h5>
+            <Suspense fallback={<div className="stats-map stats-map--loading" />}>
+              <StatsMap counts={clashCounts} rates={null} colorClasses={clashClasses} classOf={clashClassOf}
+                legendTitle={t("stats.calendar.map.legend")} countTitle={t("stats.calendar.map.legendCount")}
+                sizeMax={Math.max(CLASH_SIZE_REFERENCE, ...clashCounts.values())}
+                selected={selectedProvinces} ineIndex={ineIndex} describe={describeClash} locale={locale}
+                onToggleProvince={(provinceId) => onToggle("provinces", provinceId)} />
+            </Suspense>
+            <figcaption>
+              <p className="stats-map-note">{t("stats.calendar.map.note")}</p>
+              {clashMap.unplaced > 0 && <p className="stats-map-note">{t("stats.calendar.map.unplaced", { count: clashMap.unplaced })}</p>}
+            </figcaption>
+          </figure>
+        )}
       </section>
     </>
   );
