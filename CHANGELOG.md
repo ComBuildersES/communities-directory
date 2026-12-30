@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `a5fbe59` «Cómo leer estas cifras» en un popover desde el ⓘ, en cinco frases
+- 2026-12-30 `4933f97` el total del panel, junto a los filtros y en una línea
+- 2026-12-30 `a0baf2d` «Cómo leer estas cifras» en un popover desde el ⓘ, en cinco frases
 - 2026-12-30 `c72ed46` muestras pequeñas sin alarma: nota junto al número, estado vacío y avisos en gris
 - 2026-12-30 `77a6f1e` cabecera del panel en una línea, con las pestañas a la derecha
 - 2026-12-30 `6a3479f` cabecera del panel más corta y «Crear infografía»

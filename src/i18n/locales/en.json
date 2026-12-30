@@ -2008,11 +2008,9 @@
     },
     "rail": {
       "label": "What you're looking at",
-      "base": "communities in the base",
-      "ofBase": "of {{total}} · {{percent}}%",
       "filters": "Filters",
       "clear": "Clear",
-      "noFilters": "Search above or click any bar: the number updates instantly.",
+      "noFilters": "Search or click any bar: the number updates instantly.",
       "index": "Sections",
       "showShort_one": "See it",
       "showShort_other": "See {{count}}",
@@ -2022,7 +2020,12 @@
       "filtersCount_one": "Filters · 1",
       "filtersCount_other": "Filters · {{count}}",
       "few_one": "Just one: the charts describe that community. Better to see its page.",
-      "few_other": "Too few to speak of a distribution: the charts describe these {{count}}. Better to see their pages."
+      "few_other": "Too few to speak of a distribution: the charts describe these {{count}}. Better to see their pages.",
+      "result_one": "community",
+      "result_other": "communities",
+      "resultOf_one": "of {{total}} communities · {{percent}}%",
+      "resultOf_other": "of {{total}} communities · {{percent}}%",
+      "showList": "See the list"
     },
     "panels": {
       "label": "Who for",

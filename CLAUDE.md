@@ -653,13 +653,14 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 El problema de partida: pulsar una barra recalculaba todo, pero el efecto quedaba cinco
 pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era más largo".
 
-- **Raíl fijo** (`StatsRail.jsx`), en este orden: total frente a la base ("87 de 402 · 22 %")
-  con «Ver», **el índice de secciones** con scrollspy (`useActiveSection.js`), los filtros
-  (chips con ✕, el buscador del directorio en `variant="rail"` y «Más filtros») y, plegadas,
-  las **herramientas** (número/porcentaje, comparar grupos, compartir imagen; abiertas si se
-  compara). El índice iba debajo de las cifras clave y quedaba fuera de la pantalla: era lo que
-  más se usa y lo que menos se veía. **Las cifras clave se quitaron**: repetían barras que
-  están en el panel.
+- **Raíl fijo** (`StatsRail.jsx`), en este orden: **el índice de secciones** con scrollspy
+  (`useActiveSection.js`); los filtros, encabezados por **el resultado en una línea** («36 de 402
+  comunidades · 9 %», con «Ver la lista →» como enlace y la nota de muestra pequeña debajo),
+  luego chips con ✕, el buscador del directorio en `variant="rail"` y «Más filtros»; y,
+  plegadas, las **herramientas** (número/porcentaje, comparar grupos, crear infografía;
+  abiertas si se compara). El total iba arriba, a 2,6 rem con un botón azul a todo el ancho:
+  empujaba el índice, y es el resultado de los filtros, así que va con ellos. **Las cifras clave
+  se quitaron**: repetían barras que están en el panel.
   - El desplegable del buscador **flota** por encima del panel: mientras está abierto el raíl
     deja de recortar (`:has`, con `z-index`), y su alto se limita al hueco que queda bajo el
     campo, medido al enfocar (`--stats-rail-dropdown-max`): el raíl es fijo, y lo que quedase
@@ -822,8 +823,8 @@ declarado: útiles para ver lo que se podrá hacer, y a la vez una expectativa f
 - "Con dato" descuenta `missing` y los valores "no sabemos" (`SAMPLE_UNKNOWN_VALUES`:
   `unknown` de ámbito, formato y estado). El `none` de los derivados **no**: "sin plataforma de
   eventos" es una respuesta.
-- Si **toda la selección** está por debajo de 10, lo dice **una línea gris junto al número del
-  raíl** («Muy pocas para hablar de reparto…») y las gráficas no repiten el suyo ni se pliegan
+- Si **toda la selección** está por debajo de 10, lo dice **una línea gris bajo el resultado,
+  en el bloque de filtros del raíl** («Muy pocas para hablar de reparto…») y las gráficas no repiten el suyo ni se pliegan
   (serían catorce avisos iguales, y con dos comunidades lo que se ve es qué hay, no un reparto).
   Antes era un aviso ámbar arriba del panel: empujaba el contenido y se leía como un error de
   quien filtra, cuando es un dato sobre la cifra.

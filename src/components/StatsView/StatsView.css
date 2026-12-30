@@ -700,22 +700,39 @@
   color: #6b7a90;
 }
 
-.stats-rail-total {
-  display: flex;
-  flex-direction: column;
+.stats-rail-result p {
+  margin: 0;
+  color: #5b6a80;
+  font-size: 0.88rem;
+  line-height: 1.4;
 }
 
 .stats-rail-number {
-  font-size: 2.6rem;
+  font-size: 1.35rem;
   font-weight: 700;
-  line-height: 1.05;
   font-variant-numeric: tabular-nums;
   color: #1f2a37;
 }
 
-.stats-rail-base {
+.stats-rail-result-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  margin-top: 0.15rem;
+  color: #2a4f8c;
+  font: inherit;
   font-size: 0.88rem;
-  color: #5b6a80;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-rail-result-link:hover,
+.stats-rail-result-link:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .stats-rail-show {
@@ -1094,14 +1111,11 @@
     gap: 0.75rem 1rem;
   }
 
-  .stats-rail-total,
-  .stats-rail-show {
-    grid-column: span 1;
-    align-self: center;
-  }
-
+  /* Sin el índice (va en la franja), los filtros son lo primero del raíl: sin raya encima. */
   .stats-rail-block {
     grid-column: 1 / -1;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .stats-index--rail {

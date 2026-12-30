@@ -2081,11 +2081,9 @@
     },
     "rail": {
       "label": "Lo que estás mirando",
-      "base": "comunidades en la base",
-      "ofBase": "de {{total}} · {{percent}} %",
       "filters": "Filtros",
       "clear": "Limpiar",
-      "noFilters": "Busca arriba o pulsa cualquier barra: el número cambia al momento.",
+      "noFilters": "Busca o pulsa cualquier barra: el número cambia al momento.",
       "index": "Secciones",
       "showShort_one": "Ver la comunidad",
       "showShort_other": "Ver las {{count}}",
@@ -2095,7 +2093,12 @@
       "filtersCount_one": "Filtros · 1",
       "filtersCount_other": "Filtros · {{count}}",
       "few_one": "Una sola: las gráficas describen esa comunidad. Mejor ver su ficha.",
-      "few_other": "Muy pocas para hablar de reparto: las gráficas describen estas {{count}}. Mejor ver sus fichas."
+      "few_other": "Muy pocas para hablar de reparto: las gráficas describen estas {{count}}. Mejor ver sus fichas.",
+      "result_one": "comunidad",
+      "result_other": "comunidades",
+      "resultOf_one": "de {{total}} comunidades · {{percent}} %",
+      "resultOf_other": "de {{total}} comunidades · {{percent}} %",
+      "showList": "Ver la lista"
     },
     "panels": {
       "label": "Para quién",

@@ -71,13 +71,8 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
   };
   const clear = () => setFilters(DEFAULT_DIRECTORY_FILTERS);
   const { setSidebarVisibility } = useSidebarActions();
-  // El panel de filtros del directorio se abre arriba (en móvil es un diálogo): en escritorio se
-  // sube hasta él.
   // El panel de filtros se abre encima (modal): no mueve el contenido ni sube la página.
   const openFilters = () => setSidebarVisibility(true);
-  const ofBase = reference
-    ? t("stats.rail.ofBase", { total: reference.total, percent: percentOf(summary.total, reference.total) })
-    : t("stats.rail.base");
 
   const showList = (short = false) => (
     <button type="button" className="stats-rail-show" onClick={onShowList} disabled={summary.total === 0}>
@@ -88,17 +83,6 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
   return (
     <>
       <aside className="stats-rail" aria-label={t("stats.rail.label")}>
-        <div className="stats-rail-total" role="status" aria-live="polite" aria-atomic="true">
-          <span className="stats-rail-number">{summary.total}</span>
-          <span className="stats-rail-base">{ofBase}</span>
-          {/* Con tan pocas, las gráficas describen esas comunidades, no un reparto. Es un dato
-              sobre la cifra, no un error: va junto a ella, en gris, y no empuja el panel. */}
-          {summary.total > 0 && summary.total < SAMPLE_THRESHOLDS.insufficient && (
-            <span className="stats-rail-note">{t("stats.rail.few", { count: summary.total })}</span>
-          )}
-        </div>
-        {showList()}
-
         <StatsSectionIndex sections={sections} active={activeSection} onGo={onGoToSection} variant="rail" />
 
         <div className="stats-rail-block">
@@ -106,6 +90,26 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
             <span className="stats-rail-caption">{t("stats.rail.filters")}</span>
             {chips.length > 0 && (
               <button type="button" className="stats-rail-clear" onClick={clear}>{t("stats.rail.clear")}</button>
+            )}
+          </div>
+          {/* El resultado, junto a los filtros que lo producen: «con esto salen 36». Una línea, y la
+              lista como enlace: mientras se exploran las gráficas no es la acción principal. */}
+          <div className="stats-rail-result" role="status" aria-live="polite" aria-atomic="true">
+            <p>
+              <strong className="stats-rail-number">{summary.total}</strong>{" "}
+              {reference
+                ? t("stats.rail.resultOf", { count: summary.total, total: reference.total, percent: percentOf(summary.total, reference.total) })
+                : t("stats.rail.result", { count: summary.total })}
+            </p>
+            {summary.total > 0 && (
+              <button type="button" className="stats-rail-result-link" onClick={onShowList}>
+                {t("stats.rail.showList")} <i className="fas fa-arrow-right" aria-hidden="true" />
+              </button>
+            )}
+            {/* Con tan pocas, las gráficas describen esas comunidades, no un reparto. Es un dato
+                sobre la cifra, no un error: va junto a ella, en gris, y no empuja el panel. */}
+            {summary.total > 0 && summary.total < SAMPLE_THRESHOLDS.insufficient && (
+              <p className="stats-rail-note">{t("stats.rail.few", { count: summary.total })}</p>
             )}
           </div>
           {chips.length > 0 && (
@@ -153,7 +157,7 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
       <div className="stats-dock">
         <span className="stats-dock-total">
           <strong>{summary.total}</strong>{" "}
-          <span>{reference ? t("stats.rail.ofBaseShort", { total: reference.total }) : t("stats.rail.base")}</span>
+          <span>{reference ? t("stats.rail.ofBaseShort", { total: reference.total }) : t("stats.rail.result", { count: summary.total })}</span>
         </span>
         {/* Sin el buscador fijo de arriba, los filtros se abren desde aquí. */}
         <button type="button" className="stats-dock-filters" onClick={openFilters} aria-controls="directory-filters" aria-haspopup="dialog">
