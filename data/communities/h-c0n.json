@@ -2,7 +2,7 @@
   "id": 680,
   "name": "h-c0n",
   "status": "active",
-  "lastReviewed": "03/12/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -30,7 +30,26 @@
   ],
   "contactInfo": "",
   "communityUrl": "https://www.h-c0n.com/p/home.html",
-  "urls": [],
+  "urls": [
+    {
+      "url": "https://x.com/h_c0n"
+    },
+    {
+      "url": "https://www.instagram.com/hackplayers/",
+      "label": "Hackplayers"
+    },
+    {
+      "url": "https://www.ivoox.com/en/podcast-hackplayers-podcast_sq_f11244126_1.html",
+      "label": "Hackplayers Podcast"
+    },
+    {
+      "url": "https://www.youtube.com/channel/UCy5rWqlKBBPNJ9W3yH2i6Ig"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/h-c0n.json"
+    }
+  ],
   "thumbnailUrl": "images/h-c0n.webp",
   "displayOnMap": true,
   "humanValidated": false

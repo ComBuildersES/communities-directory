@@ -2,7 +2,7 @@
   "id": 676,
   "name": "KubeFest",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -41,7 +41,12 @@
   ],
   "contactInfo": "info@kubefest.com",
   "communityUrl": "https://kubefest.com/",
-  "urls": [],
+  "urls": [
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/kubefest.json"
+    }
+  ],
   "thumbnailUrl": "images/kubefest.webp",
   "displayOnMap": true,
   "humanValidated": true

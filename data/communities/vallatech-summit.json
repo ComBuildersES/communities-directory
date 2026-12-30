@@ -2,7 +2,7 @@
   "id": 660,
   "name": "VallaTech Summit",
   "status": "active",
-  "lastReviewed": "12/11/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -37,6 +37,10 @@
     {
       "kind": "web",
       "url": "https://vallatechsummit.com/"
+    },
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/vallatech-summit.json"
     }
   ],
   "thumbnailUrl": "images/vallatech-summit.webp",

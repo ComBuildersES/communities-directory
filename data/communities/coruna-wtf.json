@@ -2,7 +2,7 @@
   "id": 112,
   "name": "Coruña WTF",
   "status": "active",
-  "lastReviewed": "24/11/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "tech-meetup",
   "eventFormat": "in-person",
   "locations": [
@@ -46,8 +46,12 @@
   ],
   "targetAudience": [],
   "contactInfo": "hellocorunawtf@gmail.com",
-  "communityUrl": "https://linktr.ee/corunawtf",
+  "communityUrl": "https://corunawtf.github.io/page/",
   "urls": [
+    {
+      "kind": "web",
+      "url": "https://corunawtf.github.io/page/"
+    },
     {
       "url": "https://t.me/corunaWTF"
     },

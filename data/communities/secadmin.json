@@ -2,7 +2,7 @@
   "id": 686,
   "name": "SecAdmin",
   "status": "active",
-  "lastReviewed": "03/12/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -31,7 +31,12 @@
   ],
   "contactInfo": "",
   "communityUrl": "https://secadmin.es/",
-  "urls": [],
+  "urls": [
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/secadmin.json"
+    }
+  ],
   "thumbnailUrl": "images/secadmin.webp",
   "displayOnMap": true,
   "humanValidated": false

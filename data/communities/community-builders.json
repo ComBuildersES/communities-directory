@@ -2,7 +2,7 @@
   "id": 101,
   "name": "Community Builders",
   "status": "active",
-  "lastReviewed": "01/12/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "meta-community",
   "eventFormat": "online",
   "locations": [],
@@ -30,14 +30,14 @@
     "volunteers"
   ],
   "contactInfo": "communitybuilders.es@gmail.com",
-  "communityUrl": "https://linktr.ee/ComBuilders_ES",
+  "communityUrl": "https://communitybuilders.dev/",
   "urls": [
     {
       "url": "https://linktr.ee/ComBuilders_ES"
     },
     {
       "kind": "web",
-      "url": "https://combuilderses.github.io/"
+      "url": "https://communitybuilders.dev/"
     },
     {
       "url": "https://groups.google.com/g/community-builders-es"

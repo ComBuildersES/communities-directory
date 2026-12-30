@@ -143,6 +143,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Other
 
+- 2026-12-30 `959c30f` feeds OTE de confs.rauljimenez.info para 12 conferencias y webs propias
 - 2026-12-30 `4ca602a` EXPOQA declara su feed OTE
 - 2026-12-30 `6919bb6` añade EXPOQA
 - 2026-12-30 `64784d1` añade los grupos Grafana & Friends de Málaga, Madrid, Barcelona y Baleares

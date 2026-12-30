@@ -2,7 +2,7 @@
   "id": 681,
   "name": "Hackén",
   "status": "active",
-  "lastReviewed": "03/12/2026",
+  "lastReviewed": "30/12/2026",
   "communityType": "conference",
   "eventFormat": "in-person",
   "locations": [
@@ -29,7 +29,12 @@
   ],
   "contactInfo": "info@hacken.es",
   "communityUrl": "https://hacken.es/",
-  "urls": [],
+  "urls": [
+    {
+      "kind": "ote",
+      "url": "https://confs.rauljimenez.info/conf/hack-n.json"
+    }
+  ],
   "thumbnailUrl": "images/hacken.webp",
   "displayOnMap": true,
   "humanValidated": false
