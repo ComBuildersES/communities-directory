@@ -669,9 +669,15 @@ pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era
 - **Raíl fijo** (`StatsRail.jsx`), en este orden: **el índice de secciones** con scrollspy
   (`useActiveSection.js`); los filtros, encabezados por **el resultado en una línea** («36 de 402
   comunidades · 9 %», con «Ver la lista →» como enlace y la nota de muestra pequeña debajo),
-  luego chips con ✕, el buscador del directorio en `variant="rail"` y «Más filtros»; y,
-  plegadas, las **herramientas** (número/porcentaje, comparar grupos, crear infografía;
-  abiertas si se compara). El total iba arriba, a 2,6 rem con un botón azul a todo el ancho:
+  luego chips con ✕, el buscador del directorio en `variant="rail"` y dos botones secundarios
+  del **mismo estilo** (blanco, borde gris, texto azul, icono a la izquierda): «Temas y
+  públicos» (el explorador de `TagSearch`) y «Más filtros: tipo, formato, idioma…» (lo que de
+  verdad hay en el `FilterPanel`: no hay provincia; esa sale del mapa o del buscador). Eran tres
+  estilos distintos sin motivo. Las **herramientas** (número/porcentaje, comparar grupos, crear
+  infografía) **no van en el raíl**: van en una barra encima de las gráficas (`StatsToolbar`, en
+  `StatsView.jsx`), porque actúan sobre ellas; plegadas en el raíl, al abrirlas salía un scroll
+  dentro del raíl. Comparando, el selector de grupos se despliega bajo esa barra a todo el
+  ancho (`inToolbar`), con los valores en columnas. El total iba arriba, a 2,6 rem con un botón azul a todo el ancho:
   empujaba el índice, y es el resultado de los filtros, así que va con ellos. **Las cifras clave
   se quitaron**: repetían barras que están en el panel.
   - El desplegable del buscador **flota** por encima del panel: mientras está abierto el raíl
@@ -766,7 +772,7 @@ catálogo libre: cambiar de forma por variar empeora la lectura. Lo que se ofrec
 
 Málaga frente a Sevilla, meetups frente a conferencias, ciberseguridad frente a maker frente a
 cloud: **una dimensión y de 2 a 4 valores**, y cada grupo son los filtros actuales con ese valor.
-Es la pieza base del futuro «observatorio». El selector va en el raíl; la URL usa las claves
+Es la pieza base del futuro «observatorio». El selector se abre desde la barra de herramientas, encima de las gráficas; la URL usa las claves
 cortas de los filtros (`?split=tf:security,hardware`).
 
 - **Partir por una dimensión, no grupos libres** (Málaga-meetups frente a Sevilla-conferencias):
@@ -948,10 +954,10 @@ la propia gráfica.
 
 El botón dice «Crear infografía», no «Compartir como imagen»: el diálogo es un compositor
 (gráficas, orden, tamaño, destino), y «Compartir» hace esperar la hoja de compartir del móvil.
-Lleva texto, no sólo icono: va dentro de «Herramientas», plegado, y un icono suelto ahí obliga
-a adivinar.
+Lleva texto, no sólo icono: en la barra de herramientas, junto a «Comparar grupos», un icono
+suelto obliga a adivinar.
 
-Botón en el raíl. Un diálogo para elegir gráficas (orden y tamaño de cada una), barras por
+Botón en la barra de herramientas. Un diálogo para elegir gráficas (orden y tamaño de cada una), barras por
 gráfica (3/5/8), título, mapa, QR y tamaño, con vista previa en vivo, PNG, compartir (Web Share
 con fichero, sólo si el navegador lo admite) y copiar enlace.
 

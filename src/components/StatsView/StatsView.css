@@ -858,47 +858,6 @@
   margin: 0 -0.5rem;
 }
 
-/* Herramientas, plegadas al pie del raíl. */
-.stats-rail-tools {
-  padding-top: 0.75rem;
-  border-top: 1px solid #eef1f5;
-}
-
-.stats-rail-tools > summary {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  cursor: pointer;
-  list-style: none;
-}
-
-.stats-rail-tools > summary::-webkit-details-marker {
-  display: none;
-}
-
-.stats-rail-tools > summary::before {
-  content: "\f054";
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
-  font-size: 0.65rem;
-  transition: transform 150ms ease-out;
-}
-
-.stats-rail-tools[open] > summary::before {
-  transform: rotate(90deg);
-}
-
-.stats-rail-tools-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.6rem;
-}
-
-.stats-rail-tools-body .stats-metric {
-  align-self: flex-start;
-}
-
 /* El buscador del directorio, dentro del raíl: sin franja ni borde de barra. */
 .tag-search-slot--rail {
   min-height: 0;
@@ -923,9 +882,27 @@
 
 .tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-explore {
   justify-content: flex-start;
+  gap: 0.4rem;
+  height: auto;
   min-height: 0;
-  padding: 0.3rem 0.55rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #d6dfec;
+  border-radius: 6px;
+  background: #fff;
+  color: #2a4f8c;
   font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-explore .fas {
+  margin: 0;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-explore:hover:not(:disabled),
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-explore:focus-visible {
+  border-color: #3273dc;
+  background: #eef4ff;
+  color: #2a4f8c;
 }
 
 /* El raíl tiene scroll propio y recortaría el desplegable: mientras está abierto, el raíl deja
@@ -1218,10 +1195,6 @@
   .tag-search-slot--rail {
     position: static;
   }
-
-  .stats-rail-tools {
-    grid-column: 1 / -1;
-  }
 }
 
 /* En móvil ya no hay buscador fijo encima: la franja del índice se pega arriba del todo. */
@@ -1494,9 +1467,9 @@
   gap: 0.4rem;
   width: 100%;
   padding: 0.4rem 0.6rem;
-  border: 1px dashed #9db6dc;
+  border: 1px solid #d6dfec;
   border-radius: 6px;
-  background: #f7faff;
+  background: #fff;
   color: #2a4f8c;
   font: inherit;
   font-size: 0.84rem;
@@ -1507,7 +1480,6 @@
 
 .stats-rail-filters:hover,
 .stats-rail-filters:focus-visible {
-  border-style: solid;
   border-color: #3273dc;
   background: #eef4ff;
 }
@@ -1608,32 +1580,93 @@
   line-height: 1.35;
 }
 
-/* Compartir como imagen */
-.stats-rail-share {
+/* Herramientas de las gráficas: una fila encima de ellas. */
+.stats-toolbar-wrap {
+  margin-bottom: 1rem;
+}
+
+.stats-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.stats-toolbar-button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 0.4rem;
-  padding: 0.4rem 0.75rem;
-  border: 1px solid #3273dc;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #d6dfec;
   border-radius: 6px;
   background: #fff;
-  color: #2a5fb8;
+  color: #2a4f8c;
   font: inherit;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.stats-rail-share:hover:not(:disabled),
-.stats-rail-share:focus-visible {
-  background: #eef4fd;
+.stats-toolbar-button:hover,
+.stats-toolbar-button:focus-visible {
+  border-color: #3273dc;
+  background: #eef4ff;
 }
 
-.stats-rail-share:disabled {
-  border-color: #b5c0d0;
-  color: #8796ab;
-  cursor: default;
+.stats-toolbar-button--active {
+  border-color: #3273dc;
+  background: #eef4ff;
+}
+
+.stats-toolbar-share {
+  margin-left: auto;
+}
+
+@media (max-width: 600px) {
+  .stats-toolbar-share {
+    margin-left: 0;
+  }
+}
+
+.stats-toolbar-panel {
+  margin-top: 0.6rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+  background: #fafcff;
+}
+
+.stats-compare-picker--toolbar {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.stats-compare-picker--toolbar .stats-compare-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+}
+
+.stats-compare-picker--toolbar .stats-compare-field {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stats-compare-picker--toolbar .stats-compare-search {
+  max-width: 20rem;
+}
+
+.stats-compare-picker--toolbar .stats-compare-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 17rem));
+  gap: 0 1rem;
+}
+
+.stats-compare-picker--toolbar > .stats-rail-filters {
+  width: auto;
+  align-self: flex-start;
 }
 
 .stats-share {
@@ -1786,12 +1819,6 @@
   }
 }
 
-@media (max-width: 900px) {
-  .stats-rail-share {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
-}
 
 .stats-share-field > .select {
   align-self: flex-start;

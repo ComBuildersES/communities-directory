@@ -43,16 +43,15 @@ export function StatsSectionIndex({ sections, active, onGo, variant = "rail" }) 
 }
 
 /**
- * Raíl fijo, por orden de uso: lo que se está mirando (total y «Ver»), el índice de secciones,
- * los filtros (chips, el buscador del directorio y «Más filtros») y, plegadas, las herramientas
- * (número o porcentaje, comparar grupos, compartir como imagen). Antes el índice iba al final, por
- * debajo del borde de la pantalla, detrás de herramientas que se usan una vez; y las cifras clave
- * repetían lo que ya dicen sus gráficas.
+ * Raíl fijo: el índice de secciones y los filtros (resultado, chips, el buscador del directorio,
+ * «Temas y públicos» y «Más filtros»). Las herramientas (número o porcentaje, comparar grupos,
+ * crear infografía) van en la barra de encima de las gráficas (`StatsToolbar`): plegadas aquí
+ * abrían un scroll dentro del raíl, y actúan sobre las gráficas, no sobre los filtros.
  *
  * En móvil el raíl va arriba sin fijar (sin índice: va en la franja de chips), y lo fijo es una
  * barra al pie (`stats-dock`) con el total, «Filtros» y «Ver».
  */
-export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onShareImage, metricToggle = null, compare = null, comparing = false }) {
+export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList }) {
   // El raíl es fijo: lo que el desplegable de búsqueda deje por debajo de la ventana no se alcanza
   // con el scroll de la página. Se limita al hueco que queda bajo el campo.
   const fitSearchDropdown = (event) => {
@@ -139,19 +138,6 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
           {chips.length === 0 && <p className="stats-rail-empty">{t("stats.rail.noFilters")}</p>}
         </div>
 
-        {/* Plegadas: se usan una vez. Comparando se abren solas, porque entonces son lo importante. */}
-        <details className="stats-rail-tools" open={comparing || undefined}>
-          <summary className="stats-rail-caption">{t("stats.rail.tools")}</summary>
-          <div className="stats-rail-tools-body">
-            {metricToggle}
-            {compare}
-            {onShareImage && (
-              <button type="button" className="stats-rail-share" onClick={onShareImage} disabled={summary.total === 0}>
-                <i className="fas fa-image" aria-hidden="true" /> {t("stats.share.open")}
-              </button>
-            )}
-          </div>
-        </details>
       </aside>
 
       <div className="stats-dock">

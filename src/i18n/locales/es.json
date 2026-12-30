@@ -293,7 +293,8 @@
     "memberCommunities_other": "{{count}} comunidades",
     "copyMemberLink": "Copiar enlace a estas comunidades",
     "memberHint": "Escribe @ para filtrar por persona de Community Builders",
-    "railPlaceholder": "Añadir filtro…"
+    "railPlaceholder": "Añadir filtro…",
+    "railExplore": "Temas y públicos"
   },
   "communityCard": {
     "viewDetails": "Ver detalles de {{name}}",
@@ -2087,7 +2088,7 @@
       "index": "Secciones",
       "showShort_one": "Ver la comunidad",
       "showShort_other": "Ver las {{count}}",
-      "moreFilters": "Más filtros: tipo, temática, provincia…",
+      "moreFilters": "Más filtros: tipo, formato, idioma…",
       "ofBaseShort": "de {{total}}",
       "tools": "Herramientas",
       "filtersCount_one": "Filtros · 1",

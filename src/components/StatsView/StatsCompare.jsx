@@ -118,10 +118,10 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
 }
 
 /**
- * «Comparar grupos», en el raíl: por qué se parte y qué valores (2 a 4). Los valores que se
+ * «Comparar grupos», bajo la barra de herramientas: por qué se parte y qué valores (2 a 4). Los valores que se
  * ofrecen son los de esa dimensión con los filtros actuales, de más a menos.
  */
-export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, referenceTotal = 0, onShowGroup }) {
+export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, referenceTotal = 0, onShowGroup, inToolbar = false }) {
   const { t, i18n } = useTranslation();
   const [field, setField] = useState(split?.field ?? "");
   const [query, setQuery] = useState("");
@@ -145,10 +145,11 @@ export function StatsComparePicker({ data, index, filters, split, labelFor, onCh
   const comparing = groups.length >= 2;
 
   return (
-    <div className="stats-rail-block stats-compare-picker">
+    <div className={`stats-rail-block stats-compare-picker${inToolbar ? " stats-compare-picker--toolbar" : ""}`}>
       <div className="stats-rail-block-head">
         <span className="stats-rail-caption">{t("stats.compare.title")}</span>
-        {split && (
+        {/* Bajo la barra, el botón de la barra ya cierra y deja de comparar. */}
+        {split && !inToolbar && (
           <button type="button" className="stats-rail-clear" onClick={() => { onChange(null); setEditing(true); }}>{t("stats.compare.stop")}</button>
         )}
       </div>

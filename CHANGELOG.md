@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `6864290` migas y pestañas del panel al mismo tamaño y en la misma línea base
+- 2026-12-30 `b017b3f` herramientas del panel en una barra sobre las gráficas y botones de filtro unificados
+- 2026-12-30 `abbce75` migas y pestañas del panel al mismo tamaño y en la misma línea base
 - 2026-12-30 `926a5a9` nombres de sección del panel que dicen lo que responden
 - 2026-12-30 `3f531c3` el total del panel, junto a los filtros y en una línea
 - 2026-12-30 `a0baf2d` «Cómo leer estas cifras» en un popover desde el ⓘ, en cinco frases

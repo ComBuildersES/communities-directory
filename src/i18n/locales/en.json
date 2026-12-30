@@ -190,7 +190,8 @@
     "related": "Approximate or partial matches",
     "openDetails": "Open record",
     "applyFilter": "Filter",
-    "railPlaceholder": "Add a filter…"
+    "railPlaceholder": "Add a filter…",
+    "railExplore": "Topics and audiences"
   },
   "topicExplorer": {
     "catalogues": "Catalogues to explore",
@@ -2014,7 +2015,7 @@
       "index": "Sections",
       "showShort_one": "See it",
       "showShort_other": "See {{count}}",
-      "moreFilters": "More filters: type, topic, province…",
+      "moreFilters": "More filters: type, format, language…",
       "ofBaseShort": "of {{total}}",
       "tools": "Tools",
       "filtersCount_one": "Filters · 1",

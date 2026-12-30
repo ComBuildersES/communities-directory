@@ -127,6 +127,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
 
   const locale = i18n.resolvedLanguage;
   const [shareOpen, setShareOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
   // Lectura del mapa del territorio: vive aquí y no en la sección para que la imagen abra con la
   // que se está mirando (y se conserve al cambiar de pestaña).
   const [mapMeasure, setMapMeasure] = useState("count");
@@ -247,15 +248,22 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={summary.total === 0 ? [] : sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} onShareImage={() => setShareOpen(true)} comparing={comparing}
-          metricToggle={<MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />}
-          compare={(
-            <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
-              onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
-              generalistsExcluded={grouping.generalistsExcluded} referenceTotal={grouping.referenceTotal} onShowGroup={showGroup} />
-          )} />
+          onShowList={onShowList} />
 
         <div className="stats-content">
+          {summary.total > 0 && (
+            <StatsToolbar comparing={comparing} compareOpen={compareOpen || Boolean(split)}
+              onToggleCompare={() => {
+                if (compareOpen || split) { setCompareOpen(false); if (split) onSplitChange(null); }
+                else setCompareOpen(true);
+              }}
+              metricToggle={<MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />}
+              onShareImage={() => setShareOpen(true)}>
+              <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
+                onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
+                generalistsExcluded={grouping.generalistsExcluded} referenceTotal={grouping.referenceTotal} onShowGroup={showGroup} inToolbar />
+            </StatsToolbar>
+          )}
           {summary.total === 0 ? (
             <StatsEmpty filters={filters} labelFor={labelFor} />
           ) : sections.map((section) => (
@@ -342,6 +350,29 @@ const PANEL_ICONS = {
  * Número o porcentaje. Un grupo de dos botones con `aria-pressed`, no un switch: las dos
  * opciones tienen nombre propio y ninguna es "apagado".
  */
+/**
+ * Herramientas de las gráficas, en una fila encima de ellas: número o porcentaje, comparar grupos
+ * y crear infografía. Comparando, el selector de grupos se despliega debajo, a todo el ancho.
+ */
+function StatsToolbar({ metricToggle, comparing, compareOpen, onToggleCompare, onShareImage, children }) {
+  const { t } = useTranslation();
+  return (
+    <div className="stats-toolbar-wrap">
+      <div className="stats-toolbar" role="toolbar" aria-label={t("stats.rail.tools")}>
+        {metricToggle}
+        <button type="button" className={`stats-toolbar-button${compareOpen ? " stats-toolbar-button--active" : ""}`}
+          aria-expanded={compareOpen} aria-controls="stats-compare-panel" onClick={onToggleCompare}>
+          <i className="fas fa-code-compare" aria-hidden="true" /> {t(comparing ? "stats.compare.stop" : "stats.compare.title")}
+        </button>
+        <button type="button" className="stats-toolbar-button stats-toolbar-share" onClick={onShareImage}>
+          <i className="fas fa-image" aria-hidden="true" /> {t("stats.share.open")}
+        </button>
+      </div>
+      {compareOpen && <div id="stats-compare-panel" className="stats-toolbar-panel">{children}</div>}
+    </div>
+  );
+}
+
 function MetricToggle({ metric, onChange, disabled = false }) {
   const { t } = useTranslation();
   return (

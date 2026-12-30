@@ -473,7 +473,7 @@ export function TagSearch({ onShowResults, searchReset, variant = "bar" }) {
             </div>
             <button type="button" className="button is-light tag-search-explore" aria-haspopup="dialog"
               disabled={allTags.length === 0} onClick={openExplorer}>
-              <i className="fas fa-tags" aria-hidden="true"></i><span>{t('topicExplorer.title')}</span>
+              <i className="fas fa-tags" aria-hidden="true"></i><span>{t(variant === 'rail' ? 'tagSearch.railExplore' : 'topicExplorer.title')}</span>
             </button>
             {!dedicated && variant !== 'rail' && <FilterToggle className="tag-search-filter-toggle" mobile />}
           </div>
