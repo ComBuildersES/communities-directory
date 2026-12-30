@@ -676,8 +676,11 @@ pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era
   estilos distintos sin motivo. Las **herramientas** (número/porcentaje, comparar grupos, crear
   infografía) **no van en el raíl**: van en una barra encima de las gráficas (`StatsToolbar`, en
   `StatsView.jsx`), porque actúan sobre ellas; plegadas en el raíl, al abrirlas salía un scroll
-  dentro del raíl. Comparando, el selector de grupos se despliega bajo esa barra a todo el
-  ancho (`inToolbar`), con los valores en columnas. El total iba arriba, a 2,6 rem con un botón azul a todo el ancho:
+  dentro del raíl. «Comparar grupos» abre el selector en un **diálogo modal** (`inDialog`, valores
+  en columnas, «Listo», Escape o clic fuera); mientras se compara, bajo la barra queda **una
+  línea** (`StatsCompareSummary`): grupos con su número y ✕, el total, un ⓘ con la nota de
+  lectura (solapes, generalistas, muestra) y «Dejar de comparar». Desplegado en la página, el
+  selector empujaba el mapa media pantalla. El total iba arriba, a 2,6 rem con un botón azul a todo el ancho:
   empujaba el índice, y es el resultado de los filtros, así que va con ellos. **Las cifras clave
   se quitaron**: repetían barras que están en el panel.
   - El desplegable del buscador **flota** por encima del panel: mientras está abierto el raíl
@@ -772,7 +775,7 @@ catálogo libre: cambiar de forma por variar empeora la lectura. Lo que se ofrec
 
 Málaga frente a Sevilla, meetups frente a conferencias, ciberseguridad frente a maker frente a
 cloud: **una dimensión y de 2 a 4 valores**, y cada grupo son los filtros actuales con ese valor.
-Es la pieza base del futuro «observatorio». El selector se abre desde la barra de herramientas, encima de las gráficas; la URL usa las claves
+Es la pieza base del futuro «observatorio». El selector se abre en un diálogo desde la barra de herramientas, encima de las gráficas; la URL usa las claves
 cortas de los filtros (`?split=tf:security,hardware`).
 
 - **Partir por una dimensión, no grupos libres** (Málaga-meetups frente a Sevilla-conferencias):

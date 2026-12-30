@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { searchFaceted } from "../../data/searchFaceted.js";
 import { useTranslation } from "react-i18next";
 import { bajaString } from "../../constants";
@@ -25,7 +25,7 @@ import { StatsShareImage } from "./StatsShareImage.jsx";
 import { StatsAgenda, StatsHistory } from "./StatsActivity.jsx";
 import { useActiveSection } from "./useActiveSection.js";
 import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
-import { StatsCompareChart, StatsComparePicker } from "./StatsCompare.jsx";
+import { StatsCompareChart, StatsComparePicker, StatsCompareSummary } from "./StatsCompare.jsx";
 import { buildCompareChart, buildGroups, isCompareChartVisible, isComparing } from "../../lib/statsCompare.js";
 import { StatsTerritory } from "./StatsTerritory.jsx";
 import { StatsCompareMaps } from "./StatsCompareMaps.jsx";
@@ -252,16 +252,23 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
 
         <div className="stats-content">
           {summary.total > 0 && (
-            <StatsToolbar comparing={comparing} compareOpen={compareOpen || Boolean(split)}
-              onToggleCompare={() => {
-                if (compareOpen || split) { setCompareOpen(false); if (split) onSplitChange(null); }
-                else setCompareOpen(true);
-              }}
+            <StatsToolbar comparing={comparing} hasSplit={Boolean(split)} compareOpen={compareOpen}
+              onOpenCompare={() => setCompareOpen(true)} onCloseCompare={() => setCompareOpen(false)}
               metricToggle={<MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />}
-              onShareImage={() => setShareOpen(true)}>
+              onShareImage={() => setShareOpen(true)}
+              summary={split && (
+                <StatsCompareSummary split={split} groups={comparing ? grouping.groups : []} labelFor={labelFor}
+                  referenceTotal={grouping.referenceTotal} overlap={grouping.overlap} generalistsExcluded={grouping.generalistsExcluded}
+                  onShowGroup={showGroup} onStop={() => onSplitChange(null)}
+                  onRemove={(value) => {
+                    const next = split.values.filter((entry) => entry !== value);
+                    onSplitChange(next.length ? { field: split.field, values: next } : null);
+                  }} />
+              )}>
               <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
                 onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
-                generalistsExcluded={grouping.generalistsExcluded} referenceTotal={grouping.referenceTotal} onShowGroup={showGroup} inToolbar />
+                generalistsExcluded={grouping.generalistsExcluded} referenceTotal={grouping.referenceTotal} onShowGroup={showGroup}
+                inDialog onDone={() => setCompareOpen(false)} />
             </StatsToolbar>
           )}
           {summary.total === 0 ? (
@@ -352,23 +359,36 @@ const PANEL_ICONS = {
  */
 /**
  * Herramientas de las gráficas, en una fila encima de ellas: número o porcentaje, comparar grupos
- * y crear infografía. Comparando, el selector de grupos se despliega debajo, a todo el ancho.
+ * y crear infografía. El selector de grupos se abre en un diálogo modal; mientras se compara, bajo
+ * la barra queda sólo una línea con los grupos. Desplegado en la página empujaba el mapa.
  */
-function StatsToolbar({ metricToggle, comparing, compareOpen, onToggleCompare, onShareImage, children }) {
+function StatsToolbar({ metricToggle, comparing, hasSplit, compareOpen, onOpenCompare, onCloseCompare, onShareImage, summary, children }) {
   const { t } = useTranslation();
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (compareOpen && !dialog.open) dialog.showModal();
+    if (!compareOpen && dialog.open) dialog.close();
+  }, [compareOpen]);
   return (
     <div className="stats-toolbar-wrap">
       <div className="stats-toolbar" role="toolbar" aria-label={t("stats.rail.tools")}>
         {metricToggle}
-        <button type="button" className={`stats-toolbar-button${compareOpen ? " stats-toolbar-button--active" : ""}`}
-          aria-expanded={compareOpen} aria-controls="stats-compare-panel" onClick={onToggleCompare}>
-          <i className="fas fa-code-compare" aria-hidden="true" /> {t(comparing ? "stats.compare.stop" : "stats.compare.title")}
+        <button type="button" className={`stats-toolbar-button${hasSplit ? " stats-toolbar-button--active" : ""}`}
+          aria-haspopup="dialog" onClick={onOpenCompare}>
+          <i className="fas fa-code-compare" aria-hidden="true" /> {t(comparing ? "stats.compare.edit" : "stats.compare.title")}
         </button>
         <button type="button" className="stats-toolbar-button stats-toolbar-share" onClick={onShareImage}>
           <i className="fas fa-image" aria-hidden="true" /> {t("stats.share.open")}
         </button>
       </div>
-      {compareOpen && <div id="stats-compare-panel" className="stats-toolbar-panel">{children}</div>}
+      {summary}
+      <dialog ref={dialogRef} className="stats-compare-dialog" aria-label={t("stats.compare.title")}
+        onClose={onCloseCompare}
+        onClick={(event) => { if (event.target === event.currentTarget) onCloseCompare(); }}>
+        {compareOpen && children}
+      </dialog>
     </div>
   );
 }

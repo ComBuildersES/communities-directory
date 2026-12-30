@@ -118,10 +118,63 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
 }
 
 /**
- * «Comparar grupos», bajo la barra de herramientas: por qué se parte y qué valores (2 a 4). Los valores que se
+ * Lo que queda bajo la barra mientras se compara: una línea con los grupos (✕ para quitar uno, el
+ * número abre su lista), el total y «Dejar de comparar» (cambiar los grupos es el botón de la barra). El selector
+ * va en un diálogo: desplegado en la página empujaba el mapa media pantalla.
+ */
+export function StatsCompareSummary({ split, groups, labelFor, referenceTotal = 0, overlap = 0, generalistsExcluded = 0, onRemove, onShowGroup, onStop }) {
+  const { t } = useTranslation();
+  const comparing = groups.length >= 2;
+  const notes = [
+    t("stats.compare.note"),
+    overlap > 0 ? t("stats.compare.overlap", { count: overlap }) : null,
+    generalistsExcluded > 0 ? t("stats.compare.generalists", { count: generalistsExcluded }) : null,
+    groups.some((group) => group.sample.level === "insufficient") ? t("stats.compare.small") : null,
+  ].filter(Boolean);
+  return (
+    <div className="stats-compare-summary" aria-label={t("stats.compare.title")} role="group">
+      {comparing ? (
+        <ul className="stats-compare-summary-groups">
+          {groups.map((group, position) => (
+            <li key={group.value} className="stats-compare-summary-group">
+              <GroupMarker position={position} hollow={group.sample.level === "insufficient"} />
+              <span>{labelFor(split.field, group.value)}</span>
+              <button type="button" className="stats-compare-group-count" onClick={() => onShowGroup(group)}
+                title={t("stats.compare.showGroup", { count: group.total, label: labelFor(split.field, group.value) })}>
+                {group.total}
+              </button>
+              <button type="button" className="stats-compare-group-remove" onClick={() => onRemove(group.value)}
+                aria-label={t("stats.compare.remove", { label: labelFor(split.field, group.value) })}>
+                <i className="fas fa-times" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+          <li className="stats-compare-summary-group stats-compare-summary-group--reference">
+            <span className="stats-compare-reference-mark" aria-hidden="true" />
+            <span>{t("stats.compare.reference")}</span>
+            <span className="stats-compare-group-count stats-compare-group-count--static">{referenceTotal}</span>
+          </li>
+          <li>
+            <span className="stats-compare-summary-info" tabIndex={0} title={notes.join(" ")} aria-label={notes.join(" ")}>
+              <i className="fas fa-circle-info" aria-hidden="true" />
+            </span>
+          </li>
+        </ul>
+      ) : (
+        <p className="stats-compare-note">{t("stats.compare.pickAnother")}</p>
+      )}
+      <span className="stats-compare-summary-actions">
+        <button type="button" className="stats-rail-clear" onClick={onStop}>{t("stats.compare.stop")}</button>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * «Comparar grupos», en un diálogo que abre la barra de herramientas: por qué se parte y qué valores (2 a 4). Los valores que se
  * ofrecen son los de esa dimensión con los filtros actuales, de más a menos.
  */
-export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, referenceTotal = 0, onShowGroup, inToolbar = false }) {
+export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, referenceTotal = 0, onShowGroup, inDialog = false, onDone = null }) {
   const { t, i18n } = useTranslation();
   const [field, setField] = useState(split?.field ?? "");
   const [query, setQuery] = useState("");
@@ -145,11 +198,11 @@ export function StatsComparePicker({ data, index, filters, split, labelFor, onCh
   const comparing = groups.length >= 2;
 
   return (
-    <div className={`stats-rail-block stats-compare-picker${inToolbar ? " stats-compare-picker--toolbar" : ""}`}>
+    <div className={`stats-rail-block stats-compare-picker${inDialog ? " stats-compare-picker--dialog" : ""}`}>
       <div className="stats-rail-block-head">
         <span className="stats-rail-caption">{t("stats.compare.title")}</span>
-        {/* Bajo la barra, el botón de la barra ya cierra y deja de comparar. */}
-        {split && !inToolbar && (
+        {/* En el diálogo, dejar de comparar está en la línea de grupos de debajo de la barra. */}
+        {split && !inDialog && (
           <button type="button" className="stats-rail-clear" onClick={() => { onChange(null); setEditing(true); }}>{t("stats.compare.stop")}</button>
         )}
       </div>
@@ -187,7 +240,7 @@ export function StatsComparePicker({ data, index, filters, split, labelFor, onCh
       )}
       {split && !comparing && <p className="stats-compare-note">{t("stats.compare.pickAnother")}</p>}
 
-      {comparing && !editing ? (
+      {comparing && !editing && !inDialog ? (
         <button type="button" className="stats-rail-filters" onClick={() => setEditing(true)}>
           <i className="fas fa-pen" aria-hidden="true" /> {t("stats.compare.edit")}
         </button>
@@ -227,12 +280,17 @@ export function StatsComparePicker({ data, index, filters, split, labelFor, onCh
                 })}
               </ul>
               <p className="stats-compare-note">{t("stats.compare.max", { max: MAX_SPLIT_GROUPS })}</p>
-              {comparing && (
+              {comparing && !inDialog && (
                 <button type="button" className="stats-rail-filters" onClick={() => setEditing(false)}>{t("stats.compare.done")}</button>
               )}
             </>
           )}
         </>
+      )}
+      {inDialog && (
+        <div className="stats-compare-dialog-actions">
+          <button type="button" className="button is-link is-small" onClick={onDone}>{t("stats.compare.done")}</button>
+        </div>
       )}
     </div>
   );
