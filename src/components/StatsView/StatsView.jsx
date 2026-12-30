@@ -219,18 +219,27 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
           <span className="stats-crumb-sep" aria-hidden="true">/</span>
             <h2 id="stats-view-title" className="stats-title">
               {t("stats.title")}
-              {/* Cómo se usa, a un toque: en párrafo ocupaba dos líneas antes de ninguna gráfica. */}
-              <span className="stats-help">
-                <button type="button" className="stats-help-button" aria-describedby="stats-help-text" aria-label={t("stats.helpLabel")}
-                  onKeyDown={(event) => { if (event.key === "Escape") event.currentTarget.blur(); }}>
-                  <i className="fas fa-circle-info" aria-hidden="true" />
-                </button>
-                <span id="stats-help-text" role="tooltip" className="stats-help-tooltip">{t("stats.help")}</span>
-              </span>
+              {/* Cómo se leen las cifras, a un toque y al principio: al pie, siete párrafos que casi
+                  nadie alcanzaba. */}
+              <button type="button" className="stats-help-button" popoverTarget="stats-method"
+                aria-label={t("stats.method.title")} title={t("stats.method.title")}>
+                <i className="fas fa-circle-info" aria-hidden="true" />
+              </button>
             </h2>
         </div>
         <PanelTabs panel={panel} onChange={onPanelChange} />
       </header>
+      <div id="stats-method" popover="auto" className="stats-method">
+        <h3>{t("stats.method.title")}</h3>
+        <ul>
+          {METHOD_ITEMS.map((key) => (
+            <li key={key}><strong>{t(`stats.method.${key}.lead`)}</strong> {t(`stats.method.${key}.text`)}</li>
+          ))}
+        </ul>
+        <button type="button" className="button is-small is-light" popoverTarget="stats-method" popoverTargetAction="hide">
+          {t("stats.method.close")}
+        </button>
+      </div>
       <p className="stats-panel-lead">{t(`stats.panels.${getStatsPanel(panel).id}.lead`)}</p>
 
       <StatsSectionIndex sections={summary.total === 0 ? [] : sectionIds} active={activeSection} onGo={goToSection} variant="strip" />
@@ -258,18 +267,6 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
             </section>
           ))}
 
-          <footer className="stats-footer">
-            <h3 className="stats-footer-title">{t("stats.method.title")}</h3>
-            <ul>
-              <li>{t("stats.method.crossfilter")}</li>
-              <li>{t("stats.method.reference")}</li>
-              <li>{t("stats.method.share")}</li>
-              <li>{t("stats.method.missing")}</li>
-              <li>{t("stats.method.locations")}</li>
-              <li>{t("stats.method.perCapita")}</li>
-              <li>{t("stats.method.ote")}</li>
-            </ul>
-          </footer>
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
@@ -331,6 +328,8 @@ function PanelTabs({ panel, onChange }) {
     </div>
   );
 }
+
+const METHOD_ITEMS = ["filter", "crossfilter", "reference", "share", "missing"];
 
 const PANEL_ICONS = {
   explore: "fa-compass",

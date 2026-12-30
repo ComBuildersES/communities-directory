@@ -613,8 +613,12 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 - **Cabecera en una línea**: «← Directorio / Estadísticas ⓘ» a la izquierda y las pestañas a la
   derecha, sobre el mismo borde; debajo, una frase por pestaña. Eran cuatro franjas (migas,
   título, párrafo, pestañas) antes de la primera gráfica: el panel empezaba en 290 px y ahora en
-  168. El ⓘ (tooltip con hover, foco y Escape; en móvil, anclado a la cabecera para no salirse)
-  explica que pulsar una barra filtra. Los «Para quien organiza…» repetían el nombre de la
+  168. El ⓘ abre **«Cómo leer estas cifras»** (popover nativo, `METHOD_ITEMS`): cinco frases
+  con la idea en negrita (pulsar filtra, cada gráfica sin su filtro, la barra gris es la base,
+  los % pueden pasar de 100, «sin dato» no es «no»). Antes eran siete párrafos al pie, que casi
+  nadie alcanzaba y que salían también sin resultados. Lo que sólo afecta a una gráfica va en la
+  pista de esa gráfica (la sede con varias ciudades, en Provincias; el feed propio, en «Agenda
+  que se puede seguir»), y la tasa por habitante, en la nota de su lectura del mapa. Los «Para quien organiza…» repetían el nombre de la
   pestaña. Por debajo de ~900 px las pestañas bajan a su fila.
 - Los selectores de lectura con muchas opciones («Medir en») son **una fila que se desliza** en
   móvil, no botones estrujados que parten las palabras.

@@ -1912,7 +1912,8 @@
         "title": "Comunidades autónomas"
       },
       "provinces": {
-        "title": "Provincias"
+        "title": "Provincias",
+        "hint": "Una sede que nombra varias ciudades a la vez cuenta sólo en una."
       },
       "communityType": {
         "title": "Tipo de comunidad"
@@ -1986,13 +1987,27 @@
     },
     "method": {
       "title": "Cómo leer estas cifras",
-      "crossfilter": "Cada gráfica cuenta las comunidades que cumplen todos los filtros salvo el suyo, para que puedas ver y sumar las demás opciones. El número es el mismo que verás en el listado al filtrar.",
-      "reference": "Con filtros, cada barra lleva detrás en gris la misma barra sin ellos (en porcentaje, una marca), y las filas mantienen el orden de esa base: así se ve qué ha cambiado sin que nada salte de sitio.",
-      "missing": "Muchas fichas están incompletas: la cifra de «sin dato» dice cuántas no lo han declarado, no cuántas responden que no.",
-      "locations": "La provincia sale del nombre de cada sede. Una sede que nombra varias ciudades a la vez cuenta sólo en una de ellas.",
-      "ote": "El feed de eventos es «propio» cuando su dominio coincide con el de la web de la comunidad.",
-      "share": "En porcentaje, cada barra es la parte de las comunidades que cuenta esa gráfica. Donde una comunidad puede tener varios valores (temáticas, canales…), los porcentajes suman más de 100 %.",
-      "perCapita": "Cada barra de provincias y comunidades autónomas, y cada provincia del mapa, en comunidades por cada 100.000 habitantes. En provincias pequeñas una sola comunidad mueve mucho la tasa."
+      "close": "Cerrar",
+      "filter": {
+        "lead": "Pulsa una barra para filtrar.",
+        "text": "Todo el panel se recalcula y el filtro sigue puesto en el directorio."
+      },
+      "crossfilter": {
+        "lead": "Cada gráfica no aplica su propio filtro,",
+        "text": "para que veas las demás opciones. Sus números coinciden con el listado."
+      },
+      "reference": {
+        "lead": "La barra gris de detrás es la base,",
+        "text": "sin tus filtros. Las filas no cambian de orden al filtrar, para que veas qué ha cambiado."
+      },
+      "share": {
+        "lead": "Los porcentajes pueden sumar más de 100",
+        "text": "cuando una comunidad tiene varios valores (temáticas, canales…)."
+      },
+      "missing": {
+        "lead": "«Sin dato» no es «no»:",
+        "text": "es que nadie lo ha rellenado todavía."
+      }
     },
     "metric": {
       "label": "Mostrar",
@@ -2425,8 +2440,6 @@
       "emptyRegions": "Sin comunidades con temática: {{list}}.",
       "insight": "{{zone}} destaca en {{family}}: {{ratio}} lo que pesa en España"
     },
-    "help": "Pulsa cualquier barra para filtrar: todo el panel se recalcula, y el filtro sigue puesto al volver al directorio.",
-    "helpLabel": "Cómo se usa",
     "empty": {
       "title": "Ninguna comunidad cumple estos filtros",
       "text": "Quita alguno:",

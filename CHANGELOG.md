@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `10daadf` muestras pequeñas sin alarma: nota junto al número, estado vacío y avisos en gris
+- 2026-12-30 `a5fbe59` «Cómo leer estas cifras» en un popover desde el ⓘ, en cinco frases
+- 2026-12-30 `c72ed46` muestras pequeñas sin alarma: nota junto al número, estado vacío y avisos en gris
 - 2026-12-30 `77a6f1e` cabecera del panel en una línea, con las pestañas a la derecha
 - 2026-12-30 `6a3479f` cabecera del panel más corta y «Crear infografía»
 - 2026-12-30 `e525136` territorio con una gráfica al lado del mapa, leyenda dentro y fuentes en un popover

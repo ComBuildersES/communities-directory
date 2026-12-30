@@ -1839,7 +1839,8 @@
         "title": "Regions"
       },
       "provinces": {
-        "title": "Provinces"
+        "title": "Provinces",
+        "hint": "A venue that names several cities at once counts in only one of them."
       },
       "communityType": {
         "title": "Community type"
@@ -1913,13 +1914,27 @@
     },
     "method": {
       "title": "How to read these figures",
-      "crossfilter": "Each chart counts the communities matching every filter except its own, so you can see and add the other options. The number is the same you'll see in the list once filtered.",
-      "reference": "With filters, each bar shows the same bar without them in grey behind it (as a percentage, a marker), and rows keep that base's order: you can see what changed without anything jumping around.",
-      "missing": "Many records are incomplete: the “no data” figure says how many haven't declared it, not how many answered no.",
-      "locations": "The province comes from the name of each venue. A venue naming several cities at once counts in only one of them.",
-      "ote": "The events feed is “own” when its domain matches the community's website.",
-      "share": "As a percentage, each bar is the share of the communities that chart counts. Where a community can have several values (topics, channels…), percentages add up to more than 100%.",
-      "perCapita": "Each bar for provinces and regions, and each province on the map, in communities per 100,000 inhabitants. In small provinces a single community moves the rate a lot."
+      "close": "Close",
+      "filter": {
+        "lead": "Click a bar to filter.",
+        "text": "The whole panel recalculates and the filter stays on in the directory."
+      },
+      "crossfilter": {
+        "lead": "Each chart ignores its own filter,",
+        "text": "so you can see the other options. Its numbers match the list."
+      },
+      "reference": {
+        "lead": "The grey bar behind is the base,",
+        "text": "without your filters. Rows keep their order when you filter, so you can see what changed."
+      },
+      "share": {
+        "lead": "Percentages can add up to more than 100",
+        "text": "when a community has several values (topics, channels…)."
+      },
+      "missing": {
+        "lead": "“No data” is not “no”:",
+        "text": "it means nobody has filled it in yet."
+      }
     },
     "metric": {
       "label": "Show",
@@ -2352,8 +2367,6 @@
       "emptyRegions": "No communities with topics: {{list}}.",
       "insight": "{{zone}} stands out in {{family}}: {{ratio}} its weight in Spain"
     },
-    "help": "Click any bar to filter: the whole panel recalculates, and the filter stays on when you go back to the directory.",
-    "helpLabel": "How it works",
     "empty": {
       "title": "No community matches these filters",
       "text": "Remove one:",
