@@ -43,6 +43,10 @@
       "url": "https://expoqa.com/why-partner/",
       "kind": "collaborate",
       "purpose": "sponsors"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/expoqa.json",
+      "kind": "ote"
     }
   ],
   "thumbnailUrl": "images/expoqa.webp",
