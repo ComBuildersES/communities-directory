@@ -1727,7 +1727,7 @@
       "regions": "No region",
       "channels": "No website, social or chat",
       "eventPlatforms": "No event platform",
-      "oteHosting": "No events feed",
+      "oteHosting": "No agenda to follow",
       "directContact": "No direct contact",
       "signupPlatforms": "No sign-up platform"
     },
@@ -1756,7 +1756,7 @@
     "sections": {
       "where": {
         "title": "Where they are",
-        "lead": "By the province of their venues. Online communities, umbrella organisations and those without a declared venue go under “No province”."
+        "lead": "By the province of their venues. Those without a venue (online, or grouping others) go under “No province”."
       },
       "what": {
         "title": "What they are and cover",
@@ -1780,11 +1780,11 @@
       },
       "gaps": {
         "title": "Missing topics",
-        "lead": "Topics that, given the area's size and their weight in the rest of Spain, you'd expect to see more of."
+        "lead": "Topics with fewer communities than the area's size would suggest."
       },
       "peers": {
         "title": "Communities like yours",
-        "lead": "Filter by your community type or topics to see where similar communities publish events and which channels they use."
+        "lead": "Filter by your type or topics: where similar communities publish events and how people find them."
       },
       "openness": {
         "title": "What they accept",
@@ -1800,15 +1800,15 @@
       },
       "doors": {
         "title": "How to support",
-        "lead": "Who has said they accept sponsorship, venues or collaboration, whether there's a way to write to them and how far they reach."
+        "lead": "Who accepts sponsorship, venues or collaboration, and whether there's a way to write to them."
       },
       "coverage": {
         "title": "Missing data",
-        "lead": "How many of the communities you're looking at have each piece of data. An empty field doesn't mean “no”: it means nobody filled it in."
+        "lead": "How many of those you're looking at have each piece of data. Empty isn't “no”: nobody filled it in."
       },
       "byZone": {
         "title": "Where data is missing",
-        "lead": "Where there's most to do: by province on the map and by region below. Click an area to keep only it."
+        "lead": "Where there's most to do: by province on the map and by region below."
       },
       "reach": {
         "title": "Contact",
@@ -1820,19 +1820,19 @@
       },
       "when": {
         "title": "When to hold your event",
-        "lead": "If you run a conference or hackathon: which months are busiest, when CFPs close and what falls near your date. Counts conferences and hackathons with your current filters (topic, area…)."
+        "lead": "For your conference or hackathon: which months are busiest and what falls near your date."
       },
       "changes": {
         "title": "Joins and exits",
-        "lead": "Communities joining the directory and those that stop being active, week by week, with your filters."
+        "lead": "Communities joining the directory and those that stop being active, week by week."
       },
       "agenda": {
         "title": "Upcoming events",
-        "lead": "Events that communities publish in their open agenda (OTE), month by month."
+        "lead": "Events that communities publish in their open agenda, month by month."
       },
       "matrix": {
         "title": "Strengths by area",
-        "lead": "Topic families by region, against their weight in Spain. Blue: heavier here; orange: lighter. Click a cell to see those communities."
+        "lead": "Which topic families weigh more (blue) or less (orange) in each region than in Spain."
       }
     },
     "charts": {
@@ -1862,15 +1862,15 @@
       },
       "eventPlatforms": {
         "title": "Where they publish events",
-        "hint": "A community can use several. “Their network's platform” is the one a chapter network runs for all its groups (GDG, CNCF, WordCamp…); “other page” is the events page on their site or a calendar."
+        "hint": "“Their network's platform”: a chapter network's (GDG, CNCF…); “other page”: their site's events page or a calendar."
       },
       "oteHosting": {
         "title": "Agenda you can follow",
-        "hint": "Where their events feed (OTE) is hosted: own if it lives on their website's domain; otherwise, the site hosting it. Hosted is not maintained: often a third party maintains it, not the community, and the directory does not record that yet."
+        "hint": "Where it's published: on their own site or elsewhere, which isn't always who maintains it."
       },
       "channels": {
         "title": "Where to follow and reach them",
-        "hint": "Website, social networks, chats and repositories in their record. Event platforms have their own chart."
+        "hint": "Website, social networks, chats and repositories. Event platforms are separate."
       },
       "openTo": {
         "title": "They accept",
@@ -1891,11 +1891,11 @@
       },
       "tagFamilies": {
         "title": "Topic families",
-        "hint": "Topics grouped by their catalogue category. A community can be in several."
+        "hint": "Topics grouped by area. A community can be in several."
       },
       "signupPlatforms": {
         "title": "Where to sign up for their events",
-        "hint": "Where you register, not where you follow the agenda (that is “Agenda you can follow”). A community can use several. “Their network's platform” is the one a chapter network runs for all its groups (GDG, CNCF, WordCamp…); “other page” is the events page on their site, sometimes view-only."
+        "hint": "Where you sign up. “Their network's platform”: a chapter network's (GDG, CNCF…); “other page”: their site's events page."
       }
     },
     "chart": {
@@ -1904,14 +1904,16 @@
       "remove": "Remove the {{label}} filter",
       "showAll": "Show all ({{count}})",
       "showLess": "Show less",
-      "missing_one": "1 without this data: an empty field doesn't mean “no”",
-      "missing_other": "{{count}} without this data: an empty field doesn't mean “no”",
+      "missing_one": "1 without this data",
+      "missing_other": "{{count}} without this data",
       "generalists_one": "Each bar includes 1 generalist community",
       "generalists_other": "Each bar includes {{count}} generalist communities",
       "reference": "Without the other filters: {{count}} ({{share}})",
       "referenceShort": "(base {{value}})",
       "stackCurrent": "Looking at",
-      "stackReference": "Base"
+      "stackReference": "Base",
+      "missingLong_one": "1 without this data: an empty field doesn't mean “no”",
+      "missingLong_other": "{{count}} without this data: an empty field doesn't mean “no”"
     },
     "method": {
       "title": "How to read these figures",
@@ -2299,7 +2301,7 @@
       "hint_one": "1 event announced for the next 12 months by the communities matching your filters.",
       "hint_other": "{{count}} events announced for the next 12 months by the communities matching your filters.",
       "monthTitle": "{{month}}: {{count}} events ({{online}} online) · baseline: {{reference}}",
-      "note": "This is what's announced, not what will happen: a meetup is announced weeks ahead and a conference months ahead, so nearby months always look fuller. Only communities with an open agenda (OTE) count; the full agenda is in What's new.",
+      "note": "This is what's announced, not what will happen: nearby months always look fuller. Only communities with an open agenda count; the full one is in What's new.",
       "peak": "{{label}}: the month with most announced events ({{count}})",
       "peakTie": "{{label}}: the months with most announced events ({{count}} each)"
     },

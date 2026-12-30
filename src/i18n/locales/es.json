@@ -1800,7 +1800,7 @@
       "regions": "Sin comunidad autónoma",
       "channels": "Sin web, redes ni chat",
       "eventPlatforms": "Sin plataforma de eventos",
-      "oteHosting": "Sin feed de eventos",
+      "oteHosting": "Sin agenda que seguir",
       "directContact": "Sin contacto directo",
       "signupPlatforms": "Sin plataforma de inscripción"
     },
@@ -1829,7 +1829,7 @@
     "sections": {
       "where": {
         "title": "Dónde están",
-        "lead": "Por la provincia de sus sedes. Las comunidades online, los paraguas y las que no han declarado sede van en «Sin provincia»."
+        "lead": "Por la provincia de sus sedes. Las que no tienen sede (online o que agrupan a otras) van en «Sin provincia»."
       },
       "what": {
         "title": "Qué son y de qué tratan",
@@ -1853,11 +1853,11 @@
       },
       "gaps": {
         "title": "Qué temas faltan",
-        "lead": "Temáticas que, por el tamaño de la zona y lo que pesan en el resto de España, tocaría ver más."
+        "lead": "Temáticas con menos comunidades de las que tocarían por el tamaño de la zona."
       },
       "peers": {
         "title": "Comunidades como la tuya",
-        "lead": "Filtra por tu tipo de comunidad o tus temáticas para ver dónde publican sus eventos y por qué canales se las encuentra."
+        "lead": "Filtra por tu tipo o tus temáticas: dónde publican sus eventos y por dónde se las encuentra."
       },
       "openness": {
         "title": "Qué aceptan",
@@ -1873,15 +1873,15 @@
       },
       "doors": {
         "title": "Cómo apoyar",
-        "lead": "Quién ha dicho que acepta patrocinio, sedes o colaboración, si hay por dónde escribirles y hasta dónde llegan."
+        "lead": "Quién acepta patrocinio, sedes o colaboración, y si hay por dónde escribirles."
       },
       "coverage": {
         "title": "Qué datos faltan",
-        "lead": "Cuántas de las comunidades que miras traen cada dato. Un campo vacío no significa «no»: significa que nadie lo ha rellenado."
+        "lead": "Cuántas de las que miras traen cada dato. Vacío no es «no»: es que nadie lo ha rellenado."
       },
       "byZone": {
         "title": "Dónde faltan",
-        "lead": "Dónde hay más por hacer: por provincia en el mapa y por comunidad autónoma debajo. Pulsa una zona para quedarte con ella."
+        "lead": "Dónde hay más por hacer: por provincia en el mapa y por comunidad autónoma debajo."
       },
       "reach": {
         "title": "Contacto",
@@ -1893,19 +1893,19 @@
       },
       "when": {
         "title": "Cuándo hacer tu evento",
-        "lead": "Si organizas una conferencia o un hackathon: qué meses están más llenos, cuándo cierran sus CFP y qué cae cerca de tu fecha. Se cuentan conferencias y hackathones con los filtros que tengas (temática, zona…)."
+        "lead": "Para tu conferencia o hackathon: qué meses están más llenos y qué cae cerca de tu fecha."
       },
       "changes": {
         "title": "Altas y bajas",
-        "lead": "Comunidades que entran en el directorio y las que dejan de estar activas, semana a semana, con los filtros que tengas."
+        "lead": "Las que entran en el directorio y las que dejan de estar activas, semana a semana."
       },
       "agenda": {
         "title": "Próximos eventos",
-        "lead": "Eventos que las comunidades publican en su agenda en abierto (OTE), mes a mes."
+        "lead": "Eventos que las comunidades publican en su agenda en abierto, mes a mes."
       },
       "matrix": {
         "title": "Fortalezas por zona",
-        "lead": "Familias de temática por comunidad autónoma, frente a lo que pesan en España. Azul: aquí pesa más; naranja: menos. Pulsa una celda para ver esas comunidades."
+        "lead": "En qué familias de temática pesa cada comunidad autónoma más (azul) o menos (naranja) que España."
       }
     },
     "charts": {
@@ -1935,15 +1935,15 @@
       },
       "eventPlatforms": {
         "title": "Dónde publican sus eventos",
-        "hint": "Una comunidad puede usar varias. «Plataforma de su red» es la que monta una red de capítulos para todos sus grupos (GDG, CNCF, WordCamp…); «otra página», la agenda de su web o un calendario."
+        "hint": "«Plataforma de su red»: la de una red de grupos (GDG, CNCF…); «otra página»: la agenda de su web o un calendario."
       },
       "oteHosting": {
         "title": "Agenda que se puede seguir",
-        "hint": "Dónde está alojado su feed de eventos (OTE): propio si vive en el dominio de su web; si no, el sitio que lo aloja. Alojado no es mantenido: en muchos casos lo mantiene un tercero, no la comunidad, y el directorio aún no lo registra."
+        "hint": "Dónde está publicada: en su propia web o en otro sitio, que no siempre es quien la mantiene."
       },
       "channels": {
         "title": "Dónde se les sigue y se les escribe",
-        "hint": "Web, redes, chats y repositorios de su ficha. Las plataformas de eventos van en su propia gráfica."
+        "hint": "Web, redes, chats y repositorios. Las plataformas de eventos van aparte."
       },
       "openTo": {
         "title": "Aceptan",
@@ -1964,11 +1964,11 @@
       },
       "tagFamilies": {
         "title": "Familias de temática",
-        "hint": "Las temáticas agrupadas por su categoría del catálogo. Una comunidad puede estar en varias."
+        "hint": "Temáticas agrupadas por área. Una comunidad puede estar en varias."
       },
       "signupPlatforms": {
         "title": "Dónde se apuntan a sus eventos",
-        "hint": "Dónde se inscribe uno, no dónde se sigue la agenda (eso es «Agenda que se puede seguir»). Una comunidad puede usar varias. «Plataforma de su red» es la que monta una red de capítulos para todos sus grupos (GDG, CNCF, WordCamp…); «otra página», la agenda de su web, que a veces sólo es de consulta."
+        "hint": "Dónde se apunta uno. «Plataforma de su red»: la de una red de grupos (GDG, CNCF…); «otra página»: la agenda de su web."
       }
     },
     "chart": {
@@ -1977,14 +1977,16 @@
       "remove": "Quitar el filtro {{label}}",
       "showAll": "Ver todas ({{count}})",
       "showLess": "Ver menos",
-      "missing_one": "1 sin este dato: un campo vacío no significa «no»",
-      "missing_other": "{{count}} sin este dato: un campo vacío no significa «no»",
+      "missing_one": "1 sin este dato",
+      "missing_other": "{{count}} sin este dato",
       "generalists_one": "Cada barra incluye 1 comunidad generalista",
       "generalists_other": "Cada barra incluye {{count}} comunidades generalistas",
       "reference": "Sin los demás filtros: {{count}} ({{share}})",
       "referenceShort": "(base {{value}})",
       "stackCurrent": "Lo que miras",
-      "stackReference": "Base"
+      "stackReference": "Base",
+      "missingLong_one": "1 sin este dato: un campo vacío no significa «no»",
+      "missingLong_other": "{{count}} sin este dato: un campo vacío no significa «no»"
     },
     "method": {
       "title": "Cómo leer estas cifras",
@@ -2372,7 +2374,7 @@
       "hint_one": "1 evento anunciado en los próximos 12 meses por las comunidades que cumplen tus filtros.",
       "hint_other": "{{count}} eventos anunciados en los próximos 12 meses por las comunidades que cumplen tus filtros.",
       "monthTitle": "{{month}}: {{count}} eventos ({{online}} online) · base: {{reference}}",
-      "note": "Es lo anunciado, no lo que habrá: un meetup se anuncia con semanas y una conferencia con meses, así que los meses cercanos siempre salen más llenos. Sólo cuentan las comunidades con agenda en abierto (OTE); la agenda completa está en Novedades.",
+      "note": "Es lo anunciado, no lo que habrá: los meses cercanos siempre salen más llenos. Sólo cuentan las comunidades con agenda en abierto; la completa está en Novedades.",
       "peak": "{{label}}, el mes con más eventos anunciados ({{count}})",
       "peakTie": "{{label}}, los meses con más eventos anunciados ({{count}} en cada uno)"
     },

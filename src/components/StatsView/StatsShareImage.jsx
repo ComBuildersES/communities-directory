@@ -338,7 +338,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       });
     }
     if (filters[field]?.length) notes.push({ text: t("stats.share.crossNote") });
-    if (stats.missing > 0) notes.push({ text: t("stats.chart.missing", { count: stats.missing }) });
+    if (stats.missing > 0) notes.push({ text: t("stats.chart.missingLong", { count: stats.missing }) });
     if (stats.generalists > 0) notes.push({ text: t("stats.chart.generalists", { count: stats.generalists }) });
     return notes;
   };

@@ -633,6 +633,12 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   «Fortalezas por zona» (En qué es fuerte cada zona), «Cómo apoyar» (Por dónde entrar), y en
   Mantengo la tarea: «Qué datos faltan», «Dónde faltan», «Qué falta revisar». Este documento
   usa a veces los nombres viejos para hablar del concepto.
+- **Una línea por frase de sección y pistas cortas**: lo que está bajo un título se lee, así que
+  cabe en una línea (≤ ~100 caracteres) y sin jerga (ni OTE, ni CFP, ni feed: «agenda en
+  abierto», «agenda que se puede seguir»). El método va en «Cómo leer estas cifras» y en las
+  notas grises al pie de cada gráfica, no repetido bajo el título. «N sin este dato» va corto en
+  el panel (el popover ya dice que vacío no es «no»); en la imagen, que circula sola, va entero
+  (`stats.chart.missingLong`).
 - Los selectores de lectura con muchas opciones («Medir en») son **una fila que se desliza** en
   móvil, no botones estrujados que parten las palabras.
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
