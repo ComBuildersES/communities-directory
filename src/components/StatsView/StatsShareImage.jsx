@@ -170,6 +170,16 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const defaultOrder = useMemo(() => [...(canMap ? ["map"] : []), ...options.map((option) => option.field)], [canMap, options]);
   const [order, setOrder] = useState(defaultOrder);
   const [selected, setSelected] = useState(() => defaultInfographicSelection(options, charts, { filters }));
+  // Otra pestaña, otras gráficas: la elección de la anterior no vale aquí. Mientras se rehace,
+  // sólo se usa lo que existe en esta (`available`): con la de Explorar en Organizo, la vista caía.
+  const panelKey = defaultOrder.join();
+  const [orderPanel, setOrderPanel] = useState(panelKey);
+  if (orderPanel !== panelKey) {
+    setOrderPanel(panelKey);
+    setOrder(defaultOrder);
+    setSelected(defaultInfographicSelection(options, charts, { filters }));
+  }
+  const available = (id) => (id === "map" ? canMap : Boolean(charts[id]));
   const [blockSettings, setBlockSettings] = useState({});
   const [rows, setRows] = useState(DEFAULT_INFOGRAPHIC_ROWS);
   // Primero dónde se comparte; eso propone los tamaños (src/lib/statsInfographic.js).
@@ -293,7 +303,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   };
 
   // Lo marcado, en el orden elegido y con su tamaño. El mapa entra cuando sus contornos han llegado.
-  const ordered = order.filter((id) => selected.includes(id));
+  const ordered = order.filter((id) => selected.includes(id) && available(id));
   const blocks = useMemo(() => {
     const byField = Object.fromEntries(buildInfographicCharts({
       fields: ordered.filter((id) => id !== "map"),
@@ -500,7 +510,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
               <legend>{t("stats.share.chartsLabel")}</legend>
               <span className="stats-share-help">{t("stats.share.blocksHelp")}</span>
               <ul className="stats-share-charts">
-                {order.map((id) => {
+                {order.filter(available).map((id) => {
                   const checked = selected.includes(id);
                   const sample = id === "map" ? { level: "ok" } : assessChartSample(charts[id], id);
                   const position = ordered.indexOf(id);

@@ -306,3 +306,15 @@ describe("numeración opcional", async () => {
     });
   }
 });
+
+describe("buildInfographicCharts con campos de otra pestaña", async () => {
+  const { buildInfographicCharts: build } = await import("../src/lib/statsInfographic.js");
+  it("salta los campos sin gráfica en vez de romper", () => {
+    const result = build({
+      fields: ["communityType", "noExiste"],
+      options: [], charts: { communityType: charts.communityType }, metric: "count", locale: "es",
+      labelFor: (field, value) => `${field}:${value}`, titleFor: (field) => field, notesFor: () => [], colorOf: () => "#000",
+    });
+    expect(result.map((chart) => chart.field)).toEqual(["communityType"]);
+  });
+});

@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `de984a4` la infografía pinta el mapa con ArcGIS, sin pixelar
+- 2026-12-30 `7845720` la infografía pinta el mapa con ArcGIS, sin pixelar
 - 2026-12-30 `8ce3e2b` mapa del panel con ArcGIS 5.2: círculos de área, coropleta por habitante, Ceuta y Melilla
 - 2026-12-29 `04fe49b` «Ver como» en el panel: cuadrícula de 100, piruleta y teselas
 - 2026-12-29 `14c3860` «Dónde publican sus eventos» se parte en inscripción y agenda que se sigue
@@ -58,6 +58,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-30 `a33818b` el panel no cae al cambiar de pestaña, y Vite no reoptimiza ArcGIS a mitad de sesión
 - 2026-12-29 `6224977` «Eventos» del panel se parte en plataforma de su red y otra página
 - 2026-12-29 `968aae8` «Canales» deja fuera las plataformas de eventos y el feed
 - 2026-12-29 `e63d581` cabecera y pie de la infografía más contenidos en formatos bajos

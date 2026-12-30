@@ -188,7 +188,9 @@ export function defaultInfographicSelection(options = [], charts = {}, { max = 3
  * muestra) se escriben siempre: aquí no hay aviso al lado que las diga.
  */
 export function buildInfographicCharts({ fields = [], options = [], charts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, metric, locale, labelFor, titleFor, notesFor, colorOf, phrase = null }) {
-  return fields.map((field) => {
+  // Un campo sin gráfica se salta: la elección del diálogo sobrevive al cambio de pestaña, y la
+  // de Explorar pedía en Organizo gráficas que allí no existen (la vista entera caía).
+  return fields.filter((field) => charts[field]).map((field) => {
     const stats = charts[field];
     const kind = options.find((option) => option.field === field)?.kind ?? "bars";
     const sample = assessChartSample(stats, field);
