@@ -1827,23 +1827,23 @@
     },
     "sections": {
       "where": {
-        "title": "Dónde",
+        "title": "Dónde están",
         "lead": "Por la provincia de sus sedes. Las comunidades online, los paraguas y las que no han declarado sede van en «Sin provincia»."
       },
       "what": {
-        "title": "De qué",
+        "title": "Qué son y de qué tratan",
         "lead": "Tipo, formato, temáticas, público e idioma."
       },
       "how": {
-        "title": "Cómo se organizan",
+        "title": "Cómo encontrarlas",
         "lead": "Dónde publican sus eventos y por qué canales se las encuentra."
       },
       "open": {
-        "title": "Abiertas a",
+        "title": "Qué aceptan",
         "lead": "Lo que han dicho que aceptan, y si hay por dónde escribirles."
       },
       "state": {
-        "title": "Estado y ámbito",
+        "title": "Actividad y alcance",
         "lead": "Si siguen activas, a qué territorio dan servicio y si una persona ha revisado su ficha."
       },
       "myZone": {
@@ -1851,19 +1851,19 @@
         "lead": "Pulsa tu provincia o comunidad autónoma. El resto del panel se cuenta sobre ella."
       },
       "gaps": {
-        "title": "Huecos de temática",
+        "title": "Qué temas faltan",
         "lead": "Temáticas que, por el tamaño de la zona y lo que pesan en el resto de España, tocaría ver más."
       },
       "peers": {
-        "title": "Qué usan tus pares",
+        "title": "Comunidades como la tuya",
         "lead": "Filtra por tu tipo de comunidad o tus temáticas para ver dónde publican sus eventos y por qué canales se las encuentra."
       },
       "openness": {
-        "title": "Apertura y CFP",
+        "title": "Qué aceptan",
         "lead": "Qué aceptan las comunidades de aquí, y si hay por dónde escribirles."
       },
       "mass": {
-        "title": "Masa crítica",
+        "title": "Dónde están",
         "lead": "Dónde hay comunidades. Elige una temática o un público abajo y el mapa enseña dónde se concentran."
       },
       "audience": {
@@ -1871,15 +1871,15 @@
         "lead": "De qué tratan y a quién se dirigen. Pulsa para cruzar con el territorio."
       },
       "doors": {
-        "title": "Por dónde entrar",
+        "title": "Cómo apoyar",
         "lead": "Quién ha dicho que acepta patrocinio, sedes o colaboración, si hay por dónde escribirles y hasta dónde llegan."
       },
       "coverage": {
-        "title": "Cobertura de datos",
+        "title": "Qué datos faltan",
         "lead": "Cuántas de las comunidades que miras traen cada dato. Un campo vacío no significa «no»: significa que nadie lo ha rellenado."
       },
       "byZone": {
-        "title": "Por zona",
+        "title": "Dónde faltan",
         "lead": "Dónde hay más por hacer: por provincia en el mapa y por comunidad autónoma debajo. Pulsa una zona para quedarte con ella."
       },
       "reach": {
@@ -1887,23 +1887,23 @@
         "lead": "Sin correo ni chat, lo único que queda es una red social."
       },
       "review": {
-        "title": "Revisión y estado",
+        "title": "Qué falta revisar",
         "lead": "Qué está repasado por una persona y qué sigue pendiente."
       },
       "when": {
-        "title": "¿Cuándo?",
+        "title": "Cuándo hacer tu evento",
         "lead": "Si organizas una conferencia o un hackathon: qué meses están más llenos, cuándo cierran sus CFP y qué cae cerca de tu fecha. Se cuentan conferencias y hackathones con los filtros que tengas (temática, zona…)."
       },
       "changes": {
-        "title": "Cómo cambia",
+        "title": "Altas y bajas",
         "lead": "Comunidades que entran en el directorio y las que dejan de estar activas, semana a semana, con los filtros que tengas."
       },
       "agenda": {
-        "title": "Lo anunciado",
+        "title": "Próximos eventos",
         "lead": "Eventos que las comunidades publican en su agenda en abierto (OTE), mes a mes."
       },
       "matrix": {
-        "title": "En qué es fuerte cada zona",
+        "title": "Fortalezas por zona",
         "lead": "Familias de temática por comunidad autónoma, frente a lo que pesan en España. Azul: aquí pesa más; naranja: menos. Pulsa una celda para ver esas comunidades."
       }
     },

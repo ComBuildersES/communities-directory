@@ -620,6 +620,16 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   pista de esa gráfica (la sede con varias ciudades, en Provincias; el feed propio, en «Agenda
   que se puede seguir»), y la tasa por habitante, en la nota de su lectura del mapa. Los «Para quien organiza…» repetían el nombre de la
   pestaña. Por debajo de ~900 px las pestañas bajan a su fila.
+- **Nombres de sección = lo que responden**, cortos para el raíl y repetidos entre pestañas
+  cuando la sección es la misma: «Dónde están» (antes Dónde / Masa crítica), «Qué son y de qué
+  tratan» (De qué), «Cómo encontrarlas» (Cómo se organizan), «Qué aceptan» (Abiertas a /
+  Apertura y CFP), «Actividad y alcance» (Estado y ámbito), «Altas y bajas» (Cómo cambia: no
+  «Evolución», que haría esperar el total), «Próximos eventos» (Lo anunciado: no «Eventos» a
+  secas, que se confunde con dónde se apuntan), «Qué temas faltan» (Huecos de temática),
+  «Cuándo hacer tu evento» (¿Cuándo?), «Comunidades como la tuya» (Qué usan tus pares),
+  «Fortalezas por zona» (En qué es fuerte cada zona), «Cómo apoyar» (Por dónde entrar), y en
+  Mantengo la tarea: «Qué datos faltan», «Dónde faltan», «Qué falta revisar». Este documento
+  usa a veces los nombres viejos para hablar del concepto.
 - Los selectores de lectura con muchas opciones («Medir en») son **una fila que se desliza** en
   móvil, no botones estrujados que parten las palabras.
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
