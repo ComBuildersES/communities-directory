@@ -19,6 +19,7 @@ import { StatsContext } from "./statsContext.js";
 import { StatsConferenceCalendar } from "./StatsConferenceCalendar.jsx";
 import { StatsCoverage, StatsCoverageByZone } from "./StatsCoverage.jsx";
 import { StatsTopicGaps } from "./StatsTopicGaps.jsx";
+import { StatsTopicMatrix } from "./StatsTopicMatrix.jsx";
 import { StatsRail, StatsSectionIndex } from "./StatsRail.jsx";
 import { StatsShareImage } from "./StatsShareImage.jsx";
 import { StatsAgenda, StatsHistory } from "./StatsActivity.jsx";
@@ -184,6 +185,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
             population={population} specialization={specialization} familyOptions={familyOptions} measure={mapMeasure} onMeasure={setMapMeasure} onShowMap={onShowMap} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
+      case "matrix": return <StatsTopicMatrix {...shared} />;
       case "calendar": return <StatsConferenceCalendar {...shared} />;
       case "coverage": return <StatsCoverage {...shared} />;
       case "history": return <StatsHistory {...shared} />;

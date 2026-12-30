@@ -1909,6 +1909,10 @@
       "agenda": {
         "title": "Lo anunciado",
         "lead": "Eventos que las comunidades publican en su agenda en abierto (OTE), mes a mes."
+      },
+      "matrix": {
+        "title": "En qué es fuerte cada zona",
+        "lead": "Familias de temática por comunidad autónoma, frente a lo que pesan en España. Azul: aquí pesa más; naranja: menos. Pulsa una celda para ver esas comunidades."
       }
     },
     "charts": {
@@ -2403,6 +2407,21 @@
       "lollipop": "Piruleta",
       "segments": "Barra al 100 %",
       "waffle": "Cuadrícula de 100"
+    },
+    "matrix": {
+      "title": "Familias de temática × comunidad autónoma",
+      "hint": "{{total}} comunidades con temática. El número es cuántas hay; el color, si esa familia pesa aquí más o menos que en España.",
+      "mobile": "En una pantalla estrecha no caben {{count}} columnas: desliza la tabla en horizontal o ábrela en un ordenador.",
+      "caption": "Comunidades por familia de temática y comunidad autónoma, con su peso frente a España",
+      "corner": "Familia de temática",
+      "columnTitle": "{{zone}}: {{count}} comunidades con temática",
+      "cellTitle": "{{family}} en {{zone}}: {{count}} ({{share}} de las de aquí, {{national}} en España, {{ratio}}). {{level}}. Pulsa para verlas.",
+      "cellTitleWeak": "{{family}} en {{zone}}: {{count}}. Zona con pocas comunidades con temática: no se compara. Pulsa para verlas.",
+      "legend": "Peso frente a España",
+      "weak": "No se compara (menos de {{min}} con temática, o no tocaría ni una)",
+      "note": "Cuentan las comunidades con temática y no generalistas, sin los filtros de zona ni de temática; una con sedes en dos comunidades autónomas cuenta en las dos. {{generalists}} generalistas aceptan cualquier tema y no cuentan aquí (el listado al pulsar sí las incluye), y {{untagged}} no tienen temática todavía.",
+      "empty": "Con estos filtros no hay comunidades con temática que repartir.",
+      "emptyRegions": "Sin comunidades con temática: {{list}}."
     }
   },
   "tagFamilies": {

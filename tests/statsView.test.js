@@ -266,7 +266,7 @@ describe("paneles por persona", () => {
   it("hay cuatro, con ids únicos, y cada sección sabe pintarse", () => {
     expect(STATS_PANELS.map((panel) => panel.id)).toEqual(["explore", "organize", "support", "maintain"]);
     expect(parseStatsPanel("?panel=maintain")).toBe("maintain");
-    const kinds = new Set([undefined, "territory", "gaps", "calendar", "coverage", "coverageByZone", "history", "agenda"]);
+    const kinds = new Set([undefined, "territory", "gaps", "calendar", "coverage", "coverageByZone", "history", "agenda", "matrix"]);
     for (const panel of STATS_PANELS) {
       const ids = panel.sections.map((section) => section.id);
       expect(new Set(ids).size).toBe(ids.length);

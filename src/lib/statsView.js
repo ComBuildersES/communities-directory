@@ -120,6 +120,8 @@ export const STATS_PANELS = [
     id: "support",
     sections: [
       { id: "mass", kind: "territory", charts: [{ field: "regions" }, { field: "provinces", limit: 10 }] },
+      // Familia de temática × comunidad autónoma: en qué es fuerte cada zona (src/lib/topicMatrix.js).
+      { id: "matrix", kind: "matrix", charts: [] },
       { id: "audience", charts: [{ field: "tags", limit: 12 }, { field: "targetAudience", limit: 10 }, { field: "communityType" }] },
       {
         id: "doors",

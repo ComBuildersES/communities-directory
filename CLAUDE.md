@@ -819,9 +819,22 @@ pestaña**: quien mira su provincia como organizadora sigue en ella en "Mantengo
   las incluye (es lo que hace el filtro), y la gráfica lo dice. Sin zona filtrada no se
   calcula nada. Pulsar una temática la filtra y el mapa —que no se cuenta con su propio
   filtro— enseña dónde sí la hay.
-- **Masa crítica** (Patrocino) no es una matriz temática × territorio: es el mapa + las
-  gráficas de temática y público, cruzadas. Una matriz de 17 zonas no cabe en un móvil y el
-  cruce ya responde lo mismo.
+- **Masa crítica** (Patrocino) es el mapa + las gráficas de temática y público, cruzadas.
+- **En qué es fuerte cada zona** (Patrocino, `kind: "matrix"`, `src/lib/topicMatrix.js`): familia
+  de temática × comunidad autónoma. El número es cuántas hay; el color, el cociente frente a lo
+  que pesa la familia en España, con los cinco tramos y colores de «frente a la media». Responde
+  lo que el mapa de especialización sólo da familia a familia. Por **familias**, no temáticas
+  (150 filas sin muestra), y por **comunidad autónoma**, no provincia.
+  - Mismos criterios que la especialización: sólo **dedicadas** (con familia y no generalistas),
+    sin los filtros de territorio ni temática, y **rayada** la celda que no se compara: zona con
+    menos de 10 dedicadas, o donde lo esperable no llega a una comunidad («0 donde tocaría 0,6»
+    no es un hueco). Un 0 comparable sí se escribe: es un dato.
+  - Las zonas sin ninguna dedicada no son columna (serían una columna vacía): se nombran debajo.
+  - Pulsar una celda filtra familia + zona; el listado incluye las generalistas y la nota lo
+    dice. Test sobre el dataset real: cada celda es lo que lista ese filtro sin las generalistas.
+  - Es un `<table>` con cabeceras giradas; en móvil se desliza en horizontal y lo dice. Se había
+    descartado por el móvil; lo que lo hace viable es que no es la única vía (el mapa y las
+    gráficas siguen respondiendo lo mismo en pantalla estrecha).
 - **Cobertura** (`buildCoverageRows`, `STATS_COVERAGE_FIELDS`, Mantengo): las comprobaciones
   de descripción, temáticas, público, ámbito y feed son las de `dataCoverage.js`
   (`COVERAGE_CHECKS`); un test sobre el dataset real exige que den lo mismo que

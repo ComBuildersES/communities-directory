@@ -1834,6 +1834,10 @@
       "agenda": {
         "title": "What's announced",
         "lead": "Events that communities publish in their open agenda (OTE), month by month."
+      },
+      "matrix": {
+        "title": "What each region is strong in",
+        "lead": "Topic families by region, against their weight in Spain. Blue: heavier here; orange: lighter. Click a cell to see those communities."
       }
     },
     "charts": {
@@ -2328,6 +2332,21 @@
       "lollipop": "Lollipop",
       "segments": "100% bar",
       "waffle": "Grid of 100"
+    },
+    "matrix": {
+      "title": "Topic families × region",
+      "hint": "{{total}} communities with topics. The number is how many there are; the colour, whether that family weighs more or less here than in Spain.",
+      "mobile": "{{count}} columns don't fit on a narrow screen: scroll the table sideways or open it on a computer.",
+      "caption": "Communities by topic family and region, with their weight against Spain",
+      "corner": "Topic family",
+      "columnTitle": "{{zone}}: {{count}} communities with topics",
+      "cellTitle": "{{family}} in {{zone}}: {{count}} ({{share}} of those here, {{national}} in Spain, {{ratio}}). {{level}}. Click to see them.",
+      "cellTitleWeak": "{{family}} in {{zone}}: {{count}}. Few communities with topics here: not compared. Click to see them.",
+      "legend": "Weight against Spain",
+      "weak": "Not compared (fewer than {{min}} with topics, or not even one expected)",
+      "note": "Counts communities with topics that aren't generalist, without the region or topic filters; one with venues in two regions counts in both. {{generalists}} generalists accept any topic and aren't counted (the list you get by clicking includes them), and {{untagged}} have no topics yet.",
+      "empty": "With these filters there are no communities with topics to spread.",
+      "emptyRegions": "No communities with topics: {{list}}."
     }
   },
   "tagFamilies": {
