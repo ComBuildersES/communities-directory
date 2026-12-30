@@ -1,0 +1,55 @@
+{
+  "id": 695,
+  "name": "EXPOQA",
+  "status": "active",
+  "lastReviewed": "30/12/2026",
+  "communityType": "conference",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Madrid",
+      "latLon": {
+        "lat": 40.4167047,
+        "lon": -3.7035825
+      }
+    }
+  ],
+  "geographicScope": "international",
+  "shortDescription": "Conferencia anual de testing y calidad del software, celebrada en IFEMA (Madrid) desde 2004. La organiza la empresa NEXO QA. Dos de sus cuatro tracks los elige un comité de programa a partir de un CFP abierto; los otros dos están reservados a charlas de patrocinadores. Entradas de pago, pensadas sobre todo para que las pague la empresa.",
+  "topics": "",
+  "langs": [
+    "en",
+    "es"
+  ],
+  "tags": [
+    "testing"
+  ],
+  "targetAudience": [
+    "qa-engineer",
+    "test-automation-engineer"
+  ],
+  "openTo": [
+    "speakers",
+    "sponsors"
+  ],
+  "contactInfo": "contact@expoqa.com",
+  "communityUrl": "https://expoqa.com/",
+  "urls": [
+    {
+      "url": "https://expoqa.com/call-for-speaker/",
+      "kind": "cfp"
+    },
+    {
+      "url": "https://expoqa.com/why-partner/",
+      "kind": "collaborate",
+      "purpose": "sponsors"
+    },
+    {
+      "url": "https://confs.rauljimenez.info/conf/expoqa.json",
+      "kind": "ote"
+    }
+  ],
+  "thumbnailUrl": "images/expoqa.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

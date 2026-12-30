@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `90a2cdf` titular reescribible por gráfica y preferencias de formato de la infografía recordadas
+- 2026-12-30 `f324899` titular reescribible por gráfica y preferencias de formato de la infografía recordadas
 - 2026-12-30 `41f2bc0` alineación configurable por bloque en la infografía; mapa, leyenda y fuentes centrados juntos
 - 2026-12-30 `72842c4` bloques de la infografía en tarjetas que se arrastran y píldoras para añadir
 - 2026-12-30 `f158024` infografía con titular automático, modal a pantalla completa con pestañas y vista grande
@@ -143,6 +143,9 @@ Se organiza por mes y por tipo de cambio.
 
 ### Other
 
+- 2026-12-30 `4ca602a` EXPOQA declara su feed OTE
+- 2026-12-30 `6919bb6` añade EXPOQA
+- 2026-12-30 `64784d1` añade los grupos Grafana & Friends de Málaga, Madrid, Barcelona y Baleares
 - 2026-12-21 `c836a43` Add additional URLs to qa-test-safety-cybersecurity.json
 
 ## 2026-11

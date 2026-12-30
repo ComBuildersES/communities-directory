@@ -1,0 +1,39 @@
+{
+  "id": 693,
+  "name": "Grafana & Friends Madrid",
+  "status": "active",
+  "lastReviewed": "30/12/2026",
+  "communityType": "tech-meetup",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Madrid",
+      "latLon": {
+        "lat": 40.4167047,
+        "lon": -3.7035825
+      }
+    }
+  ],
+  "parentId": 221,
+  "shortDescription": "Grupo local de la red Grafana & Friends en Madrid: encuentros sobre monitorización y observabilidad open source con Grafana y tecnologías relacionadas, con charlas y sesiones de conversación.",
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "devops",
+    "data-visualization",
+    "open-source"
+  ],
+  "targetAudience": [],
+  "contactInfo": "",
+  "communityUrl": "https://www.meetup.com/grafana-and-friends-madrid/",
+  "urls": [
+    {
+      "url": "https://www.meetup.com/grafana-and-friends-madrid/"
+    }
+  ],
+  "thumbnailUrl": "images/grafana-meetups.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}
