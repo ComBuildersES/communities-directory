@@ -187,6 +187,11 @@
   margin-top: 0.75rem;
 }
 
+/* Tras la barra de herramientas, la primera sección va pegada: la barra ya la separa. */
+.stats-toolbar-wrap + .stats-section {
+  margin-top: 1rem;
+}
+
 .stats-section-title {
   margin: 0;
   font-size: 1.2rem;
@@ -1582,7 +1587,7 @@
 
 /* Herramientas de las gráficas: una fila encima de ellas. */
 .stats-toolbar-wrap {
-  margin-bottom: 1rem;
+  margin-bottom: 0;
 }
 
 .stats-toolbar {

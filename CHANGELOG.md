@@ -7,7 +7,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `b017b3f` herramientas del panel en una barra sobre las gráficas y botones de filtro unificados
+- 2026-12-30 `7367dc8` herramientas del panel en una barra sobre las gráficas y botones de filtro unificados
 - 2026-12-30 `abbce75` migas y pestañas del panel al mismo tamaño y en la misma línea base
 - 2026-12-30 `926a5a9` nombres de sección del panel que dicen lo que responden
 - 2026-12-30 `3f531c3` el total del panel, junto a los filtros y en una línea
@@ -84,6 +84,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
+- 2026-12-30 `b372bd7` hueco entre la barra de herramientas y la primera sección, a 1rem
 - 2026-12-30 `b2eea68` el panel no cae al cambiar de pestaña, y Vite no reoptimiza ArcGIS a mitad de sesión
 - 2026-12-29 `6224977` «Eventos» del panel se parte en plataforma de su red y otra página
 - 2026-12-29 `968aae8` «Canales» deja fuera las plataformas de eventos y el feed
