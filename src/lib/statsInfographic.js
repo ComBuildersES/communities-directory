@@ -306,6 +306,8 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  * Un bloque nunca baja más que el siguiente de su columna, y el último no pasa de `contentBottom`:
  * con n bloques el desplazamiento máximo es n/(n+1) del hueco.
  */
+const round1 = (value) => Math.round(value * 10) / 10;
+
 /** Tres círculos de la leyenda de tamaño: el mayor, uno intermedio y el menor, sin repetir. */
 function pickLegendStops(stops) {
   if (!stops?.length) return [];
@@ -464,7 +466,22 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         ly += lines(lx, ly, chart.legendTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
         for (const entry of chart.legend) {
           ly += rowHeight * 0.8;
-          rect(lx, ly - rowSize * 0.75, rowSize * 0.8, rowSize * 0.8, entry.color, px(2));
+          const side = rowSize * 0.8;
+          const top = ly - rowSize * 0.75;
+          if (entry.pattern === "hatch") {
+            // Rayado, como en el mapa: «sin muestra» no es otro gris.
+            rect(lx, top, side, side, "#ffffff", px(2));
+            const step = side / 4;
+            let d = "";
+            for (let offset = step; offset < side * 2; offset += step) {
+              const x0 = Math.max(0, offset - side);
+              const x1 = Math.min(offset, side);
+              d += `M${round1(lx + x0)} ${round1(top + offset - x0)}L${round1(lx + x1)} ${round1(top + offset - x1)}`;
+            }
+            elements.push({ type: "path", d, color: "none", stroke: entry.color, strokeWidth: Math.max(1, px(1.5)) });
+          } else {
+            rect(lx, top, side, side, entry.color, px(2));
+          }
           text(lx + rowSize * 1.15, ly, entry.label, rowSize * 0.9);
         }
         ly += rowHeight * 0.9;

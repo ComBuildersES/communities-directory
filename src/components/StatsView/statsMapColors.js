@@ -55,6 +55,13 @@ export function mapColorClasses({ mode, breaks = [], locale = "es", relativeLabe
   ];
 }
 
+/**
+ * Especialización sin muestra (menos de 10 comunidades con temática): **rayado**, no un gris más.
+ * Junto al gris de «en la media», otro gris se leería como «también en la media».
+ */
+export const SMALL_SAMPLE_CLASS = -3;
+export const SMALL_SAMPLE_COLOR = "#9aa5b4";
+
 /** Fuera de la zona filtrada: blanco, para que no se lea como "cero" ni como "en la media". */
 export const OUTSIDE_ZONE_CLASS = -2;
 export const OUTSIDE_ZONE_COLOR = "#ffffff";
@@ -66,9 +73,10 @@ export const OUTSIDE_ZONE_COLOR = "#ffffff";
  * - `domain`: provincias de la zona (`domainFor("provinces", filters)`). Las de fuera no entran
  *   en los cortes ni en la media, y se pintan aparte (`OUTSIDE_ZONE_CLASS`, con su entrada en la
  *   leyenda sólo si hay zona: `outsideLabel`).
- * - `mode`: `count` (sin clases), `rate` o `relative`.
+ * - `mode`: `count` (sin clases), `rate`, `relative` o `specialization` (con `specialization`,
+ *   de `buildTopicSpecialization`: mismas cinco clases que `relative`, sobre el peso de la familia).
  */
-export function buildTerritoryMapClasses({ mode, stats, population, domain, locale = "es", relativeLabel, outsideLabel = null }) {
+export function buildTerritoryMapClasses({ mode, stats, population, domain, locale = "es", relativeLabel, outsideLabel = null, specialization = null, smallSampleLabel = "" }) {
   const inZone = new Set(domain);
   const rates = new Map();
   for (const row of stats?.rows ?? []) {
@@ -77,7 +85,19 @@ export function buildTerritoryMapClasses({ mode, stats, population, domain, loca
   }
   for (const provinceId of domain) if (!rates.has(provinceId)) rates.set(provinceId, 0);
   const reference = referenceRate(stats, population, domain);
-  if (mode === "count" || !population) return { rates, reference, classes: null, classOf: () => -1 };
+  if (mode === "specialization" && specialization) {
+    const classes = mapColorClasses({ mode: "relative", locale, relativeLabel });
+    classes.push({ value: SMALL_SAMPLE_CLASS, label: smallSampleLabel, color: SMALL_SAMPLE_COLOR, pattern: "hatch" });
+    if (outsideLabel) classes.push({ value: OUTSIDE_ZONE_CLASS, label: outsideLabel, color: OUTSIDE_ZONE_COLOR });
+    const classOf = (provinceId) => {
+      const entry = specialization.byProvince.get(provinceId);
+      if (!entry) return OUTSIDE_ZONE_CLASS;
+      if (!entry.sample) return SMALL_SAMPLE_CLASS;
+      return relativeClassFor(entry.share, specialization.national.share) ?? 2;
+    };
+    return { rates, reference, classes, classOf };
+  }
+  if (mode === "count" || mode === "specialization" || !population) return { rates, reference, classes: null, classOf: () => -1 };
 
   const breaks = buildChoroplethBreaks([...rates.values()]);
   const classes = mapColorClasses({ mode, breaks, locale, relativeLabel });

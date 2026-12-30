@@ -1933,8 +1933,10 @@
       "measure": {
         "count": "Communities",
         "rate": "Per 100,000 inhabitants",
-        "relative": "Vs. average"
-      }
+        "relative": "Vs. average",
+        "specialization": "Specialisation"
+      },
+      "specializationHint": "Filter a topic family (Cybersecurity, Data & AI…) to see where it weighs most"
     },
     "map": {
       "ariaLabel": "Map of provinces coloured by number of communities. The same data is in the provinces chart.",
@@ -1946,7 +1948,8 @@
       "legend": {
         "count": "Communities",
         "rate": "Per 100,000 inh.",
-        "relative": "Compared with the {{zone}} average ({{rate}} per 100,000 inh.)"
+        "relative": "Compared with the {{zone}} average ({{rate}} per 100,000 inh.)",
+        "specialization": "Weight of {{family}} compared with {{zone}} ({{share}} of communities with topics)"
       },
       "a11y": "Click a province to filter. The same data is in the provinces chart.",
       "populationSource": "Population: INE, official census figures at {{date}}",
@@ -1964,7 +1967,11 @@
         "muchHigher": "More than double"
       },
       "relativeNote": "The average counts each community once, even with venues in several provinces. Grey means “around average”: what doesn’t stand out shouldn’t draw the eye.",
-      "outsideZone": "Outside {{zone}}"
+      "outsideZone": "Outside {{zone}}",
+      "tooltipSpecialization": "{{family}}: {{matching}} of {{total}} with topics ({{share}}) · {{ratio}} its weight in {{zone}}",
+      "tooltipSmallSample": "Fewer than {{min}} communities with topics: not compared",
+      "smallSample": "Fewer than {{min}} with topics",
+      "specializationNote": "Counts communities with topics that aren't generalist, each once, without the province and family filters. Hatched: fewer than {{min}}, where a single community would move the weight too much."
     },
     "rail": {
       "label": "What you're looking at",
@@ -2146,7 +2153,8 @@
       "mapMeasure": {
         "count": "Number",
         "rate": "Per 100,000 people",
-        "relative": "Vs. average"
+        "relative": "Vs. average",
+        "specialization": "Specialisation"
       },
       "mapLoading": "Loading the provinces…",
       "mapError": "The provinces could not be loaded. Try again later.",
@@ -2154,7 +2162,8 @@
       "mapTitle": {
         "count": "Communities per province",
         "rate": "Communities per 100,000 people",
-        "relative": "Communities per capita, compared with the average"
+        "relative": "Communities per capita, compared with the average",
+        "specialization": "Where {{family}} weighs most"
       },
       "mapSource": "Map: {{attribution}}; Canary Islands in the inset.",
       "mapPopulation": "Population: INE ({{year}}); in small provinces one community moves the rate a lot.",

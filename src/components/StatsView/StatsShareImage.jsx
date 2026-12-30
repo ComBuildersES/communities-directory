@@ -24,6 +24,7 @@ import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLay
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
 import { buildTerritoryMapClasses, segmentColor } from "./statsMapColors.js";
+import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
@@ -149,7 +150,7 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
@@ -225,8 +226,12 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const qrMatrix = useQrMatrix(includeQr, url);
   const mapChart = useMemo(() => {
     if (!includeMap || !canMap || !geometry.provinces) return null;
-    const mode = mapMeasure;
+    const mode = mapMeasure === "specialization" && !specialization ? "count" : mapMeasure;
     const byRate = mode !== "count";
+    const familyName = specialization
+      ? new Intl.ListFormat(locale, { type: "disjunction" }).format(specialization.families.map((value) => labelFor("tagFamilies", value)))
+      : "";
+    const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
     const counts = new Map(charts.provinces.rows.map((row) => [row.value, row.count]));
     const regions = filters.regions ?? [];
     const zone = regions.length
@@ -236,6 +241,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       mode, stats: charts.provinces, population, domain: domainFor("provinces", filters), locale,
       relativeLabel: (index) => t(`stats.map.relative.${RELATIVE_CLASS_KEYS[index]}`),
       outsideLabel: regions.length ? t("stats.map.outsideZone", { zone }) : null,
+      specialization,
+      smallSampleLabel: t("stats.map.smallSample", { min: SPECIALIZATION_MIN_SAMPLE }),
     });
     const { rates, reference } = built;
     const classes = built.classes ?? [];
@@ -243,12 +250,13 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     const selectedProvinces = new Set((filters.provinces ?? []).map((value) => String(value).toLowerCase()));
     // Una sola nota de fuentes: en el apaisado cada línea es alto que el mapa pierde.
     const source = t("stats.share.mapSource", { attribution: MAP_ATTRIBUTION });
-    const notes = [{ text: byRate ? `${source} ${t("stats.share.mapPopulation", { year: population.referenceDate.slice(0, 4) })}` : source }];
+    const notes = [{ text: mode === "rate" || mode === "relative" ? `${source} ${t("stats.share.mapPopulation", { year: population.referenceDate.slice(0, 4) })}` : source }];
+    if (mode === "specialization") notes.push({ text: t("stats.map.specializationNote", { min: SPECIALIZATION_MIN_SAMPLE }) });
     if (selectedProvinces.size) notes.push({ text: t("stats.share.mapCrossNote") });
     return {
       kind: "map",
       field: "map",
-      title: t(`stats.share.mapTitle.${mode}`),
+      title: t(`stats.share.mapTitle.${mode}`, { family: familyName }),
       provinces: geometry.provinces,
       attributes: buildProvinceAttributes(geometry.provinces, {
         counts, rates, classOf, selected: selectedProvinces,
@@ -257,16 +265,18 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       byRate,
       classes,
       selectedCount: selectedProvinces.size,
-      legendTitle: mode === "relative" && reference?.rate != null
-        ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
-        : t("stats.map.legend.rate"),
-      legend: classes.map(({ color, label }) => ({ color, label })),
+      legendTitle: mode === "specialization"
+        ? t("stats.map.legend.specialization", { family: familyName, zone, share: percent.format(specialization.national.share ?? 0) })
+        : mode === "relative" && reference?.rate != null
+          ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
+          : t("stats.map.legend.rate"),
+      legend: classes.map(({ color, label, pattern }) => ({ color, label, pattern })),
       sizeTitle: t("stats.map.legend.count"),
       notes,
     };
   // labelFor cambia en cada render; la zona la deciden los filtros de comunidad autónoma.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, filters.regions, locale, t]);
+  }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, filters.regions, locale, t, specialization]);
 
   // Cartografía de cada imagen: la pinta ArcGIS fuera de pantalla al tamaño exacto del hueco.
   const mapSpecOf = (element) => ({
@@ -430,7 +440,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const toggleField = (field) => setSelected((current) => (current.includes(field) ? current.filter((value) => value !== field) : [...current, field]));
   const move = (id, direction) => setOrder((current) => moveInOrder(current, id, direction, { among: new Set(selected) }));
   const setBlock = (id, patch) => setBlockSettings((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
-  const blockTitle = (id) => (id === "map" ? t(`stats.share.mapTitle.${mapMeasure}`) : t(`stats.charts.${id}.title`));
+  const blockTitle = (id) => (id === "map" ? mapChart?.title ?? t("stats.share.mapTitle.count") : t(`stats.charts.${id}.title`));
   const nothing = ordered.length === 0;
   const size = resolveInfographicSize(format);
   const formatLabel = (key) => {
@@ -557,7 +567,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                       )}
                       {checked && id === "map" && (
                         <div className="stats-metric stats-share-sub">
-                          {["count", "rate", "relative"].map((option) => (
+                          {["count", "rate", "relative", ...(specialization ? ["specialization"] : [])].map((option) => (
                             <button key={option} type="button" aria-pressed={mapMeasure === option}
                               className={`stats-metric-option${mapMeasure === option ? " stats-metric-option--active" : ""}`}
                               onClick={() => setMapMeasure(option)}>

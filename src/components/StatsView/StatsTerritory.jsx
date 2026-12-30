@@ -13,27 +13,33 @@ import {
 } from "../../lib/population.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
 import { buildTerritoryMapClasses } from "./statsMapColors.js";
+import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 import { domainFor } from "../../lib/statsView.js";
 
 
 // ArcGIS pesa: sólo se descarga cuando alguien abre el panel.
 const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
 
-const MEASURES = ["count", "rate", "relative"];
+const MEASURES = ["count", "rate", "relative", "specialization"];
 
 /**
  * "Dónde": mapa de provincias + gráficas de comunidades autónomas y provincias, leídas en
  * número de comunidades o por 100.000 habitantes. La lectura se elige aquí y no arriba porque
  * sólo el territorio tiene población con la que dividir.
  */
-export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, onShowMap }) {
+export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, onShowMap }) {
   const { t } = useTranslation();
   const [measure, setMeasure] = useState("count");
   const [showVenues, setShowVenues] = useState(false);
   const canRate = Boolean(population);
   // Las gráficas leen por habitante en las dos lecturas que no son el número; el mapa cambia de color.
-  const mapMode = canRate ? measure : "count";
-  const byRate = mapMode !== "count";
+  // La especialización necesita una familia filtrada; sin ella, se vuelve al número.
+  const mapMode = !canRate || (measure === "specialization" && !specialization) ? "count" : measure;
+  const byRate = mapMode === "rate" || mapMode === "relative";
+  const familyName = specialization
+    ? new Intl.ListFormat(locale, { type: "disjunction" }).format(specialization.families.map((value) => labelFor("tagFamilies", value)))
+    : "";
+  const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
 
   const provinceRows = charts.provinces.rows;
@@ -53,11 +59,15 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
     locale,
     relativeLabel: (index) => t(`stats.map.relative.${RELATIVE_CLASS_KEYS[index]}`),
     outsideLabel: regions.length ? t("stats.map.outsideZone", { zone }) : null,
+    specialization,
+    smallSampleLabel: t("stats.map.smallSample", { min: SPECIALIZATION_MIN_SAMPLE }),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [mapMode, charts.provinces, population, domainKey, zone, locale, t]);
-  const legendTitle = mapMode === "relative" && reference?.rate != null
-    ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
-    : t("stats.map.legend.rate");
+  }), [mapMode, charts.provinces, population, domainKey, zone, locale, t, specialization]);
+  const legendTitle = mapMode === "specialization"
+    ? t("stats.map.legend.specialization", { family: familyName, zone, share: percent.format(specialization.national.share ?? 0) })
+    : mapMode === "relative" && reference?.rate != null
+      ? t("stats.map.legend.relative", { zone, rate: formatRate(reference.rate, locale) })
+      : t("stats.map.legend.rate");
   const selected = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
 
   const describe = (provinceId) => {
@@ -68,6 +78,15 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
       count,
       rate: rate == null ? "–" : formatRate(rate, locale),
     });
+    if (mapMode === "specialization") {
+      const entry = specialization.byProvince.get(provinceId);
+      if (!entry) return text;
+      if (!entry.sample) return `${text}\n${t("stats.map.tooltipSmallSample", { min: SPECIALIZATION_MIN_SAMPLE })}`;
+      return `${text}\n${t("stats.map.tooltipSpecialization", {
+        family: familyName, matching: entry.matching, total: entry.total, share: percent.format(entry.share),
+        ratio: formatRatio(entry.share, specialization.national.share, locale), zone,
+      })}`;
+    }
     if (mapMode !== "relative" || rate == null || !rates.has(provinceId) || !(reference?.rate > 0)) return text;
     return `${text}\n${t("stats.map.tooltipRelative", { ratio: formatRatio(rate, reference.rate, locale), zone })}`;
   };
@@ -97,7 +116,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
           <span className="stats-metric-label" aria-hidden="true">{t("stats.territory.measureLabel")}</span>
           {MEASURES.map((option) => (
             <button key={option} type="button" aria-pressed={measure === option}
-              disabled={option === "rate" && !canRate}
+              disabled={option !== "count" && !canRate}
               className={`stats-metric-option${measure === option ? " stats-metric-option--active" : ""}`}
               onClick={() => setMeasure(option)}>
               {t(`stats.territory.measure.${option}`)}
@@ -112,6 +131,12 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
           <i className="fas fa-map" aria-hidden="true" /> {t("stats.map.openMap")}
         </button>
       </div>
+
+      {measure === "specialization" && !specialization && (
+        <p className="stats-map-note stats-territory-hint" role="status">
+          <i className="fas fa-circle-info" aria-hidden="true" /> {t("stats.territory.specializationHint")}
+        </p>
+      )}
 
       <div className="stats-territory">
         <figure className="stats-map-figure">
@@ -138,6 +163,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
               {t("stats.map.boundariesSource")}
             </p>
             {mapMode === "relative" && <p className="stats-map-note">{t("stats.map.relativeNote")}</p>}
+            {mapMode === "specialization" && <p className="stats-map-note">{t("stats.map.specializationNote", { min: SPECIALIZATION_MIN_SAMPLE })}</p>}
             {byRate && <p className="stats-map-note">{t("stats.map.smallNumbers")}</p>}
           </figcaption>
         </figure>

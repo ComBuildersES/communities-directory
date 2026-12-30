@@ -44,8 +44,8 @@ export function hexAlpha(hex, alpha) {
   return [(value >> 16) & 255, (value >> 8) & 255, value & 255, alpha];
 }
 
-function fill(color, outline = [255, 255, 255, 1]) {
-  return { type: "simple-fill", color, outline: { color: outline, width: 0.6 } };
+function fill(color, outline = [255, 255, 255, 1], style = "solid") {
+  return { type: "simple-fill", style, color, outline: { color: outline, width: 0.6 } };
 }
 
 function square(color, size) {
@@ -125,9 +125,14 @@ export function updateStatsMapAttributes(layers, attributes) {
  */
 export function styleStatsMapLayers(layers, { byRate, classes = [], stops, threshold, selectedCount, locale, titles = {}, labels = true, markerSize = 8 }) {
   const number = new Intl.NumberFormat(locale);
-  // Fuera de la zona va en blanco: necesita contorno gris para seguir viéndose.
-  const classInfos = classes.map(({ value, label, color }) => ({
-    value, label, symbol: value === OUTSIDE_ZONE_CLASS ? fill(color, "#c9d3e0") : fill(color),
+  // Fuera de la zona va en blanco y sin muestra va rayado: los dos necesitan contorno gris
+  // (el rayado, para que «sin muestra» no se lea como otro gris).
+  const classInfos = classes.map(({ value, label, color, pattern }) => ({
+    value,
+    label,
+    symbol: value === OUTSIDE_ZONE_CLASS ? fill(color, "#c9d3e0")
+      : pattern === "hatch" ? fill(color, "#c9d3e0", "backward-diagonal")
+        : fill(color),
   }));
   layers.provinces.renderer = byRate
     ? { type: "unique-value", field: "cls", uniqueValueInfos: classInfos, legendOptions: { title: " " } }

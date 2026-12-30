@@ -983,6 +983,20 @@ ficheros del modal de datos abiertos.
   - Las provincias de fuera de la zona no entran en cortes ni media: blancas con borde gris y su
     entrada en la leyenda («Fuera de Andalucía»). Antes se pintaban como cero.
   - El tooltip añade «×1,5 la media de España».
+- **Especialización** (cuarta lectura, `src/lib/topicSpecialization.js`, con test): con una
+  familia de temática filtrada (`tf`), qué parte de las comunidades con temática de cada
+  provincia es de esa familia, frente a esa parte en la zona (cociente de localización). Mismas
+  cinco clases y colores que «frente a la media». Sin familia el botón explica que hace falta
+  una, en vez de desactivarse sin decir por qué.
+  - **Se descartó «la familia que predomina en cada provincia»**: sólo 8 provincias tienen 10
+    o más comunidades con temática, y los márgenes son mínimos (Madrid: datos 17, lenguajes 15).
+    Un mapa de colores por ganadora afirmaría diferencias que el dato no sostiene.
+  - Cuentan sólo las **dedicadas** (con temática y no generalistas), cada una una vez, con los
+    filtros **menos provincia y familia**: con las generalistas, que entran en todas las
+    familias, todo saldría «en la media».
+  - Por debajo de 10 con temática (`SPECIALIZATION_MIN_SAMPLE`), **rayada** con contorno gris:
+    una comunidad movería el peso demasiado. Es la mayoría del mapa, y es lo honesto. El rayado
+    de la leyenda de la imagen va en la misma dirección que el `backward-diagonal` de ArcGIS.
 - **Encuadre**: el contenedor toma la proporción de la extensión (`mercatorAspect`). Con otra,
   la vista la centraba con franjas vacías y la península salía arriba a la derecha. Canarias va
   abajo a la izquierda, donde no hay nada pintado (Portugal no está en la capa), y acaba antes de

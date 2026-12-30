@@ -12,7 +12,8 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS, withoutFilter } from "../../lib/statsView.js";
+import { buildTopicSpecialization } from "../../lib/topicSpecialization.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
 import { StatsContext } from "./statsContext.js";
 import { StatsConferenceCalendar } from "./StatsConferenceCalendar.jsx";
@@ -88,6 +89,14 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   };
   const provinceDomain = useMemo(() => domainFor("provinces", filters), [filters]);
   const summary = useMemo(() => buildStatsSummary(filtered, { provinceDomain }), [filtered, provinceDomain]);
+  // Especialización (mapa del territorio): sólo con una familia de temática filtrada, y contada
+  // sin los filtros de provincia y familia (src/lib/topicSpecialization.js).
+  const specialization = useMemo(() => {
+    const families = filters.tagFamilies ?? [];
+    if (!families.length) return null;
+    const base = searchFaceted(data, index, withoutFilter(withoutFilter(filters, "provinces"), "tagFamilies"));
+    return { families, ...buildTopicSpecialization(base, { families, domain: provinceDomain }) };
+  }, [data, index, filters, provinceDomain]);
   // La base con la que se compara: sin más filtros que el estado (o la lista de favoritas).
   const hasGap = hasReferenceGap(filters);
   const referenceSummary = useMemo(
@@ -150,7 +159,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         return (
           <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
             labelFor={labelFor} onToggle={toggle} metric={metric} locale={locale}
-            population={population} onShowMap={onShowMap} />
+            population={population} specialization={specialization} onShowMap={onShowMap} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
       case "calendar": return <StatsConferenceCalendar {...shared} />;
@@ -246,7 +255,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
-        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} />
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} />
     </section>
     </StatsContext.Provider>
   );

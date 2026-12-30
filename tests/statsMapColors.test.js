@@ -33,3 +33,26 @@ describe("buildTerritoryMapClasses", () => {
     expect(buildTerritoryMapClasses({ mode: "count", stats, population, domain: ["malaga"] }).classes).toBeNull();
   });
 });
+
+describe("buildTerritoryMapClasses en especialización", async () => {
+  const { buildTopicSpecialization } = await import("../src/lib/topicSpecialization.js");
+  const { SMALL_SAMPLE_CLASS } = await import("../src/components/StatsView/statsMapColors.js");
+  const many = (n, provinces, tagFamilies) => Array.from({ length: n }, () => ({ provinces, tagFamilies }));
+  const specialization = buildTopicSpecialization([
+    ...many(8, ["malaga"], ["security"]), ...many(4, ["malaga"], ["data"]),
+    ...many(2, ["madrid"], ["security"]), ...many(18, ["madrid"], ["data"]),
+    ...many(3, ["soria"], ["security"]),
+  ], { families: ["security"], domain: ["malaga", "madrid", "soria"] });
+  const result = buildTerritoryMapClasses({
+    mode: "specialization", stats: { rows: [] }, population, domain: ["malaga", "madrid", "soria"],
+    specialization, relativeLabel: (i) => `c${i}`, smallSampleLabel: "pocas",
+  });
+
+  it("colorea por el peso de la familia, raya las de poca muestra y deja fuera lo demás", () => {
+    expect(result.classOf("malaga")).toBe(3); // 8/12 frente a 13/35: ×1,8
+    expect(result.classOf("madrid")).toBe(0);
+    expect(result.classOf("soria")).toBe(SMALL_SAMPLE_CLASS);
+    expect(result.classOf("cuenca")).toBe(OUTSIDE_ZONE_CLASS);
+    expect(result.classes.find((entry) => entry.value === SMALL_SAMPLE_CLASS)).toMatchObject({ label: "pocas", pattern: "hatch" });
+  });
+});

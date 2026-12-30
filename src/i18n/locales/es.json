@@ -2008,8 +2008,10 @@
       "measure": {
         "count": "Comunidades",
         "rate": "Por 100.000 hab.",
-        "relative": "Frente a la media"
-      }
+        "relative": "Frente a la media",
+        "specialization": "Especialización"
+      },
+      "specializationHint": "Filtra una familia de temática (Ciberseguridad, Datos e IA…) para ver dónde pesa más"
     },
     "map": {
       "ariaLabel": "Mapa de provincias coloreado según el número de comunidades. Los mismos datos están en la gráfica de provincias.",
@@ -2021,7 +2023,8 @@
       "legend": {
         "count": "Comunidades",
         "rate": "Por 100.000 hab.",
-        "relative": "Frente a la media de {{zone}} ({{rate}} por 100.000 hab.)"
+        "relative": "Frente a la media de {{zone}} ({{rate}} por 100.000 hab.)",
+        "specialization": "Peso de {{family}} frente a {{zone}} ({{share}} de las comunidades con temática)"
       },
       "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica de provincias.",
       "populationSource": "Población: INE, cifras oficiales del Padrón a {{date}}",
@@ -2039,7 +2042,11 @@
         "muchHigher": "Más del doble"
       },
       "relativeNote": "La media cuenta cada comunidad una vez, aunque tenga sedes en varias provincias. El gris es «en la media»: lo que no se aparta no tiene que llamar la atención.",
-      "outsideZone": "Fuera de {{zone}}"
+      "outsideZone": "Fuera de {{zone}}",
+      "tooltipSpecialization": "{{family}}: {{matching}} de {{total}} con temática ({{share}}) · {{ratio}} su peso en {{zone}}",
+      "tooltipSmallSample": "Menos de {{min}} comunidades con temática: no se compara",
+      "smallSample": "Menos de {{min}} con temática",
+      "specializationNote": "Cuentan las comunidades con temática y no generalistas, cada una una vez, sin los filtros de provincia y familia. Rayadas: menos de {{min}}, donde una comunidad movería el peso demasiado."
     },
     "rail": {
       "label": "Lo que estás mirando",
@@ -2221,7 +2228,8 @@
       "mapMeasure": {
         "count": "Número",
         "rate": "Por 100.000 hab.",
-        "relative": "Frente a la media"
+        "relative": "Frente a la media",
+        "specialization": "Especialización"
       },
       "mapLoading": "Cargando las provincias…",
       "mapError": "No se han podido cargar las provincias. Prueba de nuevo más tarde.",
@@ -2229,7 +2237,8 @@
       "mapTitle": {
         "count": "Comunidades por provincia",
         "rate": "Comunidades por 100.000 habitantes",
-        "relative": "Comunidades por habitante, frente a la media"
+        "relative": "Comunidades por habitante, frente a la media",
+        "specialization": "Dónde pesa más {{family}}"
       },
       "mapSource": "Mapa: {{attribution}}; Canarias en el recuadro.",
       "mapPopulation": "Población: INE ({{year}}); en provincias pequeñas una comunidad mueve mucho la tasa.",
