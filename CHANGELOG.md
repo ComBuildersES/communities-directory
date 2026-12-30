@@ -93,7 +93,7 @@ Se organiza por mes y por tipo de cambio.
 
 ### Fixes
 
-- 2026-12-30 `e36942c` regenerar package-lock con npm 11.3 para que npm ci del deploy no falle
+- 2026-12-30 `cbd9a3a` regenerar package-lock con npm 11.3 para que npm ci del deploy no falle
 - 2026-12-30 `fad94c4` hueco entre la barra de herramientas y la primera sección, a 1rem
 - 2026-12-30 `b2eea68` el panel no cae al cambiar de pestaña, y Vite no reoptimiza ArcGIS a mitad de sesión
 - 2026-12-29 `6224977` «Eventos» del panel se parte en plataforma de su red y otra página
