@@ -611,7 +611,10 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 #### La vista (`src/lib/statsView.js`, `src/components/StatsView/`)
 
 - **Cabecera en una línea**: «← Directorio / Estadísticas ⓘ» a la izquierda y las pestañas a la
-  derecha, sobre el mismo borde; debajo, una frase por pestaña. Eran cuatro franjas (migas,
+  derecha, **al mismo tamaño y sobre la misma línea base** (`align-items: baseline`) y el mismo
+  borde. «Estadísticas» es la miga actual (seminegrita), no un título de 1,6 rem: la página ya la
+  nombra la cabecera de la web, y lo más grande deben ser los títulos de sección, que son el
+  contenido. Sigue siendo el `h2` de la vista; debajo, una frase por pestaña. Eran cuatro franjas (migas,
   título, párrafo, pestañas) antes de la primera gráfica: el panel empezaba en 290 px y ahora en
   168. El ⓘ abre **«Cómo leer estas cifras»** (popover nativo, `METHOD_ITEMS`): cinco frases
   con la idea en negrita (pulsar filtra, cada gráfica sin su filtro, la barra gris es la base,

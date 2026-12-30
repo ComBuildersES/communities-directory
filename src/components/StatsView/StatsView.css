@@ -36,7 +36,8 @@
 .stats-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  /* Migas y pestañas, sobre la misma línea base: mismo tamaño de letra, sin descuadre. */
+  align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 2rem;
   border-bottom: 1px solid #e3e9f2;
@@ -44,14 +45,14 @@
 
 .stats-header-main {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
   min-width: 0;
-  padding-bottom: 0.45rem;
+  font-size: 0.95rem;
 }
 
 .stats-header-main .stats-crumb-back {
-  font-size: 0.9rem;
+  font-size: inherit;
 }
 
 .stats-metric {
@@ -101,17 +102,19 @@
   color: #fff;
 }
 
+/* «Estadísticas» es la miga actual, no un cartel: la página ya la nombran la cabecera de la web y
+   el título de cada sección es el contenido. Sigue siendo el `h2` de la vista. */
 .stats-title {
   margin: 0;
-  font-size: 1.6rem;
-  font-weight: 700;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
   color: #1f2a37;
 }
 
 .stats-help-button {
-  margin-left: 0.4rem;
-  vertical-align: middle;
-  font-size: 1rem;
+  margin-left: 0.3rem;
+  font-size: 0.95rem;
   padding: 0.15rem;
   border: 0;
   background: none;
