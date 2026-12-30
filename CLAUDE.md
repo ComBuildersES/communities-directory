@@ -818,9 +818,16 @@ declarado: útiles para ver lo que se podrá hacer, y a la vez una expectativa f
 - "Con dato" descuenta `missing` y los valores "no sabemos" (`SAMPLE_UNKNOWN_VALUES`:
   `unknown` de ámbito, formato y estado). El `none` de los derivados **no**: "sin plataforma de
   eventos" es una respuesta.
-- Si **toda la selección** está por debajo de 10, sale **un aviso arriba** y las gráficas no
-  repiten el suyo ni se pliegan (serían catorce avisos iguales, y con dos comunidades lo que se
-  ve es qué hay, no un reparto). Con cero, otro texto.
+- Si **toda la selección** está por debajo de 10, lo dice **una línea gris junto al número del
+  raíl** («Muy pocas para hablar de reparto…») y las gráficas no repiten el suyo ni se pliegan
+  (serían catorce avisos iguales, y con dos comunidades lo que se ve es qué hay, no un reparto).
+  Antes era un aviso ámbar arriba del panel: empujaba el contenido y se leía como un error de
+  quien filtra, cuando es un dato sobre la cifra.
+- **Con cero**, el sitio de las gráficas lo ocupa un estado vacío neutro (`StatsEmpty`) con un
+  botón por filtro para quitarlo y «Limpiar filtros». No «quitar el último»: no se sabe en qué
+  orden se pusieron. El índice de secciones desaparece (no llevaría a ninguna parte).
+- **Los avisos de muestra son grises**, también el de «insuficiente»: hablan de cuánto se ha
+  rellenado el dato, no de un error. El ámbar queda para lo que pide atención.
 
 **Los filtros, desde el raíl.** En la barra superior no se veían desde dentro del panel (lo
 dijo quien lo probó), así que el raíl lleva el buscador y "Más filtros: tipo, temática,

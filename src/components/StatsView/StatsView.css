@@ -1541,13 +1541,15 @@
   color: #5b6a80;
 }
 
+/* Lo poco declarado o la muestra pequeña son información, no un error: gris, como «baja». El
+   ámbar se reserva para lo que pide atención. */
 .stats-sample--insufficient {
-  background: #fff6e5;
-  color: #5c3b00;
+  background: #f5f7fb;
+  color: #3a4656;
 }
 
 .stats-sample--insufficient .fas {
-  color: #a86400;
+  color: #5b6a80;
 }
 
 .stats-sample-action {
@@ -1562,10 +1564,54 @@
   cursor: pointer;
 }
 
-.stats-sample--banner {
-  margin: 0.75rem 0 0;
-  padding: 0.65rem 0.85rem;
-  font-size: 0.88rem;
+/* Sin resultados: ocupa el sitio de las gráficas, en tono neutro. */
+.stats-empty {
+  margin-top: 1rem;
+  padding: 2.5rem 1.5rem;
+  border: 1px dashed #d6dfec;
+  border-radius: 10px;
+  text-align: center;
+  color: #5b6a80;
+}
+
+.stats-empty > .fas {
+  font-size: 1.6rem;
+  color: #9aa5b4;
+}
+
+.stats-empty h3 {
+  margin: 0.6rem 0 0.25rem;
+  color: #1f2a37;
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.stats-empty p {
+  margin: 0 auto;
+  max-width: 32rem;
+}
+
+.stats-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.stats-empty-chip {
+  gap: 0.35rem;
+  border-color: #c9d8ef;
+  background: #eef4fd;
+  color: #1f4fa3;
+}
+
+.stats-rail-note {
+  display: block;
+  margin-top: 0.35rem;
+  color: #5b6a80;
+  font-size: 0.8rem;
+  line-height: 1.35;
 }
 
 /* Compartir como imagen */

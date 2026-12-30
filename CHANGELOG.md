@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `3265780` cabecera del panel en una línea, con las pestañas a la derecha
+- 2026-12-30 `10daadf` muestras pequeñas sin alarma: nota junto al número, estado vacío y avisos en gris
+- 2026-12-30 `77a6f1e` cabecera del panel en una línea, con las pestañas a la derecha
 - 2026-12-30 `6a3479f` cabecera del panel más corta y «Crear infografía»
 - 2026-12-30 `e525136` territorio con una gráfica al lado del mapa, leyenda dentro y fuentes en un popover
 - 2026-12-30 `bb7fadf` en estadísticas, el panel de filtros se abre encima en vez de en línea

@@ -4,7 +4,7 @@ import { bajaString } from "../../constants";
 import { useCommunityActions } from "../../stores/community.store.js";
 import { useSidebarActions } from "../../stores/sidebar.store.js";
 import { DEFAULT_DIRECTORY_FILTERS, getActiveFilterEntries } from "../../lib/directoryActiveFilters.js";
-import { percentOf } from "../../lib/statsView.js";
+import { percentOf, SAMPLE_THRESHOLDS } from "../../lib/statsView.js";
 import { TagSearch } from "../TagSearch/TagSearch.jsx";
 
 /**
@@ -24,6 +24,8 @@ export function StatsSectionIndex({ sections, active, onGo, variant = "rail" }) 
     const left = item.offsetLeft - (nav.clientWidth - item.offsetWidth) / 2;
     nav.scrollTo({ left: Math.max(0, left), behavior: "auto" });
   }, [active, variant]);
+  // Sin resultados no se pinta ninguna sección: un índice que no lleva a ninguna parte sobra.
+  if (!sections.length) return null;
   return (
     <nav ref={navRef} className={`stats-index stats-index--${variant}`} aria-label={t("stats.rail.index")}>
       <ul>
@@ -89,6 +91,11 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
         <div className="stats-rail-total" role="status" aria-live="polite" aria-atomic="true">
           <span className="stats-rail-number">{summary.total}</span>
           <span className="stats-rail-base">{ofBase}</span>
+          {/* Con tan pocas, las gráficas describen esas comunidades, no un reparto. Es un dato
+              sobre la cifra, no un error: va junto a ella, en gris, y no empuja el panel. */}
+          {summary.total > 0 && summary.total < SAMPLE_THRESHOLDS.insufficient && (
+            <span className="stats-rail-note">{t("stats.rail.few", { count: summary.total })}</span>
+          )}
         </div>
         {showList()}
 

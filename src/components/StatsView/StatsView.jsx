@@ -11,7 +11,7 @@ import {
   useInvertedIndex,
   useTags,
 } from "../../stores/community.store.js";
-import { resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
+import { DEFAULT_DIRECTORY_FILTERS, getActiveFilterEntries, resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
 import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS, withoutFilter } from "../../lib/statsView.js";
 import { buildTopicSpecialization } from "../../lib/topicSpecialization.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
@@ -233,11 +233,11 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       </header>
       <p className="stats-panel-lead">{t(`stats.panels.${getStatsPanel(panel).id}.lead`)}</p>
 
-      <StatsSectionIndex sections={sectionIds} active={activeSection} onGo={goToSection} variant="strip" />
+      <StatsSectionIndex sections={summary.total === 0 ? [] : sectionIds} active={activeSection} onGo={goToSection} variant="strip" />
 
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
-          sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
+          sections={summary.total === 0 ? [] : sectionIds} activeSection={activeSection} onGoToSection={goToSection}
           onShowList={onShowList} onShareImage={() => setShareOpen(true)} comparing={comparing}
           metricToggle={<MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />}
           compare={(
@@ -247,20 +247,9 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
           )} />
 
         <div className="stats-content">
-          {smallSelection && (
-            <p className="stats-sample stats-sample--insufficient stats-sample--banner">
-              <i className="fas fa-circle-exclamation" aria-hidden="true" />
-              <span>
-                {summary.total === 0 ? t("stats.sample.emptySelection") : t("stats.sample.smallSelection", { count: summary.total })}{" "}
-                {summary.total > 0 && (
-                  <button type="button" className="stats-sample-action" onClick={onShowList}>
-                    {t("stats.summary.showList", { count: summary.total })}
-                  </button>
-                )}
-              </span>
-            </p>
-          )}
-          {sections.map((section) => (
+          {summary.total === 0 ? (
+            <StatsEmpty filters={filters} labelFor={labelFor} />
+          ) : sections.map((section) => (
             <section key={section.id} id={`stats-section-${section.id}`} className="stats-section"
               aria-labelledby={`stats-section-${section.id}-title`}>
               <h3 id={`stats-section-${section.id}-title`} className="stats-section-title">{t(`stats.sections.${section.id}.title`)}</h3>
@@ -288,6 +277,38 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         compare={shareCompare} data={data} index={index} />
     </section>
     </StatsContext.Provider>
+  );
+}
+
+/**
+ * Ningún resultado: las gráficas no tienen nada que enseñar, así que su sitio lo ocupa esto, en
+ * tono neutro (no es un error de quien filtra). Un botón por filtro para quitarlo: no se sabe en
+ * qué orden se pusieron, así que «quitar el último» adivinaría. Y empezar de cero.
+ */
+function StatsEmpty({ filters, labelFor }) {
+  const { t } = useTranslation();
+  const { filterComunities, setFilters } = useCommunityActions();
+  const chips = getActiveFilterEntries(filters, true)
+    .flatMap(([key, values]) => values.map((value) => ({ key, value })))
+    .filter(({ value }) => value !== null);
+  return (
+    <div className="stats-empty" role="status">
+      <i className="fas fa-filter-circle-xmark" aria-hidden="true" />
+      <h3>{t("stats.empty.title")}</h3>
+      <p>{t("stats.empty.text")}</p>
+      <div className="stats-empty-actions">
+        {chips.map(({ key, value }) => (
+          <button key={`${key}:${value}`} type="button" className="button is-small stats-empty-chip"
+            onClick={() => filterComunities(key, bajaString + value)}
+            aria-label={t("stats.empty.remove", { filter: labelFor(key, value) })}>
+            {labelFor(key, value)} <i className="fas fa-xmark" aria-hidden="true" />
+          </button>
+        ))}
+        <button type="button" className="button is-light is-small" onClick={() => setFilters(DEFAULT_DIRECTORY_FILTERS)}>
+          {t("stats.empty.clear")}
+        </button>
+      </div>
+    </div>
   );
 }
 

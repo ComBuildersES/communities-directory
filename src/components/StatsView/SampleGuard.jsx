@@ -13,7 +13,7 @@ export function SampleGuard({ assessment, hasSelection = false, children }) {
   const { onCompleteData, smallSelection } = useContext(StatsContext);
   const [revealed, setRevealed] = useState(false);
   if (!assessment || assessment.level === "ok") return children;
-  // Con toda la selección por debajo del mínimo, el aviso es uno, arriba, y no se pliega nada:
+  // Con toda la selección por debajo del mínimo, lo dice una línea junto al número del raíl y no se pliega nada:
   // con dos comunidades lo que se ve es qué hay, no un reparto. Lo de poco declarado sí se dice.
   if (smallSelection && assessment.reason !== "coverage") return children;
 
@@ -24,7 +24,7 @@ export function SampleGuard({ assessment, hasSelection = false, children }) {
   return (
     <>
       <p className={`stats-sample stats-sample--${assessment.level}`}>
-        <i className={`fas ${assessment.level === "insufficient" ? "fa-circle-exclamation" : "fa-circle-info"}`} aria-hidden="true" />
+        <i className="fas fa-circle-info" aria-hidden="true" />
         <span>
           {t(`stats.sample.${key}`, { known: assessment.known, total: assessment.total, percent })}
           {assessment.reason === "coverage" && onCompleteData && (

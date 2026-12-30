@@ -2078,7 +2078,9 @@
       "ofBaseShort": "de {{total}}",
       "tools": "Herramientas",
       "filtersCount_one": "Filtros · 1",
-      "filtersCount_other": "Filtros · {{count}}"
+      "filtersCount_other": "Filtros · {{count}}",
+      "few_one": "Una sola: las gráficas describen esa comunidad. Mejor ver su ficha.",
+      "few_other": "Muy pocas para hablar de reparto: las gráficas describen estas {{count}}. Mejor ver sus fichas."
     },
     "panels": {
       "label": "Para quién",
@@ -2210,10 +2212,7 @@
       "low_coverage": "Sólo {{known}} de {{total}} ({{percent}}) lo han declarado: es el reparto de quien lo rellenó, no del directorio. Enseña lo que podría decir con los datos completos.",
       "low_count": "Muestra pequeña ({{known}} comunidades): tómalo como orientación.",
       "reveal": "Mostrar igualmente",
-      "complete": "Ayuda a completarlo",
-      "smallSelection_one": "Con estos filtros sólo hay 1 comunidad: las gráficas describen esa comunidad, no un reparto. Para conocerla, mejor su ficha.",
-      "smallSelection_other": "Con estos filtros sólo hay {{count}} comunidades: las gráficas describen esas comunidades, no un reparto. Para conocerlas, mejor sus fichas.",
-      "emptySelection": "No hay ninguna comunidad con estos filtros. Prueba a quitar alguno."
+      "complete": "Ayuda a completarlo"
     },
     "share": {
       "open": "Crear infografía",
@@ -2427,7 +2426,13 @@
       "insight": "{{zone}} destaca en {{family}}: {{ratio}} lo que pesa en España"
     },
     "help": "Pulsa cualquier barra para filtrar: todo el panel se recalcula, y el filtro sigue puesto al volver al directorio.",
-    "helpLabel": "Cómo se usa"
+    "helpLabel": "Cómo se usa",
+    "empty": {
+      "title": "Ninguna comunidad cumple estos filtros",
+      "text": "Quita alguno:",
+      "clear": "Limpiar filtros",
+      "remove": "Quitar «{{filter}}»"
+    }
   },
   "tagFamilies": {
     "languages": "Lenguajes de programación",

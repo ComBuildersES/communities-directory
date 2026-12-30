@@ -2005,7 +2005,9 @@
       "ofBaseShort": "of {{total}}",
       "tools": "Tools",
       "filtersCount_one": "Filters · 1",
-      "filtersCount_other": "Filters · {{count}}"
+      "filtersCount_other": "Filters · {{count}}",
+      "few_one": "Just one: the charts describe that community. Better to see its page.",
+      "few_other": "Too few to speak of a distribution: the charts describe these {{count}}. Better to see their pages."
     },
     "panels": {
       "label": "Who for",
@@ -2137,10 +2139,7 @@
       "low_coverage": "Only {{known}} of {{total}} ({{percent}}) have declared it: this is the split of those who filled it in, not of the directory. It shows what it could say with complete data.",
       "low_count": "Small sample ({{known}} communities): take it as a rough guide.",
       "reveal": "Show anyway",
-      "complete": "Help complete it",
-      "smallSelection_one": "Only 1 community with these filters: the charts describe that community, not a distribution. Its record tells you more.",
-      "smallSelection_other": "Only {{count}} communities with these filters: the charts describe them, not a distribution. Their records tell you more.",
-      "emptySelection": "No communities match these filters. Try removing one."
+      "complete": "Help complete it"
     },
     "share": {
       "open": "Create infographic",
@@ -2354,7 +2353,13 @@
       "insight": "{{zone}} stands out in {{family}}: {{ratio}} its weight in Spain"
     },
     "help": "Click any bar to filter: the whole panel recalculates, and the filter stays on when you go back to the directory.",
-    "helpLabel": "How it works"
+    "helpLabel": "How it works",
+    "empty": {
+      "title": "No community matches these filters",
+      "text": "Remove one:",
+      "clear": "Clear filters",
+      "remove": "Remove “{{filter}}”"
+    }
   },
   "tagFamilies": {
     "languages": "Programming languages",
