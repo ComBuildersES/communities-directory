@@ -120,6 +120,9 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
 
   const locale = i18n.resolvedLanguage;
   const [shareOpen, setShareOpen] = useState(false);
+  // Lectura del mapa del territorio: vive aquí y no en la sección para que la imagen abra con la
+  // que se está mirando (y se conserve al cambiar de pestaña).
+  const [mapMeasure, setMapMeasure] = useState("count");
   // Desde un aviso de "poco declarado": a la pestaña que dice qué falta y dónde, con los mismos
   // filtros.
   const onCompleteData = useCallback(() => {
@@ -164,7 +167,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         return (
           <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
             labelFor={labelFor} onToggle={toggle} metric={metric} locale={locale}
-            population={population} specialization={specialization} familyOptions={familyOptions} onShowMap={onShowMap} />
+            population={population} specialization={specialization} familyOptions={familyOptions} measure={mapMeasure} onMeasure={setMapMeasure} onShowMap={onShowMap} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
       case "calendar": return <StatsConferenceCalendar {...shared} />;
@@ -260,7 +263,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
-        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} />
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} initialMapMeasure={mapMeasure} />
     </section>
     </StatsContext.Provider>
   );

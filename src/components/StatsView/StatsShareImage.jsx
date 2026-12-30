@@ -151,7 +151,7 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [] }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count" }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
@@ -216,6 +216,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       setOrder(defaultOrder);
       setTitle(defaultTitle);
       setStatus(null);
+      // El mapa sale con la lectura que se está mirando en el panel (se puede cambiar aquí).
+      setMapMeasure(initialMapMeasure);
       dialog.showModal();
     }
     if (!open && dialog.open) dialog.close();

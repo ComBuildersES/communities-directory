@@ -911,6 +911,8 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
     **mismas paradas** que recibe ArcGIS (viajan en el propio elemento `image`).
   - Una vista WebGL a la vez (cola en `loadStatsMapImage`) y caché por contenido: escribir el
     título no vuelve a pintar el mapa. Al descargar se espera la captura en una copia del SVG.
+  - **Abre con la lectura del mapa que se está mirando** en el panel (el estado vive en
+    `StatsView`, no en la sección), y se puede cambiar en el diálogo.
   - Las notas del mapa van en **una** línea de fuentes: en el apaisado cada línea es alto que el
     mapa pierde. Sólo se ofrece en los paneles con la gráfica de provincias.
 - **El QR va arriba a la derecha**, en el hueco que deja el título, no en el pie: ahí le quitaba

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import {
@@ -27,9 +27,8 @@ const MEASURES = ["count", "rate", "relative", "specialization", "venues"];
  * número de comunidades o por 100.000 habitantes. La lectura se elige aquí y no arriba porque
  * sólo el territorio tiene población con la que dividir.
  */
-export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, familyOptions = [], onShowMap }) {
+export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, familyOptions = [], measure = "count", onMeasure = () => {}, onShowMap }) {
   const { t } = useTranslation();
-  const [measure, setMeasure] = useState("count");
   const canRate = Boolean(population);
   // Las gráficas leen por habitante en las dos lecturas que no son el número; el mapa cambia de color.
   // La especialización necesita una familia filtrada; sin ella, se vuelve al número.
@@ -119,7 +118,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
             <button key={option} type="button" aria-pressed={measure === option}
               disabled={option !== "count" && !canRate}
               className={`stats-metric-option${measure === option ? " stats-metric-option--active" : ""}`}
-              onClick={() => setMeasure(option)}>
+              onClick={() => onMeasure(option)}>
               {t(`stats.territory.measure.${option}`)}
             </button>
           ))}
