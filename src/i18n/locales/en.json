@@ -2296,7 +2296,16 @@
       "missing": "Without this data: {{list}}",
       "sectionSplit": "This section is the dimension you are comparing.",
       "sectionNotSplit": "This section is not split into groups yet: it shows what is filtered, without comparing.",
-      "metricLocked": "Groups are always compared as shares: with different sizes, counts do not compare."
+      "metricLocked": "Groups are always compared as shares: with different sizes, counts do not compare.",
+      "maps": {
+        "title": "Where each group is",
+        "hint": "One map per group, on the same scale: the circle is how much of the group is in each province.",
+        "tooltip": "{{group}}: {{count}} of {{total}} ({{percent}})",
+        "groupTotal_one": "{{formatted}} community",
+        "groupTotal_other": "{{formatted}} communities",
+        "legend": "Share of the group",
+        "note": "As a share of each group, so a large group and a small one can be compared. A community with venues in two provinces counts in both. Click a province to filter it in every group."
+      }
     },
     "view": {
       "label": "View as",

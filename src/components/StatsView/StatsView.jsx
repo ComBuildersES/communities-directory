@@ -27,6 +27,7 @@ import { StatsSegmentedBar } from "./StatsSegmentedBar.jsx";
 import { StatsCompareChart, StatsComparePicker } from "./StatsCompare.jsx";
 import { buildCompareChart, buildGroups, isCompareChartVisible, isComparing } from "../../lib/statsCompare.js";
 import { StatsTerritory } from "./StatsTerritory.jsx";
+import { StatsCompareMaps } from "./StatsCompareMaps.jsx";
 import "./StatsView.css";
 
 /**
@@ -93,6 +94,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
     onShowList?.();
   };
   const provinceDomain = useMemo(() => domainFor("provinces", filters), [filters]);
+  const selectedProvinces = useMemo(() => new Set((filters.provinces ?? []).map((v) => String(v).toLowerCase())), [filters.provinces]);
   const summary = useMemo(() => buildStatsSummary(filtered, { provinceDomain }), [filtered, provinceDomain]);
   // Especialización (mapa del territorio): sólo con una familia de temática filtrada, y contada
   // sin los filtros de provincia y familia (src/lib/topicSpecialization.js).
@@ -139,13 +141,21 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   const renderCompare = (section) => {
     const fields = section.charts.filter(({ field }) => compareCharts[field]);
     if (!fields.length) return <p className="stats-panel-note">{t("stats.compare.sectionSplit")}</p>;
+    // En el territorio, además, un mapa pequeño por grupo (mapa 6), si se parte por otra cosa.
+    const maps = section.kind === "territory" && compareCharts.provinces && population;
     return (
+      <>
+      {maps && (
+        <StatsCompareMaps chart={compareCharts.provinces} groupLabel={groupLabel} population={population} locale={locale}
+          selectedProvinces={selectedProvinces} onToggle={toggle} />
+      )}
       <div className="stats-grid">
         {fields.map(({ field, limit }) => (
           <StatsCompareChart key={field} field={field} limit={limit ?? 8} chart={compareCharts[field]} labelFor={labelFor}
             groupLabel={groupLabel} onToggle={toggle} locale={locale} />
         ))}
       </div>
+      </>
     );
   };
   const renderSection = (section) => {

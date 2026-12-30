@@ -2163,3 +2163,49 @@
   max-width: 640px;
   margin: 0.5rem 0 1rem;
 }
+
+/* Comparar grupos en el territorio: un mapa pequeño por grupo, misma escala. */
+.stats-compare-maps-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  margin: 0.5rem 0;
+}
+
+.stats-compare-map {
+  margin: 0;
+  min-width: 0;
+}
+
+.stats-compare-map-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.88rem;
+}
+
+.stats-compare-map-head span {
+  color: #5b6b80;
+}
+
+.stats-compare-maps-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  font-size: 0.8rem;
+  color: #4a5a70;
+}
+
+.stats-compare-maps-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+@media (max-width: 640px) {
+  .stats-compare-maps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

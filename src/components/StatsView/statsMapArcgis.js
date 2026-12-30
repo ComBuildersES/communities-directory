@@ -142,7 +142,7 @@ export function updateStatsMapAttributes(layers, attributes) {
  * - `labels: false` en la imagen: allí los números y los nombres van en vectorial encima.
  * - Con algo seleccionado, el resto se atenúa.
  */
-export function styleStatsMapLayers(layers, { byRate, classes = [], stops, threshold, selectedCount, locale, titles = {}, labels = true, markerSize = 8 }) {
+export function styleStatsMapLayers(layers, { byRate, classes = [], stops, threshold, selectedCount, locale, titles = {}, labels = true, markerSize = 8, circleColor = CIRCLE_FILL, formatSize = null }) {
   const number = new Intl.NumberFormat(locale);
   // Fuera de la zona va en blanco y sin muestra va rayado: los dos necesitan contorno gris
   // (el rayado, para que «sin muestra» no se lea como otro gris).
@@ -165,11 +165,11 @@ export function styleStatsMapLayers(layers, { byRate, classes = [], stops, thres
     type: "simple",
     symbol: byRate
       ? { type: "simple-marker", style: "circle", color: [255, 255, 255, 0.3], outline: { color: MAP_INK, width: 1.25 } }
-      : { type: "simple-marker", style: "circle", color: hexAlpha(CIRCLE_FILL, 0.78), outline: { color: [255, 255, 255, 0.95], width: 1 } },
+      : { type: "simple-marker", style: "circle", color: hexAlpha(circleColor, 0.78), outline: { color: [255, 255, 255, 0.95], width: 1 } },
     visualVariables: stops.length ? [{
       type: "size",
       field: "count",
-      stops: stops.map(({ value, size }) => ({ value, size: size * PX_TO_PT, label: number.format(value) })),
+      stops: stops.map(({ value, size }) => ({ value, size: size * PX_TO_PT, label: formatSize ? formatSize(value) : number.format(value) })),
       legendOptions: { title: " " },
     }] : [],
   };

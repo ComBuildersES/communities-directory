@@ -213,3 +213,24 @@ export function describeCompareInsight(chart, { labelFor = (_, value) => value, 
     highlight: [best.row.value],
   };
 }
+
+/**
+ * Mapas pequeños al comparar (`StatsCompareMaps`): por grupo, el porcentaje del grupo en cada
+ * provincia en **tantos por mil** enteros (el campo del mapa es entero), y el máximo **común** a
+ * todos los grupos, para que el mismo círculo signifique lo mismo en todos los mapas. Sin "sin
+ * dato": no tiene sitio en el mapa.
+ */
+export function compareMapCounts(chart) {
+  const perGroup = (chart?.groups ?? []).map(() => new Map());
+  let sizeMax = 0;
+  for (const row of chart?.rows ?? []) {
+    if (row.value === STATS_NONE) continue;
+    row.shares.forEach((share, position) => {
+      const permille = Math.round(share * 1000);
+      if (permille <= 0) return;
+      perGroup[position].set(row.value, permille);
+      sizeMax = Math.max(sizeMax, permille);
+    });
+  }
+  return { perGroup, sizeMax };
+}

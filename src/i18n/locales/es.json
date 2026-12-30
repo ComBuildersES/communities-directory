@@ -2371,7 +2371,16 @@
       "missing": "Sin este dato: {{list}}",
       "sectionSplit": "Esta sección es la dimensión que estás comparando.",
       "sectionNotSplit": "Esta sección todavía no se parte en grupos: enseña lo filtrado, sin comparar.",
-      "metricLocked": "Al comparar grupos se lee siempre en porcentaje: con tamaños distintos, el número no se compara."
+      "metricLocked": "Al comparar grupos se lee siempre en porcentaje: con tamaños distintos, el número no se compara.",
+      "maps": {
+        "title": "Dónde está cada grupo",
+        "hint": "Un mapa por grupo, con la misma escala: el círculo es qué parte del grupo está en cada provincia.",
+        "tooltip": "{{group}}: {{count}} de {{total}} ({{percent}})",
+        "groupTotal_one": "{{formatted}} comunidad",
+        "groupTotal_other": "{{formatted}} comunidades",
+        "legend": "Parte del grupo",
+        "note": "En porcentaje sobre cada grupo, para que un grupo grande y uno pequeño se puedan comparar. Una comunidad con sedes en dos provincias cuenta en las dos. Pulsa una provincia para filtrarla en todos los grupos."
+      }
     },
     "view": {
       "label": "Ver como",

@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `f1d9d9d` la imagen abre con la lectura del mapa que se está mirando
+- 2026-12-30 `8b291fa` un mapa pequeño por grupo al comparar, con la misma escala
+- 2026-12-30 `8adc794` la imagen abre con la lectura del mapa que se está mirando
 - 2026-12-30 `48fcb21` mapa de lo que falta por provincia, en Mantengo datos
 - 2026-12-30 `4397fda` la familia del mapa de especialización se elige junto al mapa
 - 2026-12-30 `a05ef28` mapa de sedes por tipo (donuts agrupados), en el panel y en la imagen

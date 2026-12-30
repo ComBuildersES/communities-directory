@@ -5,6 +5,7 @@ import { deriveStatsFields } from "../src/lib/directoryStats.js";
 import {
   buildCompareChart,
   buildGroups,
+  compareMapCounts,
   describeCompareInsight,
   formatStatsSplit,
   groupFilters,
@@ -156,4 +157,21 @@ describe("comparación sobre el dataset real", async () => {
       }
     });
   }
+});
+
+describe("compareMapCounts: mapas pequeños con la misma escala", () => {
+  it("porcentaje de cada grupo en tantos por mil, sin «sin dato» y con un máximo común", () => {
+    const chart = {
+      groups: [{ value: "a", total: 10 }, { value: "b", total: 4 }],
+      rows: [
+        { value: "malaga", shares: [0.5, 0.25] },
+        { value: "sevilla", shares: [0.1, 0.75] },
+        { value: "none", shares: [0.4, 0] },
+      ],
+    };
+    const { perGroup, sizeMax } = compareMapCounts(chart);
+    expect([...perGroup[0]]).toEqual([["malaga", 500], ["sevilla", 100]]);
+    expect([...perGroup[1]]).toEqual([["malaga", 250], ["sevilla", 750]]);
+    expect(sizeMax).toBe(750);
+  });
 });

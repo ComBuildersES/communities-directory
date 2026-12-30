@@ -737,6 +737,15 @@ cortas de los filtros (`?split=tf:security,hardware`).
   todos los valores y harían parecerse a los grupos. Se dice cuántas, y «ver las N» de un grupo
   abre la lista por ids (sin ellas no es un filtro del directorio). Los grupos **pueden
   solaparse** (multivalor) y se dice cuántas están en más de uno.
+- **Un mapa pequeño por grupo** en el territorio (`StatsCompareMaps.jsx`, `compareMapCounts`):
+  círculos del **porcentaje del grupo** en cada provincia (en tantos por mil, porque el campo del
+  mapa es entero), con la **misma escala en todos** (`sizeMax` común) y el color del grupo, que es
+  el de sus puntos en las gráficas. Sin números dentro (a ese tamaño se pisan): los da el tooltip
+  y la gráfica de provincias comparada. Leyenda HTML común debajo, desde el 1 %. No sale si se
+  parte por provincia o comunidad autónoma. Cuatro grupos son ocho vistas WebGL; el mapa del
+  territorio no se monta al comparar.
+  - El mapa avisa de su escala (`onScale`) y el padre sólo la guarda si cambia: funciones o
+    `Set` nuevos en cada render como props del mapa dan un bucle de renders.
 - La gráfica de la dimensión partida, y la ligada (provincia ↔ comunidad autónoma, temática ↔
   familia), no se pinta. Las secciones que aún no se parten (calendario, historial, agenda,
   cobertura, huecos) lo dicen y enseñan lo filtrado. La infografía no se ofrece al comparar

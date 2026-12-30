@@ -54,7 +54,7 @@ function lockNavigation(view) {
  * - Ceuta y Melilla son un punto a esta escala: llevan marcador y nombre propios.
  * - Lo filtrado lleva contorno oscuro, y el resto se atenúa (`featureEffect`).
  */
-export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, selected, ineIndex, communities = [], showVenues = false, countTitle = null, describe, onToggleProvince, locale }) {
+export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, selected, ineIndex, communities = [], showVenues = false, countTitle = null, circleColor = null, sizeMax = null, formatSize = null, showLegend = true, labels = true, onScale = null, describe, onToggleProvince, locale }) {
   const byRate = Boolean(colorClasses);
   const { t } = useTranslation();
   const mainRef = useRef(null);
@@ -71,6 +71,8 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
 
   const toggleRef = useRef(onToggleProvince);
   useLayoutEffect(() => { toggleRef.current = onToggleProvince; });
+  const onScaleRef = useRef(onScale);
+  useLayoutEffect(() => { onScaleRef.current = onScale; });
 
   // Contornos: los mismos simplificados que usa la infografía (~58 KB, una vez por sesión).
   useEffect(() => {
@@ -206,10 +208,12 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
   useEffect(() => {
     const layers = layersRef.current;
     if (!ready || !layers || !attributes) return;
-    const maxCount = Math.max(0, ...attributes.map((row) => row.count));
+    // `sizeMax`: el máximo común a varios mapas (al comparar grupos), para que un círculo mida
+    // lo mismo en todos.
+    const maxCount = sizeMax ?? Math.max(0, ...attributes.map((row) => row.count));
     // El círculo mayor, a un 7 % del ancho: 38 px en escritorio eran media Castilla en un móvil.
     const stops = buildSizeStops(maxCount, { maxSize: Math.min(40, Math.max(20, (width || 540) * 0.07)) });
-    const threshold = labelThreshold(attributes.map((row) => row.count));
+    const threshold = labels ? labelThreshold(attributes.map((row) => row.count)) : Infinity;
     const anchors = new Map(geometry.filter((province) => province.anchor).map((province) => [province.provinceId, province.anchor]));
     markersRef.current = attributes.flatMap(({ provinceId, count }) => {
       const anchor = anchors.get(provinceId);
@@ -224,7 +228,10 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
       selectedCount: selected.size,
       markerSize: MARKER_SIZE,
       titles: { rate: legendTitle, count: countTitle ?? t("stats.map.legend.count") },
+      circleColor: circleColor ?? undefined,
+      formatSize: formatSize ?? undefined,
     });
+    onScaleRef.current?.(stops);
     // Sedes por tipo: los donuts sustituyen a los círculos del recuento (dos símbolos
     // proporcionales a la vez no se leen). Misma escala de área que los círculos.
     layers.circles.visible = !showVenues;
@@ -239,7 +246,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
         groupLabels: Object.fromEntries(VENUE_GROUPS.map(({ id }) => [id, t(`stats.map.venueGroup.${id}`)])),
       });
     }
-  }, [ready, geometry, attributes, colorClasses, legendTitle, countTitle, byRate, selected, locale, t, width, showVenues]);
+  }, [ready, geometry, attributes, colorClasses, legendTitle, countTitle, byRate, selected, locale, t, width, showVenues, circleColor, sizeMax, formatSize, labels]);
 
   // Sedes: las mismas que pinta el visor del mapa (sólo las que tienen coordenadas).
   useEffect(() => {
@@ -281,7 +288,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
         )}
         {failed && <p className="stats-map-error">{t("stats.map.error")}</p>}
       </div>
-      <arcgis-legend ref={legendRef} class="stats-map-legend" />
+      {showLegend && <arcgis-legend ref={legendRef} class="stats-map-legend" />}
     </>
   );
 }
