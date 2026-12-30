@@ -318,3 +318,31 @@ describe("buildInfographicCharts con campos de otra pestaña", async () => {
     expect(result.map((chart) => chart.field)).toEqual(["communityType"]);
   });
 });
+
+describe("«Ver como» en la imagen", () => {
+  const draw = (fields, views) => layoutInfographic({
+    header: { brand: "Directorio", title: "Comunidades", subtitle: "", total: "30", totalCaption: "de 30" },
+    footer: { source: "Datos", url: buildStatsShareUrl({ filters }) },
+    charts: buildInfographicCharts({ ...common, fields, views, colorOf: () => "#257de0" }),
+  });
+
+  it("la cuadrícula pinta 100 celdas; la barra al 100 %, no", () => {
+    const cells = (layout) => layout.elements.filter((e) => e.type === "rect" && e.color === "#257de0" && e.width === e.height).length;
+    const [segments] = buildInfographicCharts({ ...common, fields: ["eventFormat"] });
+    // 100 celdas + un cuadrado de leyenda por segmento.
+    expect(cells(draw(["eventFormat"], { eventFormat: "waffle" }))).toBe(100 + segments.segments.length);
+    expect(cells(draw(["eventFormat"], {}))).toBeLessThan(100);
+  });
+
+  it("la piruleta pone un punto por fila; las barras, ninguno", () => {
+    const [chart] = buildInfographicCharts({ ...common, fields: ["communityType"] });
+    const dots = (layout) => layout.elements.filter((e) => e.type === "circle").length;
+    expect(dots(draw(["communityType"], { communityType: "lollipop" }))).toBe(chart.rows.length);
+    expect(dots(draw(["communityType"], {}))).toBe(0);
+  });
+
+  it("una forma que no vale para la gráfica se ignora (cuadrícula en barras)", () => {
+    const [chart] = buildInfographicCharts({ ...common, fields: ["communityType"], views: { communityType: "waffle" } });
+    expect(chart.view).toBe("bars");
+  });
+});

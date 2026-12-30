@@ -2320,7 +2320,8 @@
       "tooBig": "No cabe ni sola en este tamaño: {{charts}}. Baja las barras por gráfica, ponla en pequeño o elige un tamaño más alto.",
       "downloadAll": "Descargar las {{count}} imágenes",
       "downloadThis": "Descargar esta",
-      "numbered": "Numerar las imágenes (1/{{count}}, 2/{{count}}…)"
+      "numbered": "Numerar las imágenes (1/{{count}}, 2/{{count}}…)",
+      "viewLabel": "Forma de «{{name}}»"
     },
     "history": {
       "loading": "Cargando…",

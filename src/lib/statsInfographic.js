@@ -28,6 +28,7 @@ import {
 import { buildDirectoryStatePath } from "./communitySubmission.js";
 import { describeChartInsight } from "./statsInsights.js";
 import { layoutInfographicMap, qrPath } from "./infographicMap.js";
+import { buildWaffleCells, resolveChartView } from "./statsChartViews.js";
 import { mercatorAspect, STATS_MAP_EXTENT } from "./statsMapLayers.js";
 
 /**
@@ -187,12 +188,14 @@ export function defaultInfographicSelection(options = [], charts = {}, { max = 3
  * "sin dato" si existe (esconderlo es esconder el hueco). Las notas (sin dato, generalistas,
  * muestra) se escriben siempre: aquí no hay aviso al lado que las diga.
  */
-export function buildInfographicCharts({ fields = [], options = [], charts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, metric, locale, labelFor, titleFor, notesFor, colorOf, phrase = null }) {
+export function buildInfographicCharts({ fields = [], options = [], charts = {}, rows = DEFAULT_INFOGRAPHIC_ROWS, metric, locale, labelFor, titleFor, notesFor, colorOf, phrase = null, views = {} }) {
   // Un campo sin gráfica se salta: la elección del diálogo sobrevive al cambio de pestaña, y la
   // de Explorar pedía en Organizo gráficas que allí no existen (la vista entera caía).
   return fields.filter((field) => charts[field]).map((field) => {
     const stats = charts[field];
     const kind = options.find((option) => option.field === field)?.kind ?? "bars";
+    // «Ver como»: la forma elegida para ese campo (la del panel o la del diálogo), si es válida.
+    const view = resolveChartView(views, field, kind);
     const sample = assessChartSample(stats, field);
     const notes = notesFor({ field, stats, sample });
     const format = (count, total) => formatStatValue(count, total, { metric, locale });
@@ -207,11 +210,13 @@ export function buildInfographicCharts({ fields = [], options = [], charts = {},
       return {
         field,
         kind,
+        view,
         title: titleFor(field),
         insight,
         segments: segments.map((segment) => ({
           label: labelFor(field, segment.value),
           value: format(segment.count, stats.total),
+          count: segment.count,
           share: segment.share,
           color: colorOf(field, segment),
         })),
@@ -233,6 +238,7 @@ export function buildInfographicCharts({ fields = [], options = [], charts = {},
     return {
       field,
       kind,
+      view,
       title: titleFor(field),
       insight,
       rows: shown.map((row) => ({
@@ -512,6 +518,29 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         }
       }
       cy += Math.max(map.height, ly - cy) + px(8);
+    } else if (chart.kind === "segments" && chart.view === "waffle") {
+      // Cuadrícula de 100 (como en el panel, por filas y en el orden de la barra), con la leyenda
+      // a la derecha: «17 de cada 100» se cuenta sin leer porcentajes.
+      const cellGap = Math.max(1, px(3));
+      const cell = Math.max(px(8), Math.min(px(26) * b, (blockWidth * 0.42 - cellGap * 9) / 10));
+      const gridSide = cell * 10 + cellGap * 9;
+      const top = cy + px(12) * b;
+      let index = 0;
+      for (const segment of buildWaffleCells(chart.segments)) {
+        for (let n = 0; n < segment.cells; n += 1, index += 1) {
+          rect(x + (index % 10) * (cell + cellGap), top + Math.floor(index / 10) * (cell + cellGap), cell, cell, segment.color, Math.max(1, px(2)));
+        }
+      }
+      const lx = x + gridSide + px(24);
+      const legendWidth = blockWidth - gridSide - px(24);
+      let ly = top;
+      for (const segment of chart.segments) {
+        ly += rowHeight * 0.8;
+        rect(lx, ly - rowSize * 0.75, rowSize * 0.7, rowSize * 0.7, segment.color, px(2));
+        text(lx + rowSize, ly, wrapText(segment.label, legendWidth - valueWidth - rowSize - px(12), { size: rowSize, measure, maxLines: 1 })[0], rowSize);
+        text(x + blockWidth, ly, segment.value, rowSize, { weight: 600, anchor: "end" });
+      }
+      cy = Math.max(top + gridSide, ly) + px(8);
     } else if (chart.kind === "segments") {
       const barHeight = px(26) * b;
       cy += px(18) * b;
@@ -533,8 +562,19 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         cy += rowHeight;
         const label = wrapText(row.label, labelWidth, { size: rowSize, measure, maxLines: 1 })[0];
         text(x, cy, label, rowSize, { color: row.none ? COLORS.muted : COLORS.text, weight: row.selected ? 700 : 400 });
-        rect(barX, cy - rowSize * 0.62, barWidth, rowSize * 0.55, COLORS.ghost, px(3));
-        rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? px(4) : 0, barWidth * row.ratio), rowSize * 0.55, row.none ? COLORS.none : row.soft ? COLORS.soft : COLORS.bar, px(3));
+        const fill = row.none ? COLORS.none : row.soft ? COLORS.soft : COLORS.bar;
+        if (chart.view === "lollipop") {
+          // Piruleta: la misma lectura con menos tinta; el palo fino y el valor en el punto.
+          const mid = cy - rowSize * 0.345;
+          const r = rowSize * 0.3;
+          const end = barX + r + Math.max(0, barWidth - 2 * r) * row.ratio;
+          rect(barX, mid - px(1), barWidth, Math.max(1, px(2)), COLORS.ghost);
+          if (row.ratio > 0) rect(barX, mid - px(1.5), end - barX, Math.max(1, px(3)), fill);
+          elements.push({ type: "circle", x: end, y: mid, r, color: fill });
+        } else {
+          rect(barX, cy - rowSize * 0.62, barWidth, rowSize * 0.55, COLORS.ghost, px(3));
+          rect(barX, cy - rowSize * 0.62, Math.max(row.ratio > 0 ? px(4) : 0, barWidth * row.ratio), rowSize * 0.55, fill, px(3));
+        }
         text(x + blockWidth, cy, row.value, rowSize, { weight: 600, anchor: "end" });
       }
     }

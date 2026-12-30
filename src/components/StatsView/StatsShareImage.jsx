@@ -23,6 +23,7 @@ import { loadProvinceGeometry } from "./provinceGeometry.js";
 import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
+import { chartViewsFor, resolveChartView, setChartView } from "../../lib/statsChartViews.js";
 import { buildTerritoryMapClasses, buildVenuePoints, segmentColor, VENUE_GROUPS } from "./statsMapColors.js";
 import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 
@@ -151,7 +152,7 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count" }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count", views = {} }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
@@ -175,6 +176,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   }
   const available = (id) => (id === "map" ? canMap : Boolean(charts[id]));
   const [blockSettings, setBlockSettings] = useState({});
+  // «Ver como» de cada gráfica en la imagen: de entrada, la del panel; se cambia por bloque.
+  const [chartViews, setChartViews] = useState(views);
   const [rows, setRows] = useState(DEFAULT_INFOGRAPHIC_ROWS);
   // Primero dónde se comparte; eso propone los tamaños (src/lib/statsInfographic.js).
   const [destination, setDestination] = useState(DEFAULT_INFOGRAPHIC_DESTINATION);
@@ -218,6 +221,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       setStatus(null);
       // El mapa sale con la lectura que se está mirando en el panel (se puede cambiar aquí).
       setMapMeasure(initialMapMeasure);
+      setChartViews(views);
       dialog.showModal();
     }
     if (!open && dialog.open) dialog.close();
@@ -334,13 +338,14 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       notesFor,
       colorOf: segmentColor,
       phrase: (insight) => t(`stats.insight.${insight.key}`, insight.values),
+      views: chartViews,
     }).map((chart) => [chart.field, chart]));
     return ordered
       .map((id) => (id === "map" ? mapChart : byField[id]))
       .filter(Boolean)
       .map((block) => ({ ...block, ...blockSettings[block.field] }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordered.join(), charts, rows, metric, locale, mapChart, blockSettings]);
+  }, [ordered.join(), charts, rows, metric, locale, mapChart, blockSettings, chartViews]);
 
   // Si no cabe en una imagen, se reparte en varias del mismo formato (un carrusel).
   const paginated = useMemo(() => paginateInfographic({
@@ -450,6 +455,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   };
   const toggleField = (field) => setSelected((current) => (current.includes(field) ? current.filter((value) => value !== field) : [...current, field]));
   const move = (id, direction) => setOrder((current) => moveInOrder(current, id, direction, { among: new Set(selected) }));
+  const kindOf = (id) => options.find((option) => option.field === id)?.kind ?? "bars";
+  const viewOptions = (id) => chartViewsFor(id, kindOf(id));
   const setBlock = (id, patch) => setBlockSettings((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
   const blockTitle = (id) => (id === "map" ? mapChart?.title ?? t("stats.share.mapTitle.count") : t(`stats.charts.${id}.title`));
   const nothing = ordered.length === 0;
@@ -568,6 +575,14 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                               {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => <option key={key} value={key}>{t(`stats.share.size.${key}`)}</option>)}
                             </select>
                           </span>
+                          {id !== "map" && viewOptions(id).length > 1 && (
+                            <span className="select is-small">
+                              <select value={resolveChartView(chartViews, id, kindOf(id))} aria-label={t("stats.share.viewLabel", { name })}
+                                onChange={(event) => setChartViews((current) => setChartView(current, id, event.target.value, kindOf(id)))}>
+                                {viewOptions(id).map((view) => <option key={view} value={view}>{t(`stats.view.${view}`)}</option>)}
+                              </select>
+                            </span>
+                          )}
                           {layout.columns > 1 && id !== "map" && (
                             <label className="stats-share-full">
                               <input type="checkbox" checked={Boolean(settings.fullWidth)} onChange={(event) => setBlock(id, { fullWidth: event.target.checked })} />{" "}

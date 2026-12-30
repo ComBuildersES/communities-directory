@@ -715,8 +715,11 @@ catálogo libre: cambiar de forma por variar empeora la lectura. Lo que se ofrec
   Tampoco donut: junto a la barra al 100 % no añade nada; queda para la infografía.
 - Se guarda **por campo** (la misma gráfica en otra pestaña se ve igual), con las claves cortas
   de los filtros, y sólo lo que no es la forma de siempre. Lo desconocido se descarta.
-- Al comparar grupos no se ofrece (la gráfica es la de comparación) y la infografía sigue con
-  sus formas: eso es la fase D.
+- Al comparar grupos no se ofrece (la gráfica es la de comparación).
+- **La imagen pinta las mismas formas** (piruleta y cuadrícula de 100, en `layoutInfographic`).
+  Cada bloque abre con la forma del panel y se cambia en el diálogo («Forma de…»), con las
+  mismas opciones válidas (`chartViewsFor`): una forma que no vale para esa gráfica se ignora.
+  La cuadrícula lleva la leyenda a la derecha y sin barra de base: en la imagen no hay fantasma.
 
 #### Comparar grupos («partir por», `?split=`, `src/lib/statsCompare.js`, `StatsCompare.jsx`)
 

@@ -2245,7 +2245,8 @@
       "tooBig": "Doesn't fit even on its own at this size: {{charts}}. Lower the bars per chart, make it small or pick a taller size.",
       "downloadAll": "Download the {{count}} images",
       "downloadThis": "Download this one",
-      "numbered": "Number the images (1/{{count}}, 2/{{count}}…)"
+      "numbered": "Number the images (1/{{count}}, 2/{{count}}…)",
+      "viewLabel": "Shape of “{{name}}”"
     },
     "history": {
       "loading": "Loading…",

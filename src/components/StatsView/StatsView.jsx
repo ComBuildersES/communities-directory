@@ -273,7 +273,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         </div>
       </div>
       <StatsShareImage open={shareOpen} onClose={() => setShareOpen(false)} panel={getStatsPanel(panel).id} metric={metric}
-        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} initialMapMeasure={mapMeasure} />
+        filters={filters} charts={charts} summary={summary} reference={referenceSummary} labelFor={labelFor} locale={locale} population={population} specialization={specialization} communities={filtered} initialMapMeasure={mapMeasure} views={views} />
     </section>
     </StatsContext.Provider>
   );
