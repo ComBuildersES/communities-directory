@@ -2375,6 +2375,7 @@
       "dragTitle": "Arrastra para cambiar el orden",
       "movedTo": "{{name}}: posición {{position}} de {{total}}",
       "removeBlock": "Quitar {{name}}",
+      "headlineLabel": "Titular de {{name}} (vacío: el automático)",
       "alignLabel": "Alineación de {{name}}",
       "align": {
         "start": "Alinear a la izquierda",

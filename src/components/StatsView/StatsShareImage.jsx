@@ -6,10 +6,8 @@ import {
   buildInfographicMatrixChart,
   buildStatsShareUrl,
   CUSTOM_SIZE_LIMITS,
-  DEFAULT_INFOGRAPHIC_DESTINATION,
   INFOGRAPHIC_BLOCK_SIZES,
   INFOGRAPHIC_DESTINATIONS,
-  DEFAULT_INFOGRAPHIC_ROWS,
   defaultInfographicSelection,
   describeInfographicFilters,
   INFOGRAPHIC_FONT,
@@ -32,6 +30,7 @@ import { STATS_NONE } from "../../lib/directoryStats.js";
 import { describeCompareInsight, GROUP_STYLES } from "../../lib/statsCompare.js";
 import { buildTopicRegionMatrix } from "../../lib/topicMatrix.js";
 import { StatsShareBlocks } from "./StatsShareBlocks.jsx";
+import { readInfographicPrefs, writeInfographicPrefs } from "../../lib/infographicPrefs.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
@@ -243,12 +242,14 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const [blockSettings, setBlockSettings] = useState({});
   // «Ver como» de cada gráfica en la imagen: de entrada, la del panel; se cambia por bloque.
   const [chartViews, setChartViews] = useState(views);
-  const [rows, setRows] = useState(DEFAULT_INFOGRAPHIC_ROWS);
+  // Formato, barras, QR, numeración y cifra destacada se recuerdan (src/lib/infographicPrefs.js).
+  const [savedPrefs] = useState(() => readInfographicPrefs());
+  const [rows, setRows] = useState(savedPrefs.rows);
   // Primero dónde se comparte; eso propone los tamaños (src/lib/statsInfographic.js).
-  const [destination, setDestination] = useState(DEFAULT_INFOGRAPHIC_DESTINATION);
+  const [destination, setDestination] = useState(savedPrefs.destination);
   const destinationFormats = INFOGRAPHIC_DESTINATIONS.find((entry) => entry.id === destination)?.formats ?? [];
-  const [formatKey, setFormatKey] = useState(destinationFormats[0]);
-  const [custom, setCustom] = useState({ width: 1200, height: 1200 });
+  const [formatKey, setFormatKey] = useState(savedPrefs.formatKey ?? destinationFormats[0]);
+  const [custom, setCustom] = useState(savedPrefs.custom);
   const format = destination === "custom" ? custom : (destinationFormats.includes(formatKey) ? formatKey : destinationFormats[0]);
   const chooseDestination = (id) => {
     setDestination(id);
@@ -268,7 +269,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   // Titular automático: la cifra y el alcance («33 comunidades tech activas en Málaga, el 8 % de
   // España»), que es verdad siempre y se entiende suelto. Con la cifra destacada, la cifra va en
   // su fila y el titular nombra sólo el tema. Se puede reescribir y volver al automático.
-  const [highlight, setHighlight] = useState(false);
+  const [highlight, setHighlight] = useState(savedPrefs.highlight);
   const [customTitle, setCustomTitle] = useState(null);
   const headline = useMemo(() => {
     const number = new Intl.NumberFormat(locale);
@@ -301,8 +302,11 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const [status, setStatus] = useState(null);
   const includeMap = selected.includes("map");
   const [mapMeasure, setMapMeasure] = useState("count");
-  const [includeQr, setIncludeQr] = useState(false);
-  const [numbered, setNumbered] = useState(true);
+  const [includeQr, setIncludeQr] = useState(savedPrefs.includeQr);
+  const [numbered, setNumbered] = useState(savedPrefs.numbered);
+  useEffect(() => {
+    writeInfographicPrefs({ destination, formatKey, custom, rows, includeQr, numbered, highlight });
+  }, [destination, formatKey, custom, rows, includeQr, numbered, highlight]);
   const geometry = useProvinceGeometry(includeMap && canMap, population);
 
   useEffect(() => {
@@ -313,6 +317,8 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       setSelected(initialSelection());
       setOrder(defaultOrder);
       setCustomTitle(null);
+      // Los titulares escritos a mano hablaban de lo que se miraba entonces: se vuelve al automático.
+      setBlockSettings((current) => Object.fromEntries(Object.entries(current).map(([id, settings]) => [id, { ...settings, customHeadline: undefined }])));
       setStatus(null);
       // El mapa sale con la lectura que se está mirando en el panel (se puede cambiar aquí).
       setMapMeasure(initialMapMeasure);
@@ -654,8 +660,20 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                   renderSettings={(id) => {
                     const settings = blockSettings[id] ?? {};
                     const name = blockTitle(id);
+                    // El titular automático (la conclusión, o el nombre si no hay) se puede reescribir.
+                    const block = blocks.find((entry) => entry.field === id);
+                    const autoHeadline = block?.insight ?? block?.title ?? name;
                     return (
                       <div className="stats-share-card-settings">
+                        <div className="stats-share-card-headline">
+                          <input className="input is-small" value={settings.customHeadline ?? ""} placeholder={autoHeadline} maxLength={90}
+                            aria-label={t("stats.share.headlineLabel", { name })}
+                            onChange={(event) => setBlock(id, { customHeadline: event.target.value || undefined })} />
+                          {settings.customHeadline && (
+                            <button type="button" className="stats-rail-clear" title={t("stats.share.titleAuto")}
+                              onClick={() => setBlock(id, { customHeadline: undefined })}>↺</button>
+                          )}
+                        </div>
                         <div className="stats-share-sizes" role="group" aria-label={t("stats.share.sizeLabel", { name })}>
                           {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => (
                             <button key={key} type="button" aria-pressed={(settings.size ?? "normal") === key}

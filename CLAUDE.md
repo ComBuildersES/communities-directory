@@ -995,6 +995,13 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   sólo el tema («Comunidades tech activas en Málaga»). Con el titular automático, la fila repetía
   la cifra. La cabecera **no se puede ocultar**: sin filtros ni total, la imagen se leería como
   «todas las de España».
+- **Titular por bloque** (`customHeadline`): un campo en cada tarjeta con el automático como
+  placeholder; vacío, vuelve a la conclusión. El nombre de la gráfica sigue encima, pequeño: un
+  titular libre sin él no dice qué se mide. Se borra al reabrir el diálogo, como el título.
+- **Se recuerdan destino, tamaño (y el «a medida»), barras, QR, numeración y cifra destacada**
+  (`src/lib/infographicPrefs.js`, `localStorage`): son de quien publica. Gráficas, orden,
+  titulares y lectura del mapa dependen de lo que se mira y se proponen en cada apertura. Lo que
+  ya no es una opción (un destino retirado) cae al valor de siempre.
 - **Alineación por bloque** (`align`, en los ajustes de cada tarjeta): el mapa abre centrado y
   las gráficas a la izquierda (sus barras ya llenan el ancho; centrado mueve el titular). El mapa,
   la leyenda, el título y las notas de fuente se centran **juntos**: se pinta el grupo al margen,

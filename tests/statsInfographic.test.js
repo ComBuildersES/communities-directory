@@ -489,6 +489,20 @@ describe("cabecera y mapa de la imagen", async () => {
     expect(left.elements.find((element) => element.text === "Mapa: IGN").anchor ?? "start").toBe("start");
   });
 
+  it("un titular reescrito manda sobre la conclusión y conserva el nombre encima", () => {
+    const bars = { kind: "bars", field: "x", title: "Otra", insight: "Auto", customHeadline: "Mi titular", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const header = { brand: "B", title: "T", subtitle: "" };
+    const result = layout({ format: "portrait", footer, charts: [bars], header });
+    const texts = result.elements.map((element) => element.text);
+    expect(texts).toContain("Mi titular");
+    expect(texts).toContain("OTRA");
+    expect(texts).not.toContain("Auto");
+    const blank = layout({ format: "portrait", footer, charts: [{ ...bars, customHeadline: "  " }], header });
+    expect(blank.elements.map((element) => element.text)).toContain("Auto");
+    const noInsight = layout({ format: "portrait", footer, charts: [{ ...bars, insight: null }], header });
+    expect(noInsight.elements.map((element) => element.text)).toContain("Mi titular");
+  });
+
   it("el titular de una gráfica se puede centrar", () => {
     const bars = { kind: "bars", field: "x", title: "Otra", align: "center", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
     const result = layout({ format: "portrait", footer, charts: [bars], header: { brand: "B", title: "T", subtitle: "" } });

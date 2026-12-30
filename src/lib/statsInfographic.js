@@ -625,12 +625,15 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     const centered = (chart.align ?? (chart.kind === "map" ? "center" : "start")) === "center";
     const tx = centered ? x + blockWidth / 2 : x;
     const anchor = centered ? "middle" : "start";
-    if (chart.insight) {
+    // Titular reescrito a mano (`customHeadline`): manda sobre la conclusión automática, y el
+    // nombre de la gráfica sigue encima, pequeño: sin él, un titular libre no dice qué se mide.
+    const headline = (typeof chart.customHeadline === "string" && chart.customHeadline.trim()) || chart.insight;
+    if (headline) {
       const kickerSize = px(18) * b;
       cy += kickerSize;
       text(tx, cy, wrapText(chart.title.toLocaleUpperCase(), blockWidth, { size: kickerSize, weight: 600, measure, maxLines: 1 })[0], kickerSize, { weight: 600, color: COLORS.kicker, anchor });
       cy += px(12) * b + titleSize;
-      cy += lines(tx, cy, chart.insight, titleSize, blockWidth, { weight: 700, maxLines: 2, anchor }) - titleSize + px(18) * b;
+      cy += lines(tx, cy, headline, titleSize, blockWidth, { weight: 700, maxLines: 2, anchor }) - titleSize + px(18) * b;
     } else {
       cy += titleSize;
       cy += lines(tx, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1, anchor }) - titleSize + px(18) * b;

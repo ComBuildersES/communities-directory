@@ -2264,6 +2264,22 @@
   overflow: hidden;
 }
 
+.stats-share-card-headline {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.stats-share-card-headline .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.stats-share-card-headline .input::placeholder {
+  color: #6b7280;
+}
+
 .stats-share-card-settings > .select {
   flex: 1 1 5rem;
   min-width: 0;

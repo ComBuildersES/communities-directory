@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `5e9709c` alineación configurable por bloque en la infografía; mapa, leyenda y fuentes centrados juntos
+- 2026-12-30 `90a2cdf` titular reescribible por gráfica y preferencias de formato de la infografía recordadas
+- 2026-12-30 `41f2bc0` alineación configurable por bloque en la infografía; mapa, leyenda y fuentes centrados juntos
 - 2026-12-30 `72842c4` bloques de la infografía en tarjetas que se arrastran y píldoras para añadir
 - 2026-12-30 `f158024` infografía con titular automático, modal a pantalla completa con pestañas y vista grande
 - 2026-12-30 `ad29b2b` frases de sección en una línea, pistas cortas y sin jerga

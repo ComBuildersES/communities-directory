@@ -2302,6 +2302,7 @@
       "dragTitle": "Drag to reorder",
       "movedTo": "{{name}}: position {{position}} of {{total}}",
       "removeBlock": "Remove {{name}}",
+      "headlineLabel": "Headline for {{name}} (empty: automatic)",
       "alignLabel": "Alignment of {{name}}",
       "align": {
         "start": "Align left",
