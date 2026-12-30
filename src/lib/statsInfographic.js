@@ -26,7 +26,7 @@ import {
   STATS_REFERENCE_KEYS,
 } from "./statsView.js";
 import { buildDirectoryStatePath, FILTER_KEY_SHORT } from "./communitySubmission.js";
-import { formatStatsSplit, STATS_SPLIT_PARAM } from "./statsCompare.js";
+import { compareAxis, formatStatsSplit, STATS_SPLIT_PARAM } from "./statsCompare.js";
 import { describeChartInsight } from "./statsInsights.js";
 import { layoutInfographicMap, qrPath } from "./infographicMap.js";
 import { buildWaffleCells, resolveChartView } from "./statsChartViews.js";
@@ -281,7 +281,8 @@ export function buildInfographicCompareCharts({ fields = [], compareCharts = {},
       kind: "compare",
       title: titleFor(field),
       insight: phrase ? phrase(chart) : null,
-      scale: Math.max(0.05, ...shown.map((row) => Math.max(row.referenceShare, ...row.shares))),
+      // Mismo eje que el panel: la escala acaba en una marca y las marcas se escriben.
+      ...(({ scale, ticks }) => ({ scale, ticks, tickLabels: ticks.map((tick) => percent.format(tick)) }))(compareAxis(Math.max(0, ...shown.map((row) => Math.max(row.referenceShare, ...row.shares))))),
       groups: chart.groups.map((group, position) => ({ ...groupStyles[position], hollow: weak[position] })),
       rows: shown.map((row) => ({
         label: labelFor(field, row.value),
@@ -447,6 +448,17 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       text(gx + markerSize + px(8), y, label, px(20), { weight: 600 });
       gx += w;
     }
+    // La raya gris de cada fila, en la leyenda como uno más: «el total» a secas no decía de qué.
+    if (header.reference) {
+      const label = `${header.reference.label} (${header.reference.total})`;
+      const w = markerSize + px(8) + measure(label, px(20), 400);
+      if (gx > padding && gx + w > padding + headerWidth) {
+        gx = padding;
+        y += px(30);
+      }
+      rect(gx + markerSize / 2 - px(1.5), y - px(7) - markerSize * 0.55, Math.max(2, px(3)), markerSize * 1.1, COLORS.none);
+      text(gx + markerSize + px(8), y, label, px(20), { color: COLORS.muted });
+    }
     y += px(10);
     if (header.note) {
       y += px(22);
@@ -602,6 +614,21 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const trackX = x + compareLabelWidth + px(12) + markerSize / 2;
       const trackWidth = blockWidth - compareLabelWidth - valuesWidth - px(24) - markerSize;
       const at = (share) => trackX + trackWidth * Math.min(1, share / chart.scale);
+      // Eje: los números arriba y una línea guía por marca que baja por todas las filas. Sin
+      // ellos, la posición de un punto sólo se comparaba a ojo con la de otra fila.
+      const axisSize = rowSize * 0.72;
+      const ticks = chart.ticks ?? [];
+      if (ticks.length) {
+        cy += axisSize + px(6);
+        const gridTop = cy + px(6);
+        const gridHeight = chart.rows.length * rowHeight - rowSize * 0.1;
+        ticks.forEach((tick, n) => {
+          const anchor = n === 0 ? "start" : n === ticks.length - 1 ? "end" : "middle";
+          const shift = n === 0 ? -markerSize / 2 : n === ticks.length - 1 ? markerSize / 2 : 0;
+          text(at(tick) + shift, cy, chart.tickLabels?.[n] ?? String(tick), axisSize, { color: COLORS.muted, anchor });
+          rect(at(tick) - px(1), gridTop, Math.max(1, px(2)), gridHeight, "#d3dbe6");
+        });
+      }
       for (const row of chart.rows) {
         cy += rowHeight;
         const mid = cy - rowSize * 0.345;

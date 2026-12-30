@@ -90,7 +90,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   }, [comparing, sections, split, data, index, filters, grouping]);
   // Lo que la imagen necesita al comparar, estable entre renders (si no, rehace la imagen en cada uno).
   const shareCompare = useMemo(() => (comparing
-    ? { split, charts: compareCharts, groups: grouping.groups, overlap: grouping.overlap, generalistsExcluded: grouping.generalistsExcluded }
+    ? { split, charts: compareCharts, groups: grouping.groups, overlap: grouping.overlap, generalistsExcluded: grouping.generalistsExcluded, referenceTotal: grouping.referenceTotal }
     : null), [comparing, split, compareCharts, grouping]);
   const showGroup = (group) => {
     // Sin las generalistas, el grupo no es un filtro del directorio: se abre por ids.
@@ -236,7 +236,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
           compare={(
             <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
               onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}
-              generalistsExcluded={grouping.generalistsExcluded} onShowGroup={showGroup} />
+              generalistsExcluded={grouping.generalistsExcluded} referenceTotal={grouping.referenceTotal} onShowGroup={showGroup} />
           )} />
 
         <div className="stats-content">

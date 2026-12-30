@@ -380,6 +380,7 @@ describe("comparar grupos en la imagen", () => {
       header: {
         brand: "Directorio", title: "Comunidades", subtitle: "", total: "30", totalCaption: "de 30",
         groups: grouping.groups.map((group, position) => ({ label: `g${position}`, total: String(group.total), ...GROUP_STYLES[position] })),
+        reference: { label: "Todo el directorio", total: "30" },
         note: "Porcentaje sobre cada grupo.",
       },
       footer: { source: "Datos", url: "https://example.org" },
@@ -392,5 +393,10 @@ describe("comparar grupos en la imagen", () => {
     // Una en la leyenda más una por fila.
     expect(blue).toHaveLength(1 + chart.rows.length);
     expect(result.elements.some((element) => element.text === "Porcentaje sobre cada grupo.")).toBe(true);
+    // La raya gris tiene su entrada en la leyenda, con el total sobre el que se calcula.
+    expect(result.elements.some((element) => element.text === "Todo el directorio (30)")).toBe(true);
+    // El eje se escribe: una etiqueta por marca, de 0 % a la escala.
+    for (const label of chart.tickLabels) expect(result.elements.some((element) => element.text === label)).toBe(true);
+    expect(chart.ticks.at(-1)).toBe(chart.scale);
   });
 });

@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `d7f8c79` la imagen compara grupos (leyenda en cabecera, URL con la comparación)
+- 2026-12-30 `7f0ba1f` eje con números y la raya del total en la leyenda, al comparar grupos
+- 2026-12-30 `50b94d0` la imagen compara grupos (leyenda en cabecera, URL con la comparación)
 - 2026-12-30 `1cd52b7` la imagen pinta las formas de «Ver como» (piruleta y cuadrícula)
 - 2026-12-30 `f1424d6` mapa de dónde caen las conferencias cerca de una fecha (Organizo)
 - 2026-12-30 `c9d1716` un mapa pequeño por grupo al comparar, con la misma escala

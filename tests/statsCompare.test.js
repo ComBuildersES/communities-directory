@@ -5,6 +5,7 @@ import { deriveStatsFields } from "../src/lib/directoryStats.js";
 import {
   buildCompareChart,
   buildGroups,
+  compareAxis,
   compareMapCounts,
   describeCompareInsight,
   formatStatsSplit,
@@ -173,5 +174,25 @@ describe("compareMapCounts: mapas pequeños con la misma escala", () => {
     expect([...perGroup[0]]).toEqual([["malaga", 500], ["sevilla", 100]]);
     expect([...perGroup[1]]).toEqual([["malaga", 250], ["sevilla", 750]]);
     expect(sizeMax).toBe(750);
+  });
+});
+
+describe("compareAxis", () => {
+  it("paso redondo, como mucho 5 tramos, y la escala acaba en una marca", () => {
+    expect(compareAxis(0.22)).toEqual({ scale: 0.25, ticks: [0, 0.05, 0.1, 0.15, 0.2, 0.25] });
+    expect(compareAxis(0.92)).toEqual({ scale: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1] });
+    expect(compareAxis(0.16)).toEqual({ scale: 0.2, ticks: [0, 0.05, 0.1, 0.15, 0.2] });
+    // Exactamente en una marca: no añade otra vacía.
+    expect(compareAxis(0.2).scale).toBe(0.2);
+    // Con todo a cero, un mínimo legible.
+    expect(compareAxis(0)).toEqual({ scale: 0.05, ticks: [0, 0.01, 0.02, 0.03, 0.04, 0.05] });
+  });
+});
+
+describe("buildGroups: total de la raya gris", () => {
+  it("es la base (estado), no los filtros ni la suma de los grupos", () => {
+    const split = { field: "communityType", values: ["conference"] };
+    const { referenceTotal } = buildGroups({ data: data, index: index, filters: { status: ["active"], eventFormat: ["online"] }, split });
+    expect(referenceTotal).toBe(data.filter((c) => c.status === "active").length);
   });
 });

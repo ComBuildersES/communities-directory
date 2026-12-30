@@ -731,7 +731,13 @@ cortas de los filtros (`?split=tf:security,hardware`).
 - **Partir por una dimensión, no grupos libres** (Málaga-meetups frente a Sevilla-conferencias):
   complica el selector y casi nadie lo necesita.
 - **Siempre en porcentaje** sobre cada grupo (el conmutador de número se bloquea): 70 frente a 2
-  no se compara. Una raya gris marca el total (la base).
+  no se compara. Una raya gris marca el porcentaje en **todo el directorio** (la base: estado y
+  favoritas, sin los demás filtros), y tiene su entrada en la leyenda con ese total
+  (`referenceTotal` de `buildGroups`): «la raya es el total» a secas no se entendía.
+- **El eje se escribe** (`compareAxis`): números arriba y líneas guía, con un paso redondo y la
+  escala acabando en una marca. Sin ellos, la posición de un punto sólo se comparaba a ojo, y el
+  borde derecho (el mayor porcentaje de esa gráfica) cambiaba de una gráfica a otra sin decirlo.
+  Cada gráfica conserva su escala: de 0 a 100 % en todas, las provincias se apiñarían a la izquierda.
 - **Puntos sobre la misma escala** por fila, con una línea del menor al mayor (con dos grupos son
   pesas) y la lectura en texto debajo. Cada grupo tiene **color y forma** (`GROUP_STYLES`: azul,
   naranja, turquesa, violeta; validados todos contra todos): el cuarto color sólo es legal con

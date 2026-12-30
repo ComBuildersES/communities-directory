@@ -395,6 +395,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
           ...GROUP_STYLES[position],
           hollow: group.sample?.level === "insufficient",
         })),
+        reference: { label: t("stats.compare.reference"), total: new Intl.NumberFormat(locale).format(compare.referenceTotal ?? 0) },
         note: [
           t("stats.compare.note"),
           compare.overlap > 0 ? t("stats.compare.overlap", { count: compare.overlap }) : "",

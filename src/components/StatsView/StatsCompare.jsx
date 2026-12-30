@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { STATS_NONE } from "../../lib/directoryStats.js";
-import { describeCompareInsight, GROUP_STYLES, MAX_SPLIT_GROUPS, SPLIT_FIELDS } from "../../lib/statsCompare.js";
+import { compareAxis, describeCompareInsight, GROUP_STYLES, MAX_SPLIT_GROUPS, SPLIT_FIELDS } from "../../lib/statsCompare.js";
 import { buildChartStats, visibleRows } from "../../lib/statsView.js";
 
 const percent = (value, locale) => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 }).format(value);
@@ -35,7 +35,8 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
   const [expanded, setExpanded] = useState(false);
   const rows = visibleRows(chart.rows, { limit, expanded });
   const hidden = chart.rows.length - rows.length;
-  const scale = Math.max(0.05, ...chart.rows.map((row) => Math.max(row.referenceShare, ...row.shares)));
+  // El eje se escribe: sin números la posición sólo se comparaba a ojo (`compareAxis`).
+  const { scale, ticks } = compareAxis(Math.max(0, ...chart.rows.map((row) => Math.max(row.referenceShare, ...row.shares))));
   // El punto se centra en su valor: en los extremos el carril reserva medio punto a cada lado.
   const position = (share) => `calc(6px + (100% - 12px) * ${Math.min(1, share / scale)})`;
   const insight = describeCompareInsight(chart, { labelFor, groupLabel, locale });
@@ -50,6 +51,12 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
       {chart.rows.length === 0 ? (
         <p className="stats-chart-empty">{t("stats.chart.empty")}</p>
       ) : (
+        <>
+        <div className="stats-compare-axis" aria-hidden="true">
+          <span className="stats-compare-axis-track">
+            {ticks.map((tick) => <span key={tick} className="stats-compare-axis-tick" style={{ left: position(tick) }}>{percent(tick, locale)}</span>)}
+          </span>
+        </div>
         <ul className="stats-compare-rows">
           {rows.map((row) => {
             const label = labelFor(field, row.value);
@@ -67,6 +74,7 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
                     {label}
                   </span>
                   <span className="stats-compare-track" aria-hidden="true">
+                    {ticks.map((tick) => <span key={tick} className="stats-compare-grid" style={{ left: position(tick) }} />)}
                     <span className="stats-compare-range" style={{ left: position(min), width: `calc((100% - 12px) * ${Math.min(1, max / scale) - Math.min(1, min / scale)})` }} />
                     <span className="stats-compare-total" style={{ left: position(row.referenceShare) }} />
                     {row.shares.map((share, index) => (
@@ -88,6 +96,7 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
             );
           })}
         </ul>
+        </>
       )}
       {(hidden > 0 || expanded) && (
         <button type="button" className="stats-chart-more" onClick={() => setExpanded((current) => !current)} aria-expanded={expanded}>
@@ -107,7 +116,7 @@ export function StatsCompareChart({ field, chart, limit, labelFor, groupLabel, o
  * «Comparar grupos», en el raíl: por qué se parte y qué valores (2 a 4). Los valores que se
  * ofrecen son los de esa dimensión con los filtros actuales, de más a menos.
  */
-export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, onShowGroup }) {
+export function StatsComparePicker({ data, index, filters, split, labelFor, onChange, groups, overlap, generalistsExcluded, referenceTotal = 0, onShowGroup }) {
   const { t, i18n } = useTranslation();
   const [field, setField] = useState(split?.field ?? "");
   const [query, setQuery] = useState("");
@@ -155,6 +164,11 @@ export function StatsComparePicker({ data, index, filters, split, labelFor, onCh
               </button>
             </li>
           ))}
+          <li className="stats-compare-group stats-compare-group--reference">
+            <span className="stats-compare-reference-mark" aria-hidden="true" />
+            <span className="stats-compare-group-label">{t("stats.compare.reference")}</span>
+            <span className="stats-compare-group-count stats-compare-group-count--static">{referenceTotal}</span>
+          </li>
         </ul>
       )}
       {comparing && (

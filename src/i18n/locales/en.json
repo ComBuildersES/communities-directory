@@ -2299,7 +2299,7 @@
       "pickAnother": "Pick another value to start comparing.",
       "remove": "Remove {{label}} from the comparison",
       "showGroup": "See the {{count}} communities in {{label}}",
-      "note": "As a share of each group; the grey tick is the total.",
+      "note": "Each dot is the percentage within its group; the grey tick, that of the whole directory.",
       "overlap_one": "1 community is in more than one group.",
       "overlap_other": "{{count}} communities are in more than one group.",
       "generalists_one": "1 generalist left out: it would be in every group.",
@@ -2307,7 +2307,7 @@
       "small": "A hollow marker means a group with fewer than 10 communities: read it with care.",
       "spread": "{{label}}: {{high}} in {{highGroup}}, {{low}} in {{lowGroup}}",
       "add": "Filter by {{label}} (in every group)",
-      "total": "Total",
+      "total": "Whole directory",
       "missing": "Without this data: {{list}}",
       "sectionSplit": "This section is the dimension you are comparing.",
       "sectionNotSplit": "This section is not split into groups yet: it shows what is filtered, without comparing.",
@@ -2320,7 +2320,8 @@
         "groupTotal_other": "{{formatted}} communities",
         "legend": "Share of the group",
         "note": "As a share of each group, so a large group and a small one can be compared. A community with venues in two provinces counts in both. Click a province to filter it in every group."
-      }
+      },
+      "reference": "Whole directory"
     },
     "view": {
       "label": "View as",

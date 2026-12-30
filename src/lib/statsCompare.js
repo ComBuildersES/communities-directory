@@ -93,7 +93,7 @@ function withoutGeneralists(communities, field) {
  * uno (`overlap`) y cuántas generalistas se han dejado fuera (`generalistsExcluded`).
  */
 export function buildGroups({ data, index, filters = {}, split }) {
-  if (!split) return { groups: [], overlap: 0, generalistsExcluded: 0 };
+  if (!split) return { groups: [], overlap: 0, generalistsExcluded: 0, referenceTotal: 0 };
   const seen = new Map();
   let generalistsExcluded = 0;
   const groups = split.values.map((value) => {
@@ -105,7 +105,9 @@ export function buildGroups({ data, index, filters = {}, split }) {
     return { value, filters: group, ids: list.map((community) => community.id), total: list.length, sample: assessSample({ known: list.length, total: list.length }) };
   });
   const overlap = [...seen.values()].filter((count) => count > 1).length;
-  return { groups, overlap, generalistsExcluded };
+  // Sobre qué se calcula la raya gris de cada fila: la base (estado, favoritas), sin el resto.
+  const referenceTotal = searchFaceted(data, index, referenceFilters(filters)).length;
+  return { groups, overlap, generalistsExcluded, referenceTotal };
 }
 
 /** ¿Tiene sentido esta gráfica partiendo por `split.field`? La de la propia dimensión, no. */
@@ -233,4 +235,20 @@ export function compareMapCounts(chart) {
     });
   }
   return { perGroup, sizeMax };
+}
+
+const AXIS_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25];
+
+/**
+ * Eje de una gráfica comparada: sin números, la posición de un punto sólo se podía comparar a
+ * ojo, y el borde derecho (el mayor porcentaje de la gráfica) cambiaba de una a otra sin
+ * decirlo. El paso es el menor «redondo» que deja como mucho `maxTicks` tramos, y la escala
+ * acaba en una marca: lo que se ve en el borde está escrito.
+ */
+export function compareAxis(maxShare, { maxTicks = 5, minScale = 0.05 } = {}) {
+  const top = Math.min(1, Math.max(minScale, maxShare || 0));
+  const step = AXIS_STEPS.find((candidate) => Math.ceil(top / candidate - 1e-9) <= maxTicks) ?? 0.25;
+  const count = Math.ceil(top / step - 1e-9);
+  const ticks = Array.from({ length: count + 1 }, (_, n) => Math.round(n * step * 1000) / 1000).filter((tick) => tick <= 1);
+  return { scale: ticks.at(-1), ticks };
 }

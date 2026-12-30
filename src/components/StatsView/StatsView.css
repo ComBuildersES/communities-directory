@@ -1861,6 +1861,27 @@
   cursor: pointer;
 }
 
+/* «Todo el directorio»: la raya gris de cada fila, en la leyenda con los grupos. */
+.stats-compare-group--reference .stats-compare-group-label {
+  font-weight: 400;
+  color: #3d4b5f;
+}
+
+.stats-compare-reference-mark {
+  display: block;
+  width: 3px;
+  height: 14px;
+  margin: 0 4.5px;
+  border-radius: 1px;
+  background: #5b6a80;
+}
+
+.stats-compare-group-count--static {
+  background: none;
+  color: #3d4b5f;
+  cursor: default;
+}
+
 .stats-compare-note {
   margin: 0.25rem 0;
   font-size: 0.78rem;
@@ -1909,7 +1930,7 @@
 }
 
 .stats-compare-rows {
-  margin: 0.5rem 0 0;
+  margin: 0.15rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1959,6 +1980,48 @@
   height: 14px;
   border-radius: 7px;
   background: #f0f3f8;
+}
+
+/* Eje: números arriba (alineado con la pista de las filas) y líneas guía suaves en cada pista. */
+.stats-compare-axis {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  gap: 0 0.6rem;
+  padding: 0 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.stats-compare-axis-track {
+  grid-column: 2;
+  position: relative;
+  display: block;
+  height: 1.1rem;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  color: #5b6a80;
+}
+
+.stats-compare-axis-tick {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.stats-compare-axis-tick:first-child {
+  transform: translateX(-6px);
+}
+
+.stats-compare-axis-tick:last-child {
+  transform: translateX(calc(-100% + 6px));
+}
+
+.stats-compare-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #dde3ec;
 }
 
 .stats-compare-range {

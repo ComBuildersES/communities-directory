@@ -2374,7 +2374,7 @@
       "pickAnother": "Elige otro valor para empezar a comparar.",
       "remove": "Quitar {{label}} de la comparación",
       "showGroup": "Ver las {{count}} comunidades de {{label}}",
-      "note": "En porcentaje sobre cada grupo; la raya gris es el total.",
+      "note": "Cada punto es el porcentaje dentro de su grupo; la raya gris, el de todo el directorio.",
       "overlap_one": "1 comunidad está en más de un grupo.",
       "overlap_other": "{{count}} comunidades están en más de un grupo.",
       "generalists_one": "Se deja fuera 1 generalista: estaría en todos los grupos.",
@@ -2382,7 +2382,7 @@
       "small": "Un grupo con marca hueca tiene menos de 10 comunidades: tómalo con cautela.",
       "spread": "{{label}}: {{high}} en {{highGroup}}, {{low}} en {{lowGroup}}",
       "add": "Filtrar por {{label}} (en todos los grupos)",
-      "total": "Total",
+      "total": "Todo el directorio",
       "missing": "Sin este dato: {{list}}",
       "sectionSplit": "Esta sección es la dimensión que estás comparando.",
       "sectionNotSplit": "Esta sección todavía no se parte en grupos: enseña lo filtrado, sin comparar.",
@@ -2395,7 +2395,8 @@
         "groupTotal_other": "{{formatted}} comunidades",
         "legend": "Parte del grupo",
         "note": "En porcentaje sobre cada grupo, para que un grupo grande y uno pequeño se puedan comparar. Una comunidad con sedes en dos provincias cuenta en las dos. Pulsa una provincia para filtrarla en todos los grupos."
-      }
+      },
+      "reference": "Todo el directorio"
     },
     "view": {
       "label": "Ver como",
