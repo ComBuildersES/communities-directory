@@ -1,0 +1,39 @@
+{
+  "id": null,
+  "name": "Grafana & Friends Barcelona",
+  "status": "active",
+  "lastReviewed": "30/12/2026",
+  "communityType": "tech-meetup",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Barcelona",
+      "latLon": {
+        "lat": 41.3873974,
+        "lon": 2.168568
+      }
+    }
+  ],
+  "parentId": 221,
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "devops",
+    "data-visualization",
+    "open-source"
+  ],
+  "targetAudience": [],
+  "shortDescription": "Grupo local de la red Grafana & Friends en Barcelona: encuentros sobre monitorización y observabilidad open source con Grafana y tecnologías relacionadas, con charlas y sesiones de conversación.",
+  "contactInfo": "",
+  "communityUrl": "https://www.meetup.com/grafana-and-friends-barcelona/",
+  "urls": [
+    {
+      "url": "https://www.meetup.com/grafana-and-friends-barcelona/"
+    }
+  ],
+  "thumbnailUrl": "images/grafana-meetups.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}

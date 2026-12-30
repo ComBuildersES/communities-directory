@@ -1,0 +1,39 @@
+{
+  "id": null,
+  "name": "Grafana & Friends Baleares",
+  "status": "inactive",
+  "lastReviewed": "30/12/2026",
+  "communityType": "tech-meetup",
+  "eventFormat": "in-person",
+  "locations": [
+    {
+      "name": "Palma",
+      "latLon": {
+        "lat": 39.5696005,
+        "lon": 2.6501603
+      }
+    }
+  ],
+  "parentId": 221,
+  "topics": "",
+  "langs": [
+    "es"
+  ],
+  "tags": [
+    "devops",
+    "data-visualization",
+    "open-source"
+  ],
+  "targetAudience": [],
+  "shortDescription": "Grupo local de la red Grafana & Friends en Baleares: encuentros sobre monitorización y observabilidad open source con Grafana y tecnologías relacionadas, con charlas y sesiones de conversación.",
+  "contactInfo": "",
+  "communityUrl": "https://www.meetup.com/grafana-and-friends-baleares/",
+  "urls": [
+    {
+      "url": "https://www.meetup.com/grafana-and-friends-baleares/"
+    }
+  ],
+  "thumbnailUrl": "images/grafana-meetups.webp",
+  "displayOnMap": true,
+  "humanValidated": false
+}
