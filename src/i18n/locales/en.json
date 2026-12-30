@@ -2251,7 +2251,9 @@
       "downloadThis": "Download this one",
       "numbered": "Number the images (1/{{count}}, 2/{{count}}…)",
       "viewLabel": "Shape of “{{name}}”",
-      "compareBy": "Compared by {{field}}"
+      "compareBy": "Compared by {{field}}",
+      "matrixWeak": "Not compared",
+      "matrixNote": "Only communities with topics that aren't generalist ({{generalists}} generalists and {{untagged}} without topics don't count). The 8 regions and families with the most communities; the rest, in the panel."
     },
     "history": {
       "loading": "Loading…",
@@ -2346,7 +2348,8 @@
       "weak": "Not compared (fewer than {{min}} with topics, or not even one expected)",
       "note": "Counts communities with topics that aren't generalist, without the region or topic filters; one with venues in two regions counts in both. {{generalists}} generalists accept any topic and aren't counted (the list you get by clicking includes them), and {{untagged}} have no topics yet.",
       "empty": "With these filters there are no communities with topics to spread.",
-      "emptyRegions": "No communities with topics: {{list}}."
+      "emptyRegions": "No communities with topics: {{list}}.",
+      "insight": "{{zone}} stands out in {{family}}: {{ratio}} its weight in Spain"
     }
   },
   "tagFamilies": {

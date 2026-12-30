@@ -2326,7 +2326,9 @@
       "downloadThis": "Descargar esta",
       "numbered": "Numerar las imágenes (1/{{count}}, 2/{{count}}…)",
       "viewLabel": "Forma de «{{name}}»",
-      "compareBy": "Comparando por {{field}}"
+      "compareBy": "Comparando por {{field}}",
+      "matrixWeak": "No se compara",
+      "matrixNote": "Sólo comunidades con temática y no generalistas ({{generalists}} generalistas y {{untagged}} sin temática no cuentan). Las 8 zonas y familias con más comunidades; el resto, en el panel."
     },
     "history": {
       "loading": "Cargando…",
@@ -2421,7 +2423,8 @@
       "weak": "No se compara (menos de {{min}} con temática, o no tocaría ni una)",
       "note": "Cuentan las comunidades con temática y no generalistas, sin los filtros de zona ni de temática; una con sedes en dos comunidades autónomas cuenta en las dos. {{generalists}} generalistas aceptan cualquier tema y no cuentan aquí (el listado al pulsar sí las incluye), y {{untagged}} no tienen temática todavía.",
       "empty": "Con estos filtros no hay comunidades con temática que repartir.",
-      "emptyRegions": "Sin comunidades con temática: {{list}}."
+      "emptyRegions": "Sin comunidades con temática: {{list}}.",
+      "insight": "{{zone}} destaca en {{family}}: {{ratio}} lo que pesa en España"
     }
   },
   "tagFamilies": {

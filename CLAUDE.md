@@ -832,6 +832,12 @@ pestaña**: quien mira su provincia como organizadora sigue en ella en "Mantengo
   - Las zonas sin ninguna dedicada no son columna (serían una columna vacía): se nombran debajo.
   - Pulsar una celda filtra familia + zona; el listado incluye las generalistas y la nota lo
     dice. Test sobre el dataset real: cada celda es lo que lista ese filtro sin las generalistas.
+  - **En la imagen** (`buildInfographicMatrixChart`, sólo en Patrocino y sin comparar): las 8
+    familias y 8 zonas con más comunidades (lo filtrado entra siempre), zonas en cabecera girada
+    (`rotate` en el elemento de texto), la celda sale del ancho **y del alto** que queda (en el
+    apaisado, 8 filas fijas no cabían bajo el titular). El titular es la celda que más se aparta
+    por encima con al menos 3 (`describeMatrixInsight`), **entre las que se ven**: con la matriz
+    entera nombraba familias que no estaban en la imagen. No se propone de entrada.
   - Es un `<table>` con cabeceras giradas; en móvil se desliza en horizontal y lo dice. Se había
     descartado por el móvil; lo que lo hace viable es que no es la única vía (el mapa y las
     gráficas siguen respondiendo lo mismo en pantalla estrecha).

@@ -306,6 +306,73 @@ export function buildInfographicCompareCharts({ fields = [], compareCharts = {},
   });
 }
 
+/**
+ * La matriz familia × comunidad autónoma (`buildTopicRegionMatrix`) como bloque de la imagen:
+ * las `maxRows` familias y `maxColumns` zonas con más comunidades (lo filtrado entra siempre). En
+ * la imagen no caben 14 columnas legibles, y las zonas pequeñas son justo las que no se comparan.
+ * `colorOf(cls)` y `textColorOf(cls)` los pone el componente (paleta del panel).
+ */
+export function buildInfographicMatrixChart({ matrix, labelFor, title, phrase = null, legend = [], weakLabel = "", notes = [], colorOf, textColorOf, maxRows = 8, maxColumns = 8 }) {
+  if (!matrix?.rows?.length) return null;
+  const pick = (list, max) => {
+    const chosen = list.filter((entry, position) => position < max || entry.selected);
+    // Si lo filtrado ha entrado de más, fuera las últimas sin seleccionar hasta volver a `max`.
+    while (chosen.length > max) {
+      const drop = chosen.findLastIndex((entry) => !entry.selected);
+      if (drop < 0) break;
+      chosen.splice(drop, 1);
+    }
+    return chosen;
+  };
+  const columns = pick(matrix.columns, maxColumns);
+  const rows = pick(matrix.rows, maxRows);
+  // El titular sólo puede hablar de lo que se ve: con la matriz entera nombraba familias que no
+  // entran en las 8 de la imagen.
+  const shown = new Set(columns.map((column) => column.value));
+  const best = describeMatrixInsight({ rows: rows.map((row) => ({ ...row, cells: row.cells.filter((cell) => shown.has(cell.region)) })) });
+  const insight = best && phrase ? phrase(best) : null;
+  return {
+    field: "matrix",
+    kind: "matrix",
+    title,
+    insight,
+    columns: columns.map((column) => ({ label: labelFor("regions", column.value), total: column.total, selected: column.selected })),
+    rows: rows.map((row) => ({
+      label: labelFor("tagFamilies", row.value),
+      selected: row.selected,
+      cells: columns.map((column) => {
+        const cell = row.cells.find((entry) => entry.region === column.value);
+        return {
+          text: cell.count > 0 || cell.comparable ? String(cell.count) : "",
+          weak: !cell.comparable,
+          color: cell.comparable ? colorOf(cell.cls) : null,
+          textColor: cell.comparable ? textColorOf(cell.cls) : COLORS.muted,
+          selected: row.selected && column.selected,
+        };
+      }),
+    })),
+    legend: [...legend.map((entry) => ({ ...entry })), { label: weakLabel, weak: true }],
+    hiddenRows: matrix.rows.length - rows.length,
+    hiddenColumns: matrix.columns.length - columns.length,
+    notes,
+  };
+}
+
+/**
+ * La celda que más se aparta por encima, para el titular: «Galicia destaca en CMS: ×2,1». Sólo
+ * entre las comparables con al menos `minCount` comunidades (una sola no es un rasgo de la zona).
+ */
+export function describeMatrixInsight(matrix, { minCount = 3, minRatio = 1.5 } = {}) {
+  let best = null;
+  for (const row of matrix?.rows ?? []) {
+    for (const cell of row.cells) {
+      if (!cell.comparable || cell.count < minCount || !(cell.ratio >= minRatio)) continue;
+      if (!best || cell.ratio > best.ratio) best = { family: row.value, region: cell.region, ratio: cell.ratio, count: cell.count };
+    }
+  }
+  return best;
+}
+
 /** Marca de un grupo (color y forma) como elementos de la imagen, centrada en `x, y`. */
 export function groupMarkerElements({ x, y, size, color, shape = "circle", hollow = false }) {
   const half = size / 2;
@@ -614,6 +681,57 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
         }
       }
       cy += Math.max(map.height, ly - cy) + px(8);
+    } else if (chart.kind === "matrix") {
+      // Celdas cuadradas con el número y su color; las zonas en cabecera, giradas (los nombres no
+      // caben en horizontal sobre una celda). Las que no se comparan, en blanco con borde.
+      const gap = Math.max(1, px(3));
+      const labelColumn = Math.min(blockWidth * 0.34, Math.max(...chart.rows.map((row) => measure(row.label, rowSize * 0.9, 400))) + px(12));
+      // La celda sale del ancho y también del alto que queda (cabecera, leyenda y notas aparte):
+      // en el apaisado, 8 filas a tamaño fijo no cabían debajo del titular.
+      const reserved = px(110) + px(90) * b + chart.notes.length * noteSize * 2.6;
+      const byHeight = (contentBottom - cy - reserved) / chart.rows.length - gap;
+      const cell = Math.max(px(18), Math.min(px(52) * b, (blockWidth - labelColumn) / chart.columns.length - gap, byHeight));
+      const headSize = Math.min(rowSize * 0.78, Math.max(cell * 0.62, rowSize * 0.55));
+      // En el apaisado el alto escasea: la cabecera no pasa de un 28 % de lo que queda (se recorta el nombre).
+      const headHeight = Math.min(px(240) * b, Math.max(px(90), (contentBottom - cy) * 0.28), Math.max(...chart.columns.map((column) => measure(column.label, headSize, 600))) + px(8));
+      const gridX = x + labelColumn;
+      cy += px(6) + headHeight;
+      chart.columns.forEach((column, n) => {
+        const cx = gridX + n * (cell + gap) + cell / 2 + headSize * 0.35;
+        const label = wrapText(column.label, headHeight - px(8), { size: headSize, weight: 600, measure, maxLines: 1 })[0];
+        elements.push({ type: "text", x: cx, y: cy - px(6), text: label, size: headSize, weight: column.selected ? 700 : 400, color: COLORS.text, anchor: "start", rotate: -90 });
+      });
+      const cellText = Math.min(rowSize * 0.85, cell * 0.5);
+      for (const row of chart.rows) {
+        cy += gap;
+        text(gridX - px(10), cy + cell * 0.5 + rowSize * 0.32, wrapText(row.label, labelColumn - px(12), { size: rowSize * 0.9, measure, maxLines: 1 })[0], rowSize * 0.9, { anchor: "end", weight: row.selected ? 700 : 400 });
+        row.cells.forEach((entry, n) => {
+          const cx = gridX + n * (cell + gap);
+          if (entry.weak) elements.push({ type: "rect", x: cx, y: cy, width: cell, height: cell, color: "#ffffff", radius: px(3), stroke: "#d3dbe6", strokeWidth: Math.max(1, px(1.5)) });
+          else rect(cx, cy, cell, cell, entry.color, px(3));
+          if (entry.selected) elements.push({ type: "rect", x: cx - px(2), y: cy - px(2), width: cell + px(4), height: cell + px(4), color: "none", radius: px(4), stroke: COLORS.text, strokeWidth: Math.max(2, px(3)) });
+          if (entry.text) text(cx + cell / 2, cy + cell / 2 + cellText * 0.35, entry.text, cellText, { weight: 600, color: entry.textColor, anchor: "middle" });
+        });
+        cy += cell;
+      }
+      // Leyenda: los cinco tramos y «no se compara», en filas que envuelven.
+      cy += px(14);
+      const swatch = rowSize * 0.7;
+      const legendSize = rowSize * 0.72;
+      let lx = x;
+      cy += legendSize;
+      for (const entry of chart.legend) {
+        const w = swatch + px(6) + measure(entry.label, legendSize, 400) + px(16);
+        if (lx > x && lx + w > x + blockWidth) {
+          lx = x;
+          cy += legendSize * 1.5;
+        }
+        if (entry.weak) elements.push({ type: "rect", x: lx, y: cy - swatch * 0.85, width: swatch, height: swatch * 0.8, color: "#ffffff", radius: px(2), stroke: "#d3dbe6", strokeWidth: Math.max(1, px(1.5)) });
+        else rect(lx, cy - swatch * 0.85, swatch, swatch * 0.8, entry.color, px(2));
+        text(lx + swatch + px(6), cy, entry.label, legendSize, { color: COLORS.muted });
+        lx += w;
+      }
+      cy += px(4);
     } else if (chart.kind === "compare") {
       // Un punto por grupo sobre la misma escala, la raya gris del total y la línea del menor al
       // mayor; los porcentajes a la derecha, en el orden de los grupos.

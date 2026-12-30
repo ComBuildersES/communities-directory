@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import {
   buildInfographicCharts,
   buildInfographicCompareCharts,
+  buildInfographicMatrixChart,
   buildStatsShareUrl,
   CUSTOM_SIZE_LIMITS,
   DEFAULT_INFOGRAPHIC_DESTINATION,
@@ -18,17 +19,18 @@ import {
   moveInOrder,
   resolveInfographicSize,
 } from "../../lib/statsInfographic.js";
-import { assessChartSample, domainFor } from "../../lib/statsView.js";
+import { assessChartSample, domainFor, getStatsPanel } from "../../lib/statsView.js";
 import { MAP_ATTRIBUTION, parseProvinceGeometry } from "../../lib/infographicMap.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
 import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
-import { buildIneCodeIndex, formatRate, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
+import { buildIneCodeIndex, formatRate, formatRatio, RELATIVE_CLASS_KEYS } from "../../lib/population.js";
 import { chartViewsFor, resolveChartView, setChartView } from "../../lib/statsChartViews.js";
-import { buildTerritoryMapClasses, buildVenuePoints, segmentColor, VENUE_GROUPS } from "./statsMapColors.js";
+import { buildTerritoryMapClasses, buildVenuePoints, RELATIVE_COLORS, segmentColor, VENUE_GROUPS } from "./statsMapColors.js";
 import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 import { STATS_NONE } from "../../lib/directoryStats.js";
 import { describeCompareInsight, GROUP_STYLES } from "../../lib/statsCompare.js";
+import { buildTopicRegionMatrix } from "../../lib/topicMatrix.js";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
@@ -119,6 +121,7 @@ function InfographicSvg({ layout, svgRef, title, mapImages, mapSpecOf }) {
         return (
           <text key={index} x={element.x} y={element.y} fontSize={element.size} fontWeight={element.weight}
             fill={element.color} textAnchor={element.anchor} fontFamily={layout.font}
+            transform={element.rotate ? `rotate(${element.rotate} ${element.x} ${element.y})` : undefined}
             stroke={element.halo ?? undefined} strokeWidth={element.halo ? element.size * 0.18 : undefined}
             strokeLinejoin="round" paintOrder={element.halo ? "stroke" : undefined}>{element.text}</text>
         );
@@ -156,7 +159,7 @@ async function svgToPngBlob(svg, { width, height }) {
  * "Compartir como imagen": eliges gráficas, barras por gráfica, título y formato, y se genera
  * un PNG con los mismos números del panel (src/lib/statsInfographic.js).
  */
-export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count", views = {}, compare = null }) {
+export function StatsShareImage({ open, onClose, panel, metric, filters, charts, summary, reference, labelFor, locale, population, specialization = null, communities = [], initialMapMeasure = "count", views = {}, compare = null, data = null, index = null }) {
   const { t } = useTranslation();
   const dialogRef = useRef(null);
   const svgRefs = useRef([]);
@@ -171,8 +174,10 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   // El mapa sólo existe en los paneles con la gráfica de provincias: sus cifras son las del mapa.
   // Al comparar no se ofrece: un mapa por grupo en la imagen queda pendiente.
   const canMap = Boolean(!compare && charts.provinces && population);
+  // La matriz familia × zona, sólo en el panel que la tiene (y sin comparar).
+  const canMatrix = Boolean(!compare && data && index && getStatsPanel(panel).sections.some((section) => section.kind === "matrix"));
   // Orden de los bloques en la imagen: el mapa es uno más, y va primero hasta que se mueva.
-  const defaultOrder = useMemo(() => [...(canMap ? ["map"] : []), ...options.map((option) => option.field)], [canMap, options]);
+  const defaultOrder = useMemo(() => [...(canMap ? ["map"] : []), ...(canMatrix ? ["matrix"] : []), ...options.map((option) => option.field)], [canMap, canMatrix, options]);
   const [order, setOrder] = useState(defaultOrder);
   const [selected, setSelected] = useState(initialSelection);
   // Otra pestaña, otras gráficas: la elección de la anterior no vale aquí. Mientras se rehace,
@@ -184,7 +189,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     setOrder(defaultOrder);
     setSelected(initialSelection());
   }
-  const available = (id) => (id === "map" ? canMap : Boolean(source[id]));
+  const available = (id) => (id === "map" ? canMap : id === "matrix" ? canMatrix : Boolean(source[id]));
   const [blockSettings, setBlockSettings] = useState({});
   // «Ver como» de cada gráfica en la imagen: de entrada, la del panel; se cambia por bloque.
   const [chartViews, setChartViews] = useState(views);
@@ -338,6 +343,24 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
     return notes;
   };
 
+  const includeMatrix = selected.includes("matrix");
+  const matrixChart = useMemo(() => {
+    if (!includeMatrix || !canMatrix) return null;
+    const matrix = buildTopicRegionMatrix({ data, index, filters });
+    return buildInfographicMatrixChart({
+      matrix, labelFor,
+      title: t("stats.matrix.title"),
+      phrase: (best) => t("stats.matrix.insight", { zone: labelFor("regions", best.region), family: labelFor("tagFamilies", best.family), ratio: formatRatio(best.ratio, 1, locale) }),
+      legend: RELATIVE_COLORS.map((color, position) => ({ color, label: t(`stats.map.relative.${RELATIVE_CLASS_KEYS[position]}`) })),
+      weakLabel: t("stats.share.matrixWeak"),
+      colorOf: (cls) => RELATIVE_COLORS[cls],
+      textColorOf: (cls) => (cls === 0 || cls === 4 ? "#ffffff" : "#1f2a37"),
+      notes: [{ text: t("stats.share.matrixNote", { generalists: matrix.generalists, untagged: matrix.untagged }) }],
+    });
+  // labelFor cambia en cada render.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [includeMatrix, canMatrix, data, index, filters, locale]);
+
   // Lo marcado, en el orden elegido y con su tamaño. El mapa entra cuando sus contornos han llegado.
   const ordered = order.filter((id) => selected.includes(id) && available(id));
   const blocks = useMemo(() => {
@@ -358,7 +381,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       }).map((block) => ({ ...block, ...blockSettings[block.field] }));
     }
     const byField = Object.fromEntries(buildInfographicCharts({
-      fields: ordered.filter((id) => id !== "map"),
+      fields: ordered.filter((id) => id !== "map" && id !== "matrix"),
       options, charts, rows, metric, locale, labelFor,
       titleFor: (field) => t(`stats.charts.${field}.title`),
       notesFor,
@@ -367,11 +390,11 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       views: chartViews,
     }).map((chart) => [chart.field, chart]));
     return ordered
-      .map((id) => (id === "map" ? mapChart : byField[id]))
+      .map((id) => (id === "map" ? mapChart : id === "matrix" ? matrixChart : byField[id]))
       .filter(Boolean)
       .map((block) => ({ ...block, ...blockSettings[block.field] }));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ordered.join(), charts, compare, rows, metric, locale, mapChart, blockSettings, chartViews]);
+  }, [ordered.join(), charts, compare, rows, metric, locale, mapChart, matrixChart, blockSettings, chartViews]);
 
   // Si no cabe en una imagen, se reparte en varias del mismo formato (un carrusel).
   const paginated = useMemo(() => paginateInfographic({
@@ -500,7 +523,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const kindOf = (id) => options.find((option) => option.field === id)?.kind ?? "bars";
   const viewOptions = (id) => chartViewsFor(id, kindOf(id));
   const setBlock = (id, patch) => setBlockSettings((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
-  const blockTitle = (id) => (id === "map" ? mapChart?.title ?? t("stats.share.mapTitle.count") : t(`stats.charts.${id}.title`));
+  const blockTitle = (id) => (id === "map" ? mapChart?.title ?? t("stats.share.mapTitle.count") : id === "matrix" ? t("stats.matrix.title") : t(`stats.charts.${id}.title`));
   const nothing = ordered.length === 0;
   const size = resolveInfographicSize(format);
   const formatLabel = (key) => {
@@ -583,7 +606,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
               <ul className="stats-share-charts">
                 {order.filter(available).map((id) => {
                   const checked = selected.includes(id);
-                  const sample = id === "map" || compare ? { level: "ok" } : assessChartSample(charts[id], id);
+                  const sample = id === "map" || id === "matrix" || compare ? { level: "ok" } : assessChartSample(charts[id], id);
                   const position = ordered.indexOf(id);
                   const settings = blockSettings[id] ?? {};
                   const name = blockTitle(id);
@@ -617,7 +640,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                               {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => <option key={key} value={key}>{t(`stats.share.size.${key}`)}</option>)}
                             </select>
                           </span>
-                          {id !== "map" && !compare && viewOptions(id).length > 1 && (
+                          {id !== "map" && id !== "matrix" && !compare && viewOptions(id).length > 1 && (
                             <span className="select is-small">
                               <select value={resolveChartView(chartViews, id, kindOf(id))} aria-label={t("stats.share.viewLabel", { name })}
                                 onChange={(event) => setChartViews((current) => setChartView(current, id, event.target.value, kindOf(id)))}>
@@ -700,7 +723,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
             )}
             {tooBig.length > 0 && (
               <p className="stats-calendar-warning" role="alert">
-                {t("stats.share.tooBig", { charts: new Intl.ListFormat(locale).format(tooBig.map((field) => (field === "map" ? t("stats.share.mapName") : t(`stats.charts.${field}.title`)))) })}
+                {t("stats.share.tooBig", { charts: new Intl.ListFormat(locale).format(tooBig.map((field) => (field === "map" ? t("stats.share.mapName") : field === "matrix" ? t("stats.matrix.title") : t(`stats.charts.${field}.title`)))) })}
               </p>
             )}
             {nothing && <p className="stats-calendar-warning">{t("stats.share.empty")}</p>}

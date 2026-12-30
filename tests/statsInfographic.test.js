@@ -4,6 +4,8 @@ import { deriveStatsFields, STATS_NONE } from "../src/lib/directoryStats.js";
 import {
   buildInfographicCharts,
   buildInfographicCompareCharts,
+  buildInfographicMatrixChart,
+  describeMatrixInsight,
   buildStatsShareUrl,
   defaultInfographicSelection,
   infographicChartOptions,
@@ -406,5 +408,57 @@ describe("comparar grupos en la imagen", () => {
     // El eje se escribe: una etiqueta por marca, de 0 % a la escala.
     for (const label of chart.tickLabels) expect(result.elements.some((element) => element.text === label)).toBe(true);
     expect(chart.ticks.at(-1)).toBe(chart.scale);
+  });
+});
+
+describe("matriz en la imagen", () => {
+  const cellOf = (region, count, cls, comparable = true) => ({ region, count, cls: comparable ? cls : null, comparable, ratio: comparable ? [0.3, 0.6, 1, 1.5, 2.5][cls] : null });
+  const regions = Array.from({ length: 10 }, (_, n) => `r${n}`);
+  const matrix = {
+    columns: regions.map((value, n) => ({ value, total: 40 - n, sample: n < 6, selected: value === "r9" })),
+    rows: Array.from({ length: 10 }, (_, n) => ({
+      value: `f${n}`, total: 50 - n, share: 0.1, selected: false,
+      cells: regions.map((region, m) => (n === 0 && m === 1 ? cellOf(region, 8, 4) : cellOf(region, 2, m % 5, m < 6))),
+    })),
+  };
+  const chart = buildInfographicMatrixChart({
+    matrix, labelFor: (field, value) => `${field}:${value}`, title: "Matriz",
+    legend: [{ color: "#000", label: "a" }], weakLabel: "No se compara",
+    colorOf: () => "#123456", textColorOf: () => "#ffffff",
+    phrase: (best) => `${best.family}@${best.region}`,
+  });
+
+  it("8 × 8, y la zona filtrada entra aunque sea pequeña", () => {
+    expect(chart.rows).toHaveLength(8);
+    expect(chart.columns).toHaveLength(8);
+    expect(chart.columns.at(-1)).toMatchObject({ label: "regions:r9", selected: true });
+    expect(chart.hiddenColumns).toBe(2);
+    expect(chart.rows[0].cells[5].weak).toBe(false);
+    expect(chart.rows[0].cells.at(-1).weak).toBe(true);
+  });
+
+  it("el titular nombra la celda que más se aparta con al menos 3", () => {
+    expect(describeMatrixInsight(matrix)).toMatchObject({ family: "f0", region: "r1", count: 8 });
+    expect(chart.insight).toBe("f0@r1");
+    // Una celda destacada fuera de lo que se ve no puede ser el titular.
+    const hidden = { ...matrix, rows: matrix.rows.map((row, n) => (n === 9 ? { ...row, cells: row.cells.map((cell) => (cell.region === "r2" ? cellOf("r2", 20, 4) : cell)) } : row)) };
+    hidden.rows[9].cells[2].ratio = 9;
+    const rebuilt = buildInfographicMatrixChart({ matrix: hidden, labelFor: (f, v) => v, title: "", colorOf: () => "#000", textColorOf: () => "#fff", phrase: (best) => `${best.family}@${best.region}` });
+    expect(rebuilt.insight).toBe("f0@r1");
+  });
+
+  it("cabe en el apaisado y en el vertical, con las zonas giradas", () => {
+    for (const format of ["portrait", "wide"]) {
+      const result = layoutInfographic({
+        format,
+        header: { brand: "Directorio", title: "Comunidades", subtitle: "", total: "30", totalCaption: "de 30" },
+        footer: { source: "Datos", url: "https://example.org" },
+        charts: [chart],
+      });
+      expect(result.dropped).toEqual([]);
+      const heads = result.elements.filter((element) => element.rotate === -90);
+      expect(heads).toHaveLength(8);
+      expect(result.elements.filter((element) => element.type === "rect" && element.color === "#123456").length).toBeGreaterThan(0);
+    }
   });
 });

@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `8010f2f` matriz familia de temática × comunidad autónoma (Patrocino)
+- 2026-12-30 `05af1f5` la matriz familia × comunidad autónoma, también en la imagen
+- 2026-12-30 `41de5d3` matriz familia de temática × comunidad autónoma (Patrocino)
 - 2026-12-30 `f18cffc` cifras de los grupos en columnas fijas, con el total, en panel e imagen
 - 2026-12-30 `f7acd05` en la imagen, las cifras de cada grupo en el orden de los puntos y con el total
 - 2026-12-30 `8fe632f` eje con números y la raya del total en la leyenda, al comparar grupos
