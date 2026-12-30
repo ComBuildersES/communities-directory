@@ -105,10 +105,50 @@
   color: #1f2a37;
 }
 
-.stats-lead {
-  max-width: 44rem;
-  margin: 0.2rem 0 0;
-  line-height: 1.5;
+.stats-help {
+  position: relative;
+  display: inline-block;
+  margin-left: 0.4rem;
+  vertical-align: middle;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.stats-help-button {
+  padding: 0.15rem;
+  border: 0;
+  background: none;
+  color: #7a8799;
+  cursor: help;
+}
+
+.stats-help-button:hover,
+.stats-help-button:focus-visible {
+  color: #1f4fa3;
+}
+
+.stats-help-tooltip {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: -0.5rem;
+  z-index: 30;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  background: #1f2a37;
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+
+.stats-help:hover .stats-help-tooltip,
+.stats-help:focus-within .stats-help-tooltip {
+  visibility: visible;
+  opacity: 1;
 }
 
 .stats-section {
@@ -1214,7 +1254,6 @@
 }
 
 .stats-panel-lead {
-  max-width: 48rem;
   margin: 0.6rem 0 0;
   font-size: 0.92rem;
   color: #5b6a80;

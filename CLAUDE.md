@@ -610,6 +610,10 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 
 #### La vista (`src/lib/statsView.js`, `src/components/StatsView/`)
 
+- **Cabecera corta**: título con un ⓘ (tooltip, también con foco y con Escape para cerrarlo) que
+  explica que pulsar una barra filtra, y una frase por pestaña, en una línea. El párrafo de
+  introducción ocupaba dos líneas antes de ninguna gráfica, y los «Para quien organiza…»
+  repetían el nombre de la pestaña.
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
   en el raíl y "Ver N comunidades" sólo cambia la vista. La vista no pinta ni el buscador ni la
   `ResultsBar` (`barHidden`): con el raíl repetían lo mismo en tres sitios y empujaban la primera
@@ -911,7 +915,12 @@ la propia gráfica.
   dos por provincia, y con la normal un «1» tapaba la provincia. Sin coincidencias no se pinta;
   las ediciones sin provincia en su feed se dicen debajo.
 
-#### Compartir como imagen (`src/lib/statsInfographic.js`, `StatsShareImage.jsx`)
+#### Crear infografía (`src/lib/statsInfographic.js`, `StatsShareImage.jsx`)
+
+El botón dice «Crear infografía», no «Compartir como imagen»: el diálogo es un compositor
+(gráficas, orden, tamaño, destino), y «Compartir» hace esperar la hoja de compartir del móvil.
+Lleva texto, no sólo icono: va dentro de «Herramientas», plegado, y un icono suelto ahí obliga
+a adivinar.
 
 Botón en el raíl. Un diálogo para elegir gráficas (orden y tamaño de cada una), barras por
 gráfica (3/5/8), título, mapa, QR y tamaño, con vista previa en vivo, PNG, compartir (Web Share

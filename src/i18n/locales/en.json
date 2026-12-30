@@ -1743,7 +1743,6 @@
   "stats": {
     "loading": "Loading statistics…",
     "title": "Statistics",
-    "lead": "What the ecosystem of tech communities collected in the directory looks like. Click a bar to filter: the whole panel recalculates and the filter stays in the directory.",
     "crumbsLabel": "Breadcrumb",
     "backToDirectory": "Directory",
     "heading": {
@@ -2017,15 +2016,15 @@
       },
       "organize": {
         "title": "I organize",
-        "lead": "For people who run or want to start a community: what's in your area, which topics are missing and what similar communities use. Pick your province on the map."
+        "lead": "What's in your area, which topics are missing and what communities like yours use. Start with your province."
       },
       "support": {
         "title": "I sponsor or support",
-        "lead": "For companies and institutions that want to sponsor, offer a venue or support: where a topic has critical mass and how to get in. Pick a topic and look at the map."
+        "lead": "Where each topic has critical mass and how to get in. Start with a topic."
       },
       "maintain": {
         "title": "I maintain data",
-        "lead": "For people who look after the directory: which data is missing, where, and the list of communities to review. Every “missing” is clickable."
+        "lead": "Which data is missing and where. Every “missing” opens the list to review."
       }
     },
     "gaps": {
@@ -2145,8 +2144,8 @@
       "emptySelection": "No communities match these filters. Try removing one."
     },
     "share": {
-      "open": "Share as image",
-      "title": "Share as image",
+      "open": "Create infographic",
+      "title": "Create infographic",
       "close": "Close",
       "brand": "Community Builders · Tech communities directory",
       "titleAll": "Tech communities in Spain",
@@ -2354,7 +2353,9 @@
       "empty": "With these filters there are no communities with topics to spread.",
       "emptyRegions": "No communities with topics: {{list}}.",
       "insight": "{{zone}} stands out in {{family}}: {{ratio}} its weight in Spain"
-    }
+    },
+    "help": "Click any bar to filter: the whole panel recalculates, and the filter stays on when you go back to the directory.",
+    "helpLabel": "How it works"
   },
   "tagFamilies": {
     "languages": "Programming languages",

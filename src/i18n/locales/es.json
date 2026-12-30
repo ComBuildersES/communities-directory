@@ -1816,7 +1816,6 @@
   "stats": {
     "loading": "Cargando estadísticas…",
     "title": "Estadísticas",
-    "lead": "Cómo es el ecosistema de comunidades tecnológicas que recoge el directorio. Pulsa una barra para filtrar: todo el panel se recalcula y el filtro se queda en el directorio.",
     "crumbsLabel": "Ruta",
     "backToDirectory": "Directorio",
     "heading": {
@@ -2090,15 +2089,15 @@
       },
       "organize": {
         "title": "Organizo",
-        "lead": "Para quien organiza o quiere montar una comunidad: qué hay en tu zona, qué temáticas faltan y qué usan las comunidades parecidas a la tuya. Elige tu provincia en el mapa."
+        "lead": "Qué hay en tu zona, qué temáticas faltan y qué usan comunidades como la tuya. Empieza por tu provincia."
       },
       "support": {
         "title": "Patrocino o apoyo",
-        "lead": "Para empresas e instituciones que quieren patrocinar, ceder espacio o apoyar: dónde hay masa crítica de un tema y por dónde entrar. Elige una temática y mira el mapa."
+        "lead": "Dónde tiene masa crítica cada temática y por dónde entrar. Empieza por una temática."
       },
       "maintain": {
         "title": "Mantengo datos",
-        "lead": "Para quien cuida el directorio: qué datos faltan, dónde, y la lista de comunidades por repasar. Cada «falta» se puede pulsar."
+        "lead": "Qué datos faltan y dónde. Cada «falta» abre la lista para repasar."
       }
     },
     "gaps": {
@@ -2218,8 +2217,8 @@
       "emptySelection": "No hay ninguna comunidad con estos filtros. Prueba a quitar alguno."
     },
     "share": {
-      "open": "Compartir como imagen",
-      "title": "Compartir como imagen",
+      "open": "Crear infografía",
+      "title": "Crear infografía",
       "close": "Cerrar",
       "brand": "Community Builders · Directorio de comunidades tech",
       "titleAll": "Comunidades tech en España",
@@ -2427,7 +2426,9 @@
       "empty": "Con estos filtros no hay comunidades con temática que repartir.",
       "emptyRegions": "Sin comunidades con temática: {{list}}.",
       "insight": "{{zone}} destaca en {{family}}: {{ratio}} lo que pesa en España"
-    }
+    },
+    "help": "Pulsa cualquier barra para filtrar: todo el panel se recalcula, y el filtro sigue puesto al volver al directorio.",
+    "helpLabel": "Cómo se usa"
   },
   "tagFamilies": {
     "languages": "Lenguajes de programación",

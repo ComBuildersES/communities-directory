@@ -219,8 +219,17 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         </nav>
         <div className="stats-header-row">
           <div className="stats-header-main">
-            <h2 id="stats-view-title" className="stats-title">{t("stats.title")}</h2>
-            <p className="stats-lead">{t("stats.lead")}</p>
+            <h2 id="stats-view-title" className="stats-title">
+              {t("stats.title")}
+              {/* Cómo se usa, a un toque: en párrafo ocupaba dos líneas antes de ninguna gráfica. */}
+              <span className="stats-help">
+                <button type="button" className="stats-help-button" aria-describedby="stats-help-text" aria-label={t("stats.helpLabel")}
+                  onKeyDown={(event) => { if (event.key === "Escape") event.currentTarget.blur(); }}>
+                  <i className="fas fa-circle-info" aria-hidden="true" />
+                </button>
+                <span id="stats-help-text" role="tooltip" className="stats-help-tooltip">{t("stats.help")}</span>
+              </span>
+            </h2>
           </div>
         </div>
       </header>
