@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `4edef9a` mapa de sedes por tipo (donuts agrupados), en el panel y en la imagen
+- 2026-12-30 `3477bf5` la familia del mapa de especialización se elige junto al mapa
+- 2026-12-30 `a05ef28` mapa de sedes por tipo (donuts agrupados), en el panel y en la imagen
 - 2026-12-30 `51e1156` mapa de especialización temática (cociente de localización)
 - 2026-12-30 `2302a7f` mapa del territorio frente a la media (divergente), en el panel y en la imagen
 - 2026-12-30 `7845720` la infografía pinta el mapa con ArcGIS, sin pixelar

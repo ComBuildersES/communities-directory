@@ -2012,7 +2012,9 @@
         "specialization": "Especialización",
         "venues": "Sedes por tipo"
       },
-      "specializationHint": "Filtra una familia de temática (Ciberseguridad, Datos e IA…) para ver dónde pesa más"
+      "specializationHint": "Elige una o varias familias de temática para ver dónde pesan más:",
+      "familyPicked": "Familia elegida; puedes cambiarla o sumar otras (cuentan juntas):",
+      "familyPicker": "Familias de temática"
     },
     "map": {
       "ariaLabel": "Mapa de provincias coloreado según el número de comunidades. Los mismos datos están en la gráfica de provincias.",

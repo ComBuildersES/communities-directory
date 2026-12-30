@@ -1937,7 +1937,9 @@
         "specialization": "Specialisation",
         "venues": "Venues by type"
       },
-      "specializationHint": "Filter a topic family (Cybersecurity, Data & AI…) to see where it weighs most"
+      "specializationHint": "Pick one or more topic families to see where they weigh most:",
+      "familyPicked": "Family picked; you can change it or add others (they count together):",
+      "familyPicker": "Topic families"
     },
     "map": {
       "ariaLabel": "Map of provinces coloured by number of communities. The same data is in the provinces chart.",

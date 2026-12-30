@@ -27,7 +27,7 @@ const MEASURES = ["count", "rate", "relative", "specialization", "venues"];
  * número de comunidades o por 100.000 habitantes. La lectura se elige aquí y no arriba porque
  * sólo el territorio tiene población con la que dividir.
  */
-export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, onShowMap }) {
+export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, familyOptions = [], onShowMap }) {
   const { t } = useTranslation();
   const [measure, setMeasure] = useState("count");
   const canRate = Boolean(population);
@@ -129,10 +129,29 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
         </button>
       </div>
 
-      {measure === "specialization" && !specialization && (
-        <p className="stats-map-note stats-territory-hint" role="status">
-          <i className="fas fa-circle-info" aria-hidden="true" /> {t("stats.territory.specializationHint")}
-        </p>
+      {/* La familia se elige aquí mismo: el filtro sólo estaba en una barra de otra sección, y
+          nadie llegaba (elegir temáticas sueltas o comparar grupos no lo pone). Son los mismos
+          botones que esa barra: alternan el filtro `tf` y se pueden marcar varias. */}
+      {measure === "specialization" && (
+        <div className="stats-territory-families" role="group" aria-label={t("stats.territory.familyPicker")}>
+          <p className="stats-map-note stats-territory-hint" role="status">
+            <i className="fas fa-circle-info" aria-hidden="true" />{" "}
+            {t(specialization ? "stats.territory.familyPicked" : "stats.territory.specializationHint")}
+          </p>
+          <div className="stats-territory-family-list">
+            {familyOptions.map(({ value, count }) => {
+              const pressed = (filters.tagFamilies ?? []).some((v) => String(v).toLowerCase() === String(value).toLowerCase());
+              return (
+                <button key={value} type="button" aria-pressed={pressed}
+                  className={`stats-family-chip${pressed ? " stats-family-chip--active" : ""}`}
+                  onClick={() => onToggle("tagFamilies", value)}>
+                  {pressed && <i className="fas fa-check" aria-hidden="true" />} {labelFor("tagFamilies", value)}
+                  <span className="stats-family-chip-count">{new Intl.NumberFormat(locale).format(count)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       <div className="stats-territory">

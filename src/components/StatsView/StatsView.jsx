@@ -68,6 +68,11 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
     }
     return result;
   }, [data, index, filters, sections]);
+  // Familias para el selector de la especialización (mapa): con los demás filtros, sin el suyo.
+  const familyOptions = useMemo(
+    () => buildChartStats({ data, index, filters, field: "tagFamilies" }).rows.filter((row) => row.value !== "none" && row.count > 0),
+    [data, index, filters],
+  );
   // Comparar grupos (`?split=`): cada grupo, los filtros actuales con un valor de la dimensión
   // partida (src/lib/statsCompare.js). Con un solo valor todavía no se compara.
   const comparing = isComparing(split);
@@ -159,7 +164,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         return (
           <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
             labelFor={labelFor} onToggle={toggle} metric={metric} locale={locale}
-            population={population} specialization={specialization} onShowMap={onShowMap} />
+            population={population} specialization={specialization} familyOptions={familyOptions} onShowMap={onShowMap} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
       case "calendar": return <StatsConferenceCalendar {...shared} />;

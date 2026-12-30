@@ -2115,3 +2115,45 @@
 .stats-waffle-cell {
   border-radius: 2px;
 }
+
+/* Selector de familia de la especialización: mismos botones que alternan el filtro `tf`. */
+.stats-territory-families {
+  margin-bottom: 0.75rem;
+}
+
+.stats-territory-family-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.stats-family-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid #c9d3e0;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2a37;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.stats-family-chip:hover {
+  border-color: #2a4f8c;
+}
+
+.stats-family-chip--active {
+  border-color: #1b64be;
+  background: #e8f1fd;
+  font-weight: 600;
+}
+
+.stats-family-chip-count {
+  color: #5b6b80;
+  font-size: 0.75rem;
+  font-weight: 400;
+}

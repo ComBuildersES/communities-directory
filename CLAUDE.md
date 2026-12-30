@@ -986,8 +986,11 @@ ficheros del modal de datos abiertos.
 - **Especialización** (cuarta lectura, `src/lib/topicSpecialization.js`, con test): con una
   familia de temática filtrada (`tf`), qué parte de las comunidades con temática de cada
   provincia es de esa familia, frente a esa parte en la zona (cociente de localización). Mismas
-  cinco clases y colores que «frente a la media». Sin familia el botón explica que hace falta
-  una, en vez de desactivarse sin decir por qué.
+  cinco clases y colores que «frente a la media».
+  - **La familia se elige junto al mapa** (botones con su recuento, que alternan `tf` como la
+    barra de «Familias de temática»; varias cuentan juntas). Antes sólo se podía desde esa barra,
+    en otra sección, y quien lo probó no llegó: marcar todas las temáticas de una categoría filtra
+    `tags`, no `tf`, y comparar grupos tampoco lo pone.
   - **Se descartó «la familia que predomina en cada provincia»**: sólo 8 provincias tienen 10
     o más comunidades con temática, y los márgenes son mínimos (Madrid: datos 17, lenguajes 15).
     Un mapa de colores por ganadora afirmaría diferencias que el dato no sostiene.
