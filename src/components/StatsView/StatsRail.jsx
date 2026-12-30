@@ -51,7 +51,7 @@ export function StatsSectionIndex({ sections, active, onGo, variant = "rail" }) 
  * En móvil el raíl va arriba sin fijar (sin índice: va en la franja de chips), y lo fijo es una
  * barra al pie (`stats-dock`) con el total, «Filtros» y «Ver».
  */
-export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList }) {
+export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onShowMap = null }) {
   // El raíl es fijo: lo que el desplegable de búsqueda deje por debajo de la ventana no se alcanza
   // con el scroll de la página. Se limita al hueco que queda bajo el campo.
   const fitSearchDropdown = (event) => {
@@ -101,9 +101,17 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
                 : t("stats.rail.result", { count: summary.total })}
             </p>
             {summary.total > 0 && (
-              <button type="button" className="stats-rail-result-link" onClick={onShowList}>
-                {t("stats.rail.showList")} <i className="fas fa-arrow-right" aria-hidden="true" />
-              </button>
+              // Las dos salidas del panel, juntas: el mismo filtro como lista o como mapa.
+              <p className="stats-rail-result-links">
+                <span>{t("stats.rail.show")}</span>{" "}
+                <button type="button" className="stats-rail-result-link" onClick={onShowList}>{t("stats.rail.showListShort")}</button>
+                {onShowMap && (
+                  <>
+                    <span aria-hidden="true"> · </span>
+                    <button type="button" className="stats-rail-result-link" onClick={onShowMap}>{t("stats.rail.showMapShort")}</button>
+                  </>
+                )}
+              </p>
             )}
             {/* Con tan pocas, las gráficas describen esas comunidades, no un reparto. Es un dato
                 sobre la cifra, no un error: va junto a ella, en gris, y no empuja el panel. */}

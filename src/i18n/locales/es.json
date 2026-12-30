@@ -2024,8 +2024,8 @@
         "specialization": "Especialización",
         "venues": "Sedes por tipo"
       },
-      "specializationHint": "Elige una o varias familias de temática para ver dónde pesan más:",
-      "familyPicked": "Familia elegida; puedes cambiarla o sumar otras (cuentan juntas):",
+      "familyChoose": "Elige una familia…",
+      "familyAdd": "Sumar otra familia…",
       "familyPicker": "Familias de temática",
       "levelLabel": "Ver por",
       "level": {
@@ -2044,7 +2044,6 @@
         "hacklab": "Hacklab",
         "other": "Otros"
       },
-      "openMap": "Ver en el mapa",
       "error": "No se pudo cargar el mapa de provincias. Las cifras siguen en las gráficas.",
       "legend": {
         "count": "Comunidades",
@@ -2099,7 +2098,9 @@
       "result_other": "comunidades",
       "resultOf_one": "de {{total}} comunidades · {{percent}} %",
       "resultOf_other": "de {{total}} comunidades · {{percent}} %",
-      "showList": "Ver la lista"
+      "show": "Ver:",
+      "showListShort": "la lista",
+      "showMapShort": "el mapa"
     },
     "panels": {
       "label": "Para quién",

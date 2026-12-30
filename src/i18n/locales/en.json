@@ -1951,8 +1951,8 @@
         "specialization": "Specialisation",
         "venues": "Venues by type"
       },
-      "specializationHint": "Pick one or more topic families to see where they weigh most:",
-      "familyPicked": "Family picked; you can change it or add others (they count together):",
+      "familyChoose": "Pick a family…",
+      "familyAdd": "Add another family…",
       "familyPicker": "Topic families",
       "levelLabel": "View by",
       "level": {
@@ -1971,7 +1971,6 @@
         "hacklab": "Hacklab",
         "other": "Other"
       },
-      "openMap": "See on the map",
       "error": "The provinces map couldn't load. The figures are still in the charts.",
       "legend": {
         "count": "Communities",
@@ -2026,7 +2025,9 @@
       "result_other": "communities",
       "resultOf_one": "of {{total}} communities · {{percent}}%",
       "resultOf_other": "of {{total}} communities · {{percent}}%",
-      "showList": "See the list"
+      "show": "See:",
+      "showListShort": "the list",
+      "showMapShort": "the map"
     },
     "panels": {
       "label": "Who for",

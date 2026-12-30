@@ -390,29 +390,29 @@
 }
 
 /* Territorio: mapa a la izquierda, gráficas a la derecha; apilados en pantallas estrechas. */
-.stats-territory-controls {
+.stats-territory-map {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* Lectura y familia, encima del mapa: a la altura de «Ver por» de la gráfica de al lado. */
+.stats-territory-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 0.75rem;
+  gap: 0.4rem 0.75rem;
+  min-height: 2.25rem;
 }
 
-.stats-map-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #2a4f8c;
-  font: inherit;
-  font-size: 0.88rem;
+.stats-territory-head .select select {
   font-weight: 600;
-  cursor: pointer;
+  color: #1f2a37;
 }
 
-.stats-map-link:hover,
-.stats-map-link:focus-visible {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+/* Sin familia elegida, el desplegable es lo que falta para ver algo: borde azul. */
+.stats-territory-family-pick--empty select {
+  border-color: #3273dc;
 }
 
 .stats-territory {
@@ -583,7 +583,7 @@
 
 /* La gráfica de al lado es más larga que el mapa: el mapa la acompaña al bajar. */
 @media (min-width: 901px) {
-  .stats-territory > .stats-map-figure {
+  .stats-territory > .stats-territory-map {
     position: sticky;
     top: calc(var(--stats-sticky-top) + 0.75rem);
   }
@@ -639,13 +639,6 @@
   justify-self: start;
 }
 
-/* Cinco lecturas no caben en un móvil: una fila que se desliza (la opción cortada en el borde
-   dice que hay más), en vez de botones estrujados que parten las palabras. */
-.stats-territory-controls .stats-metric {
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
 
 .stats-map-note,
 .stats-map-source {
@@ -722,14 +715,17 @@
   color: #1f2a37;
 }
 
+.stats-rail-result-links {
+  margin: 0.15rem 0 0;
+  font-size: 0.88rem;
+  color: #5b6a80;
+}
+
 .stats-rail-result-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
+  display: inline;
   padding: 0;
   border: 0;
   background: none;
-  margin-top: 0.15rem;
   color: #2a4f8c;
   font: inherit;
   font-size: 0.88rem;
@@ -2529,46 +2525,33 @@
   border-radius: 2px;
 }
 
-/* Selector de familia de la especialización: mismos botones que alternan el filtro `tf`. */
+/* Familias elegidas para la especialización: chips con ✕ junto al desplegable. */
 .stats-territory-families {
-  margin-bottom: 0.75rem;
-}
-
-.stats-territory-family-list {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.35rem;
-  margin-top: 0.4rem;
 }
 
 .stats-family-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.6rem;
-  border: 1px solid #c9d3e0;
+  gap: 0.3rem;
+  padding: 0.15rem 0.3rem 0.15rem 0.6rem;
+  border: 1px solid #1b64be;
   border-radius: 999px;
-  background: #fff;
-  color: #1f2a37;
-  font: inherit;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.stats-family-chip:hover {
-  border-color: #2a4f8c;
-}
-
-.stats-family-chip--active {
-  border-color: #1b64be;
   background: #e8f1fd;
+  color: #1f2a37;
+  font-size: 0.82rem;
   font-weight: 600;
 }
 
-.stats-family-chip-count {
-  color: #5b6b80;
-  font-size: 0.75rem;
-  font-weight: 400;
+.stats-family-chip button {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: #2a4f8c;
+  cursor: pointer;
 }
 
 /* Mapa de lo que falta (Mantengo): la sección es ancha, y a 900 px el mapa se comía la pantalla. */

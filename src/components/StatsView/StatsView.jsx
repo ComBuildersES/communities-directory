@@ -183,7 +183,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
         return (
           <StatsTerritory section={section} charts={charts} filters={filters} filtered={filtered}
             labelFor={labelFor} onToggle={toggle} metric={metric} locale={locale}
-            population={population} specialization={specialization} familyOptions={familyOptions} measure={mapMeasure} onMeasure={setMapMeasure} onShowMap={onShowMap} />
+            population={population} specialization={specialization} familyOptions={familyOptions} measure={mapMeasure} onMeasure={setMapMeasure} />
         );
       case "gaps": return <StatsTopicGaps {...shared} />;
       case "matrix": return <StatsTopicMatrix {...shared} />;
@@ -248,7 +248,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={summary.total === 0 ? [] : sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} />
+          onShowList={onShowList} onShowMap={onShowMap} />
 
         <div className="stats-content">
           {summary.total > 0 && (

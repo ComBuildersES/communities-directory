@@ -1081,7 +1081,8 @@ ficheros del modal de datos abiertos.
   el decreto nuevo): el validador avisa (`validatePopulationFreshness`), nunca bloquea, y el
   panel lo dice junto a la fuente.
 - **Por 100.000 habitantes**, no por habitante a secas (todo saldría "0,0…"). Se elige en la
-  sección "Dónde" y no arriba, porque sólo el territorio tiene con qué dividir. En provincias
+  sección "Dónde", en el desplegable «Medir en» **encima del mapa y en su columna** (a la altura
+  del «Ver por» de la gráfica; en botones sobresalía por encima de las dos columnas), y no arriba, porque sólo el territorio tiene con qué dividir. En provincias
   pequeñas una comunidad mueve mucho la tasa, y el panel lo dice.
 - **ArcGIS Maps SDK 5.2 y componentes** (`<arcgis-map>`, `<arcgis-legend>`, importados de
   `@arcgis/map-components/components/*`). La 6.0 retira los widgets y la UI programática de
@@ -1116,8 +1117,9 @@ ficheros del modal de datos abiertos.
   familia de temática filtrada (`tf`), qué parte de las comunidades con temática de cada
   provincia es de esa familia, frente a esa parte en la zona (cociente de localización). Mismas
   cinco clases y colores que «frente a la media».
-  - **La familia se elige junto al mapa** (botones con su recuento, que alternan `tf` como la
-    barra de «Familias de temática»; varias cuentan juntas). Antes sólo se podía desde esa barra,
+  - **La familia se elige junto al mapa** (un desplegable con su recuento que alterna `tf` como
+    la barra de «Familias de temática»; las elegidas salen como chips con ✕ al lado y varias
+    cuentan juntas). Eran 18 botones que empujaban el mapa dos filas. Antes sólo se podía desde esa barra,
     en otra sección, y quien lo probó no llegó: marcar todas las temáticas de una categoría filtra
     `tags`, no `tf`, y comparar grupos tampoco lo pone.
   - **Se descartó «la familia que predomina en cada provincia»**: sólo 8 provincias tienen 10
@@ -1136,7 +1138,8 @@ ficheros del modal de datos abiertos.
 - **Lo filtrado**: contorno oscuro (otra capa con `selected = 1`) y el resto atenuado con
   `featureEffect`.
 - **No es un visor**: navegación bloqueada en `view.navigation`. Moverse, ver pins con clusters y
-  filtrar por extensión es cosa de la vista de mapa ("Ver en el mapa"). El filtro por extensión
+  filtrar por extensión es cosa de la vista de mapa, que se abre desde el raíl («Ver: la lista ·
+  el mapa», junto al resultado: son las dos salidas del panel con los mismos filtros). El filtro por extensión
   **no** se trae aquí: un extent es un rectángulo que se come las provincias vecinas.
 - **La provincia bajo el puntero se calcula sin `hitTest`** (`findProvinceAt`: primero los
   círculos, luego punto en polígono sobre `toMap`). Con WebGL por software, y en móviles

@@ -27,7 +27,7 @@ const MEASURES = ["count", "rate", "relative", "specialization", "venues"];
  * número de comunidades o por 100.000 habitantes. La lectura se elige aquí y no arriba porque
  * sólo el territorio tiene población con la que dividir.
  */
-export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, familyOptions = [], measure = "count", onMeasure = () => {}, onShowMap }) {
+export function StatsTerritory({ section, charts, filters, filtered, labelFor, onToggle, metric, locale, population, specialization = null, familyOptions = [], measure = "count", onMeasure = () => {} }) {
   const { t } = useTranslation();
   const canRate = Boolean(population);
   // Las gráficas leen por habitante en las dos lecturas que no son el número; el mapa cambia de color.
@@ -41,6 +41,8 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
     : "";
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
   const ineIndex = useMemo(() => buildIneCodeIndex(population), [population]);
+  const chosenFamilies = filters.tagFamilies ?? [];
+  const isChosenFamily = (value) => chosenFamilies.some((v) => String(v).toLowerCase() === String(value).toLowerCase());
 
   const provinceRows = charts.provinces.rows;
   const counts = useMemo(() => new Map(provinceRows.map((row) => [row.value, row.count])), [provinceRows]);
@@ -120,49 +122,47 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
 
   return (
     <>
-      <div className="stats-territory-controls">
-        <div className="stats-metric" role="group" aria-label={t("stats.territory.measureLabel")}>
-          <span className="stats-metric-label" aria-hidden="true">{t("stats.territory.measureLabel")}</span>
-          {MEASURES.map((option) => (
-            <button key={option} type="button" aria-pressed={measure === option}
-              disabled={option !== "count" && !canRate}
-              className={`stats-metric-option${measure === option ? " stats-metric-option--active" : ""}`}
-              onClick={() => onMeasure(option)}>
-              {t(`stats.territory.measure.${option}`)}
-            </button>
-          ))}
-        </div>
-        <button type="button" className="stats-map-link" onClick={onShowMap}>
-          <i className="fas fa-map" aria-hidden="true" /> {t("stats.map.openMap")}
-        </button>
-      </div>
-
-      {/* La familia se elige aquí mismo: el filtro sólo estaba en una barra de otra sección, y
-          nadie llegaba (elegir temáticas sueltas o comparar grupos no lo pone). Son los mismos
-          botones que esa barra: alternan el filtro `tf` y se pueden marcar varias. */}
-      {measure === "specialization" && (
-        <div className="stats-territory-families" role="group" aria-label={t("stats.territory.familyPicker")}>
-          <p className="stats-map-note stats-territory-hint" role="status">
-            <i className="fas fa-circle-info" aria-hidden="true" />{" "}
-            {t(specialization ? "stats.territory.familyPicked" : "stats.territory.specializationHint")}
-          </p>
-          <div className="stats-territory-family-list">
-            {familyOptions.map(({ value, count }) => {
-              const pressed = (filters.tagFamilies ?? []).some((v) => String(v).toLowerCase() === String(value).toLowerCase());
-              return (
-                <button key={value} type="button" aria-pressed={pressed}
-                  className={`stats-family-chip${pressed ? " stats-family-chip--active" : ""}`}
-                  onClick={() => onToggle("tagFamilies", value)}>
-                  {pressed && <i className="fas fa-check" aria-hidden="true" />} {labelFor("tagFamilies", value)}
-                  <span className="stats-family-chip-count">{new Intl.NumberFormat(locale).format(count)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
       <div className="stats-territory">
+        <div className="stats-territory-map">
+        {/* Lectura y familia, encima del mapa y en su columna: a la misma altura que «Ver por» de la
+            gráfica. Desplegables, no botones: cinco lecturas y 18 familias en botones ocupaban dos
+            filas sobre todo el territorio y empujaban mapa y gráfica. */}
+        <div className="stats-territory-head">
+          <label className="stats-select">
+            <span>{t("stats.territory.measureLabel")}</span>
+            <span className="select is-small">
+              <select value={measure} onChange={(event) => onMeasure(event.target.value)}>
+                {MEASURES.map((option) => (
+                  <option key={option} value={option} disabled={option !== "count" && !canRate}>{t(`stats.territory.measure.${option}`)}</option>
+                ))}
+              </select>
+            </span>
+          </label>
+          {/* La familia se elige aquí mismo (alterna el filtro `tf`, como la barra de «Familias de
+              temática»); varias cuentan juntas. Las elegidas, como chips con ✕ al lado. */}
+          {measure === "specialization" && (
+            <div className="stats-territory-families" role="group" aria-label={t("stats.territory.familyPicker")}>
+              <span className={`select is-small${chosenFamilies.length ? "" : " stats-territory-family-pick--empty"}`}>
+                <select value="" aria-label={t("stats.territory.familyPicker")}
+                  onChange={(event) => { if (event.target.value) onToggle("tagFamilies", event.target.value); }}>
+                  <option value="">{t(chosenFamilies.length ? "stats.territory.familyAdd" : "stats.territory.familyChoose")}</option>
+                  {familyOptions.filter(({ value }) => !isChosenFamily(value)).map(({ value, count }) => (
+                    <option key={value} value={value}>{labelFor("tagFamilies", value)} ({new Intl.NumberFormat(locale).format(count)})</option>
+                  ))}
+                </select>
+              </span>
+              {chosenFamilies.map((value) => (
+                <span key={value} className="stats-family-chip">
+                  {labelFor("tagFamilies", value)}
+                  <button type="button" onClick={() => onToggle("tagFamilies", value)}
+                    aria-label={t("resultsBar.removeFilter", { label: labelFor("tagFamilies", value) })}>
+                    <i className="fas fa-times" aria-hidden="true" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
         <figure className="stats-map-figure">
           <button type="button" className="stats-map-info" popoverTarget={sourcesId}
             aria-label={t("stats.map.sourcesTitle")} title={t("stats.map.sourcesTitle")}>
@@ -202,6 +202,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
             {byRate && <p className="stats-map-note">{t("stats.map.smallNumbers")}</p>}
           </figcaption>
         </figure>
+        </div>
 
         <div className="stats-territory-charts">
           {levels.length > 1 && (
