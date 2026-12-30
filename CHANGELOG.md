@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `123b79c` comparar grupos en un diálogo y una línea compacta mientras se compara
+- 2026-12-30 `6a5ae0b` «Ver N gráficas más» en «Qué son y de qué tratan»
+- 2026-12-30 `4867c13` comparar grupos en un diálogo y una línea compacta mientras se compara
 - 2026-12-30 `08a58bc` familias de la especialización en un botón de alto fijo con casillas
 - 2026-12-30 `dc4aa87` lectura del mapa y familia en desplegables sobre el mapa; «Ver: la lista · el mapa» en el raíl
 - 2026-12-30 `7367dc8` herramientas del panel en una barra sobre las gráficas y botones de filtro unificados

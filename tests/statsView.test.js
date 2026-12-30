@@ -27,6 +27,7 @@ import {
   percentOf,
   visibleRows,
   withoutFilter,
+  visibleSectionCharts,
 } from "../src/lib/statsView.js";
 
 const community = (id, overrides = {}) => ({
@@ -383,5 +384,32 @@ describe("assessSample: cuándo la muestra no da para leer la gráfica", () => {
     expect(assessChartSample(scope, "geographicScope")).toMatchObject({ known: 5, level: "insufficient" });
     const platforms = { total: 40, missing: 0, rows: [{ value: STATS_NONE, count: 30 }, { value: "meetup", count: 10 }] };
     expect(assessChartSample(platforms, "eventPlatforms")).toMatchObject({ known: 40, level: "ok" });
+  });
+});
+
+describe("visibleSectionCharts", () => {
+  const section = {
+    id: "what",
+    charts: [{ field: "communityType" }, { field: "tags", secondary: true }, { field: "langs", secondary: true }],
+  };
+
+  it("esconde las secundarias hasta que se abre la sección", () => {
+    const closed = visibleSectionCharts(section, {});
+    expect(closed.shown.map((c) => c.field)).toEqual(["communityType"]);
+    expect(closed.hidden.map((c) => c.field)).toEqual(["tags", "langs"]);
+    const open = visibleSectionCharts(section, {}, true);
+    expect(open.shown).toHaveLength(3);
+    expect(open.hidden).toEqual([]);
+  });
+
+  it("enseña una secundaria con su filtro puesto: el chip no se queda sin barra", () => {
+    const { shown, hidden } = visibleSectionCharts(section, { langs: ["ca"] });
+    expect(shown.map((c) => c.field)).toEqual(["communityType", "langs"]);
+    expect(hidden.map((c) => c.field)).toEqual(["tags"]);
+  });
+
+  it("en Explorar, «Qué son y de qué tratan» deja tres gráficas a la vista", () => {
+    const what = STATS_PANELS[0].sections.find((entry) => entry.id === "what");
+    expect(visibleSectionCharts(what, {}).shown.map((c) => c.field)).toEqual(["communityType", "eventFormat", "tagFamilies"]);
   });
 });

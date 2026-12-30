@@ -12,7 +12,7 @@ import {
   useTags,
 } from "../../stores/community.store.js";
 import { DEFAULT_DIRECTORY_FILTERS, getActiveFilterEntries, resolveFilterValueLabel } from "../../lib/directoryActiveFilters.js";
-import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS, withoutFilter } from "../../lib/statsView.js";
+import { buildChartStats, buildStatsSummary, domainFor, getStatsPanel, hasReferenceGap, isValueSelected, referenceFilters, SAMPLE_THRESHOLDS, STATS_METRICS, STATS_PANELS, visibleSectionCharts, withoutFilter } from "../../lib/statsView.js";
 import { buildTopicSpecialization } from "../../lib/topicSpecialization.js";
 import { StatsBarChart } from "./StatsBarChart.jsx";
 import { StatsContext } from "./statsContext.js";
@@ -128,6 +128,7 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   const locale = i18n.resolvedLanguage;
   const [shareOpen, setShareOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [expandedSections, setExpandedSections] = useState(() => new Set());
   // Lectura del mapa del territorio: vive aquí y no en la sección para que la imagen abra con la
   // que se está mirando (y se conserve al cambiar de pestaña).
   const [mapMeasure, setMapMeasure] = useState("count");
@@ -194,15 +195,19 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       case "coverageByZone": return <StatsCoverageByZone {...shared} />;
       default:
         return (
-          <div className="stats-grid">
-            {section.charts.map(({ field, limit, kind }) => {
+          <SectionCharts section={section} filters={filters} expanded={expandedSections.has(section.id)}
+            onExpand={(open) => setExpandedSections((current) => {
+              const next = new Set(current);
+              if (open) next.add(section.id); else next.delete(section.id);
+              return next;
+            })}
+            render={({ field, limit, kind }) => {
               const ChartComponent = kind === "segments" ? StatsSegmentedBar : StatsBarChart;
               return (
                 <ChartComponent key={field} field={field} limit={limit} stats={charts[field]} labelFor={labelFor}
                   onToggle={toggle} metric={metric} locale={locale} />
               );
-            })}
-          </div>
+            }} />
         );
     }
   };
@@ -390,6 +395,33 @@ function StatsToolbar({ metricToggle, comparing, hasSplit, compareOpen, onOpenCo
         {compareOpen && children}
       </dialog>
     </div>
+  );
+}
+
+/**
+ * Rejilla de gráficas de una sección; las secundarias, detrás de «Ver N gráficas más: …», que
+ * nombra cuáles para que nadie tenga que abrirlo para saber qué hay.
+ */
+function SectionCharts({ section, filters, expanded, onExpand, render }) {
+  const { t, i18n } = useTranslation();
+  const { shown, hidden } = visibleSectionCharts(section, filters, expanded);
+  const canCollapse = expanded && section.charts.some((chart) => chart.secondary);
+  const names = new Intl.ListFormat(i18n.resolvedLanguage, { type: "conjunction" })
+    .format(hidden.map(({ field }) => t(`stats.charts.${field}.title`)));
+  return (
+    <>
+      <div className="stats-grid">{shown.map(render)}</div>
+      {hidden.length > 0 && (
+        <button type="button" className="stats-section-more" aria-expanded="false" onClick={() => onExpand(true)}>
+          <i className="fas fa-chevron-down" aria-hidden="true" /> {t("stats.section.more", { count: hidden.length, names })}
+        </button>
+      )}
+      {canCollapse && (
+        <button type="button" className="stats-section-more" aria-expanded="true" onClick={() => onExpand(false)}>
+          <i className="fas fa-chevron-up" aria-hidden="true" /> {t("stats.section.less")}
+        </button>
+      )}
+    </>
   );
 }
 

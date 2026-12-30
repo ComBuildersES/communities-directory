@@ -71,9 +71,12 @@ export const STATS_PANELS = [
           { field: "communityType" },
           { field: "eventFormat", kind: "segments" },
           { field: "tagFamilies", limit: 8 },
-          { field: "tags", limit: 12 },
-          { field: "targetAudience", limit: 10 },
-          { field: "langs" },
+          // `secondary`: detrás de «Ver N gráficas más». La sección era el doble de larga que las
+          // demás; las temáticas sueltas detallan las familias, y público e idioma tienen poca
+          // muestra. Salen igual si tienen un filtro puesto (`visibleSectionCharts`).
+          { field: "tags", limit: 12, secondary: true },
+          { field: "targetAudience", limit: 10, secondary: true },
+          { field: "langs", secondary: true },
         ],
       },
       { id: "how", charts: [{ field: "signupPlatforms" }, { field: "oteHosting" }, { field: "channels", limit: 10 }] },
@@ -155,6 +158,18 @@ export const STATS_PANELS = [
     ],
   },
 ];
+
+/**
+ * Gráficas de una sección que se pintan: las principales y, si la sección está abierta o tienen un
+ * filtro puesto, también las secundarias (una gráfica escondida con su filtro activo dejaría el
+ * chip sin la barra que lo explica). `hidden` son las que quedan detrás de «Ver más».
+ */
+export function visibleSectionCharts(section, filters = {}, expanded = false) {
+  const charts = section.charts ?? [];
+  const isActive = (field) => (filters[field] ?? []).length > 0;
+  const shown = charts.filter((chart) => !chart.secondary || expanded || isActive(chart.field));
+  return { shown, hidden: charts.filter((chart) => !shown.includes(chart)) };
+}
 
 export const DEFAULT_STATS_PANEL = STATS_PANELS[0].id;
 

@@ -2313,6 +2313,11 @@
       "tie": "{{labels}} tie for first, with {{share}}",
       "leader": "Most common: {{label}} ({{share}})"
     },
+    "section": {
+      "more_one": "See 1 more chart: {{names}}",
+      "more_other": "See {{count}} more charts: {{names}}",
+      "less": "See less"
+    },
     "compare": {
       "title": "Compare groups",
       "stop": "Stop comparing",

@@ -647,6 +647,13 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
   recuento del switch de revisión.
 - **Paneles por persona = configuración** (`STATS_PANELS`: secciones → gráficas). Añadir uno es
   una entrada, no un componente.
+- **Gráficas secundarias** (`secondary: true` en `STATS_PANELS`, `visibleSectionCharts`): detrás de
+  «Ver N gráficas más: Temáticas, Público… e Idiomas», que nombra lo que esconde. Sólo en «Qué
+  son y de qué tratan», que medía el doble que las demás (1.496 px; ahora 889): las temáticas
+  sueltas detallan las familias, y público e idioma tienen poca muestra. Una secundaria con su
+  filtro puesto sale siempre: si no, el chip se quedaría sin la barra que lo explica. Al comparar
+  grupos se pintan todas. Se descartó juntar «Actividad y alcance» con «Altas y bajas»: no
+  acortaba nada y responden preguntas distintas.
 - Territorio enseña **los ceros** (`STATS_DOMAINS`): una provincia sin comunidades es un dato. Con
   una comunidad autónoma filtrada, sólo sus provincias (`domainFor`), y "de N provincias" también.
 - Un valor seleccionado sale siempre, aunque cuente cero, y plegada la gráfica también se ven lo

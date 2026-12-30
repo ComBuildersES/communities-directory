@@ -2386,6 +2386,11 @@
       "tie": "{{labels}} empatan en cabeza, con el {{share}}",
       "leader": "Lo más frecuente: {{label}} ({{share}})"
     },
+    "section": {
+      "more_one": "Ver 1 gráfica más: {{names}}",
+      "more_other": "Ver {{count}} gráficas más: {{names}}",
+      "less": "Ver menos"
+    },
     "compare": {
       "title": "Comparar grupos",
       "stop": "Dejar de comparar",
