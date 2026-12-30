@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, Suspense, useId, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import {
@@ -108,6 +108,15 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
   };
 
   const stale = canRate && isPopulationStale(population);
+  // La población sólo se cita cuando la lectura la usa.
+  const usesPopulation = canRate && byRate;
+  const sourcesId = useId();
+
+  // Una gráfica a la derecha del mapa, con su nivel elegido aquí: apiladas, la de provincias
+  // quedaba debajo de las 19 comunidades autónomas, lejos del mapa que la explica.
+  const levels = section.charts.map(({ field }) => field);
+  const [level, setLevel] = useState(() => ((filters.provinces ?? []).length && levels.includes("provinces") ? "provinces" : levels[0]));
+  const shownChart = section.charts.find(({ field }) => field === level) ?? section.charts[0];
 
   return (
     <>
@@ -155,6 +164,25 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
 
       <div className="stats-territory">
         <figure className="stats-map-figure">
+          <button type="button" className="stats-map-info" popoverTarget={sourcesId}
+            aria-label={t("stats.map.sourcesTitle")} title={t("stats.map.sourcesTitle")}>
+            <i className="fas fa-circle-info" aria-hidden="true" /> {t("stats.map.sourcesButton")}
+          </button>
+          <div id={sourcesId} popover="auto" className="stats-map-sources">
+            <h3>{t("stats.map.sourcesTitle")}</h3>
+            <p>{t("stats.map.communitiesSource")}</p>
+            {usesPopulation && (
+              <p>
+                {t("stats.map.populationSource", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(`${population.referenceDate}T12:00:00Z`)) })}{" "}
+                <a href={population.sourceUrl} target="_blank" rel="noopener noreferrer">{t("stats.map.populationLink")}</a>.
+                {stale && <> <strong>{t("stats.map.populationStale")}</strong></>}
+              </p>
+            )}
+            <p>{t("stats.map.boundariesSource")}</p>
+            <button type="button" className="button is-small is-light" popoverTarget={sourcesId} popoverTargetAction="hide">
+              {t("stats.map.sourcesClose")}
+            </button>
+          </div>
           {canRate ? (
             <Suspense fallback={<div className="stats-map stats-map--loading" />}>
               <StatsMap counts={counts} rates={population ? rates : null} colorClasses={colorClasses} classOf={classOf}
@@ -167,16 +195,7 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
           )}
           <figcaption>
             <p className="stats-map-note">{t("stats.map.a11y")}</p>
-            <p className="stats-map-source">
-              {canRate && (
-                <>
-                  {t("stats.map.populationSource", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(`${population.referenceDate}T12:00:00Z`)) })}{" "}
-                  <a href={population.sourceUrl} target="_blank" rel="noopener noreferrer">{t("stats.map.populationLink")}</a>.{" "}
-                  {stale && <strong>{t("stats.map.populationStale")} </strong>}
-                </>
-              )}
-              {t("stats.map.boundariesSource")}
-            </p>
+            {usesPopulation && stale && <p className="stats-map-note"><strong>{t("stats.map.populationStaleNote")}</strong></p>}
             {mapMode === "relative" && <p className="stats-map-note">{t("stats.map.relativeNote")}</p>}
             {showVenues && <p className="stats-map-note">{t("stats.map.venuesNote")}</p>}
             {mapMode === "specialization" && <p className="stats-map-note">{t("stats.map.specializationNote", { min: SPECIALIZATION_MIN_SAMPLE })}</p>}
@@ -185,11 +204,22 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
         </figure>
 
         <div className="stats-territory-charts">
-          {section.charts.map(({ field, limit }) => (
-            <StatsBarChart key={`${field}-${measure}`} field={field} limit={limit} stats={charts[field]} labelFor={labelFor}
-              onToggle={onToggle} metric={metric} locale={locale}
-              display={byRate ? rateDisplay(field) : null} />
-          ))}
+          {levels.length > 1 && (
+            <div className="stats-metric stats-territory-level" role="group" aria-label={t("stats.territory.levelLabel")}>
+              <span className="stats-metric-label" aria-hidden="true">{t("stats.territory.levelLabel")}</span>
+              {levels.map((field) => (
+                <button key={field} type="button" aria-pressed={level === field}
+                  className={`stats-metric-option${level === field ? " stats-metric-option--active" : ""}`}
+                  onClick={() => setLevel(field)}>
+                  {t(`stats.territory.level.${field}`)}
+                </button>
+              ))}
+            </div>
+          )}
+          <StatsBarChart key={`${shownChart.field}-${measure}`} field={shownChart.field} limit={shownChart.limit}
+            stats={charts[shownChart.field]} labelFor={labelFor}
+            onToggle={onToggle} metric={metric} locale={locale}
+            display={byRate ? rateDisplay(shownChart.field) : null} />
         </div>
       </div>
     </>

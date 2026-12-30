@@ -1098,10 +1098,21 @@ ficheros del modal de datos abiertos.
   círculos, luego punto en polígono sobre `toMap`). Con WebGL por software, y en móviles
   modestos, el `hitTest` tardaba segundos. El clic se arma con `pointer-down` + `pointer-up`:
   con la navegación bloqueada la vista no emite `click`.
-- Leyenda: `<arcgis-legend>` en tarjetas lado a lado. La tarjeta pinta siempre el **título de
-  la capa**, así que el texto va ahí y el de la sección queda vacío; si no, sale una franja vacía.
-  Por debajo de 500 px de mapa, **leyenda clásica**: dos tarjetas (250 px fijos cada una) no caben
-  y se recortaban, y el `layout: "stack"` de la tarjeta no las apila en 5.2.
+- **Leyenda propia en HTML** (`StatsMapLegend`, en `StatsMap.jsx`), con las mismas clases y
+  paradas que recibe ArcGIS: tres círculos de tamaño, como en la imagen. Va **dentro del mapa,
+  abajo a la derecha** (en el mar) mientras es corta (número, sedes); con clases de color, o con
+  el mapa por debajo de 500 px, va debajo, en bloques lado a lado. Se dejó la de ArcGIS: debajo,
+  en tarjetas, alargaba la figura; dentro, pinta los círculos a tamaño real y tapaba media costa
+  mediterránea, sin forma de reducirla.
+- **Una gráfica al lado del mapa, con «Ver por: Comunidad autónoma | Provincia»**: apiladas, la
+  de provincias quedaba debajo de las 19 comunidades autónomas, lejos del mapa. Abre en
+  provincia si hay una filtrada. En escritorio el mapa es `sticky` en su columna: la gráfica es
+  más larga y el mapa la acompaña.
+- **Las fuentes, en un popover** (botón «Fuentes» sobre el mapa, API Popover nativa): debajo
+  eran un párrafo fijo que nadie lee. La población sólo se cita en las lecturas que la usan (por
+  habitante y frente a la media); que haya cifras más nuevas sí se dice a la vista. La
+  atribución de ArcGIS («IGN · Esri España» y «Powered by Esri») **se queda siempre**: los
+  contornos son del IGN (CC BY 4.0) y se pintan en todas las lecturas, y Esri exige la suya.
 - El `arcgis-map { height: 40vh }` del visor es global: el panel fija el alto por clase.
 - **Sedes por tipo** (quinta lectura; sustituye a la casilla «Mostrar sedes»): las sedes
   (`buildVenuePoints`: las de `buildMapLocations`, sin paraguas) agrupadas por ArcGIS en

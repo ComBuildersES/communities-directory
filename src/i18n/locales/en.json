@@ -1939,7 +1939,12 @@
       },
       "specializationHint": "Pick one or more topic families to see where they weigh most:",
       "familyPicked": "Family picked; you can change it or add others (they count together):",
-      "familyPicker": "Topic families"
+      "familyPicker": "Topic families",
+      "levelLabel": "View by",
+      "level": {
+        "regions": "Region",
+        "provinces": "Province"
+      }
     },
     "map": {
       "ariaLabel": "Map of provinces coloured by number of communities. The same data is in the provinces chart.",
@@ -1961,7 +1966,7 @@
         "specialization": "Weight of {{family}} compared with {{zone}} ({{share}} of communities with topics)",
         "venues": "Venues by type of community"
       },
-      "a11y": "Click a province to filter. The same data is in the provinces chart.",
+      "a11y": "Click a province to filter. The same data is in the chart with 'View by: Province'.",
       "populationSource": "Population: INE, official census figures at {{date}}",
       "populationLink": "(Royal Decree in the BOE)",
       "populationStale": "Newer figures are available.",
@@ -1981,7 +1986,12 @@
       "tooltipSpecialization": "{{family}}: {{matching}} of {{total}} with topics ({{share}}) · {{ratio}} its weight in {{zone}}",
       "tooltipSmallSample": "Fewer than {{min}} communities with topics: not compared",
       "smallSample": "Fewer than {{min}} with topics",
-      "specializationNote": "Counts communities with topics that aren't generalist, each once, without the province and family filters. Hatched: fewer than {{min}}, where a single community would move the weight too much."
+      "specializationNote": "Counts communities with topics that aren't generalist, each once, without the province and family filters. Hatched: fewer than {{min}}, where a single community would move the weight too much.",
+      "sourcesButton": "Sources",
+      "sourcesTitle": "Map data sources",
+      "sourcesClose": "Close",
+      "communitiesSource": "Communities: this directory, with your current filters. Each community counts in the province of each of its venues.",
+      "populationStaleNote": "Newer population figures are available: the per-capita rate uses the previous ones."
     },
     "rail": {
       "label": "What you're looking at",

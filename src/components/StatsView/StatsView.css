@@ -431,6 +431,143 @@
   font-size: 0.8rem;
 }
 
+/* Dentro del mapa, abajo a la derecha (mar): la clave junto a lo que explica. */
+.stats-map-legend--inside {
+  position: absolute;
+  right: 6px;
+  z-index: 2;
+  max-width: 48%;
+  max-height: calc(100% - 3rem);
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  overflow: auto;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 92%);
+}
+
+.stats-map-legend {
+  color: #44546a;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.stats-map-legend:not(.stats-map-legend--inside) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.stats-map-legend--inside .stats-map-legend-block + .stats-map-legend-block {
+  margin-top: 0.4rem;
+}
+
+.stats-map-legend-title {
+  margin: 0 0 0.2rem;
+  color: #1f2a37;
+  font-weight: 600;
+}
+
+.stats-map-legend ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.1rem 0;
+}
+
+.stats-map-legend-swatch {
+  flex: none;
+  width: 0.9rem;
+  height: 0.7rem;
+  border: 1px solid #c9d3e0;
+  border-radius: 2px;
+  background: var(--swatch);
+}
+
+.stats-map-legend-swatch--hatch {
+  background: repeating-linear-gradient(135deg, #c9d3e0 0 1px, #fff 1px 4px);
+}
+
+.stats-map-legend-size {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.stats-map-legend-size > span {
+  display: block;
+  border-radius: 50%;
+}
+
+.stats-map-figure {
+  position: relative;
+}
+
+/* La gráfica de al lado es más larga que el mapa: el mapa la acompaña al bajar. */
+@media (min-width: 901px) {
+  .stats-territory > .stats-map-figure {
+    position: sticky;
+    top: calc(var(--stats-sticky-top) + 0.75rem);
+  }
+}
+
+.stats-map-info {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid #d6dfec;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 92%);
+  color: #44546a;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.stats-map-info:hover,
+.stats-map-info:focus-visible {
+  border-color: #3273dc;
+  color: #1f4fa3;
+}
+
+.stats-map-sources {
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: 1rem 1.15rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgb(25 37 58 / 25%);
+  color: #363636;
+  font-size: 0.88rem;
+}
+
+.stats-map-sources::backdrop {
+  background: rgb(25 37 58 / 25%);
+}
+
+.stats-map-sources h3 {
+  margin-bottom: 0.5rem;
+  font-weight: 650;
+}
+
+.stats-map-sources p {
+  margin: 0 0 0.6rem;
+}
+
+.stats-territory-level {
+  justify-self: start;
+}
+
 .stats-map-note,
 .stats-map-source {
   margin: 0.35rem 0 0;

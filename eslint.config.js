@@ -38,6 +38,8 @@ export default [
       'react/jsx-no-target-blank': 'off',
       // El proyecto no usa PropTypes (prop-types no es dependencia declarada)
       'react/prop-types': 'off',
+      // React 19 admite los atributos de la API Popover; el plugin aún no los conoce.
+      'react/no-unknown-property': ['error', { ignore: ['popoverTarget', 'popoverTargetAction'] }],
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

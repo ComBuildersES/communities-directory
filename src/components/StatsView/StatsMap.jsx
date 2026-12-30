@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Point from "@arcgis/core/geometry/Point";
 import "@arcgis/map-components/components/arcgis-map";
-import "@arcgis/map-components/components/arcgis-legend";
 import { parseProvinceGeometry } from "../../lib/infographicMap.js";
 import {
   buildProvinceAttributes,
@@ -22,7 +21,7 @@ import {
 } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
-import { createStatsMapLayers, SR, styleStatsMapLayers, styleVenueLayer, updateStatsMapAttributes, venueGraphics } from "./statsMapArcgis.js";
+import { CIRCLE_FILL, createStatsMapLayers, MAP_INK, SR, styleStatsMapLayers, styleVenueLayer, updateStatsMapAttributes, venueGraphics } from "./statsMapArcgis.js";
 import { buildVenuePoints, VENUE_GROUPS } from "./statsMapColors.js";
 
 /** Alto de la franja de atribución: la vista encuadra por encima, y el recuadro también. */
@@ -59,7 +58,6 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
   const { t } = useTranslation();
   const mainRef = useRef(null);
   const insetRef = useRef(null);
-  const legendRef = useRef(null);
   const layersRef = useRef(null);
   /** Marcadores pintados (`{ provinceId, anchor, radius }`): lo que se puede pulsar fuera del polígono. */
   const markersRef = useRef([]);
@@ -68,6 +66,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
   const [tooltip, setTooltip] = useState(null);
   const [width, setWidth] = useState(0);
   const [failed, setFailed] = useState(false);
+  const [legendStops, setLegendStops] = useState([]);
 
   const toggleRef = useRef(onToggleProvince);
   useLayoutEffect(() => { toggleRef.current = onToggleProvince; });
@@ -232,6 +231,7 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
       formatSize: formatSize ?? undefined,
     });
     onScaleRef.current?.(stops);
+    setLegendStops((previous) => (JSON.stringify(previous) === JSON.stringify(stops) ? previous : stops));
     // Sedes por tipo: los donuts sustituyen a los círculos del recuento (dos símbolos
     // proporcionales a la vez no se leen). Misma escala de área que los círculos.
     layers.circles.visible = !showVenues;
@@ -262,14 +262,20 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
     return () => { cancelled = true; };
   }, [ready, communities, showVenues]);
 
-  // Tarjetas lado a lado; en un móvil no caben dos y se recortaban. El `stack` de la tarjeta no
-  // las apila (en 5.2 siguen de 250 px en fila), así que en estrecho va la leyenda clásica.
-  const narrowLegend = width > 0 && width < 500;
-  useEffect(() => {
-    if (!legendRef.current || !mainRef.current) return;
-    legendRef.current.referenceElement = mainRef.current;
-    legendRef.current.legendStyle = narrowLegend ? { type: "classic" } : { type: "card", layout: "side-by-side" };
-  }, [narrowLegend]);
+  // Leyenda propia, vertical y compacta, dentro del mapa abajo a la derecha (en el mar): debajo,
+  // en tarjetas, alargaba la figura y separaba la clave de lo que explica; la de ArcGIS dentro
+  // del mapa tapaba media costa mediterránea (sus círculos van a tamaño real y no se reducen).
+  // Usa las mismas clases y paradas que recibe ArcGIS. Va debajo en un mapa estrecho y con
+  // clases de color (cinco o siete filas taparían media España), en bloques lado a lado.
+  const narrowLegend = (width > 0 && width < 500) || (byRate && colorClasses?.length > 0);
+  const legend = showLegend && (
+    <StatsMapLegend inside={!narrowLegend} bottom={ATTRIBUTION_HEIGHT + 6}
+      classes={byRate ? colorClasses : null} classTitle={legendTitle}
+      stops={showVenues ? [] : legendStops} sizeTitle={countTitle ?? t("stats.map.legend.count")}
+      hollow={byRate} circleColor={circleColor ?? CIRCLE_FILL} formatSize={formatSize}
+      venues={showVenues ? VENUE_GROUPS.map(({ id, color }) => ({ id, color, label: t(`stats.map.venueGroup.${id}`) })) : null}
+      venuesTitle={t("stats.map.legend.venues")} locale={locale} />
+  );
 
   const insetHeight = (STATS_INSET_WIDTH * mercatorAspect(STATS_MAP_EXTENT)) / mercatorAspect(STATS_CANARIAS_EXTENT);
 
@@ -287,9 +293,71 @@ export function StatsMap({ counts, rates, colorClasses, classOf, legendTitle, se
           </div>
         )}
         {failed && <p className="stats-map-error">{t("stats.map.error")}</p>}
+        {!narrowLegend && legend}
       </div>
-      {showLegend && <arcgis-legend ref={legendRef} class="stats-map-legend" />}
+      {narrowLegend && legend}
     </>
   );
 }
 
+
+/** Tres círculos de tamaño, como en la imagen: el mayor, el del medio y el menor. */
+function pickSizeStops(stops) {
+  if (!stops?.length) return [];
+  const picked = [stops.at(-1), stops[Math.floor((stops.length - 1) / 2)], stops[0]];
+  return picked.filter((stop, index) => picked.findIndex((other) => other.value === stop.value) === index);
+}
+
+function StatsMapLegend({ inside, bottom, classes, classTitle, stops, sizeTitle, hollow, circleColor, formatSize, venues, venuesTitle, locale }) {
+  const sizes = pickSizeStops(stops);
+  const number = new Intl.NumberFormat(locale);
+  const widest = sizes[0]?.size ?? 0;
+  if (!classes?.length && !sizes.length && !venues) return null;
+  return (
+    <div className={`stats-map-legend${inside ? " stats-map-legend--inside" : ""}`} style={inside ? { bottom } : undefined}>
+      {venues && (
+        <div className="stats-map-legend-block">
+          <p className="stats-map-legend-title">{venuesTitle}</p>
+          <ul>
+            {venues.map(({ id, color, label }) => (
+              <li key={id}><span className="stats-map-legend-swatch" style={{ background: color }} />{label}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {classes?.length > 0 && (
+        <div className="stats-map-legend-block">
+          <p className="stats-map-legend-title">{classTitle}</p>
+          <ul>
+            {classes.map(({ value, label, color, pattern }) => (
+              <li key={value}>
+                <span className={`stats-map-legend-swatch${pattern === "hatch" ? " stats-map-legend-swatch--hatch" : ""}`}
+                  style={{ "--swatch": color }} />
+                {label}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {sizes.length > 0 && (
+        <div className="stats-map-legend-block">
+          <p className="stats-map-legend-title">{sizeTitle}</p>
+          <ul>
+            {sizes.map(({ value, size }) => (
+              <li key={value}>
+                <span className="stats-map-legend-size" style={{ width: widest }}>
+                  <span style={{
+                    width: size, height: size,
+                    background: hollow ? "rgb(255 255 255 / 30%)" : circleColor,
+                    border: hollow ? `1.5px solid ${MAP_INK}` : "1px solid #fff",
+                  }} />
+                </span>
+                {formatSize ? formatSize(value) : number.format(value)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}

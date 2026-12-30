@@ -2012,7 +2012,12 @@
       },
       "specializationHint": "Elige una o varias familias de temática para ver dónde pesan más:",
       "familyPicked": "Familia elegida; puedes cambiarla o sumar otras (cuentan juntas):",
-      "familyPicker": "Familias de temática"
+      "familyPicker": "Familias de temática",
+      "levelLabel": "Ver por",
+      "level": {
+        "regions": "Comunidad autónoma",
+        "provinces": "Provincia"
+      }
     },
     "map": {
       "ariaLabel": "Mapa de provincias coloreado según el número de comunidades. Los mismos datos están en la gráfica de provincias.",
@@ -2034,7 +2039,7 @@
         "specialization": "Peso de {{family}} frente a {{zone}} ({{share}} de las comunidades con temática)",
         "venues": "Sedes por tipo de comunidad"
       },
-      "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica de provincias.",
+      "a11y": "Pulsa una provincia para filtrar. Los mismos datos, en la gráfica con «Ver por: Provincia».",
       "populationSource": "Población: INE, cifras oficiales del Padrón a {{date}}",
       "populationLink": "(Real Decreto en el BOE)",
       "populationStale": "Ya hay cifras más recientes.",
@@ -2054,7 +2059,12 @@
       "tooltipSpecialization": "{{family}}: {{matching}} de {{total}} con temática ({{share}}) · {{ratio}} su peso en {{zone}}",
       "tooltipSmallSample": "Menos de {{min}} comunidades con temática: no se compara",
       "smallSample": "Menos de {{min}} con temática",
-      "specializationNote": "Cuentan las comunidades con temática y no generalistas, cada una una vez, sin los filtros de provincia y familia. Rayadas: menos de {{min}}, donde una comunidad movería el peso demasiado."
+      "specializationNote": "Cuentan las comunidades con temática y no generalistas, cada una una vez, sin los filtros de provincia y familia. Rayadas: menos de {{min}}, donde una comunidad movería el peso demasiado.",
+      "sourcesButton": "Fuentes",
+      "sourcesTitle": "Fuentes de los datos del mapa",
+      "sourcesClose": "Cerrar",
+      "communitiesSource": "Comunidades: este directorio, con los filtros que tengas puestos. Cada comunidad cuenta en la provincia de cada una de sus sedes.",
+      "populationStaleNote": "Ya hay cifras de población más recientes: la tasa por habitante usa las anteriores."
     },
     "rail": {
       "label": "Lo que estás mirando",
