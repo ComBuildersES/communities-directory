@@ -428,7 +428,8 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  * Maquetación: primitivas (`text`, `rect`) con coordenadas absolutas. `overflow` dice si el
  * contenido no cabe: el componente lo avisa y no deja descargar una imagen cortada.
  *
- * `header`: `{ brand, title, subtitle, total, totalCaption }`; `footer`: `{ source, url }`.
+ * `header`: `{ brand, title, subtitle, total?, totalCaption? }` (sin `total`, sin cifra destacada);
+ * `footer`: `{ source, url }`.
  */
 /**
  * Reparte el alto que sobra entre los bloques, a partes iguales antes, entre y después de ellos
@@ -502,12 +503,17 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     y += px(34);
     y += lines(padding, y, header.subtitle, px(22), headerWidth, { color: COLORS.muted, maxLines: 2 }) - px(22) * 1.25;
   }
-  y += px(72);
-  text(padding, y, header.total, px(54), { weight: 700 });
-  const totalWidth = measure(header.total, px(54), 700);
-  const caption = wrapText(header.totalCaption, headerWidth - totalWidth - px(14), { size: px(22), measure, maxLines: 1 })[0];
-  text(padding + totalWidth + px(14), y, caption, px(22), { color: COLORS.muted });
-  y += px(26);
+  // La cifra destacada es opcional: con el título automático la cifra ya va en el titular.
+  if (header.total) {
+    y += px(72);
+    text(padding, y, header.total, px(54), { weight: 700 });
+    const totalWidth = measure(header.total, px(54), 700);
+    const caption = wrapText(header.totalCaption ?? "", headerWidth - totalWidth - px(14), { size: px(22), measure, maxLines: 1 })[0] ?? "";
+    text(padding + totalWidth + px(14), y, caption, px(22), { color: COLORS.muted });
+    y += px(26);
+  } else {
+    y += px(30);
+  }
   // Al comparar grupos: la leyenda de los grupos (marca, nombre y tamaño) va en la cabecera, una
   // vez, y no en cada gráfica. Debajo, la nota de cómo se lee (porcentaje, raya del total…).
   if (header.groups?.length) {
@@ -622,14 +628,20 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const legendWidth = px(220) * b;
       const share = columns > 1 && !full ? 1 : 0.55 * b;
       const mapWidth = Math.max(0, Math.min(blockWidth - legendWidth - px(16), free * Math.min(1, share) * aspect));
+      // Mapa y leyenda, centrados como un grupo: pegado a la izquierda, con la leyenda flotando,
+      // el bloque se veía torcido. La leyenda mide lo que su texto más largo pide (con tope).
+      const legendLabels = [...(chart.legend ?? []).map((entry) => entry.label)];
+      const legendNeed = Math.max(legendWidth, ...legendLabels.map((label) => measure(label, rowSize * 0.9, 400) + rowSize * 1.15));
+      const legendBox = Math.min(blockWidth - mapWidth - px(20), legendNeed);
+      const mapX = x + Math.max(0, (blockWidth - (mapWidth + px(20) + legendBox)) / 2);
       const map = layoutInfographicMap({
         provinces: chart.provinces, attributes: chart.attributes, byRate: chart.byRate, venues: Boolean(chart.venues),
-        x, y: cy, width: mapWidth, font: { label: rowSize * 0.72 },
+        x: mapX, y: cy, width: mapWidth, font: { label: rowSize * 0.72 },
       });
       elements.push(...map.elements);
       // Leyenda a la derecha del mapa: por habitante, un cuadrado por clase; siempre, el tamaño.
-      const lx = x + mapWidth + px(20);
-      const legendSpace = blockWidth - mapWidth - px(20);
+      const lx = mapX + mapWidth + px(20);
+      const legendSpace = legendBox;
       let ly = cy + rowSize;
       if (chart.venues) {
         // Sedes por tipo: un punto por grupo, con el color de su porción del donut.

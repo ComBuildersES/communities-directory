@@ -1748,8 +1748,11 @@
 }
 
 .stats-share {
-  width: min(1100px, calc(100vw - 2rem));
-  max-height: calc(100vh - 2rem);
+  /* Casi a pantalla completa: la vista previa es lo que importa, y a 1100 px se quedaba en 440. */
+  width: min(1440px, calc(100vw - 2rem));
+  max-width: none;
+  height: calc(100dvh - 2rem);
+  max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -1763,7 +1766,7 @@
 .stats-share-inner {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 2rem);
+  height: 100%;
 }
 
 .stats-share-head {
@@ -1781,19 +1784,70 @@
   font-weight: 700;
 }
 
+/* Dos columnas con scroll propio: controles a la izquierda, vista previa a todo el alto. */
 .stats-share-body {
   display: grid;
-  grid-template-columns: minmax(240px, 320px) 1fr;
-  gap: 1.25rem;
-  padding: 1rem 1.25rem 1.25rem;
-  overflow: auto;
+  flex: 1;
+  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  min-height: 0;
 }
 
-.stats-share-controls {
+.stats-share-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 0.25rem;
+  margin: 0 -1.25rem;
+  padding: 0.6rem 1.25rem 0;
+  border-bottom: 1px solid #e3e9f2;
+  background: #fff;
+}
+
+.stats-share-tab {
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #5b6a80;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-share-tab:hover,
+.stats-share-tab:focus-visible {
+  color: #1f2a37;
+}
+
+.stats-share-tab--active {
+  border-bottom-color: #3273dc;
+  color: #1f4fa3;
+}
+
+.stats-share-tabpanel {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
+  padding-top: 0.9rem;
+}
+
+.stats-share-stage {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  container-type: size;
+}
+
+.stats-share-controls {
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 1.25rem 1.25rem;
+  border-right: 1px solid #eef1f5;
 }
 
 .stats-share-field {
@@ -1846,15 +1900,93 @@
   flex-direction: column;
   gap: 0.75rem;
   min-width: 0;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  background: #f5f7fb;
 }
 
+/* Cabe entera en el hueco, sea vertical o apaisada: el ancho es el menor entre el del hueco y el
+   que permite su alto (unidades de contenedor). */
 .stats-share-canvas {
-  align-self: center;
-  width: 100%;
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--share-ratio, 0.8)));
   border: 1px solid #e3e9f2;
   border-radius: 6px;
   overflow: hidden;
   background: #fff;
+  box-shadow: 0 4px 16px rgb(25 37 58 / 10%);
+  cursor: zoom-in;
+}
+
+.stats-share-enlarge {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #d6dfec;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 94%);
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* La imagen en grande, sobre fondo oscuro. */
+.stats-share-lightbox {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.stats-share-lightbox::backdrop {
+  background: rgb(15 22 35 / 88%);
+}
+
+.stats-share-lightbox-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  color: #fff;
+  font-size: 0.88rem;
+}
+
+.stats-share-lightbox-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100dvh - 3.25rem);
+  padding: 0 1rem 1rem;
+  overflow: auto;
+}
+
+.stats-share-lightbox-body svg {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 40%);
+}
+
+.stats-share-lightbox-body--actual {
+  display: block;
+  text-align: center;
+}
+
+.stats-share-lightbox-body--actual svg {
+  max-width: none;
+  max-height: none;
 }
 
 .stats-share-canvas svg {
@@ -1878,22 +2010,28 @@
 @media (max-width: 760px) {
   .stats-share {
     width: 100vw;
-    max-width: 100vw;
-    max-height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     margin: 0;
     border-radius: 0;
   }
 
-  .stats-share-inner {
-    max-height: 100vh;
-  }
-
+  /* En móvil, una columna con un solo scroll: la vista previa arriba, con alto fijo. */
   .stats-share-body {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
   }
 
   .stats-share-preview {
     order: -1;
+    flex: none;
+    height: 62dvh;
+  }
+
+  .stats-share-controls {
+    overflow: visible;
+    border-right: 0;
   }
 }
 
@@ -1946,6 +2084,7 @@
 .stats-share-sub {
   margin-top: 0.35rem;
   align-self: flex-start;
+  flex-wrap: wrap;
 }
 
 .stats-share-check {

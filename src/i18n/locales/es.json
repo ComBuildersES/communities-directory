@@ -2241,8 +2241,6 @@
       "title": "Crear infografía",
       "close": "Cerrar",
       "brand": "Community Builders · Directorio de comunidades tech",
-      "titleAll": "Comunidades tech en España",
-      "titleZone": "Comunidades tech en {{zone}}",
       "titleLabel": "Título",
       "formatLabel": "Tamaño",
       "format": {
@@ -2349,7 +2347,30 @@
       "viewLabel": "Forma de «{{name}}»",
       "compareBy": "Comparando por {{field}}",
       "matrixWeak": "No se compara",
-      "matrixNote": "Sólo comunidades con temática y no generalistas ({{generalists}} generalistas y {{untagged}} sin temática no cuentan). Las 8 zonas y familias con más comunidades; el resto, en el panel."
+      "matrixNote": "Sólo comunidades con temática y no generalistas ({{generalists}} generalistas y {{untagged}} sin temática no cuentan). Las 8 zonas y familias con más comunidades; el resto, en el panel.",
+      "headline_one": "{{formatted}} comunidad tech en {{zone}}",
+      "headline_other": "{{formatted}} comunidades tech en {{zone}}",
+      "headlineActive_one": "{{formatted}} comunidad tech activa en {{zone}}",
+      "headlineActive_other": "{{formatted}} comunidades tech activas en {{zone}}",
+      "headlineShare": ", el {{percent}} de España",
+      "topic": "Comunidades tech en {{zone}}",
+      "topicActive": "Comunidades tech activas en {{zone}}",
+      "shareOfBase": "el {{percent}} de las {{total}} de España",
+      "ofTotal": "el {{percent}} de {{total}}",
+      "tabs": {
+        "charts": "Gráficas",
+        "format": "Formato",
+        "text": "Texto"
+      },
+      "titleAuto": "Volver al automático",
+      "titleHelp": "De entrada, la cifra y la zona: se entiende aunque la imagen circule sola.",
+      "highlight": "Cifra destacada",
+      "highlightHelp": "El número en grande, en su fila; el titular nombra sólo el tema.",
+      "enlarge": "Ver en grande",
+      "lightboxClose": "Cerrar",
+      "lightboxActual": "Tamaño real",
+      "lightboxFit": "Ajustar a la pantalla",
+      "mapMeasureLabel": "Lectura del mapa"
     },
     "history": {
       "loading": "Cargando…",

@@ -69,6 +69,9 @@ export function fitsInCircle(count, diameter, size) {
  * Devuelve `{ elements, height, stops, markerSize }`; `stops` y `markerSize` son los que tiene
  * que usar ArcGIS para que la leyenda cuadre con lo pintado.
  */
+/** Ancho de referencia del mapa del panel en escritorio, para escalar donuts y números. */
+const VENUE_PANEL_WIDTH = 520;
+
 export function layoutInfographicMap({ provinces = [], attributes = [], x, y, width, byRate = false, venues = false, font = {}, frameColor = "#c9d3e0" }) {
   const main = extentToWebMercator(STATS_MAP_EXTENT);
   const scale = width / (main.xmax - main.xmin);
@@ -94,8 +97,11 @@ export function layoutInfographicMap({ provinces = [], attributes = [], x, y, wi
   // Lo que ArcGIS necesita para pintar lo mismo que dice la leyenda viaja en la propia imagen.
   // Con las sedes, los donuts y sus números los pinta ArcGIS en la captura (sólo él sabe dónde
   // agrupa); a tamaño 1:1 no pixelan. `donutMin` y `labelSize`, en píxeles de la imagen.
+  // Las proporciones del panel (donut mínimo de 14 px y números de 12 px en un mapa de ~520 px),
+  // escaladas al ancho del hueco: el radio de agrupación sale del donut mínimo, así que la imagen
+  // agrupa las sedes igual que la pantalla.
   const render = venues
-    ? { stops, markerSize, venues: true, donutMin: Math.max(14, Math.round(width * 0.03)), labelSize: Math.round(labelSize * 0.8) }
+    ? { stops, markerSize, venues: true, donutMin: Math.max(10, Math.round((14 * width) / VENUE_PANEL_WIDTH)), labelSize: Math.max(10, Math.round((12 * width) / VENUE_PANEL_WIDTH)) }
     : { stops, markerSize };
   const elements = [
     { type: "image", view: "main", x, y, width, height, render },

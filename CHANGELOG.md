@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `13eba2f` frases de sección en una línea, pistas cortas y sin jerga
+- 2026-12-30 `111dced` infografía con titular automático, modal a pantalla completa con pestañas y vista grande
+- 2026-12-30 `ad29b2b` frases de sección en una línea, pistas cortas y sin jerga
 - 2026-12-30 `d14c806` «Ver N gráficas más» en «Qué son y de qué tratan»
 - 2026-12-30 `4867c13` comparar grupos en un diálogo y una línea compacta mientras se compara
 - 2026-12-30 `08a58bc` familias de la especialización en un botón de alto fijo con casillas

@@ -462,3 +462,27 @@ describe("matriz en la imagen", () => {
     }
   });
 });
+
+describe("cabecera y mapa de la imagen", async () => {
+  const { layoutInfographic: layout } = await import("../src/lib/statsInfographic.js");
+  const footer = { source: "s", url: "u" };
+  const map = { kind: "map", field: "map", title: "Mapa", provinces: [], attributes: [], byRate: false, legendTitle: "L", legend: [], sizeTitle: "S", notes: [] };
+
+  it("sin cifra destacada, la cabecera no pinta la fila del total y es más baja", () => {
+    const bars = { kind: "bars", field: "x", title: "Otra", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const withTotal = layout({ format: "portrait", footer, charts: [bars], header: { brand: "B", title: "33 comunidades tech en Málaga", subtitle: "", total: "33", totalCaption: "comunidades" } });
+    const without = layout({ format: "portrait", footer, charts: [bars], header: { brand: "B", title: "33 comunidades tech en Málaga", subtitle: "" } });
+    expect(without.elements.some((element) => element.text === "33")).toBe(false);
+    const firstChartY = (result) => result.elements.find((element) => element.text === "Otra").y;
+    expect(firstChartY(without)).toBeLessThan(firstChartY(withTotal));
+  });
+
+  it("mapa y leyenda van centrados en el bloque, no pegados a la izquierda", () => {
+    // En el cuadrado el alto limita el mapa y sobra ancho: antes quedaba todo a la izquierda.
+    const bars = { kind: "bars", field: "x", title: "Otra", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const result = layout({ format: "square", footer, charts: [map, bars], header: { brand: "B", title: "T", subtitle: "" } });
+    const image = result.elements.find((element) => element.type === "image" && element.view === "main");
+    const padding = result.elements.find((element) => element.text === "B").x;
+    expect(image.x - padding).toBeGreaterThan(40);
+  });
+});

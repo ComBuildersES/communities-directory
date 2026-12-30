@@ -977,6 +977,29 @@ Botón en la barra de herramientas. Un diálogo para elegir gráficas (orden y t
 gráfica (3/5/8), título, mapa, QR y tamaño, con vista previa en vivo, PNG, compartir (Web Share
 con fichero, sólo si el navegador lo admite) y copiar enlace.
 
+- **El modal, casi a pantalla completa**, en dos columnas con scroll propio: a la izquierda
+  pestañas **Gráficas · Formato · Texto** (bloques y lectura del mapa / destino, tamaño, barras,
+  QR y numeración / título y cabecera); a la derecha la vista previa, que cabe entera en el hueco
+  (ancho = mín. del hueco y de su alto × proporción, con unidades de contenedor) y las acciones
+  debajo. A 1100 px y con un solo scroll, la vista previa se quedaba en 440 px y no se leía.
+- **Ver en grande** (`ShareLightbox`): clic en la vista previa → la imagen ajustada a la pantalla
+  o a tamaño real, con ← → entre imágenes; Escape cierra sólo esa vista. Al 40 %, los números del
+  mapa y los donuts de las sedes no se distinguían, y parecía que la imagen perdía los clusters.
+- **Titular automático = cifra + alcance** («33 comunidades tech activas en Málaga, el 8 % de
+  España»): el titular dice la conclusión, el subtítulo el alcance, el pie la fuente. El
+  porcentaje va en el titular sólo si lo único que recorta es la zona; con más filtros va al
+  subtítulo («el 2 % de las 402 de España»): «el 2 % de España» de 10 conferencias se leería como
+  el peso de toda la zona. «Activas» sólo si el estado es exactamente activa; si no, el estado va
+  al subtítulo. Se reescribe a mano y «↺ Volver al automático» lo recupera.
+- **«Cifra destacada»** (apagada de entrada): el número en grande en su fila y el titular nombra
+  sólo el tema («Comunidades tech activas en Málaga»). Con el titular automático, la fila repetía
+  la cifra. La cabecera **no se puede ocultar**: sin filtros ni total, la imagen se leería como
+  «todas las de España».
+- **Mapa y leyenda centrados como un grupo** en su bloque (la leyenda mide lo que pide su texto
+  más largo). Donuts y números de las sedes salen de las proporciones del panel escaladas al ancho
+  del hueco (`VENUE_PANEL_WIDTH`), y el radio de agrupación sale del donut mínimo: la imagen agrupa
+  como la pantalla.
+
 - **Se elige dónde se comparte, no la proporción** (`INFOGRAPHIC_DESTINATIONS`): quien publica
   sabe a qué red va, no qué tamaño usa cada una. Cada destino propone sus tamaños, el primero
   marcado como recomendado, y "A medida" (600–4096 px por lado) cubre lo demás. Las redes cambian
@@ -1014,7 +1037,7 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   sale del navegador. El SVG no lleva imágenes externas: un canvas "manchado" no exporta (por eso
   no hay logos).
 - **La imagen circula sin la página al lado**, así que lleva siempre: los filtros en palabras
-  (`describeInfographicFilters`: la zona al título, el resto al subtítulo, la base junto al total),
+  (`describeInfographicFilters`: la zona al título, el resto al subtítulo, la base si no es «activas»),
   "N de M en la base", fecha, fuente y licencia, la URL con esos filtros (`buildStatsShareUrl`,
   dominio de producción) y las notas de cada gráfica: sin dato, generalistas y muestra.
 - **Las N primeras son las del valor filtrado**, no el orden estable del panel: allí el orden de

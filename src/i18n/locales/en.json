@@ -2168,8 +2168,6 @@
       "title": "Create infographic",
       "close": "Close",
       "brand": "Community Builders · Tech communities directory",
-      "titleAll": "Tech communities in Spain",
-      "titleZone": "Tech communities in {{zone}}",
       "titleLabel": "Title",
       "formatLabel": "Size",
       "format": {
@@ -2276,7 +2274,30 @@
       "viewLabel": "Shape of “{{name}}”",
       "compareBy": "Compared by {{field}}",
       "matrixWeak": "Not compared",
-      "matrixNote": "Only communities with topics that aren't generalist ({{generalists}} generalists and {{untagged}} without topics don't count). The 8 regions and families with the most communities; the rest, in the panel."
+      "matrixNote": "Only communities with topics that aren't generalist ({{generalists}} generalists and {{untagged}} without topics don't count). The 8 regions and families with the most communities; the rest, in the panel.",
+      "headline_one": "{{formatted}} tech community in {{zone}}",
+      "headline_other": "{{formatted}} tech communities in {{zone}}",
+      "headlineActive_one": "{{formatted}} active tech community in {{zone}}",
+      "headlineActive_other": "{{formatted}} active tech communities in {{zone}}",
+      "headlineShare": ", {{percent}} of Spain",
+      "topic": "Tech communities in {{zone}}",
+      "topicActive": "Active tech communities in {{zone}}",
+      "shareOfBase": "{{percent}} of the {{total}} in Spain",
+      "ofTotal": "{{percent}} of {{total}}",
+      "tabs": {
+        "charts": "Charts",
+        "format": "Format",
+        "text": "Text"
+      },
+      "titleAuto": "Back to automatic",
+      "titleHelp": "By default, the figure and the area: it reads on its own when the image circulates.",
+      "highlight": "Highlighted figure",
+      "highlightHelp": "The number large, on its own row; the headline names only the topic.",
+      "enlarge": "View large",
+      "lightboxClose": "Close",
+      "lightboxActual": "Actual size",
+      "lightboxFit": "Fit to screen",
+      "mapMeasureLabel": "Map reading"
     },
     "history": {
       "loading": "Loading…",
