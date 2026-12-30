@@ -110,7 +110,11 @@ function MemberAvatar({ handle, size = "1.25rem" }) {
   );
 }
 
-export function TagSearch({ onShowResults, searchReset }) {
+/**
+ * `variant="rail"`: el mismo buscador dentro del raíl de estadísticas, junto a los filtros que
+ * pone. Sin el botón de filtros del móvil (el raíl ya lo lleva) y sin fijarse arriba.
+ */
+export function TagSearch({ onShowResults, searchReset, variant = "bar" }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -435,12 +439,13 @@ export function TagSearch({ onShowResults, searchReset }) {
   const searchLabel = t('tagSearch.searchLabel');
   const compactLabel = t('tagSearch.compactPlaceholder', { defaultValue: searchLabel });
   const inputLabel = compact && !dedicated ? compactLabel : searchLabel;
-  const placeholder = compact ? inputLabel : t('tagSearch.placeholder');
+  // En el raíl el campo es estrecho: el texto largo se cortaba a media palabra.
+  const placeholder = variant === 'rail' ? t('tagSearch.railPlaceholder') : compact ? inputLabel : t('tagSearch.placeholder');
 
   return (
     <>
-      <div className="tag-search-slot">
-        <div className={`tag-search-bar${dedicated ? ' tag-search-bar--dedicated' : ''}`}
+      <div className={`tag-search-slot${variant === 'rail' ? ' tag-search-slot--rail' : ''}`}>
+        <div className={`tag-search-bar${dedicated ? ' tag-search-bar--dedicated' : ''}${variant === 'rail' ? ' tag-search-bar--rail' : ''}`}
           ref={containerRef} style={viewport} onKeyDown={handleKeyDown}
           role={dedicated ? 'dialog' : undefined} aria-modal={dedicated ? true : undefined}
           aria-label={dedicated ? searchLabel : undefined}
@@ -470,7 +475,7 @@ export function TagSearch({ onShowResults, searchReset }) {
               disabled={allTags.length === 0} onClick={openExplorer}>
               <i className="fas fa-tags" aria-hidden="true"></i><span>{t('topicExplorer.title')}</span>
             </button>
-            {!dedicated && <FilterToggle className="tag-search-filter-toggle" mobile />}
+            {!dedicated && variant !== 'rail' && <FilterToggle className="tag-search-filter-toggle" mobile />}
           </div>
           {showDropdown && (
             <div className="tag-search-dropdown" ref={dropdownRef}>
@@ -511,7 +516,7 @@ export function TagSearch({ onShowResults, searchReset }) {
                             : t('tagSearch.applyFilter')}</span>
                         </span>
                         {suggestion.meta?.length ? <span className="tag-option-meta" aria-hidden="true">
-                          {suggestion.meta.map((item) => <span key={item.value} className={item.className}>{item.value}</span>)}
+                          {suggestion.meta.map((item, i) => <span key={`${i}:${item.value}`} className={item.className}>{item.value}</span>)}
                         </span> : <span className="tag-option-desc">
                           <MatchHighlight text={suggestion.description} query={q.length > 1 ? (isMemberQuery ? memberTerm : q) : ''} />
                         </span>}

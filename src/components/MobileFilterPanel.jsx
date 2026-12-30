@@ -224,7 +224,7 @@ export function MobileFilterPanel({
       </div>
       <footer className="mobile-filter-footer">
         <button type="button" className="button is-link" onClick={close}>
-          {t(view === "map" ? "mobileFilters.showMap" : "topicExplorer.apply", { count: displayCount })}
+          {t(view === "map" ? "mobileFilters.showMap" : view === "stats" ? "mobileFilters.showStats" : "topicExplorer.apply", { count: displayCount })}
         </button>
       </footer>
     </div>

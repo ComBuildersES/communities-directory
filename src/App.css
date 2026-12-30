@@ -669,6 +669,26 @@ dialog.filter-panel {
   display: none;
 }
 
+/* Sin la barra de resultados (estadísticas) no hay botón «Filtros» que lo cierre: el panel
+   enseña su propio «Cerrar». «Limpiar» ya está en el resumen de filtros. */
+@media (min-width: 701px) {
+  .filter-panel--standalone .filter-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid #e8e8e8;
+  }
+
+  .filter-panel--standalone .filter-panel-heading h2 {
+    font-weight: 650;
+  }
+
+  .filter-panel--standalone .filter-panel-actions > :not(:last-child) {
+    display: none;
+  }
+}
+
 .filter-panel-summary {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid #e8e8e8;

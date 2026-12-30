@@ -611,7 +611,10 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 #### La vista (`src/lib/statsView.js`, `src/components/StatsView/`)
 
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
-  en la `ResultsBar` (que la vista reutiliza entera) y "Ver N comunidades" sólo cambia la vista.
+  en el raíl y "Ver N comunidades" sólo cambia la vista. La vista no pinta ni el buscador ni la
+  `ResultsBar` (`barHidden`): con el raíl repetían lo mismo en tres sitios y empujaban la primera
+  gráfica media pantalla. El `FilterPanel` sí se monta (`standalone`, con su propio «Cerrar» en
+  escritorio, porque el botón «Filtros» que lo cerraba ya no está).
   La vista no tiene más estado que el panel.
 - **Cada gráfica se cuenta con todos los filtros menos el suyo** (`buildChartStats`): si no, al
   pulsar "Conferencia" la gráfica de tipos se quedaría con una barra. Mismo criterio que el
@@ -637,12 +640,23 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 El problema de partida: pulsar una barra recalculaba todo, pero el efecto quedaba cinco
 pantallas más arriba o más abajo, y nada en la gráfica decía "esto antes era más largo".
 
-- **Raíl fijo** (`StatsRail.jsx`) en vez de las cifras de cabecera: total frente a la base
-  ("87 de 402 · 22 %"), los filtros con ✕ (la `ResultsBar` se va con el scroll), las cifras
-  clave con la de la base al lado, y el índice de secciones con scrollspy
-  (`useActiveSection.js`). En ≤ 900 px el raíl va arriba sin fijar; lo fijo es el índice en
-  franja de chips (arriba) y una barra al pie (`stats-dock`, último del grid: un `sticky
-  bottom` sólo funciona si su sitio natural está debajo). La barra deja hueco al `SupportFab`.
+- **Raíl fijo** (`StatsRail.jsx`), en este orden: total frente a la base ("87 de 402 · 22 %")
+  con «Ver», **el índice de secciones** con scrollspy (`useActiveSection.js`), los filtros
+  (chips con ✕, el buscador del directorio en `variant="rail"` y «Más filtros») y, plegadas,
+  las **herramientas** (número/porcentaje, comparar grupos, compartir imagen; abiertas si se
+  compara). El índice iba debajo de las cifras clave y quedaba fuera de la pantalla: era lo que
+  más se usa y lo que menos se veía. **Las cifras clave se quitaron**: repetían barras que
+  están en el panel.
+  - El desplegable del buscador **flota** por encima del panel: mientras está abierto el raíl
+    deja de recortar (`:has`, con `z-index`), y su alto se limita al hueco que queda bajo el
+    campo, medido al enfocar (`--stats-rail-dropdown-max`): el raíl es fijo, y lo que quedase
+    por debajo de la ventana no se alcanzaría con el scroll de la página. Dentro del flujo del
+    raíl cabía en 200 px y con dos barras de scroll.
+  - En ≤ 900 px el raíl va arriba sin fijar; lo fijo es el índice en franja de chips (arriba) y
+    una barra al pie (`stats-dock`: total, «Filtros · N», «Ver»; último del grid: un `sticky
+    bottom` sólo funciona si su sitio natural está debajo). La barra deja hueco al
+    `SupportFab`, y por debajo de 430 px enseña sólo el número. En el panel de filtros de
+    móvil el botón dice «Aplicar · N comunidades»: sólo cierra, no lleva a la lista.
 - **La base es `status` + `id`** (`STATS_REFERENCE_KEYS`): lo que el directorio filtra por
   defecto, y una lista de favoritas. Lo demás es "lo que se mira". `hasReferenceGap` decide,
   por gráfica, si hay algo que comparar (sin contar su propio filtro).
@@ -799,10 +813,10 @@ declarado: útiles para ver lo que se podrá hacer, y a la vez una expectativa f
   repiten el suyo ni se pliegan (serían catorce avisos iguales, y con dos comunidades lo que se
   ve es qué hay, no un reparto). Con cero, otro texto.
 
-**Los filtros, también desde el raíl.** Viven en la barra superior y desde dentro del panel no
-se ven (lo dijo quien lo probó). El raíl lleva "Más filtros: tipo, temática, provincia…", que
-abre ese mismo panel y sube hasta él. En móvil no hace falta: el botón "Filtros" ya está fijo
-arriba, en el buscador.
+**Los filtros, desde el raíl.** En la barra superior no se veían desde dentro del panel (lo
+dijo quien lo probó), así que el raíl lleva el buscador y "Más filtros: tipo, temática,
+provincia…", que abre el panel de filtros y sube hasta él. En móvil, el «Filtros» de la barra
+del pie.
 
 #### Pestañas por persona (`?panel=explore|organize|support|maintain`)
 

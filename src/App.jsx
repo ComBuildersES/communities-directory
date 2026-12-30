@@ -554,7 +554,8 @@ function App () {
           }}
         />
         {/* En Novedades el buscador no filtra nada: "Directorio" en las migas es la salida. */}
-        {!showContributionView && view !== NEWS_VIEW && <TagSearch searchReset={searchReset} onShowResults={() => {
+        {/* En estadísticas el buscador va dentro del raíl del panel, junto a sus filtros. */}
+        {!showContributionView && view !== NEWS_VIEW && view !== STATS_VIEW && <TagSearch searchReset={searchReset} onShowResults={() => {
           setMapFocusTarget(null);
           // En estadísticas, buscar filtra el panel: sacar de él a quien está explorando no es
           // lo que pide.
@@ -562,6 +563,7 @@ function App () {
         }} />}
         {!showContributionView && view !== NEWS_VIEW && (
           <ResultsBar view={view} toggleView={toggleView} communitySort={communitySort} onSortChange={handleSortChange}
+            barHidden={view === STATS_VIEW}
             onClearSearch={() => setSearchReset((current) => current + 1)}
             mapProvinceIds={view === "map" ? mapProvinceIds : null} />
         )}

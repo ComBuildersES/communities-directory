@@ -189,7 +189,8 @@
     "suggestions": "Search suggestions",
     "related": "Approximate or partial matches",
     "openDetails": "Open record",
-    "applyFilter": "Filter"
+    "applyFilter": "Filter",
+    "railPlaceholder": "Add a filter…"
   },
   "topicExplorer": {
     "catalogues": "Catalogues to explore",
@@ -519,6 +520,9 @@
       "representatives_other": "{{names}} represent this community in Community Builders.",
       "meetCta": "About the initiative"
     }
+  },
+  "mobileFilters": {
+    "showStats": "Apply · {{count}} communities"
   },
   "map": {
     "showMap": "Show map",
@@ -1747,16 +1751,8 @@
       "title": "Explore the directory in numbers: territory, topics, formats and channels"
     },
     "summary": {
-      "total": "Communities",
       "showList_one": "See the community",
-      "showList_other": "See the {{count}} communities",
-      "provinces": "Provinces with at least one",
-      "of": "of {{total}}",
-      "withAgenda": "Publish an open agenda (OTE)",
-      "withContact": "Have email or chat",
-      "percent": "({{percent}}%)",
-      "addFilter": "Filter by this",
-      "removeFilter": "Remove this filter"
+      "showList_other": "See the {{count}} communities"
     },
     "sections": {
       "where": {
@@ -1989,21 +1985,19 @@
     },
     "rail": {
       "label": "What you're looking at",
-      "current": "Looking at",
       "base": "communities in the base",
       "ofBase": "of {{total}} · {{percent}}%",
       "filters": "Filters",
       "clear": "Clear",
-      "noFilters": "Or click any bar. This number updates instantly.",
-      "keyFigures": "Key figures",
-      "basePercent": "base {{percent}}%",
+      "noFilters": "Search above or click any bar: the number updates instantly.",
       "index": "Sections",
       "showShort_one": "See it",
       "showShort_other": "See {{count}}",
-      "clearCount_one": "Clear 1 filter",
-      "clearCount_other": "Clear {{count}} filters",
       "moreFilters": "More filters: type, topic, province…",
-      "ofBaseShort": "of {{total}}"
+      "ofBaseShort": "of {{total}}",
+      "tools": "Tools",
+      "filtersCount_one": "Filters · 1",
+      "filtersCount_other": "Filters · {{count}}"
     },
     "panels": {
       "label": "Who for",

@@ -222,7 +222,6 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
             <h2 id="stats-view-title" className="stats-title">{t("stats.title")}</h2>
             <p className="stats-lead">{t("stats.lead")}</p>
           </div>
-          <MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />
         </div>
       </header>
 
@@ -234,7 +233,8 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
       <div className="stats-layout">
         <StatsRail summary={summary} reference={referenceSummary} filters={filters} labelFor={labelFor}
           sections={sectionIds} activeSection={activeSection} onGoToSection={goToSection}
-          onShowList={onShowList} onToggle={toggle} onShareImage={() => setShareOpen(true)}
+          onShowList={onShowList} onShareImage={() => setShareOpen(true)} comparing={comparing}
+          metricToggle={<MetricToggle metric={comparing ? "share" : metric} onChange={onMetricChange} disabled={comparing} />}
           compare={(
             <StatsComparePicker data={data} index={index} filters={filters} split={split} labelFor={labelFor}
               onChange={onSplitChange} groups={comparing ? grouping.groups : []} overlap={grouping.overlap}

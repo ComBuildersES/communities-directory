@@ -644,65 +644,6 @@
   background: #d6e4fb;
 }
 
-.stats-rail-kpis {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stats-kpi {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-}
-
-.stats-kpi--toggle {
-  cursor: pointer;
-}
-
-.stats-kpi--toggle:hover,
-.stats-kpi--toggle:focus-visible {
-  background: #f0f4fb;
-}
-
-.stats-kpi--selected {
-  border-color: #3273dc;
-  background: #f7faff;
-}
-
-.stats-kpi--selected .fa-check {
-  color: #1d4385;
-}
-
-.stats-kpi-label {
-  font-size: 0.8rem;
-  line-height: 1.25;
-  color: #5b6a80;
-}
-
-.stats-kpi-value {
-  font-size: 1.15rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: #1f2a37;
-}
-
-.stats-kpi-value small {
-  font-size: 0.8rem;
-  font-weight: 400;
-  color: #5b6a80;
-}
-
 .stats-index ul {
   margin: 0;
   padding: 0;
@@ -710,8 +651,95 @@
 }
 
 .stats-index--rail {
+  margin: 0 -0.5rem;
+}
+
+/* Herramientas, plegadas al pie del raíl. */
+.stats-rail-tools {
   padding-top: 0.75rem;
   border-top: 1px solid #eef1f5;
+}
+
+.stats-rail-tools > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.stats-rail-tools > summary::-webkit-details-marker {
+  display: none;
+}
+
+.stats-rail-tools > summary::before {
+  content: "\f054";
+  font-family: "Font Awesome 6 Free";
+  font-weight: 900;
+  font-size: 0.65rem;
+  transition: transform 150ms ease-out;
+}
+
+.stats-rail-tools[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.stats-rail-tools-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.stats-rail-tools-body .stats-metric {
+  align-self: flex-start;
+}
+
+/* El buscador del directorio, dentro del raíl: sin franja ni borde de barra. */
+.tag-search-slot--rail {
+  min-height: 0;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) {
+  padding: 0;
+  border-bottom: 0;
+  background: none;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-row {
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-inner {
+  padding: 0.3rem 0.55rem;
+  border-width: 1px;
+  font-size: 0.88rem;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-explore {
+  justify-content: flex-start;
+  min-height: 0;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.84rem;
+}
+
+/* El raíl tiene scroll propio y recortaría el desplegable: mientras está abierto, el raíl deja
+   de recortar y el desplegable flota sobre el panel, más ancho que el raíl. */
+.stats-rail:has(.tag-search-bar--rail .tag-search-dropdown) {
+  z-index: 40;
+  overflow: visible;
+}
+
+.tag-search-bar--rail:not(.tag-search-bar--dedicated) .tag-search-dropdown {
+  left: 0;
+  right: auto;
+  width: min(28rem, calc(100vw - 2rem));
+  max-height: var(--stats-rail-dropdown-max, 60vh);
+  overflow-y: auto;
+  border-top: 1px solid #dbdbdb;
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(15, 30, 60, 0.18);
 }
 
 .stats-index-item {
@@ -961,11 +989,44 @@
     font-size: 1.15rem;
     color: #1f2a37;
   }
+
+  /* Con «Filtros» en la barra, «de 402» no cabe en un móvil estrecho: el número queda solo y el
+     total completo sigue en el raíl. */
+  @media (max-width: 430px) {
+    .stats-dock-total > span { display: none; }
+  }
+
+  .stats-dock-filters {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid #d6dfec;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2a37;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  /* El buscador ya no está fijo arriba: en el raíl de móvil, a todo el ancho. */
+  .tag-search-slot--rail .tag-search-slot,
+  .tag-search-slot--rail {
+    position: static;
+  }
+
+  .stats-rail-tools {
+    grid-column: 1 / -1;
+  }
 }
 
+/* En móvil ya no hay buscador fijo encima: la franja del índice se pega arriba del todo. */
 @media (max-width: 700px) {
   .stats-view {
-    --stats-sticky-top: 4rem;
+    --stats-sticky-top: 0px;
   }
 }
 

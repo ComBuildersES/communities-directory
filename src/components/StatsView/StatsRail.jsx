@@ -4,7 +4,8 @@ import { bajaString } from "../../constants";
 import { useCommunityActions } from "../../stores/community.store.js";
 import { useSidebarActions } from "../../stores/sidebar.store.js";
 import { DEFAULT_DIRECTORY_FILTERS, getActiveFilterEntries } from "../../lib/directoryActiveFilters.js";
-import { isValueSelected, percentOf } from "../../lib/statsView.js";
+import { percentOf } from "../../lib/statsView.js";
+import { TagSearch } from "../TagSearch/TagSearch.jsx";
 
 /**
  * Índice de secciones. `rail`: lista vertical dentro del raíl (escritorio). `strip`: chips en
@@ -40,11 +41,23 @@ export function StatsSectionIndex({ sections, active, onGo, variant = "rail" }) 
 }
 
 /**
- * Raíl fijo: lo que se está mirando, a la vista mientras se recorren las gráficas. Pulsar una
- * barra cambia este número al instante, así que ya no hace falta volver arriba para ver qué ha
- * pasado. En móvil el raíl va arriba sin fijar, y lo fijo es una barra al pie (`stats-dock`).
+ * Raíl fijo, por orden de uso: lo que se está mirando (total y «Ver»), el índice de secciones,
+ * los filtros (chips, el buscador del directorio y «Más filtros») y, plegadas, las herramientas
+ * (número o porcentaje, comparar grupos, compartir como imagen). Antes el índice iba al final, por
+ * debajo del borde de la pantalla, detrás de herramientas que se usan una vez; y las cifras clave
+ * repetían lo que ya dicen sus gráficas.
+ *
+ * En móvil el raíl va arriba sin fijar (sin índice: va en la franja de chips), y lo fijo es una
+ * barra al pie (`stats-dock`) con el total, «Filtros» y «Ver».
  */
-export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onToggle, onShareImage, compare = null }) {
+export function StatsRail({ summary, reference, filters, labelFor, sections, activeSection, onGoToSection, onShowList, onShareImage, metricToggle = null, compare = null, comparing = false }) {
+  // El raíl es fijo: lo que el desplegable de búsqueda deje por debajo de la ventana no se alcanza
+  // con el scroll de la página. Se limita al hueco que queda bajo el campo.
+  const fitSearchDropdown = (event) => {
+    const slot = event.currentTarget;
+    const room = window.innerHeight - slot.getBoundingClientRect().bottom - 16;
+    slot.style.setProperty("--stats-rail-dropdown-max", `${Math.max(200, Math.round(room))}px`);
+  };
   const { t } = useTranslation();
   const { filterComunities, setFilters } = useCommunityActions();
   const groups = getActiveFilterEntries(filters, true);
@@ -56,23 +69,17 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
   };
   const clear = () => setFilters(DEFAULT_DIRECTORY_FILTERS);
   const { setSidebarVisibility } = useSidebarActions();
-  // Los filtros del directorio viven en la barra de arriba, y desde abajo del panel no se ven:
-  // el botón abre ese mismo panel y, en escritorio, sube hasta él (en móvil es un diálogo).
+  // El panel de filtros del directorio se abre arriba (en móvil es un diálogo): en escritorio se
+  // sube hasta él.
   const openFilters = () => {
     setSidebarVisibility(true);
     if (window.matchMedia?.("(max-width: 700px)").matches) return;
     requestAnimationFrame(() => {
       const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      // El panel se abre bajo la barra de resultados, arriba del todo.
       window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
       document.getElementById("directory-filters")?.focus({ preventScroll: true });
     });
   };
-  const filtersButton = () => (
-    <button type="button" className="stats-rail-filters" onClick={openFilters} aria-controls="directory-filters">
-      <i className="fas fa-sliders" aria-hidden="true" /> {t("stats.rail.moreFilters")}
-    </button>
-  );
   const ofBase = reference
     ? t("stats.rail.ofBase", { total: reference.total, percent: percentOf(summary.total, reference.total) })
     : t("stats.rail.base");
@@ -87,16 +94,12 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
     <>
       <aside className="stats-rail" aria-label={t("stats.rail.label")}>
         <div className="stats-rail-total" role="status" aria-live="polite" aria-atomic="true">
-          <span className="stats-rail-caption">{t("stats.rail.current")}</span>
           <span className="stats-rail-number">{summary.total}</span>
           <span className="stats-rail-base">{ofBase}</span>
         </div>
         {showList()}
-        {onShareImage && (
-          <button type="button" className="stats-rail-share" onClick={onShareImage} disabled={summary.total === 0}>
-            <i className="fas fa-image" aria-hidden="true" /> {t("stats.share.open")}
-          </button>
-        )}
+
+        <StatsSectionIndex sections={sections} active={activeSection} onGo={onGoToSection} variant="rail" />
 
         <div className="stats-rail-block">
           <div className="stats-rail-block-head">
@@ -105,10 +108,7 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
               <button type="button" className="stats-rail-clear" onClick={clear}>{t("stats.rail.clear")}</button>
             )}
           </div>
-          {filtersButton()}
-          {chips.length === 0 ? (
-            <p className="stats-rail-empty">{t("stats.rail.noFilters")}</p>
-          ) : (
+          {chips.length > 0 && (
             <ul className="stats-rail-chips">
               {chips.map((chip) => {
                 const label = labelFor(chip.key, chip.value);
@@ -125,64 +125,42 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
               })}
             </ul>
           )}
+          {/* El buscador del directorio, aquí: filtra el panel y no saca de él. */}
+          <div className="stats-rail-search" onFocus={fitSearchDropdown}>
+            <TagSearch variant="rail" />
+          </div>
+          <button type="button" className="stats-rail-filters" onClick={openFilters} aria-controls="directory-filters">
+            <i className="fas fa-sliders" aria-hidden="true" /> {t("stats.rail.moreFilters")}
+          </button>
+          {chips.length === 0 && <p className="stats-rail-empty">{t("stats.rail.noFilters")}</p>}
         </div>
 
-        {compare}
-
-        <div className="stats-rail-block">
-          <span className="stats-rail-caption">{t("stats.rail.keyFigures")}</span>
-          <ul className="stats-rail-kpis">
-            <Kpi label={t("stats.summary.withAgenda")} part={summary.withAgenda} total={summary.total}
-              reference={reference && percentOf(reference.withAgenda, reference.total)}
-              selected={isValueSelected(filters, "eventPlatforms", "ote")} onToggle={() => onToggle("eventPlatforms", "ote")} />
-            <Kpi label={t("stats.summary.withContact")} part={summary.withContact} total={summary.total}
-              reference={reference && percentOf(reference.withContact, reference.total)}
-              selected={isValueSelected(filters, "directContact", "true")} onToggle={() => onToggle("directContact", "true")} />
-            <li className="stats-kpi">
-              <span className="stats-kpi-label">{t("stats.summary.provinces")}</span>
-              <span className="stats-kpi-value">
-                {summary.provinces} <small>{t("stats.summary.of", { total: summary.provincesTotal })}</small>
-              </span>
-            </li>
-          </ul>
-        </div>
-
-        <StatsSectionIndex sections={sections} active={activeSection} onGo={onGoToSection} variant="rail" />
+        {/* Plegadas: se usan una vez. Comparando se abren solas, porque entonces son lo importante. */}
+        <details className="stats-rail-tools" open={comparing || undefined}>
+          <summary className="stats-rail-caption">{t("stats.rail.tools")}</summary>
+          <div className="stats-rail-tools-body">
+            {metricToggle}
+            {compare}
+            {onShareImage && (
+              <button type="button" className="stats-rail-share" onClick={onShareImage} disabled={summary.total === 0}>
+                <i className="fas fa-image" aria-hidden="true" /> {t("stats.share.open")}
+              </button>
+            )}
+          </div>
+        </details>
       </aside>
 
       <div className="stats-dock">
         <span className="stats-dock-total">
           <strong>{summary.total}</strong>{" "}
-          {/* En móvil el botón "Filtros" ya está fijo arriba, en el buscador: aquí sólo cabe la cifra. */}
           <span>{reference ? t("stats.rail.ofBaseShort", { total: reference.total }) : t("stats.rail.base")}</span>
         </span>
-        {chips.length > 0 && (
-          <button type="button" className="stats-rail-clear" onClick={clear}>
-            {t("stats.rail.clearCount", { count: chips.length })}
-          </button>
-        )}
+        {/* Sin el buscador fijo de arriba, los filtros se abren desde aquí. */}
+        <button type="button" className="stats-dock-filters" onClick={openFilters} aria-controls="directory-filters" aria-haspopup="dialog">
+          <i className="fas fa-sliders" aria-hidden="true" /> {chips.length > 0 ? t("stats.rail.filtersCount", { count: chips.length }) : t("stats.rail.filters")}
+        </button>
         {showList(true)}
       </div>
     </>
-  );
-}
-
-/** Cifra clave que además es un filtro, con la de la base al lado si hay más filtros. */
-function Kpi({ label, part, total, reference, selected, onToggle }) {
-  const { t } = useTranslation();
-  return (
-    <li>
-      <button type="button" className={`stats-kpi stats-kpi--toggle${selected ? " stats-kpi--selected" : ""}`}
-        aria-pressed={selected} onClick={onToggle}
-        title={t(selected ? "stats.summary.removeFilter" : "stats.summary.addFilter")}>
-        <span className="stats-kpi-label">
-          {selected && <i className="fas fa-check" aria-hidden="true" />} {label}
-        </span>
-        <span className="stats-kpi-value">
-          {part} <small>{t("stats.summary.percent", { percent: percentOf(part, total) })}</small>
-          {reference != null && <small className="stats-kpi-ref"> · {t("stats.rail.basePercent", { percent: reference })}</small>}
-        </span>
-      </button>
-    </li>
   );
 }

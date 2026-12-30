@@ -115,7 +115,7 @@ function FilterGroup({ group, labelFor, removeValue, clearFacet, filters, inPane
   );
 }
 
-export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch, mapProvinceIds = null }) {
+export function ResultsBar({ view, toggleView, communitySort, onSortChange, onClearSearch, mapProvinceIds = null, barHidden = false }) {
   const { t, i18n } = useTranslation();
   const filters = useFilters();
   const allCommunities = useAllCommunities();
@@ -180,7 +180,10 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
 
   return (
     <>
-      <div className="results-bar">
+      {/* En estadísticas el total, los chips y los filtros viven en el raíl del panel: la barra
+          repetía el total y era una franja más antes del primer dato. El panel de filtros sí se
+          queda, porque es el que abre «Más filtros». */}
+      {!barHidden && <div className="results-bar">
         <div className="results-toolbar">
           <div className="results-summary" ref={summaryRef} tabIndex={-1}>
             <span className="results-count" role="status" aria-live="polite" aria-atomic="true">
@@ -213,8 +216,8 @@ export function ResultsBar({ view, toggleView, communitySort, onSortChange, onCl
             {clearButton()}
           </div>
         )}
-      </div>
-      <FilterPanel actions={groups.length > 0 && clearButton()}
+      </div>}
+      <FilterPanel actions={groups.length > 0 && clearButton()} standalone={barHidden}
         renderMobile={({ close, portalTarget }) => (
           <MobileFilterPanel {...{
             view, communitySort, onSortChange, displayCount, filters, groups, allTags, allAudience,

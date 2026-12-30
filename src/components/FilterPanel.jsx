@@ -26,7 +26,7 @@ export function FilterToggle({ className, mobile = false }) {
   );
 }
 
-export function FilterPanel({ children, actions, renderMobile }) {
+export function FilterPanel({ children, actions, renderMobile, standalone = false }) {
   const { t } = useTranslation();
   const isVisible = useSideBarVisible();
 
@@ -81,7 +81,7 @@ export function FilterPanel({ children, actions, renderMobile }) {
   }, [isVisible]);
 
   return (
-    <dialog ref={panelRef} id="directory-filters" className={`filter-panel${isVisible ? " filter-panel--open" : ""}`} tabIndex={-1}
+    <dialog ref={panelRef} id="directory-filters" className={`filter-panel${isVisible ? " filter-panel--open" : ""}${standalone ? " filter-panel--standalone" : ""}`} tabIndex={-1}
       aria-label={t("resultsBar.filters")}
       onCancel={(event) => { event.preventDefault(); close(); }}
       onKeyDown={(event) => {
