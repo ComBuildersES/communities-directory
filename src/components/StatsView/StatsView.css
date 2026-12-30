@@ -399,10 +399,14 @@
 /* Lectura y familia, encima del mapa: a la altura de «Ver por» de la gráfica de al lado. */
 .stats-territory-head {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 0.4rem 0.75rem;
   min-height: 2.25rem;
+}
+
+.stats-territory-head .stats-select {
+  flex: none;
 }
 
 .stats-territory-head .select select {
@@ -410,10 +414,6 @@
   color: #1f2a37;
 }
 
-/* Sin familia elegida, el desplegable es lo que falta para ver algo: borde azul. */
-.stats-territory-family-pick--empty select {
-  border-color: #3273dc;
-}
 
 .stats-territory {
   display: grid;
@@ -2525,33 +2525,106 @@
   border-radius: 2px;
 }
 
-/* Familias elegidas para la especialización: chips con ✕ junto al desplegable. */
-.stats-territory-families {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
+/* Familias de la especialización: botón de alto fijo y lista con casillas que flota encima. */
+.stats-family-picker {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
-.stats-family-chip {
+/* En móvil, la familia va en su fila: alto fijo igual, sumes las que sumes. */
+@media (max-width: 600px) {
+  .stats-territory-head {
+    flex-wrap: wrap;
+  }
+}
+
+.stats-family-picker-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.15rem 0.3rem 0.15rem 0.6rem;
-  border: 1px solid #1b64be;
-  border-radius: 999px;
-  background: #e8f1fd;
+  gap: 0.35rem;
+  max-width: 100%;
+  height: 2.25em;
+  padding: 0 0.75rem;
+  border: 1px solid #dbdbdb;
+  border-radius: 4px;
+  background: #fff;
   color: #1f2a37;
-  font-size: 0.82rem;
+  font: inherit;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.stats-family-chip button {
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  color: #2a4f8c;
+.stats-family-picker-button:hover,
+.stats-family-picker-button:focus-visible,
+.stats-family-picker-button--empty {
+  border-color: #3273dc;
+}
+
+.stats-family-picker-label {
+  color: #5b6a80;
+  font-weight: 400;
+}
+
+.stats-family-picker-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-family-picker-button .fa-chevron-down {
+  color: #3273dc;
+  font-size: 0.65rem;
+}
+
+.stats-family-picker-panel {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  width: min(20rem, calc(100vw - 2rem));
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(25 37 58 / 18%);
+}
+
+.stats-family-picker-panel ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-family-picker-note {
+  margin: 0 0.5rem 0.35rem;
+  font-size: 0.78rem;
+  color: #6b7a90;
+}
+
+.stats-family-picker-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.86rem;
   cursor: pointer;
+}
+
+.stats-family-picker-option:hover {
+  background: #f2f6fc;
+}
+
+.stats-family-picker-count {
+  color: #6b7a90;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Mapa de lo que falta (Mantengo): la sección es ancha, y a 900 px el mapa se comía la pantalla. */

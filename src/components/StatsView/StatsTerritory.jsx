@@ -1,4 +1,4 @@
-import { lazy, Suspense, useId, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import {
@@ -21,6 +21,53 @@ import { domainFor } from "../../lib/statsView.js";
 const StatsMap = lazy(() => import("./StatsMap.jsx").then((m) => ({ default: m.StatsMap })));
 
 const MEASURES = ["count", "rate", "relative", "specialization", "venues"];
+
+/** Familias para la especialización: un botón («Familias: Datos +1») que abre una lista con casillas. */
+function FamilyPicker({ options, chosen, isChosen, labelFor, locale, onToggle }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const panelId = useId();
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (event) => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const onKey = (event) => { if (event.key === "Escape") { setOpen(false); rootRef.current?.querySelector("button")?.focus(); } };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("pointerdown", onDown); document.removeEventListener("keydown", onKey); };
+  }, [open]);
+  const number = new Intl.NumberFormat(locale);
+  const summary = chosen.length
+    ? `${labelFor("tagFamilies", chosen[0])}${chosen.length > 1 ? ` +${chosen.length - 1}` : ""}`
+    : t("stats.territory.familyChoose");
+  return (
+    <div className="stats-family-picker" ref={rootRef}>
+      <button type="button" className={`stats-family-picker-button${chosen.length ? "" : " stats-family-picker-button--empty"}`}
+        aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}
+        title={chosen.map((value) => labelFor("tagFamilies", value)).join(", ") || undefined}>
+        <span className="stats-family-picker-label">{t("stats.territory.familyPicker")}:</span>{" "}
+        <span className="stats-family-picker-value">{summary}</span>
+        <i className="fas fa-chevron-down" aria-hidden="true" />
+      </button>
+      {open && (
+        <div id={panelId} className="stats-family-picker-panel" role="group" aria-label={t("stats.territory.familyPicker")}>
+          <p className="stats-family-picker-note">{t("stats.territory.familyNote")}</p>
+          <ul>
+            {options.map(({ value, count }) => (
+              <li key={value}>
+                <label className="stats-family-picker-option">
+                  <input type="checkbox" checked={isChosen(value)} onChange={() => onToggle(value)} />
+                  <span>{labelFor("tagFamilies", value)}</span>
+                  <span className="stats-family-picker-count">{number.format(count)}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * "Dónde": mapa de provincias + gráficas de comunidades autónomas y provincias, leídas en
@@ -139,28 +186,11 @@ export function StatsTerritory({ section, charts, filters, filtered, labelFor, o
             </span>
           </label>
           {/* La familia se elige aquí mismo (alterna el filtro `tf`, como la barra de «Familias de
-              temática»); varias cuentan juntas. Las elegidas, como chips con ✕ al lado. */}
+              temática»); varias cuentan juntas. Un botón de alto fijo con casillas dentro: con
+              chips al lado, cada familia sumada movía mapa y gráfica. */}
           {measure === "specialization" && (
-            <div className="stats-territory-families" role="group" aria-label={t("stats.territory.familyPicker")}>
-              <span className={`select is-small${chosenFamilies.length ? "" : " stats-territory-family-pick--empty"}`}>
-                <select value="" aria-label={t("stats.territory.familyPicker")}
-                  onChange={(event) => { if (event.target.value) onToggle("tagFamilies", event.target.value); }}>
-                  <option value="">{t(chosenFamilies.length ? "stats.territory.familyAdd" : "stats.territory.familyChoose")}</option>
-                  {familyOptions.filter(({ value }) => !isChosenFamily(value)).map(({ value, count }) => (
-                    <option key={value} value={value}>{labelFor("tagFamilies", value)} ({new Intl.NumberFormat(locale).format(count)})</option>
-                  ))}
-                </select>
-              </span>
-              {chosenFamilies.map((value) => (
-                <span key={value} className="stats-family-chip">
-                  {labelFor("tagFamilies", value)}
-                  <button type="button" onClick={() => onToggle("tagFamilies", value)}
-                    aria-label={t("resultsBar.removeFilter", { label: labelFor("tagFamilies", value) })}>
-                    <i className="fas fa-times" aria-hidden="true" />
-                  </button>
-                </span>
-              ))}
-            </div>
+            <FamilyPicker options={familyOptions} chosen={chosenFamilies} isChosen={isChosenFamily}
+              labelFor={labelFor} locale={locale} onToggle={(value) => onToggle("tagFamilies", value)} />
           )}
         </div>
         <figure className="stats-map-figure">

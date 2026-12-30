@@ -1951,9 +1951,9 @@
         "specialization": "Specialisation",
         "venues": "Venues by type"
       },
-      "familyChoose": "Pick a family…",
-      "familyAdd": "Add another family…",
-      "familyPicker": "Topic families",
+      "familyChoose": "pick one…",
+      "familyNote": "Several count together.",
+      "familyPicker": "Families",
       "levelLabel": "View by",
       "level": {
         "regions": "Region",

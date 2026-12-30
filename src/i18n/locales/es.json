@@ -2024,9 +2024,9 @@
         "specialization": "Especialización",
         "venues": "Sedes por tipo"
       },
-      "familyChoose": "Elige una familia…",
-      "familyAdd": "Sumar otra familia…",
-      "familyPicker": "Familias de temática",
+      "familyChoose": "elige una…",
+      "familyNote": "Varias cuentan juntas.",
+      "familyPicker": "Familias",
       "levelLabel": "Ver por",
       "level": {
         "regions": "Comunidad autónoma",

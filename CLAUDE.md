@@ -1117,9 +1117,10 @@ ficheros del modal de datos abiertos.
   familia de temática filtrada (`tf`), qué parte de las comunidades con temática de cada
   provincia es de esa familia, frente a esa parte en la zona (cociente de localización). Mismas
   cinco clases y colores que «frente a la media».
-  - **La familia se elige junto al mapa** (un desplegable con su recuento que alterna `tf` como
-    la barra de «Familias de temática»; las elegidas salen como chips con ✕ al lado y varias
-    cuentan juntas). Eran 18 botones que empujaban el mapa dos filas. Antes sólo se podía desde esa barra,
+  - **La familia se elige junto al mapa** (`FamilyPicker`: un botón «Familias: Datos e IA +2»
+    de alto fijo que abre una lista con casillas y recuentos; alterna `tf` como la barra de
+    «Familias de temática», y varias cuentan juntas). Eran 18 botones que empujaban el mapa dos
+    filas, y luego chips al lado del desplegable: cada familia sumada descuadraba mapa y gráfica. Antes sólo se podía desde esa barra,
     en otra sección, y quien lo probó no llegó: marcar todas las temáticas de una categoría filtra
     `tags`, no `tf`, y comparar grupos tampoco lo pone.
   - **Se descartó «la familia que predomina en cada provincia»**: sólo 8 provincias tienen 10
