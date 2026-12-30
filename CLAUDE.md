@@ -610,10 +610,14 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 
 #### La vista (`src/lib/statsView.js`, `src/components/StatsView/`)
 
-- **Cabecera corta**: título con un ⓘ (tooltip, también con foco y con Escape para cerrarlo) que
-  explica que pulsar una barra filtra, y una frase por pestaña, en una línea. El párrafo de
-  introducción ocupaba dos líneas antes de ninguna gráfica, y los «Para quien organiza…»
-  repetían el nombre de la pestaña.
+- **Cabecera en una línea**: «← Directorio / Estadísticas ⓘ» a la izquierda y las pestañas a la
+  derecha, sobre el mismo borde; debajo, una frase por pestaña. Eran cuatro franjas (migas,
+  título, párrafo, pestañas) antes de la primera gráfica: el panel empezaba en 290 px y ahora en
+  168. El ⓘ (tooltip con hover, foco y Escape; en móvil, anclado a la cabecera para no salirse)
+  explica que pulsar una barra filtra. Los «Para quien organiza…» repetían el nombre de la
+  pestaña. Por debajo de ~900 px las pestañas bajan a su fila.
+- Los selectores de lectura con muchas opciones («Medir en») son **una fila que se desliza** en
+  móvil, no botones estrujados que parten las palabras.
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
   en el raíl y "Ver N comunidades" sólo cambia la vista. La vista no pinta ni el buscador ni la
   `ResultsBar` (`barHidden`): con el raíl repetían lo mismo en tres sitios y empujaban la primera

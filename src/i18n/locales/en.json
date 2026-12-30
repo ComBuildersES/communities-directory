@@ -1743,7 +1743,6 @@
   "stats": {
     "loading": "Loading statistics…",
     "title": "Statistics",
-    "crumbsLabel": "Breadcrumb",
     "backToDirectory": "Directory",
     "heading": {
       "button": "Statistics",

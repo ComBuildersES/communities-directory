@@ -209,16 +209,14 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
   return (
     <StatsContext.Provider value={statsContext}>
     <section className="stats-view" aria-labelledby="stats-view-title">
+      {/* Una sola línea: volver, título y pestañas. Con migas encima y pestañas debajo eran tres
+          franjas antes de la primera gráfica. */}
       <header className="stats-header">
-        <nav className="stats-crumbs" aria-label={t("stats.crumbsLabel")}>
+        <div className="stats-header-main">
           <button type="button" className="stats-crumb-back" onClick={onBack}>
             <i className="fas fa-arrow-left" aria-hidden="true" /> {t("stats.backToDirectory")}
           </button>
           <span className="stats-crumb-sep" aria-hidden="true">/</span>
-          <span>{t("stats.title")}</span>
-        </nav>
-        <div className="stats-header-row">
-          <div className="stats-header-main">
             <h2 id="stats-view-title" className="stats-title">
               {t("stats.title")}
               {/* Cómo se usa, a un toque: en párrafo ocupaba dos líneas antes de ninguna gráfica. */}
@@ -230,11 +228,9 @@ export function StatsView({ panel, onPanelChange, metric, onMetricChange, split 
                 <span id="stats-help-text" role="tooltip" className="stats-help-tooltip">{t("stats.help")}</span>
               </span>
             </h2>
-          </div>
         </div>
+        <PanelTabs panel={panel} onChange={onPanelChange} />
       </header>
-
-      <PanelTabs panel={panel} onChange={onPanelChange} />
       <p className="stats-panel-lead">{t(`stats.panels.${getStatsPanel(panel).id}.lead`)}</p>
 
       <StatsSectionIndex sections={sectionIds} active={activeSection} onGo={goToSection} variant="strip" />

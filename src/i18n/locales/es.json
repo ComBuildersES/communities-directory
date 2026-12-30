@@ -1816,7 +1816,6 @@
   "stats": {
     "loading": "Cargando estadísticas…",
     "title": "Estadísticas",
-    "crumbsLabel": "Ruta",
     "backToDirectory": "Directorio",
     "heading": {
       "button": "Estadísticas",
