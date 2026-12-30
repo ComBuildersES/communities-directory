@@ -473,6 +473,27 @@ describe("cabecera y mapa de la imagen", async () => {
     const padding = result.elements.find((element) => element.text === "B").x;
     expect(image.x - padding).toBeGreaterThan(40);
   });
+
+  it("las notas de fuente del mapa se centran con él; alineado a la izquierda, todo va al margen", () => {
+    const bars = { kind: "bars", field: "x", title: "Otra", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const withNotes = { ...map, notes: [{ text: "Mapa: IGN" }] };
+    const header = { brand: "B", title: "T", subtitle: "" };
+    const centered = layout({ format: "square", footer, charts: [withNotes, bars], header });
+    const note = centered.elements.find((element) => element.text === "Mapa: IGN");
+    expect(note.anchor).toBe("middle");
+    expect(centered.elements.find((element) => element.text === "Mapa").anchor).toBe("middle");
+    const left = layout({ format: "square", footer, charts: [{ ...withNotes, align: "start" }, bars], header });
+    const padding = left.elements.find((element) => element.text === "B").x;
+    const image = left.elements.find((element) => element.type === "image" && element.view === "main");
+    expect(image.x).toBe(padding);
+    expect(left.elements.find((element) => element.text === "Mapa: IGN").anchor ?? "start").toBe("start");
+  });
+
+  it("el titular de una gráfica se puede centrar", () => {
+    const bars = { kind: "bars", field: "x", title: "Otra", align: "center", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
+    const result = layout({ format: "portrait", footer, charts: [bars], header: { brand: "B", title: "T", subtitle: "" } });
+    expect(result.elements.find((element) => element.text === "Otra").anchor).toBe("middle");
+  });
 });
 
 describe("reorderAmong", async () => {

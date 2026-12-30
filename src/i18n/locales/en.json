@@ -2301,7 +2301,12 @@
       "dragHandle": "Move {{name}} (position {{position}} of {{total}}): up and down arrows",
       "dragTitle": "Drag to reorder",
       "movedTo": "{{name}}: position {{position}} of {{total}}",
-      "removeBlock": "Remove {{name}}"
+      "removeBlock": "Remove {{name}}",
+      "alignLabel": "Alignment of {{name}}",
+      "align": {
+        "start": "Align left",
+        "center": "Center"
+      }
     },
     "history": {
       "loading": "Loading…",

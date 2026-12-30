@@ -995,8 +995,12 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   sólo el tema («Comunidades tech activas en Málaga»). Con el titular automático, la fila repetía
   la cifra. La cabecera **no se puede ocultar**: sin filtros ni total, la imagen se leería como
   «todas las de España».
-- **Mapa y leyenda centrados como un grupo** en su bloque (la leyenda mide lo que pide su texto
-  más largo). Donuts y números de las sedes salen de las proporciones del panel escaladas al ancho
+- **Alineación por bloque** (`align`, en los ajustes de cada tarjeta): el mapa abre centrado y
+  las gráficas a la izquierda (sus barras ya llenan el ancho; centrado mueve el titular). El mapa,
+  la leyenda, el título y las notas de fuente se centran **juntos**: se pinta el grupo al margen,
+  se mide su ancho real (`elementRight`) y se desplaza todo (`shiftElements`, los trazados con
+  `dx`); las notas van con `anchor: "middle"`. Una atribución a la izquierda bajo un mapa
+  centrado se leía como un error. La leyenda mide lo que pide su texto más largo. Donuts y números de las sedes salen de las proporciones del panel escaladas al ancho
   del hueco (`VENUE_PANEL_WIDTH`), y el radio de agrupación sale del donut mínimo: la imagen agrupa
   como la pantalla.
 

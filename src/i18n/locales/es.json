@@ -2374,7 +2374,12 @@
       "dragHandle": "Mover {{name}} (posición {{position}} de {{total}}): flechas arriba y abajo",
       "dragTitle": "Arrastra para cambiar el orden",
       "movedTo": "{{name}}: posición {{position}} de {{total}}",
-      "removeBlock": "Quitar {{name}}"
+      "removeBlock": "Quitar {{name}}",
+      "alignLabel": "Alineación de {{name}}",
+      "align": {
+        "start": "Alinear a la izquierda",
+        "center": "Centrar"
+      }
     },
     "history": {
       "loading": "Cargando…",

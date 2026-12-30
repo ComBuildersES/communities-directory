@@ -448,6 +448,27 @@ function pickLegendStops(stops) {
   return picked.filter((stop, index) => picked.findIndex((other) => other.value === stop.value) === index);
 }
 
+/** Borde derecho de un elemento pintado (para medir lo que ocupa un grupo). */
+function elementRight(element, measure) {
+  if (element.type === "text") {
+    const w = measure(element.text ?? "", element.size, element.weight);
+    return element.anchor === "middle" ? element.x + w / 2 : element.anchor === "end" ? element.x : element.x + w;
+  }
+  if (element.type === "circle") return element.x + element.r;
+  if (element.type === "rect" || element.type === "image") return element.x + (element.width ?? 0);
+  return -Infinity;
+}
+
+/** Desplaza en horizontal los elementos `[start, end)`; los trazados, con `dx` (un `translate`). */
+function shiftElements(elements, start, end, dx) {
+  if (!dx) return;
+  for (let index = start; index < end; index += 1) {
+    const element = elements[index];
+    if (element.type === "path") element.dx = (element.dx ?? 0) + dx;
+    else element.x += dx;
+  }
+}
+
 function distributeVertically(elements, placed, { contentBottom, maxExtra }) {
   if (!placed.length) return;
   const sequences = placed.some((block) => block.full)
@@ -599,15 +620,20 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     const x = padding + column * (columnWidth + gap);
     let cy = full ? Math.max(...cursors) : cursors[column];
     const blockTop = cy;
+    // Alineación del bloque (`align`): el titular (y en el mapa, mapa + leyenda) a la izquierda o
+    // centrados. De entrada, el mapa centrado y las gráficas a la izquierda, con sus barras.
+    const centered = (chart.align ?? (chart.kind === "map" ? "center" : "start")) === "center";
+    const tx = centered ? x + blockWidth / 2 : x;
+    const anchor = centered ? "middle" : "start";
     if (chart.insight) {
       const kickerSize = px(18) * b;
       cy += kickerSize;
-      text(x, cy, wrapText(chart.title.toLocaleUpperCase(), blockWidth, { size: kickerSize, weight: 600, measure, maxLines: 1 })[0], kickerSize, { weight: 600, color: COLORS.kicker });
+      text(tx, cy, wrapText(chart.title.toLocaleUpperCase(), blockWidth, { size: kickerSize, weight: 600, measure, maxLines: 1 })[0], kickerSize, { weight: 600, color: COLORS.kicker, anchor });
       cy += px(12) * b + titleSize;
-      cy += lines(x, cy, chart.insight, titleSize, blockWidth, { weight: 700, maxLines: 2 }) - titleSize + px(18) * b;
+      cy += lines(tx, cy, chart.insight, titleSize, blockWidth, { weight: 700, maxLines: 2, anchor }) - titleSize + px(18) * b;
     } else {
       cy += titleSize;
-      cy += lines(x, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1 }) - titleSize + px(18) * b;
+      cy += lines(tx, cy, chart.title, titleSize, blockWidth, { weight: 700, maxLines: 1, anchor }) - titleSize + px(18) * b;
     }
 
     const labelWidth = blockWidth * 0.4;
@@ -626,12 +652,10 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const legendWidth = px(220) * b;
       const share = columns > 1 && !full ? 1 : 0.55 * b;
       const mapWidth = Math.max(0, Math.min(blockWidth - legendWidth - px(16), free * Math.min(1, share) * aspect));
-      // Mapa y leyenda, centrados como un grupo: pegado a la izquierda, con la leyenda flotando,
-      // el bloque se veía torcido. La leyenda mide lo que su texto más largo pide (con tope).
-      const legendLabels = [...(chart.legend ?? []).map((entry) => entry.label)];
-      const legendNeed = Math.max(legendWidth, ...legendLabels.map((label) => measure(label, rowSize * 0.9, 400) + rowSize * 1.15));
-      const legendBox = Math.min(blockWidth - mapWidth - px(20), legendNeed);
-      const mapX = x + Math.max(0, (blockWidth - (mapWidth + px(20) + legendBox)) / 2);
+      // Mapa y leyenda se pintan pegados a la izquierda y, si el bloque va centrado, se desplazan
+      // juntos según lo que de verdad ocupan (la leyenda casi nunca llena su hueco reservado).
+      const groupStart = elements.length;
+      const mapX = x;
       const map = layoutInfographicMap({
         provinces: chart.provinces, attributes: chart.attributes, byRate: chart.byRate, venues: Boolean(chart.venues),
         x: mapX, y: cy, width: mapWidth, font: { label: rowSize * 0.72 },
@@ -639,7 +663,7 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       elements.push(...map.elements);
       // Leyenda a la derecha del mapa: por habitante, un cuadrado por clase; siempre, el tamaño.
       const lx = mapX + mapWidth + px(20);
-      const legendSpace = legendBox;
+      const legendSpace = blockWidth - mapWidth - px(20);
       let ly = cy + rowSize;
       if (chart.venues) {
         // Sedes por tipo: un punto por grupo, con el color de su porción del donut.
@@ -689,6 +713,10 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
           text(lx + widest + px(12), rowTop + r + rowSize * 0.32, String(stop.value), rowSize * 0.9);
           ly = rowTop + Math.max(stop.size, rowSize * 0.9) + px(4);
         }
+      }
+      if (centered) {
+        const right = Math.max(mapX + mapWidth, ...elements.slice(groupStart).map((element) => elementRight(element, measure)));
+        shiftElements(elements, groupStart, elements.length, Math.max(0, (blockWidth - (right - x)) / 2));
       }
       cy += Math.max(map.height, ly - cy) + px(8);
     } else if (chart.kind === "matrix") {
@@ -882,7 +910,7 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
     }
     for (const note of chart.notes) {
       cy += noteSize * 0.6;
-      cy += lines(x, cy + noteSize, note.text, noteSize, blockWidth, { color: note.warning ? COLORS.warning : COLORS.muted, maxLines: 3 });
+      cy += lines(tx, cy + noteSize, note.text, noteSize, blockWidth, { color: note.warning ? COLORS.warning : COLORS.muted, maxLines: 3, anchor });
     }
     if (cy > contentBottom) {
       elements.splice(start);

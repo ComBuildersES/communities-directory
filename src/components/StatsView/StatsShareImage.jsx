@@ -102,7 +102,7 @@ function InfographicSvg({ layout, svgRef, title, mapImages, mapSpecOf }) {
         }
         if (element.type === "path") {
           return (
-            <path key={index} d={element.d} transform={element.dy ? `translate(0 ${element.dy})` : undefined} fill={element.color} fillRule="evenodd"
+            <path key={index} d={element.d} transform={element.dy || element.dx ? `translate(${element.dx ?? 0} ${element.dy ?? 0})` : undefined} fill={element.color} fillRule="evenodd"
               stroke={element.stroke ?? "none"} strokeWidth={element.strokeWidth} strokeLinejoin="round"
               shapeRendering={element.crisp ? "crispEdges" : undefined} />
           );
@@ -664,6 +664,19 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                               {t(`stats.share.size.${key}`)}
                             </button>
                           ))}
+                        </div>
+                        <div className="stats-share-sizes stats-share-align" role="group" aria-label={t("stats.share.alignLabel", { name })}>
+                          {["start", "center"].map((key) => {
+                            const current = settings.align ?? (id === "map" ? "center" : "start");
+                            return (
+                              <button key={key} type="button" aria-pressed={current === key} title={t(`stats.share.align.${key}`)}
+                                aria-label={t(`stats.share.align.${key}`)}
+                                className={`stats-share-size-option${current === key ? " stats-share-size-option--active" : ""}`}
+                                onClick={() => setBlock(id, { align: key })}>
+                                <i className={`fas ${key === "center" ? "fa-align-center" : "fa-align-left"}`} aria-hidden="true" />
+                              </button>
+                            );
+                          })}
                         </div>
                         {id !== "map" && id !== "matrix" && !compare && viewOptions(id).length > 1 && (
                           <span className="select is-small">
