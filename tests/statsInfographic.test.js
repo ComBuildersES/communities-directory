@@ -254,7 +254,7 @@ describe("moveInOrder entre lo marcado", async () => {
 describe("el mapa no va a todo el ancho", async () => {
   const { layoutInfographic: layout } = await import("../src/lib/statsInfographic.js");
   it("se queda en su columna aunque lo pida", () => {
-    const map = { kind: "map", field: "map", title: "Mapa", provinces: [], fillOf: () => "#000", legendTitle: "L", legend: [], notes: [], fullWidth: true };
+    const map = { kind: "map", field: "map", title: "Mapa", provinces: [], attributes: [], byRate: false, legendTitle: "L", legend: [], sizeTitle: "S", notes: [], fullWidth: true };
     const other = { kind: "bars", field: "x", title: "Otra", rows: [{ label: "a", value: "1", ratio: 1 }], notes: [] };
     const result = layout({ format: "landscape", header: { brand: "", title: "T", subtitle: "", total: "1", totalCaption: "" }, footer: { source: "s", url: "u" }, charts: [map, other] });
     expect(result.dropped).toEqual([]);

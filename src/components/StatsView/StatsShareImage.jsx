@@ -20,6 +20,8 @@ import {
 import { assessChartSample } from "../../lib/statsView.js";
 import { MAP_ATTRIBUTION, parseProvinceGeometry } from "../../lib/infographicMap.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
+import { buildProvinceAttributes, projectProvinces } from "../../lib/statsMapLayers.js";
+import { provinceLabel } from "../../lib/spainRegions.js";
 import {
   buildChoroplethBreaks,
   buildIneCodeIndex,
@@ -30,6 +32,11 @@ import {
   ratePer100k,
 } from "../../lib/population.js";
 import { CHOROPLETH_COLORS, CHOROPLETH_ZERO, segmentColor } from "./statsMapColors.js";
+
+// ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
+const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
+const mapImageKey = (spec) => JSON.stringify([spec.view, Math.round(spec.width), Math.round(spec.height), spec.render, spec.byRate, spec.selectedCount,
+  spec.breaks, spec.attributes.map((row) => [row.provinceId, row.count, row.cls, row.selected])]);
 
 /**
  * Contornos de provincia para el mapa de la imagen: se piden la primera vez que alguien marca
@@ -42,7 +49,7 @@ function useProvinceGeometry(enabled, population) {
     let cancelled = false;
     setState({ status: "loading", provinces: null });
     loadProvinceGeometry()
-      .then((json) => { if (!cancelled) setState({ status: "ready", provinces: parseProvinceGeometry(json, buildIneCodeIndex(population)) }); })
+      .then((json) => { if (!cancelled) setState({ status: "ready", provinces: projectProvinces(parseProvinceGeometry(json, buildIneCodeIndex(population))) }); })
       .catch(() => { if (!cancelled) setState({ status: "error", provinces: null }); });
     return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -81,28 +88,50 @@ function useMeasure() {
   }, []);
 }
 
-function InfographicSvg({ layout, svgRef, title }) {
+function InfographicSvg({ layout, svgRef, title, mapImages, mapSpecOf }) {
   return (
     <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={layout.width} height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={title}
       style={{ fontFamily: layout.font }}>
       <rect x="0" y="0" width={layout.width} height={layout.height} fill="#ffffff" />
-      {layout.elements.map((element, index) => (element.type === "rect" ? (
-        <rect key={index} x={element.x} y={element.y} width={element.width} height={element.height}
-          rx={element.radius} fill={element.color} />
-      ) : element.type === "path" ? (
-        <path key={index} d={element.d} transform={element.dy ? `translate(0 ${element.dy})` : undefined} fill={element.color} fillRule="evenodd"
-          stroke={element.stroke ?? "none"} strokeWidth={element.strokeWidth} strokeLinejoin="round"
-          shapeRendering={element.crisp ? "crispEdges" : undefined} />
-      ) : (
-        <text key={index} x={element.x} y={element.y} fontSize={element.size} fontWeight={element.weight}
-          fill={element.color} textAnchor={element.anchor} fontFamily={layout.font}>{element.text}</text>
-      )))}
+      {layout.elements.map((element, index) => {
+        if (element.type === "rect") {
+          return <rect key={index} x={element.x} y={element.y} width={element.width} height={element.height} rx={element.radius} fill={element.color} />;
+        }
+        if (element.type === "path") {
+          return (
+            <path key={index} d={element.d} transform={element.dy ? `translate(0 ${element.dy})` : undefined} fill={element.color} fillRule="evenodd"
+              stroke={element.stroke ?? "none"} strokeWidth={element.strokeWidth} strokeLinejoin="round"
+              shapeRendering={element.crisp ? "crispEdges" : undefined} />
+          );
+        }
+        if (element.type === "circle") {
+          return <circle key={index} cx={element.x} cy={element.y} r={element.r} fill={element.color} fillOpacity={element.opacity}
+            stroke={element.stroke ?? "none"} strokeWidth={element.strokeWidth} />;
+        }
+        if (element.type === "image") {
+          // La cartografía la pinta ArcGIS aparte; mientras llega, un fondo gris.
+          const key = mapImageKey(mapSpecOf(element));
+          const href = mapImages[key];
+          return href
+            ? <image key={index} href={href} data-map-key={key} x={element.x} y={element.y} width={element.width} height={element.height} preserveAspectRatio="none" />
+            : <rect key={index} data-map-key={key} x={element.x} y={element.y} width={element.width} height={element.height} fill="#f5f7fa" />;
+        }
+        return (
+          <text key={index} x={element.x} y={element.y} fontSize={element.size} fontWeight={element.weight}
+            fill={element.color} textAnchor={element.anchor} fontFamily={layout.font}
+            stroke={element.halo ?? undefined} strokeWidth={element.halo ? element.size * 0.18 : undefined}
+            strokeLinejoin="round" paintOrder={element.halo ? "stroke" : undefined}>{element.text}</text>
+        );
+      })}
     </svg>
   );
 }
 
-/** SVG → PNG en el navegador. Sin imágenes externas en el SVG: un canvas "manchado" no exporta. */
+/**
+ * SVG → PNG en el navegador. Sin imágenes externas en el SVG: un canvas "manchado" no exporta. La
+ * del mapa no lo es: es una captura propia, incrustada como `data:`.
+ */
 async function svgToPngBlob(svg, { width, height }) {
   const source = new XMLSerializer().serializeToString(svg);
   const url = URL.createObjectURL(new Blob([source], { type: "image/svg+xml;charset=utf-8" }));
@@ -195,13 +224,10 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const mapChart = useMemo(() => {
     if (!includeMap || !canMap || !geometry.provinces) return null;
     const byRate = mapMeasure === "rate";
-    const values = new Map(charts.provinces.rows.map((row) => [
-      row.value,
-      byRate ? ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0 : row.count,
-    ]));
-    const breaks = buildChoroplethBreaks([...values.values()]);
+    const counts = new Map(charts.provinces.rows.map((row) => [row.value, row.count]));
+    const rates = new Map(charts.provinces.rows.map((row) => [row.value, ratePer100k(row.count, provincePopulation(population, row.value)) ?? 0]));
+    const breaks = buildChoroplethBreaks([...rates.values()]);
     const selectedProvinces = new Set((filters.provinces ?? []).map((value) => String(value).toLowerCase()));
-    const zero = byRate ? formatRate(0, locale) : new Intl.NumberFormat(locale).format(0);
     // Una sola nota de fuentes: en el apaisado cada línea es alto que el mapa pierde.
     const source = t("stats.share.mapSource", { attribution: MAP_ATTRIBUTION });
     const notes = [{ text: byRate ? `${source} ${t("stats.share.mapPopulation", { year: population.referenceDate.slice(0, 4) })}` : source }];
@@ -211,19 +237,41 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       field: "map",
       title: t(`stats.share.mapTitle.${mapMeasure}`),
       provinces: geometry.provinces,
-      fillOf: (provinceId) => {
-        const value = values.get(provinceId) ?? 0;
-        return value > 0 ? CHOROPLETH_COLORS[classIndexFor(value, breaks)] : CHOROPLETH_ZERO;
-      },
-      isSelected: (provinceId) => selectedProvinces.has(provinceId),
-      legendTitle: t(`stats.map.legend.${mapMeasure}`),
+      attributes: buildProvinceAttributes(geometry.provinces, {
+        counts,
+        rates,
+        classOf: (provinceId) => (byRate ? classIndexFor(rates.get(provinceId) ?? 0, breaks) : -1),
+        selected: selectedProvinces,
+        nameOf: (provinceId) => provinceLabel(provinceId, locale),
+      }),
+      byRate,
+      breaks,
+      selectedCount: selectedProvinces.size,
+      legendTitle: t("stats.map.legend.rate"),
       legend: [
-        { color: CHOROPLETH_ZERO, label: zero },
-        ...breaks.map((entry, position) => ({ color: CHOROPLETH_COLORS[position], label: formatBreakLabel(entry, position, { byRate, locale }) })),
+        { color: CHOROPLETH_ZERO, label: formatRate(0, locale) },
+        ...breaks.map((entry, position) => ({ color: CHOROPLETH_COLORS[position], label: formatBreakLabel(entry, position, { byRate: true, locale }) })),
       ],
+      sizeTitle: t("stats.map.legend.count"),
       notes,
     };
   }, [includeMap, canMap, geometry.provinces, mapMeasure, charts.provinces, population, filters.provinces, locale, t]);
+
+  // Cartografía de cada imagen: la pinta ArcGIS fuera de pantalla al tamaño exacto del hueco.
+  const mapSpecOf = (element) => ({
+    geometry: mapChart?.provinces ?? [],
+    attributes: mapChart?.attributes ?? [],
+    byRate: mapChart?.byRate ?? false,
+    breaks: mapChart?.breaks ?? [],
+    selectedCount: mapChart?.selectedCount ?? 0,
+    locale,
+    view: element.view,
+    width: element.width,
+    height: element.height,
+    render: element.render,
+  });
+  const [mapImages, setMapImages] = useState({});
+  const [mapImageError, setMapImageError] = useState(false);
   const today = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }).format(new Date());
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 0 });
 
@@ -283,6 +331,32 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [format, measure, title, blocks, summary, reference, filterDescriptions, url, qrMatrix, numbered]);
   const { pages, pageOf, tooBig } = paginated;
+  const mapSpecs = useMemo(() => {
+    const specs = new Map();
+    if (!mapChart) return specs;
+    for (const page of pages) {
+      for (const element of page.elements) {
+        if (element.type !== "image") continue;
+        const spec = mapSpecOf(element);
+        specs.set(mapImageKey(spec), spec);
+      }
+    }
+    return specs;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages, mapChart, locale]);
+  useEffect(() => {
+    if (!open) return undefined;
+    let cancelled = false;
+    setMapImageError(false);
+    for (const [key, spec] of mapSpecs) {
+      if (mapImages[key]) continue;
+      loadMapImage(spec)
+        .then((href) => { if (!cancelled) setMapImages((current) => ({ ...current, [key]: href })); })
+        .catch(() => { if (!cancelled) setMapImageError(true); });
+    }
+    return () => { cancelled = true; };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, mapSpecs]);
   const layout = pages[0];
   const shown = Math.min(current, pages.length - 1);
   useEffect(() => { if (current > pages.length - 1) setCurrent(pages.length - 1); }, [current, pages.length]);
@@ -290,7 +364,18 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
   const baseName = `${t("stats.share.fileName")}-${new Date().toISOString().slice(0, 10)}`;
   const fileNameFor = (index) => (pages.length > 1 ? `${baseName}-${index + 1}-${pages.length}.png` : `${baseName}.png`);
   const makeFile = async (index) => {
-    const blob = await svgToPngBlob(svgRefs.current[index], pages[index]);
+    // El mapa puede no haber llegado aún a la vista previa: se espera aquí, en una copia del SVG.
+    const svg = svgRefs.current[index].cloneNode(true);
+    for (const node of svg.querySelectorAll("[data-map-key]")) {
+      const spec = mapSpecs.get(node.getAttribute("data-map-key"));
+      if (!spec) continue;
+      const image = document.createElementNS("http://www.w3.org/2000/svg", "image");
+      for (const name of ["x", "y", "width", "height"]) image.setAttribute(name, node.getAttribute(name));
+      image.setAttribute("preserveAspectRatio", "none");
+      image.setAttribute("href", await loadMapImage(spec));
+      node.replaceWith(image);
+    }
+    const blob = await svgToPngBlob(svg, pages[index]);
     return blob ? new File([blob], fileNameFor(index), { type: "image/png" }) : null;
   };
   const saveFile = (file) => {
@@ -471,7 +556,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
                         </div>
                       )}
                       {checked && id === "map" && geometry.status === "loading" && <span className="stats-share-help">{t("stats.share.mapLoading")}</span>}
-                      {checked && id === "map" && geometry.status === "error" && <span className="stats-calendar-warning" role="alert">{t("stats.share.mapError")}</span>}
+                      {checked && id === "map" && (geometry.status === "error" || mapImageError) && <span className="stats-calendar-warning" role="alert">{t("stats.share.mapError")}</span>}
                     </li>
                   );
                 })}
@@ -488,6 +573,7 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
               {pages.map((page, index) => (
                 <div key={index} hidden={index !== shown}>
                   <InfographicSvg layout={page} svgRef={(node) => { svgRefs.current[index] = node; }}
+                    mapImages={mapImages} mapSpecOf={mapSpecOf}
                     title={`${title} · ${t("stats.share.pageOf", { page: index + 1, total: pages.length })}`} />
                 </div>
               ))}

@@ -884,15 +884,26 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   recortada en una imagen que circula sola se lee como la gráfica completa.
 - El texto se parte midiendo con un canvas en la misma fuente (`INFOGRAPHIC_FONT`); en los tests,
   con una aproximación.
-- **El mapa se pinta en la imagen, no se captura** (`src/lib/infographicMap.js`): contornos de la
-  misma capa del panel (IGN vía Esri España), pedidos a su servicio REST simplificados a 0,02°
-  (~58 KB comprimidos) **sólo al marcar "Incluir mapa"**, y proyectados a trazados SVG con
-  Canarias en su recuadro. Una captura de ArcGIS saldría a resolución de pantalla, dependería de
-  que el mapa del panel estuviera cargado y no dejaría componer el recuadro. Mismos colores,
-  cortes y lectura (número o por 100.000 hab.) que el panel (pendiente: aquí el número sigue en
-  coropleta y no en círculos, hasta que la imagen pase a ArcGIS); las notas del mapa van en **una**
-  línea de fuentes, porque en el apaisado cada línea es alto que el mapa pierde. Sólo se ofrece
-  en los paneles con la gráfica de provincias.
+- **El mapa lo pinta ArcGIS para la imagen, no se captura del panel** (`statsMapImage.js`):
+  mismas capas y estilos que el panel (`statsMapArcgis.js`, compartido: con dos copias la imagen
+  acabaría diciendo otra cosa), con los contornos simplificados a 0,02° (~58 KB) pedidos **sólo
+  al marcar "Incluir mapa"**. ArcGIS se descarga también sólo entonces.
+  - **Sin pixelado**: un `<arcgis-map>` fuera de pantalla con el tamaño exacto del hueco **en
+    píxeles de la imagen** (no de la vista previa), y `takeScreenshot` a ese mismo tamaño. Con
+    densidad 2 el navegador pinta el doble y la captura reduce: más fina, nunca ampliada. Una
+    captura del mapa del panel saldría a su tamaño en pantalla y habría que ampliarla.
+  - Entra como dos `<image>` (península y Canarias) en `data:`, que no "mancha" el canvas al
+    exportar. Nada va a un servicio de impresión: todo ocurre en el navegador.
+  - **El texto va en vectorial encima** (`layoutInfographicMap`, puro): números de los círculos
+    y nombres de Ceuta y Melilla, colocados con la misma proyección (el hueco tiene la proporción
+    de la extensión, así que el encuadre es exacto). Un número sólo va dentro si cabe
+    (`fitsInCircle`); con una provincia filtrada, sólo el suyo, y encima del círculo si no cabe.
+  - La leyenda también es vectorial: clases de la tasa y tres círculos de tamaño, con las
+    **mismas paradas** que recibe ArcGIS (viajan en el propio elemento `image`).
+  - Una vista WebGL a la vez (cola en `loadStatsMapImage`) y caché por contenido: escribir el
+    título no vuelve a pintar el mapa. Al descargar se espera la captura en una copia del SVG.
+  - Las notas del mapa van en **una** línea de fuentes: en el apaisado cada línea es alto que el
+    mapa pierde. Sólo se ofrece en los paneles con la gráfica de provincias.
 - **El QR va arriba a la derecha**, en el hueco que deja el título, no en el pie: ahí le quitaba
   al apaisado el alto que necesita el mapa. Lleva la misma URL que el pie. `qrcode-generator`
   se carga sólo al marcar la casilla (chunk propio, ~8 KB), y el módulo es un número entero de

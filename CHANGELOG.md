@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `27b0588` mapa del panel con ArcGIS 5.2: círculos de área, coropleta por habitante, Ceuta y Melilla
+- 2026-12-30 `de984a4` la infografía pinta el mapa con ArcGIS, sin pixelar
+- 2026-12-30 `8ce3e2b` mapa del panel con ArcGIS 5.2: círculos de área, coropleta por habitante, Ceuta y Melilla
 - 2026-12-29 `04fe49b` «Ver como» en el panel: cuadrícula de 100, piruleta y teselas
 - 2026-12-29 `14c3860` «Dónde publican sus eventos» se parte en inscripción y agenda que se sigue
 - 2026-12-29 `61537cf` comparar grupos en el panel y familias de temática

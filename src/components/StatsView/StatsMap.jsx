@@ -1,14 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import ArcGISMap from "@arcgis/core/Map";
 import Graphic from "@arcgis/core/Graphic";
 import Point from "@arcgis/core/geometry/Point";
-import FeatureLayer from "@arcgis/core/layers/FeatureLayer";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-legend";
 import { buildMapLocations } from "../../lib/communityLocations.js";
 import { parseProvinceGeometry } from "../../lib/infographicMap.js";
-import { classIndexFor, formatBreakLabel } from "../../lib/population.js";
+import { classIndexFor } from "../../lib/population.js";
 import {
   buildProvinceAttributes,
   buildSizeStops,
@@ -25,25 +23,12 @@ import {
 } from "../../lib/statsMapLayers.js";
 import { provinceLabel } from "../../lib/spainRegions.js";
 import { loadProvinceGeometry } from "./provinceGeometry.js";
-import { CHOROPLETH_COLORS, CHOROPLETH_ZERO } from "./statsMapColors.js";
+import { createStatsMapLayers, SR, styleStatsMapLayers, updateStatsMapAttributes } from "./statsMapArcgis.js";
 
-const SR = { wkid: 102100 };
-const INK = "#1f2a37";
-const CIRCLE_FILL = "#1b64be";
-const NEUTRAL_FILL = "#e6ebf2";
-const ATTRIBUTION = "IGN · Esri España";
 /** Alto de la franja de atribución: la vista encuadra por encima, y el recuadro también. */
 const ATTRIBUTION_HEIGHT = 18;
-
-const FIELDS = [
-  { name: "ObjectID", type: "oid" },
-  { name: "provinceId", type: "string" },
-  { name: "name", type: "string" },
-  { name: "count", type: "integer" },
-  { name: "rate", type: "double" },
-  { name: "cls", type: "integer" },
-  { name: "selected", type: "integer" },
-];
+/** Lado del marcador de Ceuta y Melilla, en píxeles. */
+const MARKER_SIZE = 10;
 
 /**
  * Una vista que sólo se mira: sin zoom ni arrastre. Para moverse está la vista de mapa del
@@ -56,18 +41,6 @@ function lockNavigation(view) {
   view.navigation.momentumEnabled = false;
   view.navigation.mouseWheelZoomEnabled = false;
   view.constraints = { snapToZoom: false, rotationEnabled: false };
-}
-
-function clientLayer(options) {
-  return new FeatureLayer({
-    source: [],
-    objectIdField: "ObjectID",
-    fields: FIELDS,
-    spatialReference: SR,
-    popupEnabled: false,
-    copyright: ATTRIBUTION,
-    ...options,
-  });
 }
 
 /**
@@ -113,47 +86,8 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
     const insetEl = insetRef.current;
     if (!geometry || !mainEl || !insetEl) return undefined;
 
-    const polygons = geometry.filter((province) => province.rings.length > 0);
-    const anchored = geometry.filter((province) => province.anchor);
-    const polygonGraphics = polygons.map((province, index) => new Graphic({
-      geometry: { type: "polygon", rings: province.rings, spatialReference: SR },
-      attributes: { ObjectID: index + 1, provinceId: province.provinceId },
-    }));
-    const pointGraphics = anchored.map((province, index) => new Graphic({
-      geometry: { type: "point", x: province.anchor[0], y: province.anchor[1], spatialReference: SR },
-      attributes: { ObjectID: index + 1, provinceId: province.provinceId },
-    }));
-
-    const provinces = clientLayer({ geometryType: "polygon", source: polygonGraphics, title: "" });
-    const outline = clientLayer({
-      geometryType: "polygon",
-      source: polygonGraphics.map((graphic) => graphic.clone()),
-      definitionExpression: "selected = 1",
-      legendEnabled: false,
-      renderer: { type: "simple", symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: INK, width: 2 } } },
-    });
-    const circles = clientLayer({ geometryType: "point", source: pointGraphics, definitionExpression: "count > 0", title: "" });
-    const dots = clientLayer({
-      geometryType: "point",
-      source: pointGraphics.filter((graphic) => POINT_PROVINCES.has(graphic.attributes.provinceId)).map((graphic) => graphic.clone()),
-      legendEnabled: false,
-    });
-    const venues = new FeatureLayer({
-      source: [],
-      objectIdField: "ObjectID",
-      fields: [{ name: "ObjectID", type: "oid" }, { name: "name", type: "string" }],
-      geometryType: "point",
-      spatialReference: { wkid: 4326 },
-      renderer: {
-        type: "simple",
-        symbol: { type: "simple-marker", size: 5, color: "#f08c00", outline: { color: [255, 255, 255, 0.9], width: 0.75 } },
-      },
-      popupEnabled: false,
-      visible: false,
-      legendEnabled: false,
-    });
-    const map = new ArcGISMap({ layers: [provinces, outline, dots, venues, circles] });
-    layersRef.current = { provinces, outline, circles, dots, venues };
+    const { map, layers, polygons } = createStatsMapLayers(geometry);
+    layersRef.current = layers;
 
     let disposed = false;
     const fit = (el, box) => el.goTo(extentToWebMercator(box), { animate: false }).catch(() => {});
@@ -268,16 +202,7 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
   useEffect(() => {
     const layers = layersRef.current;
     if (!ready || !layers || !attributes) return;
-    const byProvince = new Map(attributes.map((row) => [row.provinceId, row]));
-    const update = (layer) => layer.queryFeatures({ where: "1=1", outFields: ["ObjectID", "provinceId"], returnGeometry: false })
-      .then(({ features }) => layer.applyEdits({
-        updateFeatures: features.map((feature) => {
-          const { ObjectID, provinceId } = feature.attributes;
-          return new Graphic({ attributes: { ...byProvince.get(provinceId), ObjectID, provinceId } });
-        }),
-      }))
-      .catch(() => {});
-    for (const key of ["provinces", "outline", "circles", "dots"]) update(layers[key]);
+    updateStatsMapAttributes(layers, attributes).catch(() => {});
   }, [ready, attributes]);
 
   // Renderizadores, etiquetas y efecto: dependen de la lectura, las clases y el máximo.
@@ -292,78 +217,15 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
     markersRef.current = attributes.flatMap(({ provinceId, count }) => {
       const anchor = anchors.get(provinceId);
       if (!anchor) return [];
-      const radius = Math.max(POINT_PROVINCES.has(provinceId) ? 8 : 0, sizeForCount(count, stops) / 2 + 2);
+      const radius = Math.max(POINT_PROVINCES.has(provinceId) ? MARKER_SIZE : 0, sizeForCount(count, stops) / 2 + 2);
       return radius > 2 ? [{ provinceId, anchor, radius }] : [];
     });
-    const number = new Intl.NumberFormat(locale);
-
-    const classInfos = [
-      { value: -1, label: number.format(0), symbol: fill(CHOROPLETH_ZERO) },
-      ...breaks.map((entry, index) => ({
-        value: index,
-        label: formatBreakLabel(entry, index, { byRate: true, locale }),
-        symbol: fill(CHOROPLETH_COLORS[index]),
-      })),
-    ];
-    layers.provinces.renderer = byRate
-      ? {
-          type: "unique-value",
-          field: "cls",
-          uniqueValueInfos: classInfos,
-          legendOptions: { title: " " },
-        }
-      : { type: "simple", symbol: fill(NEUTRAL_FILL), legendOptions: { title: " " } };
-    layers.provinces.legendEnabled = byRate;
-    // La tarjeta de la leyenda pinta siempre el título de la capa: el texto útil va ahí.
-    layers.provinces.title = t("stats.map.legend.rate");
-    layers.circles.title = t("stats.map.legend.count");
-
-    layers.circles.renderer = {
-      type: "simple",
-      symbol: byRate
-        ? { type: "simple-marker", style: "circle", color: [255, 255, 255, 0.3], outline: { color: INK, width: 1.25 } }
-        : { type: "simple-marker", style: "circle", color: hexAlpha(CIRCLE_FILL, 0.78), outline: { color: [255, 255, 255, 0.95], width: 1 } },
-      visualVariables: stops.length ? [{
-        type: "size",
-        field: "count",
-        stops: stops.map(({ value, size }) => ({ value, size, label: number.format(value) })),
-        legendOptions: { title: " " },
-      }] : [],
-    };
-    layers.circles.orderBy = [{ field: "count", order: "descending" }];
-    layers.circles.labelingInfo = Number.isFinite(threshold) ? [{
-      where: `count >= ${threshold}`,
-      labelPlacement: "center-center",
-      labelExpressionInfo: { expression: "Text($feature.count, '#,###')" },
-      symbol: {
-        type: "text",
-        color: byRate ? INK : "#ffffff",
-        haloColor: byRate ? [255, 255, 255, 0.9] : hexAlpha(CIRCLE_FILL, 0.9),
-        haloSize: 1,
-        font: { size: 10, weight: "bold", family: "sans-serif" },
-      },
-    }] : [];
-
-    layers.dots.renderer = byRate
-      ? {
-          type: "unique-value",
-          field: "cls",
-          uniqueValueInfos: classInfos.map((info) => ({ ...info, symbol: square(info.symbol.color) })),
-        }
-      : { type: "simple", symbol: square(NEUTRAL_FILL) };
-    layers.dots.labelingInfo = [{
-      labelPlacement: "center-right",
-      labelExpressionInfo: { expression: "$feature.name" },
-      symbol: { type: "text", color: "#4a5a70", haloColor: [255, 255, 255, 0.9], haloSize: 1, font: { size: 9, family: "sans-serif" } },
-    }];
-
-    // Con algo filtrado, el resto se atenúa: el contorno dice qué es, el efecto lo destaca.
-    const effect = selected.size > 0
-      ? { filter: { where: "selected = 1" }, excludedEffect: "opacity(45%)" }
-      : null;
-    layers.provinces.featureEffect = effect;
-    layers.circles.featureEffect = effect;
-    layers.dots.featureEffect = effect;
+    styleStatsMapLayers(layers, {
+      byRate, breaks, stops, threshold, locale,
+      selectedCount: selected.size,
+      markerSize: MARKER_SIZE,
+      titles: { rate: t("stats.map.legend.rate"), count: t("stats.map.legend.count") },
+    });
   }, [ready, geometry, attributes, breaks, byRate, selected, locale, t, width]);
 
   // Sedes: las mismas que pinta el visor del mapa (sólo las que tienen coordenadas).
@@ -413,15 +275,3 @@ export function StatsMap({ counts, rates, breaks, byRate, selected, ineIndex, co
   );
 }
 
-function fill(color) {
-  return { type: "simple-fill", color, outline: { color: [255, 255, 255, 1], width: 0.6 } };
-}
-
-function square(color) {
-  return { type: "simple-marker", style: "square", size: 8, color, outline: { color: INK, width: 0.75 } };
-}
-
-function hexAlpha(hex, alpha) {
-  const value = Number.parseInt(hex.slice(1), 16);
-  return [(value >> 16) & 255, (value >> 8) & 255, value & 255, alpha];
-}

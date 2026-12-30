@@ -27,7 +27,8 @@ import {
 } from "./statsView.js";
 import { buildDirectoryStatePath } from "./communitySubmission.js";
 import { describeChartInsight } from "./statsInsights.js";
-import { extentAspect, layoutSpainMap, MAP_MAIN_EXTENT, qrPath } from "./infographicMap.js";
+import { layoutInfographicMap, qrPath } from "./infographicMap.js";
+import { mercatorAspect, STATS_MAP_EXTENT } from "./statsMapLayers.js";
 
 /**
  * Tamaños de publicación. Se elige **dónde se comparte** (`INFOGRAPHIC_DESTINATIONS`) y eso
@@ -303,6 +304,13 @@ export function wrapText(text, maxWidth, { size, weight = 400, measure = approxi
  * Un bloque nunca baja más que el siguiente de su columna, y el último no pasa de `contentBottom`:
  * con n bloques el desplazamiento máximo es n/(n+1) del hueco.
  */
+/** Tres círculos de la leyenda de tamaño: el mayor, uno intermedio y el menor, sin repetir. */
+function pickLegendStops(stops) {
+  if (!stops?.length) return [];
+  const picked = [stops.at(-1), stops[Math.floor((stops.length - 1) / 2)], stops[0]];
+  return picked.filter((stop, index) => picked.findIndex((other) => other.value === stop.value) === index);
+}
+
 function distributeVertically(elements, placed, { contentBottom, maxExtra }) {
   if (!placed.length) return;
   const sequences = placed.some((block) => block.full)
@@ -437,20 +445,41 @@ export function layoutInfographic({ header, charts = [], footer, qr = null, form
       const notesHeight = chart.notes.reduce((sum, note) => sum + noteSize * 0.6
         + wrapText(note.text, blockWidth, { size: noteSize, measure, maxLines: 3 }).length * noteSize * 1.25, noteSize);
       const free = contentBottom - cy - notesHeight - px(8);
-      const aspect = extentAspect(MAP_MAIN_EXTENT);
+      const aspect = mercatorAspect(STATS_MAP_EXTENT);
       const legendWidth = px(220) * b;
       const share = columns > 1 && !full ? 1 : 0.55 * b;
       const mapWidth = Math.max(0, Math.min(blockWidth - legendWidth - px(16), free * Math.min(1, share) * aspect));
-      const map = layoutSpainMap({ provinces: chart.provinces, x, y: cy, width: mapWidth, fillOf: chart.fillOf, isSelected: chart.isSelected });
+      const map = layoutInfographicMap({
+        provinces: chart.provinces, attributes: chart.attributes, byRate: chart.byRate,
+        x, y: cy, width: mapWidth, font: { label: rowSize * 0.72 },
+      });
       elements.push(...map.elements);
-      // Leyenda a la derecha del mapa: un cuadrado y su etiqueta por clase.
+      // Leyenda a la derecha del mapa: por habitante, un cuadrado por clase; siempre, el tamaño.
       const lx = x + mapWidth + px(20);
+      const legendSpace = blockWidth - mapWidth - px(20);
       let ly = cy + rowSize;
-      ly += lines(lx, ly, chart.legendTitle, noteSize, blockWidth - mapWidth - px(20), { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
-      for (const entry of chart.legend) {
-        ly += rowHeight * 0.8;
-        rect(lx, ly - rowSize * 0.75, rowSize * 0.8, rowSize * 0.8, entry.color, px(2));
-        text(lx + rowSize * 1.15, ly, entry.label, rowSize * 0.9);
+      if (chart.byRate) {
+        ly += lines(lx, ly, chart.legendTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 3 }) - noteSize;
+        for (const entry of chart.legend) {
+          ly += rowHeight * 0.8;
+          rect(lx, ly - rowSize * 0.75, rowSize * 0.8, rowSize * 0.8, entry.color, px(2));
+          text(lx + rowSize * 1.15, ly, entry.label, rowSize * 0.9);
+        }
+        ly += rowHeight * 0.9;
+      }
+      const sizeStops = pickLegendStops(map.stops);
+      if (sizeStops.length) {
+        ly += lines(lx, ly, chart.sizeTitle, noteSize, legendSpace, { weight: 600, color: COLORS.muted, maxLines: 2 }) - noteSize;
+        const widest = sizeStops[0].size;
+        for (const stop of sizeStops) {
+          const rowTop = ly + px(10);
+          const r = stop.size / 2;
+          elements.push(chart.byRate
+            ? { type: "circle", x: lx + widest / 2, y: rowTop + r, r, color: "#ffffff", stroke: COLORS.text, strokeWidth: 1.5 }
+            : { type: "circle", x: lx + widest / 2, y: rowTop + r, r, color: "#1b64be", opacity: 0.78, stroke: "#ffffff", strokeWidth: 1 });
+          text(lx + widest + px(12), rowTop + r + rowSize * 0.32, String(stop.value), rowSize * 0.9);
+          ly = rowTop + Math.max(stop.size, rowSize * 0.9) + px(4);
+        }
       }
       cy += Math.max(map.height, ly - cy) + px(8);
     } else if (chart.kind === "segments") {
