@@ -687,6 +687,28 @@ dialog.filter-panel {
   .filter-panel--standalone .filter-panel-actions > :not(:last-child) {
     display: none;
   }
+
+  dialog.filter-panel--standalone[open] {
+    position: fixed;
+    inset: 0;
+    width: min(1200px, calc(100vw - 3rem));
+    max-height: calc(100dvh - 6rem);
+    margin: auto;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 18px 48px rgb(25 37 58 / 28%);
+  }
+
+  dialog.filter-panel--standalone::backdrop {
+    background: rgb(25 37 58 / 45%);
+  }
+
+  .filter-panel--standalone .filter-panel-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #fff;
+  }
 }
 
 .filter-panel-summary {

@@ -56,7 +56,9 @@ export function FilterPanel({ children, actions, renderMobile, standalone = fals
     const sync = () => {
       closePanel();
       if (!isVisible) return;
-      if (compact.matches) {
+      // Sin la barra de resultados (estadísticas) se abre encima, también en escritorio: en línea
+      // empujaba el panel hacia abajo y obligaba a subir hasta él.
+      if (compact.matches || standalone) {
         syncViewport();
         panel.showModal();
         closeRef.current?.focus({ preventScroll: true });
@@ -78,12 +80,13 @@ export function FilterPanel({ children, actions, renderMobile, standalone = fals
       viewport?.removeEventListener("resize", syncViewport);
       viewport?.removeEventListener("scroll", syncViewport);
     };
-  }, [isVisible]);
+  }, [isVisible, standalone]);
 
   return (
     <dialog ref={panelRef} id="directory-filters" className={`filter-panel${isVisible ? " filter-panel--open" : ""}${standalone ? " filter-panel--standalone" : ""}`} tabIndex={-1}
       aria-label={t("resultsBar.filters")}
       onCancel={(event) => { event.preventDefault(); close(); }}
+      onClick={(event) => { if (standalone && event.target === event.currentTarget) close(); }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && event.currentTarget.querySelector('[role="tooltip"]')) event.preventDefault();
       }}

@@ -71,15 +71,8 @@ export function StatsRail({ summary, reference, filters, labelFor, sections, act
   const { setSidebarVisibility } = useSidebarActions();
   // El panel de filtros del directorio se abre arriba (en móvil es un diálogo): en escritorio se
   // sube hasta él.
-  const openFilters = () => {
-    setSidebarVisibility(true);
-    if (window.matchMedia?.("(max-width: 700px)").matches) return;
-    requestAnimationFrame(() => {
-      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-      document.getElementById("directory-filters")?.focus({ preventScroll: true });
-    });
-  };
+  // El panel de filtros se abre encima (modal): no mueve el contenido ni sube la página.
+  const openFilters = () => setSidebarVisibility(true);
   const ofBase = reference
     ? t("stats.rail.ofBase", { total: reference.total, percent: percentOf(summary.total, reference.total) })
     : t("stats.rail.base");

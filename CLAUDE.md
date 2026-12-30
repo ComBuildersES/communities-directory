@@ -613,8 +613,9 @@ lleva a ese listado. Si el listado no cuadra con el número, el número sobra.
 - **Los filtros son los del directorio**: pulsar una barra hace `filterComunities`, el chip sale
   en el raíl y "Ver N comunidades" sólo cambia la vista. La vista no pinta ni el buscador ni la
   `ResultsBar` (`barHidden`): con el raíl repetían lo mismo en tres sitios y empujaban la primera
-  gráfica media pantalla. El `FilterPanel` sí se monta (`standalone`, con su propio «Cerrar» en
-  escritorio, porque el botón «Filtros» que lo cerraba ya no está).
+  gráfica media pantalla. El `FilterPanel` sí se monta (`standalone`): se abre **encima, como
+  diálogo modal**, también en escritorio, con su «Cerrar», Escape y clic fuera. En línea, arriba
+  de la página, obligaba a subir hasta él y empujaba el contenido (lo dijo quien lo probó).
   La vista no tiene más estado que el panel.
 - **Cada gráfica se cuenta con todos los filtros menos el suyo** (`buildChartStats`): si no, al
   pulsar "Conferencia" la gráfica de tipos se quedaría con una barra. Mismo criterio que el
@@ -815,8 +816,8 @@ declarado: útiles para ver lo que se podrá hacer, y a la vez una expectativa f
 
 **Los filtros, desde el raíl.** En la barra superior no se veían desde dentro del panel (lo
 dijo quien lo probó), así que el raíl lleva el buscador y "Más filtros: tipo, temática,
-provincia…", que abre el panel de filtros y sube hasta él. En móvil, el «Filtros» de la barra
-del pie.
+provincia…", que abre el panel de filtros encima, sin mover la página. En móvil, el «Filtros»
+de la barra del pie.
 
 #### Pestañas por persona (`?panel=explore|organize|support|maintain`)
 

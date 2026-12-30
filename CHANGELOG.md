@@ -7,7 +7,8 @@ Se organiza por mes y por tipo de cambio.
 
 ### Features
 
-- 2026-12-30 `409dd62` raíl del panel con índice arriba, buscador y herramientas plegadas
+- 2026-12-30 `3485bbd` en estadísticas, el panel de filtros se abre encima en vez de en línea
+- 2026-12-30 `be10409` raíl del panel con índice arriba, buscador y herramientas plegadas
 - 2026-12-30 `4f0f416` la matriz familia × comunidad autónoma, también en la imagen
 - 2026-12-30 `41de5d3` matriz familia de temática × comunidad autónoma (Patrocino)
 - 2026-12-30 `f18cffc` cifras de los grupos en columnas fijas, con el total, en panel e imagen
