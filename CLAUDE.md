@@ -1011,8 +1011,13 @@ con fichero, sólo si el navegador lo admite) y copiar enlace.
   las gráficas, no el cartel; a 52 y 72 px, un 1200×628 se quedaba con media imagen de cabecera
   y sitio para dos gráficas. Hay test de que en todos los formatos, y en dos a medida
   extremos, cabe una gráfica sin salirse.
-- **Orden y tamaño por bloque, no un editor libre.** ↑ ↓ (no arrastrar: en táctil y con teclado
-  falla) mueven entre lo marcado (`moveInOrder` con `among`); cada bloque es pequeño, normal o
+- **Orden y tamaño por bloque, no un editor libre.** Pestaña Gráficas en dos grupos
+  (`StatsShareBlocks.jsx`): «En la imagen», tarjetas en el orden en que salen, y «Añadir», el
+  resto como píldoras de un clic. Antes era una lista de casillas con ↑ ↓ en cada fila, y el orden
+  de la lista no era el de la imagen. Se ordena **arrastrando por el asa** con eventos de puntero
+  (el drag and drop de HTML no funciona en táctil); el asa es un botón y con el foco ↑ ↓ mueven el
+  bloque (y se anuncia la posición), así que el teclado no pierde nada. `reorderAmong` coloca lo
+  marcado en sus huecos sin tocar lo demás; añadir pone el bloque al final. Cada bloque es pequeño, normal o
   grande, y en dos columnas puede ir "a todo el ancho" (el mapa no: ya se dimensiona con el alto
   libre, y a lo ancho se queda pequeño y echa todo lo demás). Mover y redimensionar a mano
   rompería lo que sí se garantiza: nada se recorta ni se solapa.

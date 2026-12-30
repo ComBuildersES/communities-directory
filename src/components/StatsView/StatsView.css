@@ -1788,7 +1788,7 @@
 .stats-share-body {
   display: grid;
   flex: 1;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -1865,19 +1865,6 @@
 .stats-share-field > legend {
   font-weight: 600;
   color: #1f2a37;
-}
-
-.stats-share-charts {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stats-share-charts label {
-  cursor: pointer;
 }
 
 .stats-share-flag {
@@ -2126,23 +2113,6 @@
   width: 7rem;
 }
 
-.stats-share-block {
-  padding: 0.3rem 0.4rem;
-  border-radius: 6px;
-}
-
-.stats-share-block--on {
-  background: #f5f8fd;
-}
-
-.stats-share-block-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0.3rem 0 0 1.3rem;
-}
-
 .stats-share-move {
   display: inline-flex;
   align-items: center;
@@ -2168,11 +2138,218 @@
 }
 
 .stats-share-full {
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #44546a;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 
-.stats-share-block .stats-share-sub {
-  margin-left: 1.3rem;
+/* Bloques de la imagen: tarjetas en el orden en que salen, con asa para arrastrar. */
+.stats-share-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.stats-share-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-share-card {
+  padding: 0.45rem 0.5rem 0.5rem 0.25rem;
+  border: 1px solid #e3e9f2;
+  border-radius: 8px;
+  background: #fff;
+  transition: box-shadow 120ms ease-out, border-color 120ms ease-out;
+}
+
+.stats-share-card:hover {
+  border-color: #c9d6ea;
+}
+
+.stats-share-card--dragging {
+  position: relative;
+  z-index: 1;
+  border-color: #3273dc;
+  box-shadow: 0 8px 20px rgb(25 37 58 / 16%);
+}
+
+.stats-share-card-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 1.75rem;
+}
+
+.stats-share-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.5rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #9aa7b8;
+  cursor: grab;
+  touch-action: none;
+}
+
+.stats-share-handle:hover,
+.stats-share-handle:focus-visible {
+  background: #eef4ff;
+  color: #2a4f8c;
+}
+
+.stats-share-card--dragging .stats-share-handle {
+  cursor: grabbing;
+}
+
+.stats-share-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #1f2a37;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stats-share-card-head .stats-share-flag {
+  flex: none;
+  margin-left: 0;
+}
+
+.stats-share-card-remove {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: #8796ab;
+  cursor: pointer;
+}
+
+.stats-share-card-remove:hover,
+.stats-share-card-remove:focus-visible {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.stats-share-card-settings {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.4rem;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin: 0.35rem 0 0 1.85rem;
+}
+
+.stats-share-sizes {
+  display: inline-flex;
+  border: 1px solid #d6dfec;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.stats-share-card-settings > .select {
+  flex: 1 1 5rem;
+  min-width: 0;
+  max-width: 11rem;
+}
+
+.stats-share-card-settings > .select select {
+  width: 100%;
+}
+
+.stats-share-size-option {
+  padding: 0.2rem 0.45rem;
+  border: 0;
+  border-left: 1px solid #d6dfec;
+  background: #fff;
+  color: #44546a;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.stats-share-size-option:first-child {
+  border-left: 0;
+}
+
+.stats-share-size-option--active {
+  background: #3273dc;
+  color: #fff;
+  font-weight: 600;
+}
+
+.stats-share-cards-empty {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px dashed #c9d3e0;
+  border-radius: 8px;
+  color: #6b7a90;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.stats-share-subhead {
+  margin: 0.4rem 0 0;
+  color: #6b7a90;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stats-share-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-share-add-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed #c9d3e0;
+  border-radius: 999px;
+  background: #fff;
+  color: #2a4f8c;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.stats-share-add-item:hover,
+.stats-share-add-item:focus-visible {
+  border-style: solid;
+  border-color: #3273dc;
+  background: #eef4ff;
+}
+
+.stats-share-add-item .fa-plus {
+  font-size: 0.7rem;
+}
+
+.stats-share-add-item .stats-share-flag {
+  margin-left: 0;
 }
 
 .stats-share-pager {

@@ -16,7 +16,7 @@ import {
   INFOGRAPHIC_ROW_OPTIONS,
   infographicChartOptions,
   paginateInfographic,
-  moveInOrder,
+  reorderAmong,
   resolveInfographicSize,
 } from "../../lib/statsInfographic.js";
 import { assessChartSample, domainFor, getStatsPanel } from "../../lib/statsView.js";
@@ -31,6 +31,7 @@ import { SPECIALIZATION_MIN_SAMPLE } from "../../lib/topicSpecialization.js";
 import { STATS_NONE } from "../../lib/directoryStats.js";
 import { describeCompareInsight, GROUP_STYLES } from "../../lib/statsCompare.js";
 import { buildTopicRegionMatrix } from "../../lib/topicMatrix.js";
+import { StatsShareBlocks } from "./StatsShareBlocks.jsx";
 
 // ArcGIS sólo se descarga si alguien incluye el mapa en la imagen.
 const loadMapImage = (spec) => import("./statsMapImage.js").then((m) => m.loadStatsMapImage(spec));
@@ -594,8 +595,6 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
       window.open(url, "_blank", "noopener");
     }
   };
-  const toggleField = (field) => setSelected((current) => (current.includes(field) ? current.filter((value) => value !== field) : [...current, field]));
-  const move = (id, direction) => setOrder((current) => moveInOrder(current, id, direction, { among: new Set(selected) }));
   const kindOf = (id) => options.find((option) => option.field === id)?.kind ?? "bars";
   const viewOptions = (id) => chartViewsFor(id, kindOf(id));
   const setBlock = (id, patch) => setBlockSettings((current) => ({ ...current, [id]: { ...current[id], ...patch } }));
@@ -629,83 +628,71 @@ export function StatsShareImage({ open, onClose, panel, metric, filters, charts,
             </div>
             <div id="stats-share-tabpanel" className="stats-share-tabpanel" role="tabpanel" aria-labelledby={`stats-share-tab-${tab}`}>
               {tab === "charts" && (
-                <>
-                  <fieldset className="stats-share-field">
-                    <legend>{t("stats.share.chartsLabel")}</legend>
-                    <span className="stats-share-help">{t("stats.share.blocksHelp")}</span>
-                    <ul className="stats-share-charts">
-                      {order.filter(available).map((id) => {
-                        const checked = selected.includes(id);
-                        const sample = id === "map" || id === "matrix" || compare ? { level: "ok" } : assessChartSample(charts[id], id);
-                        const position = ordered.indexOf(id);
-                        const settings = blockSettings[id] ?? {};
-                        const name = blockTitle(id);
-                        return (
-                          <li key={id} className={checked ? "stats-share-block stats-share-block--on" : "stats-share-block"}>
-                            <label>
-                              <input type="checkbox" checked={checked} onChange={() => toggleField(id)} />{" "}
-                              {id === "map" ? t("stats.share.includeMap") : name}
-                              {sample.level !== "ok" && <span className={`stats-share-flag stats-share-flag--${sample.level}`}>{t(`stats.share.flag.${sample.level}`)}</span>}
-                              {checked && tooBig.includes(id) && <span className="stats-share-flag stats-share-flag--insufficient">{t("stats.share.flag.dropped")}</span>}
-                              {checked && pages.length > 1 && pageOf[id] !== undefined && (
-                                <button type="button" className="stats-share-flag stats-share-flag--page" onClick={() => setCurrent(pageOf[id])}
-                                  title={t("stats.share.goToPage", { page: pageOf[id] + 1 })}>
-                                  {t("stats.share.pageBadge", { page: pageOf[id] + 1 })}
-                                </button>
-                              )}
-                            </label>
-                            {checked && (
-                              <div className="stats-share-block-controls">
-                                <button type="button" className="stats-share-move" onClick={() => move(id, -1)} disabled={position === 0}
-                                  aria-label={t("stats.share.moveUp", { name })} title={t("stats.share.moveUp", { name })}>
-                                  <i className="fas fa-arrow-up" aria-hidden="true" />
-                                </button>
-                                <button type="button" className="stats-share-move" onClick={() => move(id, 1)} disabled={position === ordered.length - 1}
-                                  aria-label={t("stats.share.moveDown", { name })} title={t("stats.share.moveDown", { name })}>
-                                  <i className="fas fa-arrow-down" aria-hidden="true" />
-                                </button>
-                                <span className="select is-small">
-                                  <select value={settings.size ?? "normal"} aria-label={t("stats.share.sizeLabel", { name })}
-                                    onChange={(event) => setBlock(id, { size: event.target.value })}>
-                                    {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => <option key={key} value={key}>{t(`stats.share.size.${key}`)}</option>)}
-                                  </select>
-                                </span>
-                                {id !== "map" && id !== "matrix" && !compare && viewOptions(id).length > 1 && (
-                                  <span className="select is-small">
-                                    <select value={resolveChartView(chartViews, id, kindOf(id))} aria-label={t("stats.share.viewLabel", { name })}
-                                      onChange={(event) => setChartViews((current) => setChartView(current, id, event.target.value, kindOf(id)))}>
-                                      {viewOptions(id).map((view) => <option key={view} value={view}>{t(`stats.view.${view}`)}</option>)}
-                                    </select>
-                                  </span>
-                                )}
-                                {layout.columns > 1 && id !== "map" && (
-                                  <label className="stats-share-full">
-                                    <input type="checkbox" checked={Boolean(settings.fullWidth)} onChange={(event) => setBlock(id, { fullWidth: event.target.checked })} />{" "}
-                                    {t("stats.share.fullWidth")}
-                                  </label>
-                                )}
-                              </div>
-                            )}
-                            {checked && id === "map" && (
-                              <label className="stats-select stats-share-sub">
-                                <span>{t("stats.share.mapMeasureLabel")}</span>
-                                <span className="select is-small">
-                                  <select value={mapMeasure} onChange={(event) => setMapMeasure(event.target.value)}>
-                                    {["count", "rate", "relative", ...(specialization ? ["specialization"] : []), "venues"].map((option) => (
-                                      <option key={option} value={option}>{t(`stats.share.mapMeasure.${option}`)}</option>
-                                    ))}
-                                  </select>
-                                </span>
-                              </label>
-                            )}
-                            {checked && id === "map" && geometry.status === "loading" && <span className="stats-share-help">{t("stats.share.mapLoading")}</span>}
-                            {checked && id === "map" && (geometry.status === "error" || mapImageError) && <span className="stats-calendar-warning" role="alert">{t("stats.share.mapError")}</span>}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </fieldset>
-                </>
+                <StatsShareBlocks items={ordered} rest={order.filter((id) => available(id) && !selected.includes(id))}
+                  nameOf={(id) => (id === "map" ? t("stats.share.includeMap") : blockTitle(id))}
+                  flagsOf={(id, { available: offered = false } = {}) => {
+                    const sample = id === "map" || id === "matrix" || compare ? { level: "ok" } : assessChartSample(charts[id], id);
+                    return (
+                      <>
+                        {sample.level !== "ok" && <span className={`stats-share-flag stats-share-flag--${sample.level}`}>{t(`stats.share.flag.${sample.level}`)}</span>}
+                        {!offered && tooBig.includes(id) && <span className="stats-share-flag stats-share-flag--insufficient">{t("stats.share.flag.dropped")}</span>}
+                        {!offered && pages.length > 1 && pageOf[id] !== undefined && (
+                          <button type="button" className="stats-share-flag stats-share-flag--page" onClick={() => setCurrent(pageOf[id])}
+                            title={t("stats.share.goToPage", { page: pageOf[id] + 1 })}>
+                            {t("stats.share.pageBadge", { page: pageOf[id] + 1 })}
+                          </button>
+                        )}
+                      </>
+                    );
+                  }}
+                  onAdd={(id) => {
+                    setSelected((current) => [...current, id]);
+                    setOrder((current) => reorderAmong(current, [...ordered, id]));
+                  }}
+                  onRemove={(id) => setSelected((current) => current.filter((value) => value !== id))}
+                  onReorder={(sequence) => setOrder((current) => reorderAmong(current, sequence))}
+                  renderSettings={(id) => {
+                    const settings = blockSettings[id] ?? {};
+                    const name = blockTitle(id);
+                    return (
+                      <div className="stats-share-card-settings">
+                        <div className="stats-share-sizes" role="group" aria-label={t("stats.share.sizeLabel", { name })}>
+                          {Object.keys(INFOGRAPHIC_BLOCK_SIZES).map((key) => (
+                            <button key={key} type="button" aria-pressed={(settings.size ?? "normal") === key}
+                              className={`stats-share-size-option${(settings.size ?? "normal") === key ? " stats-share-size-option--active" : ""}`}
+                              onClick={() => setBlock(id, { size: key })}>
+                              {t(`stats.share.size.${key}`)}
+                            </button>
+                          ))}
+                        </div>
+                        {id !== "map" && id !== "matrix" && !compare && viewOptions(id).length > 1 && (
+                          <span className="select is-small">
+                            <select value={resolveChartView(chartViews, id, kindOf(id))} aria-label={t("stats.share.viewLabel", { name })}
+                              onChange={(event) => setChartViews((current) => setChartView(current, id, event.target.value, kindOf(id)))}>
+                              {viewOptions(id).map((view) => <option key={view} value={view}>{t(`stats.view.${view}`)}</option>)}
+                            </select>
+                          </span>
+                        )}
+                        {id === "map" && (
+                          <span className="select is-small">
+                            <select value={mapMeasure} aria-label={t("stats.share.mapMeasureLabel")} onChange={(event) => setMapMeasure(event.target.value)}>
+                              {["count", "rate", "relative", ...(specialization ? ["specialization"] : []), "venues"].map((option) => (
+                                <option key={option} value={option}>{t(`stats.share.mapMeasure.${option}`)}</option>
+                              ))}
+                            </select>
+                          </span>
+                        )}
+                        {layout.columns > 1 && id !== "map" && (
+                          <label className="stats-share-full" title={t("stats.share.fullWidth")}>
+                            <input type="checkbox" checked={Boolean(settings.fullWidth)} onChange={(event) => setBlock(id, { fullWidth: event.target.checked })} />{" "}
+                            {t("stats.share.fullWidth")}
+                          </label>
+                        )}
+                        {id === "map" && geometry.status === "loading" && <span className="stats-share-help">{t("stats.share.mapLoading")}</span>}
+                        {id === "map" && (geometry.status === "error" || mapImageError) && <span className="stats-calendar-warning" role="alert">{t("stats.share.mapError")}</span>}
+                      </div>
+                    );
+                  }} />
               )}
               {tab === "format" && (
                 <>

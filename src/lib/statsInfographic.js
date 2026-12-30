@@ -89,18 +89,16 @@ export function infographicScale({ width, height }) {
 export const INFOGRAPHIC_BLOCK_SIZES = { small: 0.8, normal: 1, large: 1.3 };
 
 /**
- * Mueve `id` un puesto (`-1` arriba, `1` abajo) en `order`. Con `among`, salta sobre lo que no
- * está en ese conjunto: en el diálogo se reordena lo que va en la imagen, y una gráfica sin
- * marcar en medio haría que el botón pareciera no hacer nada.
+ * Reordena `order` para que los ids de `sequence` queden en ese orden, ocupando los mismos huecos
+ * que ya ocupaban entre todos (los demás no se mueven). Arrastrar un bloque, o añadir uno al final
+ * de los marcados (`[...marcados, nuevo]`), es eso.
  */
-export function moveInOrder(order = [], id, direction, { among = null } = {}) {
-  const from = order.indexOf(id);
-  if (from < 0) return order;
-  let to = from + direction;
-  while (to >= 0 && to < order.length && among && !among.has(order[to])) to += direction;
-  if (to < 0 || to >= order.length) return order;
+export function reorderAmong(order = [], sequence = []) {
+  const members = new Set(sequence);
+  const slots = order.map((id, position) => (members.has(id) ? position : -1)).filter((position) => position >= 0);
+  if (slots.length !== sequence.length) return order;
   const next = [...order];
-  [next[from], next[to]] = [next[to], next[from]];
+  slots.forEach((slot, rank) => { next[slot] = sequence[rank]; });
   return next;
 }
 

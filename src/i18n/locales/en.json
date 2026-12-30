@@ -2179,7 +2179,6 @@
         "slide": "Slide 16:9"
       },
       "rowsLabel": "Bars per chart",
-      "chartsLabel": "Charts",
       "flag": {
         "insufficient": "sample too small",
         "low": "little data",
@@ -2248,9 +2247,7 @@
       "width": "Width",
       "height": "Height",
       "customHelp": "Between {{min}} and {{max}} px per side. {{width}}×{{height}} will be used.",
-      "blocksHelp": "Tick what you want in the image. Change the order with the arrows and the size of each block.",
-      "moveUp": "Move “{{name}}” up",
-      "moveDown": "Move “{{name}}” down",
+      "blocksHelp": "Drag to reorder; set each block's size.",
       "sizeLabel": "Size of “{{name}}”",
       "size": {
         "small": "Small",
@@ -2297,7 +2294,14 @@
       "lightboxClose": "Close",
       "lightboxActual": "Actual size",
       "lightboxFit": "Fit to screen",
-      "mapMeasureLabel": "Map reading"
+      "mapMeasureLabel": "Map reading",
+      "inImage": "In the image",
+      "addBlock": "Add",
+      "noBlocks": "Add at least one chart.",
+      "dragHandle": "Move {{name}} (position {{position}} of {{total}}): up and down arrows",
+      "dragTitle": "Drag to reorder",
+      "movedTo": "{{name}}: position {{position}} of {{total}}",
+      "removeBlock": "Remove {{name}}"
     },
     "history": {
       "loading": "Loading…",

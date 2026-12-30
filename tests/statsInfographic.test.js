@@ -246,18 +246,6 @@ describe("formatos, destinos y bloques", async () => {
     expect(bottom("normal")).toBeGreaterThan(bottom("small"));
   });
 
-  it("moveInOrder sube y baja sin salirse de la lista", () => {
-    expect(lib.moveInOrder(["a", "b", "c"], "b", -1)).toEqual(["b", "a", "c"]);
-    expect(lib.moveInOrder(["a", "b", "c"], "c", 1)).toEqual(["a", "b", "c"]);
-  });
-});
-
-describe("moveInOrder entre lo marcado", async () => {
-  const { moveInOrder } = await import("../src/lib/statsInfographic.js");
-  it("salta lo que no va en la imagen", () => {
-    expect(moveInOrder(["a", "x", "b"], "b", -1, { among: new Set(["a", "b"]) })).toEqual(["b", "x", "a"]);
-    expect(moveInOrder(["a", "x", "b"], "a", -1, { among: new Set(["a", "b"]) })).toEqual(["a", "x", "b"]);
-  });
 });
 
 describe("el mapa no va a todo el ancho", async () => {
@@ -484,5 +472,18 @@ describe("cabecera y mapa de la imagen", async () => {
     const image = result.elements.find((element) => element.type === "image" && element.view === "main");
     const padding = result.elements.find((element) => element.text === "B").x;
     expect(image.x - padding).toBeGreaterThan(40);
+  });
+});
+
+describe("reorderAmong", async () => {
+  const { reorderAmong } = await import("../src/lib/statsInfographic.js");
+  it("reordena los marcados en sus huecos sin mover los demás", () => {
+    expect(reorderAmong(["a", "x", "b", "y", "c"], ["c", "a", "b"])).toEqual(["c", "x", "a", "y", "b"]);
+  });
+  it("añadir al final de los marcados", () => {
+    expect(reorderAmong(["n", "a", "x", "b"], ["a", "b", "n"])).toEqual(["a", "b", "x", "n"]);
+  });
+  it("una secuencia con ids desconocidos no toca nada", () => {
+    expect(reorderAmong(["a", "b"], ["a", "z"])).toEqual(["a", "b"]);
   });
 });

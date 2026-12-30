@@ -2252,7 +2252,6 @@
         "slide": "Diapositiva 16:9"
       },
       "rowsLabel": "Barras por gráfica",
-      "chartsLabel": "Gráficas",
       "flag": {
         "insufficient": "muestra insuficiente",
         "low": "poco dato",
@@ -2321,9 +2320,7 @@
       "width": "Ancho",
       "height": "Alto",
       "customHelp": "Entre {{min}} y {{max}} px por lado. Se usará {{width}}×{{height}}.",
-      "blocksHelp": "Marca lo que quieres en la imagen. Cambia el orden con las flechas y el tamaño de cada bloque.",
-      "moveUp": "Subir «{{name}}»",
-      "moveDown": "Bajar «{{name}}»",
+      "blocksHelp": "Arrastra para ordenar; ajusta el tamaño de cada bloque.",
       "sizeLabel": "Tamaño de «{{name}}»",
       "size": {
         "small": "Pequeño",
@@ -2370,7 +2367,14 @@
       "lightboxClose": "Cerrar",
       "lightboxActual": "Tamaño real",
       "lightboxFit": "Ajustar a la pantalla",
-      "mapMeasureLabel": "Lectura del mapa"
+      "mapMeasureLabel": "Lectura del mapa",
+      "inImage": "En la imagen",
+      "addBlock": "Añadir",
+      "noBlocks": "Añade al menos una gráfica.",
+      "dragHandle": "Mover {{name}} (posición {{position}} de {{total}}): flechas arriba y abajo",
+      "dragTitle": "Arrastra para cambiar el orden",
+      "movedTo": "{{name}}: posición {{position}} de {{total}}",
+      "removeBlock": "Quitar {{name}}"
     },
     "history": {
       "loading": "Cargando…",
